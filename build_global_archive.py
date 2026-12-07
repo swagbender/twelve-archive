@@ -44,6 +44,7 @@ def make_stamp_page(width, height, text):
     return PdfReader(buf).pages[0]
 
 def atomic_write(writer, dest_path):
+    writer.compress_identical_objects(remove_duplicates=True)
     os.makedirs(os.path.dirname(dest_path), exist_ok=True)
     tmp_path = f"{dest_path}.tmp.pdf"
     with open(tmp_path, "wb") as f:
@@ -69,23 +70,23 @@ for _, vol, _, _, start_d, end_d, _ in parts:
     else:
         vol_dates[vol][1] = end_d
 
-# 2. Load clean Originals and calculate grand total pages
-orig_readers = {vol: PdfReader(os.path.join(ORIG_DIR, fname)) for vol, fname in VOLUMES}
-grand_total = sum(len(r.pages) for r in orig_readers.values())
+# 2. Count grand total pages from Originals
+orig_paths = {vol: os.path.join(ORIG_DIR, fname) for vol, fname in VOLUMES}
+grand_total = sum(len(PdfReader(p).pages) for p in orig_paths.values())
 print(f"Grand total across Originals: {grand_total:,} pages\n")
 
-# 3. Rebuild numbered_originals with date-stamped titles and continuous global "Page X of Total"
-stamped_readers = {}
+# 3. Clone each Original, merge stamp page, and re-compress content streams
+stamped_paths = {}
 global_page = 1
 for vol, fname in VOLUMES:
-    reader = orig_readers[vol]
-    writer = PdfWriter()
+    src_path = orig_paths[vol]
+    writer = PdfWriter(clone_from=src_path)
     vol_start = global_page
 
-    for page in reader.pages:
+    for page in writer.pages:
         w, h = float(page.mediabox.width), float(page.mediabox.height)
         page.merge_page(make_stamp_page(w, h, f"Page {global_page:,} of {grand_total:,}"))
-        writer.add_page(page)
+        page.compress_content_streams()
         global_page += 1
 
     start_d, end_d = vol_dates[vol]
@@ -93,26 +94,27 @@ for vol, fname in VOLUMES:
     dest_path = os.path.join(NUM_ORIG_DIR, dated_fname)
     atomic_write(writer, dest_path)
 
-    # Remove older undated or outdated-date file for this volume if present
     for existing in glob.glob(os.path.join(NUM_ORIG_DIR, f"Twelve - Book of Remembrance Volume {vol}*.pdf")):
         if os.path.abspath(existing) != os.path.abspath(dest_path):
             os.remove(existing)
 
-    stamped_readers[vol] = PdfReader(dest_path)
-    print(f"[numbered_originals] Global {vol_start:,}–{global_page - 1:,} of {grand_total:,} -> {dated_fname}")
+    stamped_paths[vol] = dest_path
+    size_mb = os.path.getsize(dest_path) / (1024 * 1024)
+    print(f"[numbered_originals] {dated_fname} -> {size_mb:.1f} MB (Global {vol_start:,}–{global_page - 1:,})")
 
 assert global_page - 1 == grand_total
 
-# 4. Slice stamped numbered_originals into web_ready/numbered_pdfs
+# 4. Slice split parts from compressed numbered_originals
 print(f"\nSlicing {len(parts)} split parts from numbered_originals...")
 total_split_pages = 0
 for _, vol, start_p, end_p, _, _, dest_path in parts:
-    src_reader = stamped_readers[vol]
     writer = PdfWriter()
-    for page_idx in range(start_p - 1, end_p):
-        writer.add_page(src_reader.pages[page_idx])
+    writer.append(stamped_paths[vol], pages=(start_p - 1, end_p))
     atomic_write(writer, dest_path)
     total_split_pages += (end_p - start_p + 1)
 
 assert total_split_pages == grand_total, f"Split page sum {total_split_pages} != {grand_total}"
-print(f"Done: Both numbered_originals (3 dated files) and web_ready/numbered_pdfs ({len(parts)} files) synced at {grand_total:,} pages.")
+
+check_txt = PdfReader(stamped_paths["I"]).pages[0].extract_text() or ""
+print(f"Verified page 1 text tail: {check_txt.strip()[-40:]!r}")
+print("Done.")
