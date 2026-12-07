@@ -193,7 +193,7 @@ def export_search_html(conn):
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Twelve — Book of Remembrance Search ({{len(records):,}} pages indexed)</title>
+<title>Twelve — Book of Remembrance Search ({len(records):,} pages indexed)</title>
 <style>
   body {{ font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; background: #111; color: #eee; }}
   .bar {{ display: flex; gap: 0.75rem; align-items: center; }}
@@ -230,7 +230,7 @@ def export_search_html(conn):
     </div>
   <label><input id="fuzzy" type="checkbox" checked> Fuzzy OCR match</label>
 </div>
-<div class="meta" id="stats">Indexed {{len(records):,}} pages. Type at least 2 characters to search.</div>
+<div class="meta" id="stats">Indexed {len(records):,} pages. Type at least 2 characters to search.</div>
 <div id="results"></div>
 <script>
 
@@ -247,7 +247,7 @@ function matchesFilters(p, volVal, dFrom, dTo) {{
 }}
 
 function makeCompactSnippet(text, terms) {{
-  const lines = (text || "").split(/\r?\n/);
+  const lines = (text || "").split(/\\r?\\n/);
   if (lines.length <= 6) return {{ compact: text, truncated: false }};
   let hitIdx = 0;
   if (terms && terms.length) {{
@@ -257,7 +257,7 @@ function makeCompactSnippet(text, terms) {{
   }}
   const start = Math.max(0, hitIdx - 2);
   const end = Math.min(lines.length, start + 5);
-  return {{ compact: lines.slice(start, end).join("\n"), truncated: true }};
+  return {{ compact: lines.slice(start, end).join("\\n"), truncated: true }};
 }}
 
 window.toggleFullText = function(btn) {{
@@ -270,7 +270,7 @@ window.toggleFullText = function(btn) {{
   btn.textContent = expanded ? "Show full page text" : "Collapse text";
 }};
 
-const PAGES = {{json.dumps(records)}};
+const PAGES = {json.dumps(records)};
 const qEl = document.getElementById('q');
 const fuzzyEl = document.getElementById('fuzzy');
 const resEl = document.getElementById('results');
@@ -303,8 +303,8 @@ function runSearch() {{
   const _vf = document.getElementById("volFilter")?.value || "";
   const _df = document.getElementById("dateFrom")?.value || "";
   const _dt = document.getElementById("dateTo")?.value || "";
-  for (const p of PAGES) {{{{
-    if (!matchesFilters(p, _vf, _df, _dt)) continue;{{
+  for (const p of PAGES) {{
+    if (!matchesFilters(p, _vf, _df, _dt)) continue;
     if (exactRe.test(p.x)) {{
       exactRe.lastIndex = 0;
       hits.push({{ p, re: exactRe }});
