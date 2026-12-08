@@ -2690,6 +2690,405 @@ document.addEventListener("keydown", (e) => {
     });
   }
 
+
+  // --- M. Scripture Citation Detector & Inline Verse Verifier (Bible & Quran) ---
+  const scriptureCache = new Map();
+
+  const BIBLE_BOOKS = [
+    ["Genesis", ["Genesis", "Gen", "Gn"]],
+    ["Exodus", ["Exodus", "Exod", "Ex"]],
+    ["Leviticus", ["Leviticus", "Lev", "Lv"]],
+    ["Numbers", ["Numbers", "Num", "Nm"]],
+    ["Deuteronomy", ["Deuteronomy", "Deut", "Dt"]],
+    ["Joshua", ["Joshua", "Josh", "Jos"]],
+    ["Judges", ["Judges", "Judg", "Jdg"]],
+    ["Ruth", ["Ruth", "Ru"]],
+    ["1 Samuel", ["1 Samuel", "1 Sam", "1Sa", "I Samuel", "I Sam"]],
+    ["2 Samuel", ["2 Samuel", "2 Sam", "2Sa", "II Samuel", "II Sam"]],
+    ["1 Kings", ["1 Kings", "1 Kgs", "1Ki", "I Kings", "I Kgs"]],
+    ["2 Kings", ["2 Kings", "2 Kgs", "2Ki", "II Kings", "II Kgs"]],
+    ["1 Chronicles", ["1 Chronicles", "1 Chron", "1Ch", "I Chronicles", "I Chron"]],
+    ["2 Chronicles", ["2 Chronicles", "2 Chron", "2Ch", "II Chronicles", "II Chron"]],
+    ["Ezra", ["Ezra", "Ezr"]],
+    ["Nehemiah", ["Nehemiah", "Neh", "Ne"]],
+    ["Esther", ["Esther", "Esth", "Est"]],
+    ["Job", ["Job", "Jb"]],
+    ["Psalms", ["Psalms", "Psalm", "Ps", "Psa"]],
+    ["Proverbs", ["Proverbs", "Prov", "Prv", "Pr"]],
+    ["Ecclesiastes", ["Ecclesiastes", "Eccles", "Eccl", "Ecc"]],
+    ["Song of Solomon", ["Song of Solomon", "Song of Songs", "Song", "SoS"]],
+    ["Isaiah", ["Isaiah", "Isa", "Is"]],
+    ["Jeremiah", ["Jeremiah", "Jer", "Je"]],
+    ["Lamentations", ["Lamentations", "Lam", "La"]],
+    ["Ezekiel", ["Ezekiel", "Ezek", "Eze"]],
+    ["Daniel", ["Daniel", "Dan", "Dn"]],
+    ["Hosea", ["Hosea", "Hos", "Ho"]],
+    ["Joel", ["Joel", "Jl"]],
+    ["Amos", ["Amos", "Am"]],
+    ["Obadiah", ["Obadiah", "Obad", "Ob"]],
+    ["Jonah", ["Jonah", "Jon"]],
+    ["Micah", ["Micah", "Mic", "Mi"]],
+    ["Nahum", ["Nahum", "Nah", "Na"]],
+    ["Habakkuk", ["Habakkuk", "Hab", "Hb"]],
+    ["Zephaniah", ["Zephaniah", "Zeph", "Zep"]],
+    ["Haggai", ["Haggai", "Hag", "Hg"]],
+    ["Zechariah", ["Zechariah", "Zech", "Zec"]],
+    ["Malachi", ["Malachi", "Mal", "Ml"]],
+    ["Matthew", ["Matthew", "Matt", "Mt"]],
+    ["Mark", ["Mark", "Mk", "Mrk"]],
+    ["Luke", ["Luke", "Lk", "Luk"]],
+    ["John", ["John", "Jn", "Jhn"]],
+    ["Acts", ["Acts", "Ac"]],
+    ["Romans", ["Romans", "Rom", "Ro", "Rm"]],
+    ["1 Corinthians", ["1 Corinthians", "1 Cor", "1Co", "I Corinthians", "I Cor"]],
+    ["2 Corinthians", ["2 Corinthians", "2 Cor", "2Co", "II Corinthians", "II Cor"]],
+    ["Galatians", ["Galatians", "Gal", "Ga"]],
+    ["Ephesians", ["Ephesians", "Eph", "Ep"]],
+    ["Philippians", ["Philippians", "Phil", "Php"]],
+    ["Colossians", ["Colossians", "Col"]],
+    ["1 Thessalonians", ["1 Thessalonians", "1 Thess", "1Th", "I Thessalonians", "I Thess"]],
+    ["2 Thessalonians", ["2 Thessalonians", "2 Thess", "2Th", "II Thessalonians", "II Thess"]],
+    ["1 Timothy", ["1 Timothy", "1 Tim", "1Ti", "I Timothy", "I Tim"]],
+    ["2 Timothy", ["2 Timothy", "2 Tim", "2Ti", "II Timothy", "II Tim"]],
+    ["Titus", ["Titus", "Tit", "Ti"]],
+    ["Philemon", ["Philemon", "Phlm", "Phm"]],
+    ["Hebrews", ["Hebrews", "Heb"]],
+    ["James", ["James", "Jas", "Jm"]],
+    ["1 Peter", ["1 Peter", "1 Pet", "1Pe", "I Peter", "I Pet"]],
+    ["2 Peter", ["2 Peter", "2 Pet", "2Pe", "II Peter", "II Pet"]],
+    ["1 John", ["1 John", "1 Jn", "1Jn", "I John", "I Jn"]],
+    ["2 John", ["2 John", "2 Jn", "2Jn", "II John", "II Jn"]],
+    ["3 John", ["3 John", "3 Jn", "3Jn", "III John", "III Jn"]],
+    ["Jude", ["Jude", "Jud"]],
+    ["Revelation", ["Revelation", "Revelations", "Rev", "Rv"]],
+  ];
+
+  const ALIAS_TO_BOOK = new Map();
+  const ALL_ALIASES = [];
+  for (const [canon, aliases] of BIBLE_BOOKS) {
+    for (const a of aliases) {
+      ALIAS_TO_BOOK.set(a.toLowerCase().replace(/\s+/g, " "), canon);
+      ALL_ALIASES.push(a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"));
+    }
+  }
+  ALL_ALIASES.sort((a, b) => b.length - a.length);
+  const BIBLE_REGEX = new RegExp(
+    `\\b(${ALL_ALIASES.join("|")})\\.?\\s+(\\d{1,3})\\s*:\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?\\b`,
+    "gi"
+  );
+
+  const SURAH_NAMES = {
+    "fatihah": 1, "baqarah": 2, "imran": 3, "nisa": 4, "maidah": 5, "anam": 6,
+    "araf": 7, "anfal": 8, "tawbah": 9, "yunus": 10, "hud": 11, "yusuf": 12,
+    "rad": 13, "ibrahim": 14, "hijr": 15, "nahl": 16, "isra": 17, "kahf": 18,
+    "maryam": 19, "taha": 20, "anbiya": 21, "hajj": 22, "muminun": 23, "nur": 24,
+    "furqan": 25, "shuara": 26, "naml": 27, "qasas": 28, "ankabut": 29, "rum": 30,
+    "luqman": 31, "sajdah": 32, "ahzab": 33, "saba": 34, "fatir": 35, "yasin": 36,
+    "saffat": 37, "sad": 38, "zumar": 39, "ghafir": 40, "fussilat": 41, "shura": 42,
+    "zukhruf": 43, "dukhan": 44, "jathiyah": 45, "ahqaf": 46, "muhammad": 47,
+    "fath": 48, "hujurat": 49, "qaf": 50, "dhariyat": 51, "tur": 52, "najm": 53,
+    "qamar": 54, "rahman": 55, "waqiah": 56, "hadid": 57, "mujadila": 58,
+    "hashr": 59, "mumtahanah": 60, "saff": 61, "jumuah": 62, "munafiqun": 63,
+    "taghabun": 64, "talaq": 65, "tahrim": 66, "mulk": 67, "qalam": 68, "haqqah": 69,
+    "maarij": 70, "nuh": 71, "jinn": 72, "muzzammil": 73, "muddaththir": 74,
+    "qiyamah": 75, "insan": 76, "mursalat": 77, "naba": 78, "naziat": 79, "abasa": 80,
+    "takwir": 81, "infitar": 82, "mutaffifin": 83, "inshiqaq": 84, "buruj": 85,
+    "tariq": 86, "ala": 87, "ghashiyah": 88, "fajr": 89, "balad": 90, "shams": 91,
+    "layl": 92, "duha": 93, "sharh": 94, "tin": 95, "alaq": 96, "qadr": 97,
+    "bayyinah": 98, "zalzalah": 99, "adiyat": 100, "qariah": 101, "takathur": 102,
+    "asr": 103, "humazah": 104, "fil": 105, "quraysh": 106, "maun": 107,
+    "kawthar": 108, "kafirun": 109, "nasr": 110, "masad": 111, "ikhlas": 112,
+    "falaq": 113, "nas": 114
+  };
+  const QURAN_NUM_REGEX = /\b(?:Qur['’]?an|Surah|Sura|Q\.?)\s*(\d{1,3})\s*:\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\b/gi;
+  const QURAN_NAME_REGEX = /\b(?:Surah\s+|Sura\s+|Al-)?([A-Za-z'’]{3,14})\s+(\d{1,3})\s*:\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\b/gi;
+
+  function detectScriptureCitations(text) {
+    if (!text) return [];
+    const found = new Map();
+
+    // 1. Quran numeric references: Quran 2:255, Surah 112:1-4, Q. 24:35
+    let m;
+    QURAN_NUM_REGEX.lastIndex = 0;
+    while ((m = QURAN_NUM_REGEX.exec(text)) !== null) {
+      const surah = Number(m[1]);
+      const startAyah = Number(m[2]);
+      const endAyah = m[3] ? Number(m[3]) : startAyah;
+      if (surah >= 1 && surah <= 114 && startAyah >= 1) {
+        const range = endAyah > startAyah ? `${startAyah}-${endAyah}` : `${startAyah}`;
+        const key = `quran:${surah}:${range}`;
+        if (!found.has(key)) {
+          found.set(key, {
+            kind: "quran",
+            key,
+            label: `Quran ${surah}:${range}`,
+            surah,
+            startAyah,
+            endAyah,
+          });
+        }
+      }
+    }
+
+    // 2. Named Surah references: Al-Baqarah 2:255, Surah Maryam 19:16
+    QURAN_NAME_REGEX.lastIndex = 0;
+    while ((m = QURAN_NAME_REGEX.exec(text)) !== null) {
+      const rawName = m[1].toLowerCase().replace(/['’]/g, "");
+      const surah = Number(m[2]);
+      const startAyah = Number(m[3]);
+      const endAyah = m[4] ? Number(m[4]) : startAyah;
+      if (SURAH_NAMES[rawName] === surah && startAyah >= 1) {
+        const range = endAyah > startAyah ? `${startAyah}-${endAyah}` : `${startAyah}`;
+        const key = `quran:${surah}:${range}`;
+        if (!found.has(key)) {
+          found.set(key, {
+            kind: "quran",
+            key,
+            label: `Quran ${surah}:${range}`,
+            surah,
+            startAyah,
+            endAyah,
+          });
+        }
+      }
+    }
+
+    // 3. Bible references
+    BIBLE_REGEX.lastIndex = 0;
+    while ((m = BIBLE_REGEX.exec(text)) !== null) {
+      const aliasKey = m[1].toLowerCase().replace(/\s+/g, " ");
+      const book = ALIAS_TO_BOOK.get(aliasKey);
+      const chapter = Number(m[2]);
+      const startVerse = Number(m[3]);
+      const endVerse = m[4] ? Number(m[4]) : startVerse;
+      if (book && chapter >= 1 && startVerse >= 1) {
+        // Avoid "John 1:1" false-positive on "1 John 1:1"
+        const prefixSlice = text.slice(Math.max(0, m.index - 4), m.index);
+        if (/^(?:1|2|3|I|II|III)\s+$/i.test(prefixSlice) && !/^(?:1|2|3|I)\s/i.test(book)) {
+          continue;
+        }
+        const range = endVerse > startVerse ? `${startVerse}-${endVerse}` : `${startVerse}`;
+        const key = `bible:${book}:${chapter}:${range}`;
+        if (!found.has(key)) {
+          found.set(key, {
+            kind: "bible",
+            key,
+            label: `${book} ${chapter}:${range}`,
+            book,
+            chapter,
+            startVerse,
+            endVerse,
+          });
+        }
+      }
+    }
+
+    return Array.from(found.values());
+  }
+
+  async function fetchScripturePassage(cite, bibleVersion = "kjv") {
+    const cacheKey = `${cite.key}:${bibleVersion}`;
+    if (scriptureCache.has(cacheKey)) return scriptureCache.get(cacheKey);
+
+    if (cite.kind === "bible") {
+      const q = encodeURIComponent(cite.label);
+      const resp = await fetch(`https://bible-api.com/${q}?translation=${encodeURIComponent(bibleVersion)}`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      const result = {
+        reference: data.reference || cite.label,
+        translation: data.translation_name || bibleVersion.toUpperCase(),
+        english: (data.text || "").replace(/\s+/g, " ").trim(),
+        arabic: "",
+        extUrl: `https://www.biblegateway.com/passage/?search=${encodeURIComponent(cite.label)}&version=KJV`,
+        lexUrl: `https://www.blueletterbible.org/search/preSearch.cfm?Criteria=${encodeURIComponent(cite.label)}&t=KJV`,
+      };
+      scriptureCache.set(cacheKey, result);
+      return result;
+    } else {
+      const maxSpan = Math.min(cite.endAyah, cite.startAyah + 7);
+      const enParts = [];
+      const arParts = [];
+      let surahName = `Surah ${cite.surah}`;
+      for (let a = cite.startAyah; a <= maxSpan; a++) {
+        const resp = await fetch(`https://api.alquran.cloud/v1/ayah/${cite.surah}:${a}/editions/en.sahih,quran-uthmani`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const payload = await resp.json();
+        const editions = Array.isArray(payload.data) ? payload.data : [];
+        const enEd = editions.find(e => e.edition && e.edition.identifier === "en.sahih") || editions[0];
+        const arEd = editions.find(e => e.edition && e.edition.identifier === "quran-uthmani");
+        if (enEd && enEd.surah && enEd.surah.englishName) {
+          surahName = `${enEd.surah.englishName} (${cite.surah})`;
+        }
+        if (enEd && enEd.text) enParts.push(`[${a}] ${enEd.text.trim()}`);
+        if (arEd && arEd.text) arParts.push(`${arEd.text.trim()} ﴿${a}﴾`);
+      }
+      const range = cite.endAyah > cite.startAyah ? `${cite.startAyah}-${cite.endAyah}` : `${cite.startAyah}`;
+      const result = {
+        reference: `Quran ${cite.surah}:${range} — ${surahName}`,
+        translation: "Sahih International + Uthmani Arabic",
+        english: enParts.join(" "),
+        arabic: arParts.join(" "),
+        extUrl: `https://quran.com/${cite.surah}/${range}`,
+        lexUrl: `https://corpus.quran.com/wordbyword.jsp?chapter=${cite.surah}&verse=${cite.startAyah}`,
+      };
+      scriptureCache.set(cacheKey, result);
+      return result;
+    }
+  }
+
+  function compareVerseWithOcr(verseText, ocrText) {
+    const clean = (s) =>
+      (s || "")
+        .toLowerCase()
+        .replace(/\[\d+\]/g, " ")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .split(/\s+/)
+        .filter((w) => w.length >= 4);
+    const verseWords = Array.from(new Set(clean(verseText)));
+    const ocrSet = new Set(clean(ocrText));
+    if (!verseWords.length) return { ratio: 0, matched: [], missing: [] };
+    const matched = verseWords.filter((w) => ocrSet.has(w));
+    const missing = verseWords.filter((w) => !ocrSet.has(w));
+    return {
+      ratio: matched.length / verseWords.length,
+      matched,
+      missing,
+    };
+  }
+
+  function renderScriptureBarForPage(g) {
+    if (typeof PAGE_BY_G === "undefined" || !peekBodyEl) return;
+    const p = PAGE_BY_G.get(Number(g));
+    if (!p) return;
+
+    const existingBar = document.getElementById("peek-scripture-bar");
+    if (existingBar) existingBar.remove();
+    const existingCard = document.getElementById("peek-scripture-card");
+    if (existingCard) existingCard.remove();
+
+    const citations = detectScriptureCitations(p.t || "");
+    if (!citations.length) return;
+
+    const bar = document.createElement("div");
+    bar.id = "peek-scripture-bar";
+    bar.style.cssText =
+      "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 12px;margin:0 0 8px 0;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.25);border-radius:8px;font-size:0.74rem;";
+    bar.innerHTML = `<span style="color:#f5d77f;font-weight:600;">Scripture (${citations.length}):</span>`;
+
+    const card = document.createElement("div");
+    card.id = "peek-scripture-card";
+    card.style.cssText =
+      "display:none;margin:0 0 10px 0;padding:10px 12px;background:rgba(15,23,42,0.92);border:1px solid rgba(212,175,55,0.38);border-radius:8px;font-size:0.82rem;line-height:1.5;color:#f3efe6;";
+
+    let activeKey = null;
+    let bibleVersion = "kjv";
+
+    async function showCitation(cite) {
+      activeKey = cite.key;
+      bar.querySelectorAll("button[data-sc-key]").forEach((b) => {
+        b.classList.toggle("is-starred", b.dataset.scKey === cite.key);
+      });
+      card.style.display = "block";
+      card.innerHTML = `<div style="color:#a8a29e;">Verifying <strong>${cite.label}</strong>...</div>`;
+
+      try {
+        const res = await fetchScripturePassage(cite, bibleVersion);
+        if (activeKey !== cite.key) return;
+        const cmp = compareVerseWithOcr(res.english, p.t || "");
+        const pct = Math.round(cmp.ratio * 100);
+        let badge = `<span style="color:#a8a29e;">Reference only (${pct}% word overlap)</span>`;
+        if (pct >= 75) {
+          badge = `<span style="color:#81c995;font-weight:600;">Verbatim / close quote match (${pct}%)</span>`;
+        } else if (pct >= 35) {
+          badge = `<span style="color:#f5d77f;font-weight:600;">Partial quote / paraphrase (${pct}%)</span>`;
+        }
+
+        const missingHtml =
+          pct >= 30 && cmp.missing.length && cmp.missing.length <= 10
+            ? `<div style="margin-top:5px;font-size:0.73rem;color:#fca5a5;">Canonical words absent from OCR: <code>${cmp.missing.join(", ")}</code></div>`
+            : "";
+
+        const versionToggle =
+          cite.kind === "bible"
+            ? `<select id="peek-sc-ver" style="background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:5px;color:#f3efe6;font-size:0.71rem;padding:2px 5px;">
+                 <option value="kjv" ${bibleVersion === "kjv" ? "selected" : ""}>KJV</option>
+                 <option value="web" ${bibleVersion === "web" ? "selected" : ""}>WEB</option>
+                 <option value="asv" ${bibleVersion === "asv" ? "selected" : ""}>ASV</option>
+               </select>`
+            : "";
+
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <div>
+              <strong style="color:#f5d77f;">${res.reference}</strong>
+              <span style="font-size:0.71rem;color:#a8a29e;"> &bull; ${res.translation}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${versionToggle}
+              <a href="${res.extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.72rem;text-decoration:none;">Full Context &nearr;</a>
+              <a href="${res.lexUrl}" target="_blank" rel="noopener" style="color:#81c995;font-size:0.72rem;text-decoration:none;">Original Lexicon &nearr;</a>
+              <button type="button" id="peek-sc-close" class="btn-card-act" style="padding:1px 7px;">&times;</button>
+            </div>
+          </div>
+          ${res.arabic ? `<div dir="rtl" lang="ar" style="font-size:1.05rem;line-height:1.85;color:#fde68a;margin-bottom:6px;padding:6px 8px;background:rgba(255,255,255,0.04);border-radius:6px;">${res.arabic}</div>` : ""}
+          <div style="color:#e7e5e4;">${res.english}</div>
+          <div style="margin-top:6px;font-size:0.73rem;">OCR Check: ${badge}</div>
+          ${missingHtml}
+        `;
+
+        const closeBtnEl = document.getElementById("peek-sc-close");
+        if (closeBtnEl) {
+          closeBtnEl.addEventListener("click", () => {
+            card.style.display = "none";
+            activeKey = null;
+            bar.querySelectorAll("button[data-sc-key]").forEach((b) => b.classList.remove("is-starred"));
+          });
+        }
+        const verSel = document.getElementById("peek-sc-ver");
+        if (verSel) {
+          verSel.addEventListener("change", () => {
+            bibleVersion = verSel.value;
+            showCitation(cite);
+          });
+        }
+      } catch (err) {
+        if (activeKey !== cite.key) return;
+        card.innerHTML = `<div style="color:#fca5a5;">Could not load ${cite.label} (${err && err.message ? err.message : "network error"}). <a href="https://www.google.com/search?q=${encodeURIComponent(cite.label)}" target="_blank" style="color:#8ab4f8;">Search externally &nearr;</a></div>`;
+      }
+    }
+
+    for (const cite of citations) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-card-act";
+      btn.dataset.scKey = cite.key;
+      btn.style.cssText = "padding:2px 8px;font-size:0.72rem;";
+      btn.textContent = cite.label;
+      btn.addEventListener("click", () => {
+        if (activeKey === cite.key && card.style.display !== "none") {
+          card.style.display = "none";
+          activeKey = null;
+          btn.classList.remove("is-starred");
+        } else {
+          showCitation(cite);
+        }
+      });
+      bar.appendChild(btn);
+    }
+
+    peekBodyEl.insertBefore(card, peekBodyEl.firstChild);
+    peekBodyEl.insertBefore(bar, card);
+  }
+
+  if (typeof window.openPeekDrawer === "function") {
+    const prevOpenForScripture = window.openPeekDrawer;
+    window.openPeekDrawer = function(g) {
+      prevOpenForScripture.apply(this, arguments);
+      renderScriptureBarForPage(g);
+    };
+  }
+
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
