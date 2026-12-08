@@ -2629,35 +2629,103 @@ document.addEventListener("keydown", (e) => {
     return { hits, firstY };
   }
 
-  async function drawSinglePdfPage(pdfjs, p, canvasEl, scaleVal, seq) {
-    const prefix = document.body.dataset.baseUrl || "";
-    const relPath = p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
-    const pdfUrl = `${prefix}${encodeURI(relPath)}`;
-    const targetPageNum = Number(p.sp) || 1;
+  // LRU offscreen canvas cache + in-flight deduplication for instant page turns
+  const pdfPageRenderCache = new Map(); // key -> { canvas, page, viewport, pdfUrl, targetPageNum, numPages, dpr }
+  const inFlightPdfRenders = new Map();
+  const MAX_PDF_PAGE_CACHE = 8;
 
-    let docPromise = pdfDocCache.get(pdfUrl);
-    if (!docPromise) {
-      docPromise = pdfjs.getDocument({ url: pdfUrl, disableAutoFetch: true, disableStream: false }).promise;
-      pdfDocCache.set(pdfUrl, docPromise);
+  function touchPdfRenderCache(key, entry) {
+    if (pdfPageRenderCache.has(key)) pdfPageRenderCache.delete(key);
+    pdfPageRenderCache.set(key, entry);
+    if (pdfPageRenderCache.size > MAX_PDF_PAGE_CACHE) {
+      const oldestKey = pdfPageRenderCache.keys().next().value;
+      const oldest = pdfPageRenderCache.get(oldestKey);
+      if (oldest && oldest.canvas) {
+        oldest.canvas.width = 0;
+        oldest.canvas.height = 0;
+      }
+      pdfPageRenderCache.delete(oldestKey);
     }
-    const pdfDoc = await docPromise;
-    if (seq !== renderSeq) return null;
+  }
 
-    const page = await pdfDoc.getPage(Math.min(Math.max(1, targetPageNum), pdfDoc.numPages));
-    if (seq !== renderSeq) return null;
-
+  async function renderPdfPageToCache(pdfjs, p, scaleVal) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const viewport = page.getViewport({ scale: scaleVal * dpr });
+    const cacheKey = `${p.g}:${scaleVal.toFixed(2)}:${dpr}`;
+    if (pdfPageRenderCache.has(cacheKey)) {
+      const cached = pdfPageRenderCache.get(cacheKey);
+      touchPdfRenderCache(cacheKey, cached);
+      return cached;
+    }
+    if (inFlightPdfRenders.has(cacheKey)) {
+      return inFlightPdfRenders.get(cacheKey);
+    }
+
+    const job = (async () => {
+      const prefix = document.body.dataset.baseUrl || "";
+      const relPath = p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
+      const pdfUrl = `${prefix}${encodeURI(relPath)}`;
+      const targetPageNum = Number(p.sp) || 1;
+
+      let docPromise = pdfDocCache.get(pdfUrl);
+      if (!docPromise) {
+        docPromise = pdfjs.getDocument({ url: pdfUrl, disableAutoFetch: true, disableStream: false }).promise;
+        pdfDocCache.set(pdfUrl, docPromise);
+      }
+      const pdfDoc = await docPromise;
+      const page = await pdfDoc.getPage(Math.min(Math.max(1, targetPageNum), pdfDoc.numPages));
+      const viewport = page.getViewport({ scale: scaleVal * dpr });
+
+      const offscreen = document.createElement("canvas");
+      offscreen.width = Math.floor(viewport.width);
+      offscreen.height = Math.floor(viewport.height);
+      const offCtx = offscreen.getContext("2d");
+
+      await page.render({ canvasContext: offCtx, viewport }).promise;
+      const entry = { canvas: offscreen, page, viewport, pdfUrl, targetPageNum, numPages: pdfDoc.numPages, dpr };
+      touchPdfRenderCache(cacheKey, entry);
+      return entry;
+    })().finally(() => {
+      inFlightPdfRenders.delete(cacheKey);
+    });
+
+    inFlightPdfRenders.set(cacheKey, job);
+    return job;
+  }
+
+  function prefetchNeighborPdfPages(pdfjs, g, scaleVal, effectiveSpread) {
+    if (typeof PAGE_BY_G === "undefined") return;
+    const step = effectiveSpread ? 2 : 1;
+    const targets = effectiveSpread
+      ? [Number(g) + step, Number(g) + step + 1, Number(g) - step, Number(g) - step + 1]
+      : [Number(g) + 1, Number(g) - 1];
+
+    setTimeout(() => {
+      for (const tg of targets) {
+        const np = PAGE_BY_G.get(tg);
+        if (np) renderPdfPageToCache(pdfjs, np, scaleVal).catch(() => {});
+      }
+    }, 80);
+  }
+
+  async function drawSinglePdfPage(pdfjs, p, canvasEl, scaleVal, seq) {
+    const entry = await renderPdfPageToCache(pdfjs, p, scaleVal);
+    if (!entry || seq !== renderSeq) return null;
+
     const ctx = canvasEl.getContext("2d");
-    canvasEl.width = Math.floor(viewport.width);
-    canvasEl.height = Math.floor(viewport.height);
-    canvasEl.style.width = `${Math.floor(viewport.width / dpr)}px`;
+    canvasEl.width = entry.canvas.width;
+    canvasEl.height = entry.canvas.height;
+    canvasEl.style.width = `${Math.floor(entry.canvas.width / entry.dpr)}px`;
+    ctx.drawImage(entry.canvas, 0, 0);
 
-    await page.render({ canvasContext: ctx, viewport }).promise;
-    if (seq !== renderSeq) return null;
-
-    const hl = await highlightPdfSearchHits(page, viewport, ctx);
-    return { pdfUrl, targetPageNum, numPages: pdfDoc.numPages, dpr, hits: hl.hits, firstY: hl.firstY };
+    const hl = await highlightPdfSearchHits(entry.page, entry.viewport, ctx);
+    return {
+      pdfUrl: entry.pdfUrl,
+      targetPageNum: entry.targetPageNum,
+      numPages: entry.numPages,
+      dpr: entry.dpr,
+      hits: hl.hits,
+      firstY: hl.firstY,
+    };
   }
 
   async function renderPdfScanForPage(g) {
@@ -2703,6 +2771,7 @@ document.addEventListener("keydown", (e) => {
         }
       }
       if (zoomResetBtn) zoomResetBtn.textContent = `${Math.round((pdfScale / 1.35) * 100)}%`;
+      prefetchNeighborPdfPages(pdfjs, g, effectiveScale, effectiveSpread);
     } catch (err) {
       if (seq !== renderSeq) return;
       const prefix = document.body.dataset.baseUrl || "";
