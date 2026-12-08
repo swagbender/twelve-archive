@@ -1,4 +1,11 @@
 #!/usr/bin/env zsh
+ROOT="/Users/cooleyo/Desktop/Twelve"
+if [ -f "$ROOT/.env" ]; then
+  set -a
+  source "$ROOT/.env"
+  set +a
+fi
+: "${TWELVE_GDRIVE_TARGET:?Set TWELVE_GDRIVE_TARGET in .env or your shell environment}"
 set -euo pipefail
 cd /Users/cooleyo/Desktop/Twelve
 

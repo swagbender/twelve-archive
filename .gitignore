@@ -4,3 +4,4 @@
 search.html
 web_ready/
 __pycache__/
+.env
