@@ -1339,6 +1339,26 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         hlBtn.click();
       }
+    } else if (e.key && e.key.toLowerCase() === "g") {
+      e.preventDefault();
+      if (drawer && !drawer.classList.contains("open") && typeof window.openPeekDrawer === "function") {
+        const startG = Number(localStorage.getItem("twelve_last_page_v1")) || 1;
+        window.openPeekDrawer(startG);
+      }
+      const jumpInput = document.getElementById("peek-jump-num");
+      const footEl = drawer ? drawer.querySelector(".peek-foot") : null;
+      if (footEl && drawer && drawer.classList.contains("is-zen")) {
+        footEl.style.display = "flex";
+        const restoreFoot = () => {
+          footEl.style.display = "";
+          if (jumpInput) jumpInput.removeEventListener("blur", restoreFoot);
+        };
+        if (jumpInput) jumpInput.addEventListener("blur", restoreFoot);
+      }
+      if (jumpInput) {
+        jumpInput.focus();
+        jumpInput.select();
+      }
     } else if (e.key === "Escape") {
       const scModal = document.getElementById("twelve-shortcut-modal");
       if (scModal && scModal.classList.contains("open")) {
@@ -2473,6 +2493,7 @@ document.addEventListener("keydown", (e) => {
       </div>
       <div class="shortcut-grid">
         <span class="shortcut-kbd">/</span><span>Focus search box</span>
+        <span class="shortcut-kbd">g</span><span>Go to page number (jump input)</span>
         <span class="shortcut-kbd">&larr; / &rarr;</span><span>Previous / next page (steps by 2 in Spread)</span>
         <span class="shortcut-kbd">z</span><span>Toggle Zen reading mode (hide toolbars)</span>
         <span class="shortcut-kbd">m</span><span>Toggle Full Page width/height</span>
