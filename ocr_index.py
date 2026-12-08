@@ -668,7 +668,7 @@ function matchesFilters(p, volVal, dFrom, dTo) {{
 }}
 
 function makeCompactSnippet(text, terms) {{
-  const lines = (text || "").split(/\r?\n/);
+  const lines = (text || "").split(new RegExp("\\r?\\n"));
   if (lines.length <= 6) return {{ compact: text, truncated: false }};
   let hitIdx = 0;
   if (terms && terms.length) {{
@@ -678,28 +678,8 @@ function makeCompactSnippet(text, terms) {{
   }}
   const start = Math.max(0, hitIdx - 2);
   const end = Math.min(lines.length, start + 5);
-  return {{ compact: lines.slice(start, end).join("\n"), truncated: true }};
-}};
-
-const PAGES = {json.dumps(records)};
-const qEl = document.getElementById('q');
-const fuzzyEl = document.getElementById('fuzzy');
-const resEl = document.getElementById('results');
-const statsEl = document.getElementById('stats');
-function esc(s) {{ return s.replace(/[&<>]/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;'}}[c])); }}
-
-function editDist(a, b) {{
-  if (Math.abs(a.length - b.length) > 2) return 99;
-  const dp = Array.from({{length: a.length + 1}}, (_, i) => i);
-  for (let j = 1; j <= b.length; j++) {{
-    let prev = dp[0];
-    dp[0] = j;
-    for (let i = 1; i <= a.length; i++) {{
-      const tmp = dp[i];
-      dp[i] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[i], dp[i - 1]);
-      prev = tmp;
-    }}
-  }}
+  return {{ compact: lines.slice(start, end).join(String.fromCharCode(10)), truncated: true }};
+}}
   return dp[a.length];
 }}
 
