@@ -153,6 +153,10 @@
     [
       "more\\s+on\\s+ess\\s+Solid",
       "more or\nless solid"
+    ],
+    [
+      "\\-\\.\\-\\s+the\\s+Unrevenled\\s+led",
+      "... the Unrevealed God"
     ]
   ]
 }
