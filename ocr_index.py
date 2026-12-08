@@ -937,6 +937,18 @@ def export_search_html(conn, base_url="", out_path=None):
     width: min(1140px, 96vw) !important;
     max-width: 96vw !important;
   }}
+  .peek-drawer.is-fullpage {{
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+  }}
   .peek-body.is-split {{
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1062,6 +1074,7 @@ def export_search_html(conn, base_url="", out_path=None):
     <span id="peek-title" class="peek-title">Page Preview</span>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
       <button type="button" id="peek-view-mode-btn" class="btn-card-act" title="Toggle OCR Text, PDF Scan, or Side-by-Side Split View">View: OCR</button>
+      <button type="button" id="peek-fullpage-btn" class="btn-card-act" title="Expand reader to full page (shortcut: m)">Full Page</button>
       <button type="button" id="peek-copy-link-btn" class="btn-card-act" title="Copy deep link to this page">Copy Link</button>
       <button type="button" id="peek-fix-toggle-btn" class="btn-card-act">Fix OCR</button>
       <button type="button" id="peek-cite-btn" class="btn-card-act">Cite</button>
@@ -2253,6 +2266,11 @@ document.addEventListener("keydown", (e) => {{
         e.preventDefault();
         fixToggleBtn.click();
       }}
+    }} else if (e.key === "m") {{
+      if (drawer && drawer.classList.contains("open") && fullPageBtn) {{
+        e.preventDefault();
+        fullPageBtn.click();
+      }}
     }} else if (e.key === "Escape" && drawer && drawer.classList.contains("open") && closePeekBtn) {{
       e.preventDefault();
       closePeekBtn.click();
@@ -2461,7 +2479,22 @@ document.addEventListener("keydown", (e) => {{
 
   // --- E. Inline PDF.js Scan Reader (with automatic progress tracking) ---
   const VIEW_MODE_KEY = "twelve_peek_view_mode_v1";
+  const FULLPAGE_KEY = "twelve_peek_fullpage_v1";
   const viewModeBtn = document.getElementById("peek-view-mode-btn");
+  const fullPageBtn = document.getElementById("peek-fullpage-btn");
+  let isFullPage = false;
+  try {{
+    isFullPage = localStorage.getItem(FULLPAGE_KEY) === "1";
+  }} catch (_e) {{}}
+
+  if (fullPageBtn) {{
+    fullPageBtn.addEventListener("click", () => {{
+      isFullPage = !isFullPage;
+      try {{ localStorage.setItem(FULLPAGE_KEY, isFullPage ? "1" : "0"); }} catch (_e) {{}}
+      applyViewModeLayout();
+      if (activePeekPage) renderPdfScanForPage(activePeekPage);
+    }});
+  }}
   const peekBodyEl = document.getElementById("peek-body");
   const peekPreEl = document.getElementById("peek-pre");
   const pdfPaneEl = document.getElementById("peek-pdf-pane");
@@ -2509,7 +2542,14 @@ document.addEventListener("keydown", (e) => {{
     viewModeBtn.textContent = labels[viewMode] || "View: OCR";
     viewModeBtn.classList.toggle("is-starred", viewMode !== "ocr");
 
-    if (drawer) drawer.classList.toggle("is-wide", viewMode === "split");
+    if (drawer) {{
+      drawer.classList.toggle("is-fullpage", isFullPage);
+      drawer.classList.toggle("is-wide", !isFullPage && viewMode === "split");
+    }}
+    if (fullPageBtn) {{
+      fullPageBtn.textContent = isFullPage ? "Exit Full Page" : "Full Page";
+      fullPageBtn.classList.toggle("is-starred", isFullPage);
+    }}
     peekBodyEl.classList.toggle("is-split", viewMode === "split");
 
     if (viewMode === "ocr") {{
