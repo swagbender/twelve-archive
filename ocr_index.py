@@ -680,6 +680,51 @@ function makeCompactSnippet(text, terms) {{
   const end = Math.min(lines.length, start + 5);
   return {{ compact: lines.slice(start, end).join(String.fromCharCode(10)), truncated: true }};
 }}
+
+const PAGE_BY_G = new Map();
+const LAST_HIGHLIGHT_RE = new Map();
+
+window.toggleFullText = function(btn) {{
+  const card = btn.closest(".card");
+  const pre = card && card.querySelector("pre[data-g]");
+  if (!pre) return;
+  const g = Number(pre.dataset.g);
+  const p = PAGE_BY_G.get(g);
+  if (!p) return;
+  const re = LAST_HIGHLIGHT_RE.get(g) || null;
+  const expanded = btn.dataset.expanded === "1";
+  if (expanded) {{
+    const terms = (qEl.value || "").trim().split(new RegExp("\\s+")).filter(Boolean);
+    const snip = makeCompactSnippet(p.x, terms);
+    pre.innerHTML = re ? esc(snip.compact).replace(re, '<mark>$1</mark>') : esc(snip.compact);
+    btn.dataset.expanded = "0";
+    btn.textContent = "Show full page text";
+  }} else {{
+    pre.innerHTML = re ? esc(p.x).replace(re, '<mark>$1</mark>') : esc(p.x);
+    btn.dataset.expanded = "1";
+    btn.textContent = "Collapse text";
+  }}
+}};
+
+const PAGES = {json.dumps(records)};
+const qEl = document.getElementById('q');
+const fuzzyEl = document.getElementById('fuzzy');
+const resEl = document.getElementById('results');
+const statsEl = document.getElementById('stats');
+function esc(s) {{ return String(s || "").replace(/[&<>]/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;'}}[c])); }}
+
+function editDist(a, b) {{
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  const dp = Array.from({{length: a.length + 1}}, (_, i) => i);
+  for (let j = 1; j <= b.length; j++) {{
+    let prev = dp[0];
+    dp[0] = j;
+    for (let i = 1; i <= a.length; i++) {{
+      const tmp = dp[i];
+      dp[i] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[i], dp[i - 1]);
+      prev = tmp;
+    }}
+  }}
   return dp[a.length];
 }}
 
