@@ -2653,7 +2653,7 @@ document.addEventListener("keydown", (e) => {{
     const escHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const header = `— Vol ${{p2.v}} p. ${{p2.l}} (Global #${{p2.g.toLocaleString()}}) —\n\n`;
     if (term.length >= 2) {{
-      const safeRe = term.replace(/[.*+?^${{}}()|[\]\\]/g, "\\$&");
+      const safeRe = typeof escRe === "function" ? escRe(term) : term.replace(/[.*+?^${{}}()|[\]\\\\]/g, "\\\\$&");
       peekPre2El.innerHTML = escHtml(header) + escHtml(p2.x).replace(new RegExp("(" + safeRe + ")", "gi"), "<mark>$1</mark>");
     }} else {{
       peekPre2El.textContent = header + p2.x;
