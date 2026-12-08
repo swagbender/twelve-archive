@@ -145,7 +145,7 @@ function runSearch() {
   resEl.innerHTML = hits.slice(0, 100).map(({ p, re }) => `
     <div class="card">
       <div class="hdr">Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Volume ${p.v} (Vol. p. ${p.l})</div>
-      <div class="sub">${esc(p.d)} &bull; <a style="color:#8ab4f8" href="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/${encodeURI(p.f)}#page=${p.sp}" target="_blank">Split Part (p. ${p.sp})</a>${p.vf ? ` &bull; <a style="color:#81c995" href="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/${encodeURI(p.vf)}#page=${p.l}" target="_blank">Full Vol ${p.v} (p. ${p.l})</a>` : ""}</div>
+      <div class="sub">${esc(p.d)} &bull; <a style="color:#8ab4f8" href="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}" target="_blank">Split Part (p. ${p.sp})</a>${p.vf ? ` &bull; <a style="color:#81c995" href="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/${encodeURI(p.vf)}#page=${p.l}" target="_blank">Full Vol ${p.v} (p. ${p.l})</a>` : ""}</div>
       <pre>${esc(p.x).replace(re, '<mark>$1</mark>')}</pre>
     </div>
   `).join('');
