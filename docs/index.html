@@ -279,6 +279,125 @@
     padding: 0 3px;
     border-radius: 3px;
   }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .hero {
+    position: relative;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 340px;
+    height: 170px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.16) 0%, rgba(212, 175, 55, 0) 72%);
+    pointer-events: none;
+    animation: auraPulse 8s ease-in-out infinite;
+    z-index: -1;
+  }
+  @keyframes auraPulse {
+    0%, 100% { opacity: 0.65; transform: translateX(-50%) scale(0.96); }
+    50% { opacity: 1; transform: translateX(-50%) scale(1.07); }
+  }
+  @keyframes cardReveal {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  #results .card {
+    animation: cardReveal 0.22s ease both;
+  }
+  .sparkline-shell {
+    margin: 0.85rem auto 0;
+    padding: 0.65rem 0.85rem 0.55rem;
+    background: rgba(16, 19, 28, 0.72);
+    border: 1px solid rgba(212, 175, 55, 0.18);
+    border-radius: 10px;
+  }
+  .sparkline-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .sparkline-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 38px;
+    width: 100%;
+  }
+  .spark-bar {
+    flex: 1;
+    min-width: 2px;
+    background: rgba(212, 175, 55, 0.22);
+    border-radius: 2px 2px 0 0;
+    cursor: pointer;
+    transition: background 0.18s ease, height 0.25s ease, transform 0.15s ease;
+  }
+  .spark-bar:hover {
+    background: rgba(212, 175, 55, 0.65);
+    transform: scaleY(1.06);
+  }
+  .spark-bar.has-hits {
+    background: linear-gradient(180deg, #f3d266 0%, #c89d28 100%);
+    box-shadow: 0 0 6px rgba(212, 175, 55, 0.35);
+  }
+  .spark-bar.is-selected {
+    background: #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+  }
+  .serendipity-shell {
+    margin: 0.9rem 0 1rem;
+    padding: 0.9rem 1.05rem;
+    background: linear-gradient(145deg, rgba(22, 26, 38, 0.92), rgba(13, 16, 24, 0.95));
+    border: 1px solid rgba(212, 175, 55, 0.26);
+    border-radius: 12px;
+  }
+  .serendipity-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0.55rem;
+  }
+  .serendipity-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--gold-soft);
+    text-transform: uppercase;
+  }
+  .btn-dice {
+    background: rgba(212, 175, 55, 0.14);
+    border: 1px solid rgba(212, 175, 55, 0.42);
+    color: var(--gold-soft);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    padding: 4px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  .btn-dice:hover {
+    background: rgba(212, 175, 55, 0.26);
+  }
+  .btn-dice:active {
+    transform: scale(0.97);
+  }
 </style>
 </head>
 <body data-base-url="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/">
@@ -318,9 +437,18 @@
     </div>
     <label><input id="fuzzy" type="checkbox" checked> Fuzzy OCR match</label>
   </div>
+  <div id="sparkline-box" class="sparkline-shell" style="display:none;">
+    <div class="sparkline-hdr">
+      <span id="sparkline-label">Chronological Density (2021 &ndash; 2026)</span>
+      <span id="sparkline-hover">Click any month bar to filter</span>
+    </div>
+    <div id="sparkline-bars" class="sparkline-bars"></div>
+  </div>
 </section>
 
 <div class="meta" id="stats">Indexed 9,610 pages. Press / to search or expand the codex below.</div>
+
+<section id="serendipity-box" class="serendipity-shell" style="display:none;"></section>
 
   <details id="browse-drawer">
     <summary>Browse Volumes &amp; Split Parts (3 Volumes &bull; 36 Parts)</summary>
@@ -388,9 +516,46 @@ function editDist(a, b) {
   return dp[a.length];
 }
 
+function renderPageCard(p, re, idx = 0) {
+  const delay = Math.min(idx * 18, 220);
+  const body = re ? esc(p.x).replace(re, '<mark>$1</mark>') : esc(p.x);
+  return `
+    <div class="card" style="animation-delay:${delay}ms;">
+      <div class="hdr">Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Volume ${p.v} (Vol. p. ${p.l})</div>
+      <div class="sub">${esc(p.d)} &bull; <a style="color:#8ab4f8" href="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}" target="_blank">Split Part (p. ${p.sp})</a>${p.vf ? ` &bull; <a style="color:#81c995" href="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/${encodeURI(p.vf)}#page=${p.l}" target="_blank">Full Vol ${p.v} (p. ${p.l})</a>` : ""}</div>
+      <pre>${body}</pre>
+    </div>
+  `;
+}
+
 function runSearch() {
   const term = qEl.value.trim();
-  if (term.length < 2) { resEl.innerHTML = ''; statsEl.textContent = `Indexed ${PAGES.length.toLocaleString()} pages.`; return; }
+  const _vf = document.getElementById("volFilter")?.value || "";
+  const _df = document.getElementById("dateFrom")?.value || "";
+  const _dt = document.getElementById("dateTo")?.value || "";
+  const hasFilter = Boolean(_vf || _df || _dt);
+  const serenBox = document.getElementById("serendipity-box");
+
+  if (term.length < 2 && !hasFilter) {
+    resEl.innerHTML = '';
+    statsEl.textContent = `Indexed ${PAGES.length.toLocaleString()} pages.`;
+    if (serenBox) serenBox.style.display = 'block';
+    if (window.updateSparkline) window.updateSparkline(null);
+    return;
+  }
+  if (serenBox) serenBox.style.display = 'none';
+
+  const exactRe = term.length >= 2 ? new RegExp('(' + term.replace(/[.*+?^${}()|[\]\]/g, '\$&') + ')', 'gi') : null;
+  const tokens = term.length >= 2 ? term.toLowerCase().split(/\s+/).filter(t => t.length >= 4) : [];
+  const useFuzzy = fuzzyEl.checked && tokens.length > 0;
+
+  const hits = [];
+  for (const p of PAGES) {
+    if (!matchesFilters(p, _vf, _df, _dt)) continue;
+    if (!exactRe) {
+      hits.push({ p, re: null });
+      continue;
+    }
   const exactRe = new RegExp('(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
   const tokens = term.toLowerCase().split(/\s+/).filter(t => t.length >= 4);
   const useFuzzy = fuzzyEl.checked && tokens.length > 0;
@@ -428,14 +593,9 @@ function runSearch() {
     }
   }
 
+  if (window.updateSparkline) window.updateSparkline(hits);
   statsEl.textContent = `${hits.length.toLocaleString()} matching page(s) out of ${PAGES.length.toLocaleString()} indexed.`;
-  resEl.innerHTML = hits.slice(0, 100).map(({ p, re }) => `
-    <div class="card">
-      <div class="hdr">Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Volume ${p.v} (Vol. p. ${p.l})</div>
-      <div class="sub">${esc(p.d)} &bull; <a style="color:#8ab4f8" href="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}" target="_blank">Split Part (p. ${p.sp})</a>${p.vf ? ` &bull; <a style="color:#81c995" href="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/${encodeURI(p.vf)}#page=${p.l}" target="_blank">Full Vol ${p.v} (p. ${p.l})</a>` : ""}</div>
-      <pre>${esc(p.x).replace(re, '<mark>$1</mark>')}</pre>
-    </div>
-  `).join('');
+  resEl.innerHTML = hits.slice(0, 100).map(({ p, re }, idx) => renderPageCard(p, re, idx)).join('');
 }
 qEl.addEventListener('input', runSearch);
 fuzzyEl.addEventListener('change', runSearch);
@@ -452,6 +612,122 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   if (typeof runSearch === "function") runSearch(); else if (typeof search === "function") search();
 });
 
+
+(function initCodexAliveness() {
+  if (typeof PAGES === "undefined" || !PAGES.length) return;
+
+  // --- A. Chronological Activity Sparkline (YYYY-MM buckets) ---
+  const sparkBox = document.getElementById("sparkline-box");
+  const sparkBars = document.getElementById("sparkline-bars");
+  const sparkHover = document.getElementById("sparkline-hover");
+  const monthCounts = new Map();
+  for (const p of PAGES) {
+    const ym = ((p.d || "").split(" to ")[0] || "").slice(0, 7);
+    if (/^\d{4}-\d{2}$/.test(ym)) {
+      monthCounts.set(ym, (monthCounts.get(ym) || 0) + 1);
+    }
+  }
+  const months = Array.from(monthCounts.keys()).sort();
+  const maxTotal = Math.max(1, ...Array.from(monthCounts.values()));
+
+  function buildSparkBars(hitCounts) {
+    if (!sparkBox || !sparkBars || !months.length) return;
+    sparkBox.style.display = "block";
+    const df = document.getElementById("dateFrom")?.value || "";
+    const dt = document.getElementById("dateTo")?.value || "";
+    const maxVal = hitCounts ? Math.max(1, ...Array.from(hitCounts.values())) : maxTotal;
+
+    sparkBars.innerHTML = months.map(ym => {
+      const total = monthCounts.get(ym) || 0;
+      const hit = hitCounts ? (hitCounts.get(ym) || 0) : 0;
+      const val = hitCounts ? hit : total;
+      const hPct = val > 0 ? Math.max(12, Math.round((val / maxVal) * 100)) : 6;
+      const isSel = df === `${ym}-01` && dt.startsWith(ym);
+      const cls = isSel ? "spark-bar is-selected" : (hitCounts && hit > 0 ? "spark-bar has-hits" : "spark-bar");
+      const tip = hitCounts ? `${ym}: ${hit} match(es) (${total} pages)` : `${ym}: ${total} pages`;
+      return `<div class="${cls}" data-ym="${ym}" data-tip="${tip}" style="height:${hPct}%"></div>`;
+    }).join("");
+
+    sparkBars.querySelectorAll(".spark-bar").forEach(bar => {
+      bar.addEventListener("mouseenter", () => {
+        if (sparkHover) sparkHover.textContent = bar.dataset.tip;
+      });
+      bar.addEventListener("mouseleave", () => {
+        if (sparkHover) sparkHover.textContent = "Click any month bar to filter";
+      });
+      bar.addEventListener("click", () => {
+        const ym = bar.dataset.ym;
+        const dFromEl = document.getElementById("dateFrom");
+        const dToEl = document.getElementById("dateTo");
+        if (!dFromEl || !dToEl) return;
+        if (dFromEl.value === `${ym}-01` && dToEl.value.startsWith(ym)) {
+          dFromEl.value = "";
+          dToEl.value = "";
+        } else {
+          const [y, m] = ym.split("-").map(Number);
+          const lastDay = new Date(y, m, 0).getDate();
+          dFromEl.value = `${ym}-01`;
+          dToEl.value = `${ym}-${String(lastDay).padStart(2, "0")}`;
+        }
+        runSearch();
+      });
+    });
+  }
+
+  window.updateSparkline = function(hits) {
+    if (!hits) {
+      buildSparkBars(null);
+      return;
+    }
+    const hc = new Map();
+    for (const item of hits) {
+      const ym = ((item.p.d || "").split(" to ")[0] || "").slice(0, 7);
+      if (ym) hc.set(ym, (hc.get(ym) || 0) + 1);
+    }
+    buildSparkBars(hc);
+  };
+  buildSparkBars(null);
+
+  // --- B. "On This Day" & Random Passage ("Serendipity") Card ---
+  const serenBox = document.getElementById("serendipity-box");
+  if (serenBox) {
+    const now = new Date();
+    const mmdd = `-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const monthLabel = now.toLocaleDateString(undefined, { month: "long", day: "numeric" });
+    const onThisDay = PAGES.filter(p => (p.d || "").includes(mmdd) && (p.x || "").trim().length > 40);
+
+    function pickRandomPage() {
+      const rich = PAGES.filter(p => (p.x || "").trim().length > 80);
+      const pool = rich.length ? rich : PAGES;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function renderSerendipity(mode = "auto") {
+      let p = null;
+      let label = "";
+      if (mode === "auto" && onThisDay.length > 0) {
+        p = onThisDay[Math.floor(Math.random() * onThisDay.length)];
+        label = `On This Day (${monthLabel}) &bull; ${onThisDay.length} entry page(s) across the archive`;
+      } else {
+        p = pickRandomPage();
+        label = `Codex Serendipity &bull; Random Passage`;
+      }
+      if (!p) return;
+      serenBox.style.display = "block";
+      serenBox.innerHTML = `
+        <div class="serendipity-top">
+          <span class="serendipity-title">${label}</span>
+          <button type="button" id="dice-btn" class="btn-dice">&#127922; Random Passage</button>
+        </div>
+        ${renderPageCard(p, null, 0)}
+      `;
+      const diceBtn = document.getElementById("dice-btn");
+      if (diceBtn) diceBtn.addEventListener("click", () => renderSerendipity("random"));
+    }
+
+    renderSerendipity("auto");
+  }
+})();
 
 (function buildBrowseDrawer() {
   const container = document.getElementById("browse-content");
