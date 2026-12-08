@@ -957,6 +957,7 @@
       <button type="button" id="peek-fullpage-btn" class="btn-card-act" title="Expand reader to full page (shortcut: m)">Full Page</button>
       <button type="button" id="peek-set-place-btn" class="btn-card-act" title="Set your saved reading position to this page">Set Place</button>
       <button type="button" id="peek-copy-link-btn" class="btn-card-act" title="Copy deep link to this page">Copy Link</button>
+      <button type="button" id="peek-notes-toggle-btn" class="btn-card-act" title="Toggle margin notes for this page (shortcut: n)">Notes</button>
       <button type="button" id="peek-fix-toggle-btn" class="btn-card-act">Fix OCR</button>
       <button type="button" id="peek-cite-btn" class="btn-card-act">Cite</button>
       <button type="button" id="peek-star-btn" class="btn-card-act">&#9734; Save</button>
@@ -989,6 +990,19 @@
         </div>
       </div>
       <div id="ocr-queue-list" class="ocr-queue-list"></div>
+    </div>
+  </div>
+  <div id="page-notes-panel" class="ocr-fix-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--gold-soft);">Margin Notes for <strong id="page-notes-label">this page</strong></span>
+      <span id="page-notes-status" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#81c995;"></span>
+    </div>
+    <textarea id="page-notes-textarea" rows="3" placeholder="Jot transcription notes, date estimates, symbols, or cross-references for this page..."></textarea>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button type="button" id="page-notes-export-md" class="btn-card-act is-starred">Export All Notes (.md)</button>
+      <button type="button" id="page-notes-export-json" class="btn-card-act">Export (.json)</button>
+      <button type="button" id="page-notes-clear" class="btn-card-act">Clear Page Note</button>
+      <span id="page-notes-count" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--muted);margin-left:auto;"></span>
     </div>
   </div>
   <div id="peek-body" class="peek-body">
@@ -2275,6 +2289,12 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         spreadBtn.click();
       }
+    } else if (e.key === "n") {
+      const notesBtn = document.getElementById("peek-notes-toggle-btn");
+      if (drawer && drawer.classList.contains("open") && notesBtn) {
+        e.preventDefault();
+        notesBtn.click();
+      }
     } else if (e.key === "Escape" && drawer && drawer.classList.contains("open") && closePeekBtn) {
       e.preventDefault();
       closePeekBtn.click();
@@ -3044,6 +3064,151 @@ document.addEventListener("keydown", (e) => {
   renderResumeBar();
   applyUrlState();
   updateInsights();
+
+  // --- G. Per-Page Margin Notes (localStorage + Markdown/JSON Export) ---
+  const NOTES_KEY = "twelve_page_notes_v1";
+  const notesToggleBtn = document.getElementById("peek-notes-toggle-btn");
+  const notesPanel = document.getElementById("page-notes-panel");
+  const notesLabel = document.getElementById("page-notes-label");
+  const notesTextarea = document.getElementById("page-notes-textarea");
+  const notesStatus = document.getElementById("page-notes-status");
+  const notesCount = document.getElementById("page-notes-count");
+  const notesExportMdBtn = document.getElementById("page-notes-export-md");
+  const notesExportJsonBtn = document.getElementById("page-notes-export-json");
+  const notesClearBtn = document.getElementById("page-notes-clear");
+
+  function loadAllPageNotes() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+      return (raw && typeof raw === "object") ? raw : {};
+    } catch (_e) {
+      return {};
+    }
+  }
+
+  function saveAllPageNotes(map) {
+    try {
+      localStorage.setItem(NOTES_KEY, JSON.stringify(map));
+    } catch (_e) {}
+  }
+
+  function syncNotesUiForPage(g) {
+    if (typeof PAGE_BY_G === "undefined") return;
+    const p = PAGE_BY_G.get(Number(g));
+    const all = loadAllPageNotes();
+    const totalCount = Object.keys(all).length;
+    if (notesCount) notesCount.textContent = `${totalCount} noted page${totalCount === 1 ? "" : "s"}`;
+    if (!p) return;
+
+    const entry = all[String(p.g)];
+    const hasNote = Boolean(entry && entry.text && entry.text.trim());
+    if (notesToggleBtn) {
+      notesToggleBtn.textContent = hasNote ? "Notes •" : "Notes";
+      notesToggleBtn.classList.toggle("is-starred", hasNote || (notesPanel && notesPanel.classList.contains("open")));
+    }
+    if (notesLabel) notesLabel.textContent = `Vol ${p.v} p. ${p.l} (Global #${p.g})`;
+    if (notesTextarea) notesTextarea.value = entry ? (entry.text || "") : "";
+  }
+
+  if (notesToggleBtn && notesPanel) {
+    notesToggleBtn.addEventListener("click", () => {
+      const opening = !notesPanel.classList.contains("open");
+      notesPanel.classList.toggle("open", opening);
+      if (activePeekPage) syncNotesUiForPage(activePeekPage);
+      if (opening && notesTextarea) notesTextarea.focus();
+    });
+  }
+
+  if (notesTextarea) {
+    let noteSaveTimer = null;
+    notesTextarea.addEventListener("input", () => {
+      if (!activePeekPage || typeof PAGE_BY_G === "undefined") return;
+      const p = PAGE_BY_G.get(Number(activePeekPage));
+      if (!p) return;
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(() => {
+        const all = loadAllPageNotes();
+        const val = notesTextarea.value;
+        if (val.trim()) {
+          all[String(p.g)] = { g: p.g, v: p.v, l: p.l, d: p.d, text: val, ts: Date.now() };
+        } else {
+          delete all[String(p.g)];
+        }
+        saveAllPageNotes(all);
+        syncNotesUiForPage(p.g);
+        if (notesStatus) {
+          notesStatus.textContent = "Saved";
+          setTimeout(() => { if (notesStatus.textContent === "Saved") notesStatus.textContent = ""; }, 1400);
+        }
+      }, 200);
+    });
+  }
+
+  if (notesClearBtn) {
+    notesClearBtn.addEventListener("click", () => {
+      if (!activePeekPage) return;
+      const all = loadAllPageNotes();
+      delete all[String(activePeekPage)];
+      saveAllPageNotes(all);
+      syncNotesUiForPage(activePeekPage);
+      if (notesStatus) {
+        notesStatus.textContent = "Cleared";
+        setTimeout(() => { if (notesStatus.textContent === "Cleared") notesStatus.textContent = ""; }, 1400);
+      }
+    });
+  }
+
+  function downloadTextFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  if (notesExportMdBtn) {
+    notesExportMdBtn.addEventListener("click", () => {
+      const all = loadAllPageNotes();
+      const items = Object.values(all).sort((a, b) => Number(a.g) - Number(b.g));
+      if (!items.length) {
+        if (notesStatus) notesStatus.textContent = "No notes to export yet.";
+        return;
+      }
+      const md = [
+        "# Twelve Archive — Margin Notes",
+        "",
+        ...items.map(it =>
+          `## Vol ${it.v} p. ${it.l} (Global #${it.g})${it.d ? ` — ${it.d}` : ""}
+
+${it.text.trim()}
+`
+        )
+      ].join("
+---
+
+");
+      downloadTextFile("twelve-margin-notes.md", md, "text/markdown;charset=utf-8");
+    });
+  }
+
+  if (notesExportJsonBtn) {
+    notesExportJsonBtn.addEventListener("click", () => {
+      const all = loadAllPageNotes();
+      downloadTextFile("twelve-margin-notes.json", JSON.stringify(all, null, 2), "application/json;charset=utf-8");
+    });
+  }
+
+  if (typeof window.openPeekDrawer === "function") {
+    const prevOpenForNotes = window.openPeekDrawer;
+    window.openPeekDrawer = function(g) {
+      prevOpenForNotes.apply(this, arguments);
+      syncNotesUiForPage(g);
+    };
+  }
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
