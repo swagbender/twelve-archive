@@ -787,7 +787,6 @@ function escRe(s) {
 
 function resolveDirectPage(rawTerm) {
   const t = rawTerm.trim();
-  // Match "v2 p.450", "vol 2 p 450", "vol II page 450"
   const volMatch = t.match(new RegExp("^(?:v|vol\.?)\s*(I{1,3}|[123])\s*(?:p\.?|page)?\s*(\d+)$", "i"));
   if (volMatch) {
     const rawV = volMatch[1].toUpperCase();
@@ -796,7 +795,6 @@ function resolveDirectPage(rawTerm) {
     const lNum = Number(volMatch[2]);
     return PAGES.find(p => p.v === vRoman && p.l === lNum) || null;
   }
-  // Match "p.3082", "page 3082", "#3082", or bare "3082"
   const globMatch = t.match(new RegExp("^(?:p\.?|page|#)?\s*(\d{1,4})$", "i"));
   if (globMatch) {
     const gNum = Number(globMatch[1]);
@@ -823,7 +821,7 @@ function runSearch(openDirectPeek = false) {
   }
 
   const directPage = term ? resolveDirectPage(term) : null;
-  const isExplicitPageCmd = Boolean(term.match(new RegExp("^(?:v|vol|p\.?|page|#)", "i")));
+  const isExplicitPageCmd = Boolean(term.match(new RegExp("^(?:v|vol|p\.?|page|#)\s*(?:I{1,3}|[123])?\s*(?:p\.?|page)?\s*\d+$", "i")));
 
   if (term.length < 2 && !hasFilter && !directPage) {
     resEl.innerHTML = '';
