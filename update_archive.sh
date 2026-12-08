@@ -11,12 +11,14 @@ set -euo pipefail
 cd "$ROOT"
 
 FAST=0
+UI_ONLY=0
 PUBLISH=0
 for arg in "$@"; do
   case "$arg" in
     --fast) FAST=1 ;;
+    --ui|--ui-only) UI_ONLY=1 ;;
     --publish) PUBLISH=1 ;;
-    *) echo "Unknown flag: $arg (supported: --fast, --publish)" >&2; exit 1 ;;
+    *) echo "Unknown flag: $arg (supported: --fast, --ui, --publish)" >&2; exit 1 ;;
   esac
 done
 
@@ -55,8 +57,9 @@ PY_LIN
 
   echo "5/5 Syncing R2 and one-way to Google Drive..."
   if [ -n "${TWELVE_R2_BASE_URL:-}" ]; then
-    "$ROOT/ocr_index.py" --reclean --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html
-mkdir -p docs/vendor/pdfjs && cp -f vendor/pdfjs/* docs/vendor/pdfjs/"
+    cp -f "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
+    "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
+    mkdir -p "$ROOT/docs/vendor/pdfjs" && cp -f "$ROOT/vendor/pdfjs/"* "$ROOT/docs/vendor/pdfjs/"
   fi
 
   if [ -n "${TWELVE_R2_BUCKET:-}" ]; then
@@ -78,17 +81,26 @@ mkdir -p docs/vendor/pdfjs && cp -f vendor/pdfjs/* docs/vendor/pdfjs/"
     "$TWELVE_GDRIVE_TARGET"
 
   echo "Google Drive one-way push complete."
+elif [[ "$UI_ONLY" -eq 1 ]]; then
+  echo "[--ui] Rebuilding lightweight UI shells (search.html + app.js + docs/)..."
+  node --check "$ROOT/app.js"
+  "$ROOT/ocr_index.py" --ui-only
+  if [ -n "${TWELVE_R2_BASE_URL:-}" ]; then
+    "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
+  fi
 else
-  echo "[--fast] Re-cleaning cached OCR text & rebuilding search.html + docs/index.html..."
+  echo "[--fast] Re-cleaning cached OCR text & rebuilding pages_data.js + UI..."
+  node --check "$ROOT/app.js"
   "$ROOT/ocr_index.py" --reclean
   if [ -n "${TWELVE_R2_BASE_URL:-}" ]; then
-    "$ROOT/ocr_index.py" --reclean --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
+    cp -f "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
+    "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
   fi
 fi
 
 if [[ "$PUBLISH" -eq 1 ]]; then
   echo "6/6 Publishing updated index to GitHub Pages..."
-  git -C "$ROOT" add docs/index.html docs/manifest.webmanifest docs/icon.svg docs/sw.js
+  git -C "$ROOT" add docs/index.html docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js
   if ! git -C "$ROOT" diff --cached --quiet; then
     git -C "$ROOT" commit -m "Update Twelve searchable archive index"
     git -C "$ROOT" push
