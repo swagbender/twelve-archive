@@ -1887,7 +1887,6 @@ if (clrBtn) clrBtn.addEventListener("click", () => {{
       showFixStatus("Copied JSON [pattern, replacement] pair!", 2500);
     }});
   }});
-  }});
   document.addEventListener("keydown", (e) => {{
     if (!drawer || !drawer.classList.contains("open")) return;
     if (e.key === "Escape") closePeekDrawer();
