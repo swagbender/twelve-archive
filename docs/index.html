@@ -2,47 +2,322 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Twelve — Book of Remembrance Search (9,610 pages indexed)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TWELVE — Book of Remembrance (9,610 Pages)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; background: #111; color: #eee; }
-  .bar { display: flex; gap: 0.75rem; align-items: center; }
-  input[type="search"] { flex: 1; font-size: 1.1rem; padding: 0.75rem; border-radius: 8px; border: 1px solid #444; background: #1e1e1e; color: #fff; box-sizing: border-box; }
-  label { font-size: 0.9rem; color: #ccc; white-space: nowrap; cursor: pointer; user-select: none; }
-  .meta { color: #9aa0a6; font-size: 0.85rem; margin: 0.5rem 0 1rem; }
-  .card { background: #1a1a1a; border: 1px solid #2e2e2e; border-radius: 8px; padding: 0.9rem 1.1rem; margin-bottom: 0.8rem; }
-  .hdr { font-weight: 600; color: #8ab4f8; margin-bottom: 0.35rem; }
-  .sub { font-size: 0.82rem; color: #9aa0a6; margin-bottom: 0.5rem; }
-  pre { white-space: pre-wrap; font-family: inherit; margin: 0; line-height: 1.45; }
-  mark { background: #fbbc04; color: #000; padding: 0 2px; border-radius: 2px; }
+  :root {
+    --bg: #08090d;
+    --surface: rgba(18, 21, 30, 0.82);
+    --surface-solid: #12151e;
+    --surface-hover: #181d29;
+    --border: rgba(212, 175, 55, 0.18);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --gold: #d4af37;
+    --gold-soft: #f3d98b;
+    --blue: #8ab4f8;
+    --sage: #81c995;
+    --text: #eceef4;
+    --muted: #8e96aa;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+    background:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(212, 175, 55, 0.12), transparent 65%),
+      radial-gradient(ellipse 60% 40% at 85% 20%, rgba(138, 180, 248, 0.06), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  .hero {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-subtle);
+    position: relative;
+  }
+  .crest {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(212, 175, 55, 0.06);
+    color: var(--gold-soft);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 0 24px rgba(212, 175, 55, 0.14);
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(2.1rem, 4vw, 2.85rem);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin: 0;
+    color: #fff;
+  }
+  .subtitle {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--gold-soft);
+    margin: 0.25rem 0 0.65rem;
+    letter-spacing: 0.04em;
+  }
+  .pill-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+  .pill {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+  }
+  .search-shell {
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.15rem;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+  .search-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  input[type="search"] {
+    width: 100%;
+    font-family: 'Inter', sans-serif;
+    font-size: 1.05rem;
+    padding: 0.85rem 3rem 0.85rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: #0c0e14;
+    color: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="search"]:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16);
+  }
+  .kbd-hint {
+    position: absolute;
+    right: 0.85rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    padding: 0.12rem 0.45rem;
+    border-radius: 5px;
+    pointer-events: none;
+  }
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 0.85rem;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.84rem;
+  }
+  #filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: center;
+  }
+  label {
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  select, input[type="date"] {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    padding: 0.38rem 0.6rem;
+    border-radius: 7px;
+    border: 1px solid var(--border-subtle);
+    background: #0c0e14;
+    color: var(--text);
+  }
+  select:focus, input[type="date"]:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+  button {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 7px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover {
+    background: rgba(212, 175, 55, 0.12);
+    border-color: var(--border);
+  }
+  input[type="checkbox"] { accent-color: var(--gold); }
+  .meta {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin: 0.75rem 0.25rem 1rem;
+  }
+  details#browse-drawer {
+    margin: 0 0 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 0.85rem 1.15rem;
+    transition: border-color 0.2s;
+  }
+  details#browse-drawer[open] { border-color: var(--border); }
+  details#browse-drawer > summary {
+    cursor: pointer;
+    color: var(--gold-soft);
+    font-weight: 500;
+    font-size: 0.92rem;
+    letter-spacing: 0.02em;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details#browse-drawer > summary::-webkit-details-marker { display: none; }
+  details#browse-drawer > summary::after {
+    content: "Expand ▾";
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  details#browse-drawer[open] > summary::after { content: "Collapse ▴"; }
+  #browse-content a {
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  #browse-content a:hover {
+    transform: translateY(-1px);
+    border-color: var(--gold) !important;
+    background: #161b26 !important;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--gold);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.9rem;
+    transition: border-color 0.18s, transform 0.18s;
+  }
+  .card:hover {
+    border-color: var(--border);
+    transform: translateY(-1px);
+  }
+  .hdr {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.25rem;
+    letter-spacing: 0.02em;
+  }
+  .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-bottom: 0.65rem;
+  }
+  .sub a { text-decoration: none; }
+  .sub a:hover { text-decoration: underline; }
+  pre {
+    white-space: pre-wrap;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    color: #dce1ec;
+    margin: 0;
+    line-height: 1.58;
+  }
+  mark {
+    background: rgba(212, 175, 55, 0.28);
+    color: var(--gold-soft);
+    border-bottom: 1px solid var(--gold);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
 </style>
 </head>
 <body data-base-url="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/">
-<h2>Twelve — Book of Remembrance Full-Text Search</h2>
-<div class="bar">
-  <input id="q" type="search" placeholder="Search handwritten notes, dates (e.g. 5/2/21), names, or phrases..." autofocus>
-    <div id="filters" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center;font-size:13px;">
-      <label>Volume:
-        <select id="volFilter" style="padding:5px 8px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;">
+<header class="hero">
+  <div class="crest">XII</div>
+  <h1>Twelve</h1>
+  <div class="subtitle">Book of Remembrance &bull; Digital Codex &amp; Full-Text Archive</div>
+  <div class="pill-row">
+    <span class="pill">Volumes I &ndash; III</span>
+    <span class="pill">9,610 Indexed Pages</span>
+    <span class="pill">2021 &ndash; 2026</span>
+  </div>
+</header>
+
+<section class="search-shell">
+  <div class="search-input-wrap">
+    <input id="q" type="search" placeholder="Search handwritten entries, dates (e.g. 5/2/21), names, or phrases..." autofocus>
+    <span class="kbd-hint">/</span>
+  </div>
+  <div class="controls-row">
+    <div id="filters">
+      <label>Volume
+        <select id="volFilter">
           <option value="">All Volumes</option>
           <option value="I">Volume I</option>
           <option value="II">Volume II</option>
           <option value="III">Volume III</option>
         </select>
       </label>
-      <label>From:
-        <input type="date" id="dateFrom" style="padding:4px 8px;border-radius:6px;border:1px solid #cbd5e1;" />
+      <label>From
+        <input type="date" id="dateFrom" />
       </label>
-      <label>To:
-        <input type="date" id="dateTo" style="padding:4px 8px;border-radius:6px;border:1px solid #cbd5e1;" />
+      <label>To
+        <input type="date" id="dateTo" />
       </label>
-      <button type="button" id="clearFilters" style="padding:5px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer;">Reset Filters</button>
+      <button type="button" id="clearFilters">Reset</button>
     </div>
-  <label><input id="fuzzy" type="checkbox" checked> Fuzzy OCR match</label>
-</div>
-<div class="meta" id="stats">Indexed 9,610 pages. Type at least 2 characters to search.</div>
+    <label><input id="fuzzy" type="checkbox" checked> Fuzzy OCR match</label>
+  </div>
+</section>
 
-  <details id="browse-drawer" style="margin:14px 0 18px;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:10px 14px;">
-    <summary style="cursor:pointer;color:#8ab4f8;font-weight:600;user-select:none;">Browse Volumes &amp; Split Parts (3 Volumes &bull; 36 Parts)</summary>
+<div class="meta" id="stats">Indexed 9,610 pages. Press / to search or expand the codex below.</div>
+
+  <details id="browse-drawer">
+    <summary>Browse Volumes &amp; Split Parts (3 Volumes &bull; 36 Parts)</summary>
     <div id="browse-content" style="margin-top:12px;display:grid;gap:14px;"></div>
   </details>
 
@@ -205,6 +480,19 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     container.appendChild(card);
   }
 })();
+
+
+document.addEventListener("keydown", (e) => {
+  const qEl = document.getElementById("q");
+  if (!qEl) return;
+  if (e.key === "/" && document.activeElement !== qEl && !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
+    e.preventDefault();
+    qEl.focus();
+  } else if (e.key === "Escape" && document.activeElement === qEl && qEl.value) {
+    qEl.value = "";
+    qEl.dispatchEvent(new Event("input"));
+  }
+});
 
 </script>
 </body>
