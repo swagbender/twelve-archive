@@ -2630,24 +2630,37 @@ document.addEventListener("keydown", (e) => {{
   const pdfDocCache = new Map();
   let renderSeq = 0;
 
+  function loadScriptSeq(urls, idx = 0) {{
+    return new Promise((resolve, reject) => {{
+      if (idx >= urls.length) return reject(new Error("All PDF.js sources failed"));
+      const s = document.createElement("script");
+      s.src = urls[idx].lib;
+      s.onload = () => {{
+        if (window.pdfjsLib) {{
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = urls[idx].worker;
+          resolve(window.pdfjsLib);
+        }} else {{
+          loadScriptSeq(urls, idx + 1).then(resolve, reject);
+        }}
+      }};
+      s.onerror = () => loadScriptSeq(urls, idx + 1).then(resolve, reject);
+      document.head.appendChild(s);
+    }});
+  }}
+
   function ensurePdfJs() {{
     if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
     if (pdfLibPromise) return pdfLibPromise;
-    pdfLibPromise = new Promise((resolve, reject) => {{
-      const s = document.createElement("script");
-      s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-      s.onload = () => {{
-        if (window.pdfjsLib) {{
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-          resolve(window.pdfjsLib);
-        }} else {{
-          reject(new Error("pdfjsLib unavailable"));
-        }}
-      }};
-      s.onerror = () => reject(new Error("Failed to load PDF.js"));
-      document.head.appendChild(s);
-    }});
+    pdfLibPromise = loadScriptSeq([
+      {{
+        lib: "./vendor/pdfjs/pdf.min.js",
+        worker: "./vendor/pdfjs/pdf.worker.min.js"
+      }},
+      {{
+        lib: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+        worker: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"
+      }}
+    ]);
     return pdfLibPromise;
   }}
 

@@ -55,7 +55,8 @@ PY_LIN
 
   echo "5/5 Syncing R2 and one-way to Google Drive..."
   if [ -n "${TWELVE_R2_BASE_URL:-}" ]; then
-    "$ROOT/ocr_index.py" --reclean --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
+    "$ROOT/ocr_index.py" --reclean --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html
+mkdir -p docs/vendor/pdfjs && cp -f vendor/pdfjs/* docs/vendor/pdfjs/"
   fi
 
   if [ -n "${TWELVE_R2_BUCKET:-}" ]; then
