@@ -823,6 +823,38 @@ def export_search_html(conn, base_url="", out_path=None):
     padding-bottom: 6px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }}
+  .ocr-queue-box {{
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(212, 175, 55, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }}
+  .ocr-queue-list {{
+    max-height: 130px;
+    overflow-y: auto;
+    display: grid;
+    gap: 5px;
+  }}
+  .ocr-queue-item {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: #dbe3f0;
+  }}
+  .ocr-queue-text {{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }}
 </style>
 </head>
 <body data-base-url="{prefix}">
@@ -908,7 +940,7 @@ def export_search_html(conn, base_url="", out_path=None):
   <div id="peek-sub" class="peek-sub"></div>
   <div id="ocr-fix-panel" class="ocr-fix-panel">
     <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--muted);">
-      Tip: Highlight misread text below first (or paste it) to auto-fill Original OCR Text.
+      Highlight misread text below to auto-fill, edit Corrected Text, then click <strong>+ Queue Fix</strong> to collect multiple edits across pages.
     </div>
     <label>Original Misread OCR Text
       <textarea id="ocr-fix-bad" placeholder="Select misread text in the page below or paste here..."></textarea>
@@ -917,9 +949,20 @@ def export_search_html(conn, base_url="", out_path=None):
       <textarea id="ocr-fix-good" placeholder="Type the corrected text..."></textarea>
     </label>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <button type="button" id="ocr-fix-copy-cmd" class="btn-card-act is-starred">Copy fix-ocr Terminal Command</button>
+      <button type="button" id="ocr-fix-add-queue" class="btn-card-act is-starred">+ Queue Fix</button>
+      <button type="button" id="ocr-fix-copy-cmd" class="btn-card-act">Copy Single Command</button>
       <button type="button" id="ocr-fix-copy-json" class="btn-card-act">Copy JSON Rule</button>
       <span id="ocr-fix-status" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#81c995;"></span>
+    </div>
+    <div id="ocr-queue-box" class="ocr-queue-box" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="ocr-queue-count" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--gold-soft);">Queued Fixes (0)</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="ocr-queue-copy-batch" class="btn-card-act is-starred">Copy Batch Command (0)</button>
+          <button type="button" id="ocr-queue-clear" class="btn-card-act">Clear</button>
+        </div>
+      </div>
+      <div id="ocr-queue-list" class="ocr-queue-list"></div>
     </div>
   </div>
   <div id="peek-body" class="peek-body"><pre id="peek-pre"></pre></div>
@@ -1666,14 +1709,81 @@ if (clrBtn) clrBtn.addEventListener("click", () => {{
     }});
   }}
 
-  // --- In-Drawer "Fix OCR" Rule Generator ---
+  // --- In-Drawer "Fix OCR" Queue & Rule Generator ---
+  const QUEUE_KEY = "twelve_ocr_fix_queue_v1";
   const fixToggleBtn = document.getElementById("peek-fix-toggle-btn");
   const fixPanel = document.getElementById("ocr-fix-panel");
   const fixBadEl = document.getElementById("ocr-fix-bad");
   const fixGoodEl = document.getElementById("ocr-fix-good");
+  const fixAddQueueBtn = document.getElementById("ocr-fix-add-queue");
   const fixCopyCmdBtn = document.getElementById("ocr-fix-copy-cmd");
   const fixCopyJsonBtn = document.getElementById("ocr-fix-copy-json");
   const fixStatusEl = document.getElementById("ocr-fix-status");
+  const queueBoxEl = document.getElementById("ocr-queue-box");
+  const queueCountEl = document.getElementById("ocr-queue-count");
+  const queueCopyBatchBtn = document.getElementById("ocr-queue-copy-batch");
+  const queueClearBtn = document.getElementById("ocr-queue-clear");
+  const queueListEl = document.getElementById("ocr-queue-list");
+
+  let fixQueue = [];
+  try {{
+    const saved = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    if (Array.isArray(saved)) fixQueue = saved;
+  }} catch (_e) {{}}
+
+  function saveFixQueue() {{
+    try {{
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(fixQueue));
+    }} catch (_e) {{}}
+  }}
+
+  function showFixStatus(msg, ms = 2800) {{
+    if (!fixStatusEl) return;
+    fixStatusEl.textContent = msg;
+    setTimeout(() => {{
+      if (fixStatusEl.textContent === msg) fixStatusEl.textContent = "";
+    }}, ms);
+  }}
+
+  function renderFixQueue() {{
+    const n = fixQueue.length;
+    if (fixToggleBtn) {{
+      fixToggleBtn.textContent = n > 0 ? `Fix OCR (${{n}})` : "Fix OCR";
+    }}
+    if (!queueBoxEl || !queueCountEl || !queueCopyBatchBtn || !queueListEl) return;
+    if (n === 0) {{
+      queueBoxEl.style.display = "none";
+      queueListEl.innerHTML = "";
+      return;
+    }}
+    queueBoxEl.style.display = "flex";
+    queueCountEl.textContent = `Queued Fixes (${{n}})`;
+    queueCopyBatchBtn.textContent = `Copy Batch Command (${{n}})`;
+    queueListEl.innerHTML = fixQueue.map((item, idx) => {{
+      const shortBad = item.bad.replace(new RegExp("\\s+", "g"), " ");
+      const shortGood = item.good.replace(new RegExp("\\s+", "g"), " ");
+      const pgTag = item.g ? `p.${{item.g}}: ` : "";
+      return `
+        <div class="ocr-queue-item">
+          <span class="ocr-queue-text" title="${{esc(item.bad)}} -> ${{esc(item.good)}}">${{pgTag}}"${{esc(shortBad)}}" &rarr; "${{esc(shortGood)}}"</span>
+          <button type="button" class="btn-card-act" data-rm-qidx="${{idx}}" style="padding:1px 6px;font-size:0.66rem;">&times;</button>
+        </div>
+      `;
+    }}).join("");
+
+    queueListEl.querySelectorAll("[data-rm-qidx]").forEach(btn => {{
+      btn.addEventListener("click", () => {{
+        const i = Number(btn.dataset.rmQidx);
+        if (!Number.isNaN(i)) {{
+          fixQueue.splice(i, 1);
+          saveFixQueue();
+          renderFixQueue();
+        }}
+      }});
+    }});
+  }}
+
+  renderFixQueue();
 
   function openFixPanelWithSelection() {{
     if (!fixPanel) return;
@@ -1696,7 +1806,6 @@ if (clrBtn) clrBtn.addEventListener("click", () => {{
     }});
   }}
 
-  // Auto-populate Original/Corrected boxes whenever you highlight text inside the Quick-Peek drawer
   if (peekPre) {{
     peekPre.addEventListener("mouseup", () => {{
       const sel = (window.getSelection ? window.getSelection().toString() : "").trim();
@@ -1706,6 +1815,49 @@ if (clrBtn) clrBtn.addEventListener("click", () => {{
       }}
     }});
   }}
+
+  if (fixAddQueueBtn) fixAddQueueBtn.addEventListener("click", () => {{
+    const bad = (fixBadEl?.value || "").trim();
+    const good = (fixGoodEl?.value || "").trim();
+    if (!bad || !good) return;
+    if (bad === good) {{
+      showFixStatus("Edit Corrected Text first so it differs from Original.");
+      return;
+    }}
+    const existingIdx = fixQueue.findIndex(x => x.bad === bad);
+    const entry = {{ bad, good, g: currentPeekG || null }};
+    if (existingIdx >= 0) fixQueue[existingIdx] = entry;
+    else fixQueue.push(entry);
+    saveFixQueue();
+    renderFixQueue();
+    if (fixBadEl) fixBadEl.value = "";
+    if (fixGoodEl) fixGoodEl.value = "";
+    showFixStatus(`Queued! (${{fixQueue.length}} total ready for batch)`);
+  }});
+
+  function utf8ToBase64(str) {{
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }}
+
+  if (queueCopyBatchBtn) queueCopyBatchBtn.addEventListener("click", () => {{
+    if (!fixQueue.length) return;
+    const pairs = fixQueue.map(x => [x.bad, x.good]);
+    const b64 = utf8ToBase64(JSON.stringify(pairs));
+    const cmd = `fix-ocr-batch '${{b64}}'`;
+    navigator.clipboard.writeText(cmd).then(() => {{
+      showFixStatus(`Copied batch command for ${{pairs.length}} fix(es)! Paste into Terminal.`, 3600);
+    }});
+  }});
+
+  if (queueClearBtn) queueClearBtn.addEventListener("click", () => {{
+    fixQueue = [];
+    saveFixQueue();
+    renderFixQueue();
+    showFixStatus("Cleared fix queue.");
+  }});
 
   function sqEscape(s) {{
     return "'" + String(s).replace(/'/g, "'\\''") + "'";
@@ -1722,10 +1874,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {{
     if (!bad || !good) return;
     const cmd = `fix-ocr ${{sqEscape(bad)}} ${{sqEscape(good)}}`;
     navigator.clipboard.writeText(cmd).then(() => {{
-      if (fixStatusEl) {{
-        fixStatusEl.textContent = "Copied fix-ocr command! Paste into Terminal.";
-        setTimeout(() => {{ fixStatusEl.textContent = ""; }}, 3000);
-      }}
+      showFixStatus("Copied single fix-ocr command! Paste into Terminal.", 3000);
     }});
   }});
 
@@ -1735,11 +1884,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {{
     if (!bad || !good) return;
     const jsonSnippet = JSON.stringify([buildRegexPattern(bad), good], null, 2);
     navigator.clipboard.writeText(jsonSnippet).then(() => {{
-      if (fixStatusEl) {{
-        fixStatusEl.textContent = "Copied JSON [pattern, replacement] pair!";
-        setTimeout(() => {{ fixStatusEl.textContent = ""; }}, 2500);
-      }}
+      showFixStatus("Copied JSON [pattern, replacement] pair!", 2500);
     }});
+  }});
   }});
   document.addEventListener("keydown", (e) => {{
     if (!drawer || !drawer.classList.contains("open")) return;
