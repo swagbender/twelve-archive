@@ -1039,6 +1039,30 @@ def export_search_html(conn, base_url="", out_path=None):
       grid-template-columns: 1fr;
     }}
   }}
+  .peek-jump-wrap {{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }}
+  .peek-jump-wrap select,
+  .peek-jump-wrap input {{
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    padding: 3px 6px;
+  }}
+  .peek-jump-wrap input {{
+    width: 68px;
+    text-align: center;
+  }}
 </style>
 </head>
 <body data-base-url="{prefix}">
@@ -1179,9 +1203,20 @@ def export_search_html(conn, base_url="", out_path=None):
     </div>
   </div>
   <div class="peek-foot">
-    <button type="button" id="peek-prev-btn" class="btn-card-act">&larr; Prev Page</button>
-    <span id="peek-pos" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--muted);"></span>
-    <button type="button" id="peek-next-btn" class="btn-card-act">Next Page &rarr;</button>
+    <button type="button" id="peek-prev-btn" class="btn-card-act">&larr; Prev</button>
+    <div class="peek-jump-wrap">
+      <select id="peek-jump-vol" aria-label="Jump volume">
+        <option value="I">Vol I</option>
+        <option value="II">Vol II</option>
+        <option value="III">Vol III</option>
+        <option value="G">Global</option>
+      </select>
+      <span>p.</span>
+      <input type="number" id="peek-jump-num" min="1" inputmode="numeric" placeholder="Page" aria-label="Jump page number" />
+      <button type="button" id="peek-jump-go" class="btn-card-act">Go</button>
+      <span id="peek-pos"></span>
+    </div>
+    <button type="button" id="peek-next-btn" class="btn-card-act">Next &rarr;</button>
   </div>
 </aside>
 <script>
@@ -2795,6 +2830,102 @@ document.addEventListener("keydown", (e) => {{
         window.openPeekDrawer(activePeekPage + 2);
       }}
     }}, true);
+  }}
+
+  // --- F. Direct Jump-to-Page & Mobile Touch Swipe Navigation ---
+  const jumpVolEl = document.getElementById("peek-jump-vol");
+  const jumpNumEl = document.getElementById("peek-jump-num");
+  const jumpGoBtn = document.getElementById("peek-jump-go");
+
+  function syncJumpControls(g) {{
+    if (!jumpVolEl || !jumpNumEl || typeof PAGE_BY_G === "undefined") return;
+    const p = PAGE_BY_G.get(Number(g));
+    if (!p) return;
+    jumpVolEl.value = p.v || "I";
+    jumpNumEl.value = String(p.l || p.g);
+  }}
+
+  function executeJumpToPage() {{
+    if (!jumpVolEl || !jumpNumEl || typeof PAGES === "undefined" || !PAGES.length) return;
+    const rawNum = Number(jumpNumEl.value);
+    if (!rawNum || rawNum < 1) return;
+    const targetVol = jumpVolEl.value;
+
+    let targetPage = null;
+    if (targetVol === "G") {{
+      targetPage = PAGE_BY_G.get(Math.min(Math.max(1, Math.floor(rawNum)), PAGES.length));
+    }} else {{
+      const volPages = PAGES.filter(p => p.v === targetVol);
+      if (volPages.length) {{
+        const clampedLocal = Math.min(Math.max(1, Math.floor(rawNum)), volPages.length);
+        targetPage = volPages.find(p => p.l === clampedLocal) || volPages[clampedLocal - 1];
+      }}
+    }}
+    if (targetPage && typeof window.openPeekDrawer === "function") {{
+      window.openPeekDrawer(targetPage.g);
+      jumpNumEl.blur();
+    }}
+  }}
+
+  if (jumpGoBtn) jumpGoBtn.addEventListener("click", executeJumpToPage);
+  if (jumpNumEl) {{
+    jumpNumEl.addEventListener("keydown", (e) => {{
+      if (e.key === "Enter") {{
+        e.preventDefault();
+        executeJumpToPage();
+      }}
+    }});
+  }}
+  if (jumpVolEl) {{
+    jumpVolEl.addEventListener("change", () => {{
+      if (!jumpNumEl || typeof PAGES === "undefined") return;
+      if (jumpVolEl.value === "G" && activePeekPage) {{
+        jumpNumEl.value = String(activePeekPage);
+      }} else {{
+        jumpNumEl.value = "1";
+      }}
+    }});
+  }}
+
+  if (typeof window.openPeekDrawer === "function") {{
+    const prevOpenForJump = window.openPeekDrawer;
+    window.openPeekDrawer = function(g) {{
+      prevOpenForJump.apply(this, arguments);
+      syncJumpControls(g);
+    }};
+  }}
+
+  // Touch swipe left/right on #peek-body to turn pages
+  if (peekBodyEl) {{
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartTime = 0;
+
+    peekBodyEl.addEventListener("touchstart", (e) => {{
+      if (!e.touches || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartTime = Date.now();
+    }}, {{ passive: true }});
+
+    peekBodyEl.addEventListener("touchend", (e) => {{
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      if (!drawer || !drawer.classList.contains("open")) return;
+      const sel = window.getSelection && window.getSelection().toString();
+      if (sel && sel.trim().length > 0) return;
+
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      const dt = Date.now() - touchStartTime;
+
+      if (dt < 650 && Math.abs(dx) >= 65 && Math.abs(dx) > Math.abs(dy) * 1.8) {{
+        if (dx < 0 && peekNextBtn && !peekNextBtn.disabled) {{
+          peekNextBtn.click();
+        }} else if (dx > 0 && peekPrevBtn && !peekPrevBtn.disabled) {{
+          peekPrevBtn.click();
+        }}
+      }}
+    }}, {{ passive: true }});
   }}
 
   applyViewModeLayout();
