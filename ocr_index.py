@@ -174,7 +174,8 @@ def reclean_all(conn, rules):
     conn.commit()
     return len(rows)
 
-def export_search_html(conn):
+def export_search_html(conn, base_url="", out_path=None):
+    prefix = base_url.rstrip("/") + "/" if base_url else ""
     split_lookup = build_split_lookup()
     vol_lookup = build_volume_lookup()
     rows = conn.execute(
@@ -336,7 +337,7 @@ function runSearch() {{
   resEl.innerHTML = hits.slice(0, 100).map(({{ p, re }}) => `
     <div class="card">
       <div class="hdr">Page ${{p.g.toLocaleString()}} of ${{p.t.toLocaleString()}} — Volume ${{p.v}} (Vol. p. ${{p.l}})</div>
-      <div class="sub">${{esc(p.d)}} &bull; <a style="color:#8ab4f8" href="${{encodeURI(p.f)}}#page=${{p.sp}}" target="_blank">Split Part (p. ${{p.sp}})</a>${{p.vf ? ` &bull; <a style="color:#81c995" href="${{encodeURI(p.vf)}}#page=${{p.l}}" target="_blank">Full Vol ${{p.v}} (p. ${{p.l}})</a>` : ""}}</div>
+      <div class="sub">${{esc(p.d)}} &bull; <a style="color:#8ab4f8" href="{prefix}${{encodeURI(p.f)}}#page=${{p.sp}}" target="_blank">Split Part (p. ${{p.sp}})</a>${{p.vf ? ` &bull; <a style="color:#81c995" href="{prefix}${{encodeURI(p.vf)}}#page=${{p.l}}" target="_blank">Full Vol ${{p.v}} (p. ${{p.l}})</a>` : ""}}</div>
       <pre>${{esc(p.x).replace(re, '<mark>$1</mark>')}}</pre>
     </div>
   `).join('');
@@ -359,7 +360,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {{
 </script>
 </body>
 </html>"""
-    with open(HTML_PATH, "w", encoding="utf-8") as f:
+    target_path = out_path or HTML_PATH
+    os.makedirs(os.path.dirname(target_path), exist_ok=True)
+    with open(target_path, "w", encoding="utf-8") as f:
         f.write(html)
 
 def main():
@@ -367,6 +370,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="Max new pages to OCR in this run (0 = all)")
     ap.add_argument("--scale", type=float, default=2.8, help="Render scale (2.8 ~= 200 DPI)")
     ap.add_argument("--reclean", action="store_true", help="Re-apply ocr_fixes.json to all cached pages without re-OCRing")
+    ap.add_argument("--base-url", default="", help="Optional public base URL for PDF links")
+    ap.add_argument("--out", default="", help="Optional custom output path for generated HTML")
     args = ap.parse_args()
 
     os.makedirs(LOCAL_CACHE_DIR, exist_ok=True)
@@ -379,7 +384,7 @@ def main():
 
     if args.reclean:
         n = reclean_all(conn, rules)
-        export_search_html(conn)
+        export_search_html(conn, base_url=args.base_url, out_path=args.out or None)
         conn.close()
         shutil.copy2(WORK_DB_PATH, FINAL_DB_PATH)
         print(f"Re-cleaned {n:,} cached pages with ocr_fixes.json and updated search.html.")
@@ -441,7 +446,7 @@ def main():
             break
 
     reclean_all(conn, rules)
-    export_search_html(conn)
+    export_search_html(conn, base_url=args.base_url, out_path=args.out or None)
     total_indexed = conn.execute("SELECT COUNT(*) FROM pages").fetchone()[0]
     conn.close()
     shutil.copy2(WORK_DB_PATH, FINAL_DB_PATH)
