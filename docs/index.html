@@ -785,20 +785,49 @@ function escRe(s) {
   return String(s).replace(new RegExp("[^a-zA-Z0-9_]", "g"), "\$&");
 }
 
-function resolveDirectPage(rawTerm) {
-  const t = rawTerm.trim();
-  const volMatch = t.match(new RegExp("^(?:v|vol\.?)\s*(I{1,3}|[123])\s*(?:p\.?|page)?\s*(\d+)$", "i"));
-  if (volMatch) {
-    const rawV = volMatch[1].toUpperCase();
-    const vMap = { "1": "I", "2": "II", "3": "III", "I": "I", "II": "II", "III": "III" };
-    const vRoman = vMap[rawV] || rawV;
-    const lNum = Number(volMatch[2]);
-    return PAGES.find(p => p.v === vRoman && p.l === lNum) || null;
+function parseDigits(s) {
+  if (!s) return NaN;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c < 48 || c > 57) return NaN;
   }
-  const globMatch = t.match(new RegExp("^(?:p\.?|page|#)?\s*(\d{1,4})$", "i"));
-  if (globMatch) {
-    const gNum = Number(globMatch[1]);
-    return PAGE_BY_G.get(gNum) || null;
+  return Number(s);
+}
+
+function resolveDirectPage(rawTerm) {
+  const t = (rawTerm || "").trim().toLowerCase();
+  if (!t) return null;
+
+  // Check volume + local page syntax: "v2 p.615", "vol 2 page 615", "vol ii p 615"
+  if (t.startsWith("v")) {
+    const cleaned = t.replace("vol.", "v").replace("volume", "v").replace("vol", "v").replace("page", "p").replace("p.", "p");
+    const parts = cleaned.slice(1).trim().split("p");
+    if (parts.length === 2) {
+      const vRaw = parts[0].trim().toUpperCase();
+      const vMap = { "1": "I", "2": "II", "3": "III", "I": "I", "II": "II", "III": "III" };
+      const vRoman = vMap[vRaw];
+      const lNum = parseDigits(parts[1].trim());
+      if (vRoman && !Number.isNaN(lNum)) {
+        const hit = PAGES.find(p => p.v === vRoman && p.l === lNum) || null;
+        return { page: hit, explicit: true };
+      }
+    }
+  }
+
+  // Check global page syntax: "page 2000", "p.2000", "p 2000", "#2000", or bare "2000"
+  let explicit = false;
+  let numStr = t;
+  if (numStr.startsWith("page")) { explicit = true; numStr = numStr.slice(4).trim(); }
+  else if (numStr.startsWith("p.")) { explicit = true; numStr = numStr.slice(2).trim(); }
+  else if (numStr.startsWith("p ") || (numStr.startsWith("p") && numStr.length > 1 && numStr.charCodeAt(1) >= 48 && numStr.charCodeAt(1) <= 57)) {
+    explicit = true;
+    numStr = numStr.slice(1).trim();
+  }
+  else if (numStr.startsWith("#")) { explicit = true; numStr = numStr.slice(1).trim(); }
+
+  const gNum = parseDigits(numStr);
+  if (!Number.isNaN(gNum) && gNum >= 1) {
+    return { page: PAGE_BY_G.get(gNum) || null, explicit };
   }
   return null;
 }
@@ -813,17 +842,18 @@ function runSearch(openDirectPeek = false) {
 
   if (!term && !hasFilter) {
     resEl.innerHTML = '';
-    statsEl.textContent = `Indexed ${PAGES.length.toLocaleString()} pages. Tip: type p.3082 or v2 p.450 to jump to a page.`;
+    statsEl.textContent = `Indexed ${PAGES.length.toLocaleString()} pages. Tip: type page 2000, p.3082, or v2 p.615 to jump to a page.`;
     if (serenBox) serenBox.style.display = 'block';
     if (window.updateSparkline) window.updateSparkline(null);
     if (window.updateEntityPulse) window.updateEntityPulse(null, term);
     return;
   }
 
-  const directPage = term ? resolveDirectPage(term) : null;
-  const isExplicitPageCmd = Boolean(term.match(new RegExp("^(?:v|vol|p\.?|page|#)\s*(?:I{1,3}|[123])?\s*(?:p\.?|page)?\s*\d+$", "i")));
+  const directInfo = term ? resolveDirectPage(term) : null;
+  const directPage = directInfo ? directInfo.page : null;
+  const isExplicitPageCmd = Boolean(directInfo && directInfo.explicit);
 
-  if (term.length < 2 && !hasFilter && !directPage) {
+  if (term.length < 2 && !hasFilter && !directInfo) {
     resEl.innerHTML = '';
     statsEl.textContent = `Indexed ${PAGES.length.toLocaleString()} pages.`;
     if (serenBox) serenBox.style.display = 'block';
@@ -864,23 +894,24 @@ function runSearch(openDirectPeek = false) {
         const words = p.x.toLowerCase().match(new RegExp("[a-z0-9']{3,}", "g")) || [];
         const matchedWords = new Set();
         let allMatched = true;
-        let totalDist = 0;
+        let totalScore = 0;
         for (const tok of tokens) {
-          const maxD = tok.length >= 6 ? 2 : 1;
-          let bestD = 99;
+          const maxD = tok.length >= 8 ? 2 : 1;
+          let bestScore = 99;
           for (const w of words) {
             const d = w.startsWith(tok) ? 0 : editDist(tok, w);
             if (d <= maxD) {
               matchedWords.add(w);
-              if (d < bestD) bestD = d;
+              const score = d * 10 + Math.abs(w.length - tok.length);
+              if (score < bestScore) bestScore = score;
             }
           }
-          if (bestD > maxD) { allMatched = false; break; }
-          totalDist += bestD;
+          if (bestScore >= 99) { allMatched = false; break; }
+          totalScore += bestScore;
         }
         if (allMatched && matchedWords.size > 0) {
           const alt = Array.from(matchedWords).map(w => escRe(w)).join('|');
-          fuzzyHits.push({ p, re: new RegExp('\b(' + alt + ')\b', 'gi'), dist: totalDist });
+          fuzzyHits.push({ p, re: new RegExp('\b(' + alt + ')\b', 'gi'), dist: totalScore });
         }
       }
     }
