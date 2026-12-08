@@ -785,7 +785,27 @@ function escRe(s) {
   return String(s).replace(new RegExp("[^a-zA-Z0-9_]", "g"), "\$&");
 }
 
-function runSearch() {
+function resolveDirectPage(rawTerm) {
+  const t = rawTerm.trim();
+  // Match "v2 p.450", "vol 2 p 450", "vol II page 450"
+  const volMatch = t.match(new RegExp("^(?:v|vol\.?)\s*(I{1,3}|[123])\s*(?:p\.?|page)?\s*(\d+)$", "i"));
+  if (volMatch) {
+    const rawV = volMatch[1].toUpperCase();
+    const vMap = { "1": "I", "2": "II", "3": "III", "I": "I", "II": "II", "III": "III" };
+    const vRoman = vMap[rawV] || rawV;
+    const lNum = Number(volMatch[2]);
+    return PAGES.find(p => p.v === vRoman && p.l === lNum) || null;
+  }
+  // Match "p.3082", "page 3082", "#3082", or bare "3082"
+  const globMatch = t.match(new RegExp("^(?:p\.?|page|#)?\s*(\d{1,4})$", "i"));
+  if (globMatch) {
+    const gNum = Number(globMatch[1]);
+    return PAGE_BY_G.get(gNum) || null;
+  }
+  return null;
+}
+
+function runSearch(openDirectPeek = false) {
   const term = qEl.value.trim();
   const _vf = document.getElementById("volFilter")?.value || "";
   const _df = document.getElementById("dateFrom")?.value || "";
@@ -793,7 +813,19 @@ function runSearch() {
   const hasFilter = Boolean(_vf || _df || _dt);
   const serenBox = document.getElementById("serendipity-box");
 
-  if (term.length < 2 && !hasFilter) {
+  if (!term && !hasFilter) {
+    resEl.innerHTML = '';
+    statsEl.textContent = `Indexed ${PAGES.length.toLocaleString()} pages. Tip: type p.3082 or v2 p.450 to jump to a page.`;
+    if (serenBox) serenBox.style.display = 'block';
+    if (window.updateSparkline) window.updateSparkline(null);
+    if (window.updateEntityPulse) window.updateEntityPulse(null, term);
+    return;
+  }
+
+  const directPage = term ? resolveDirectPage(term) : null;
+  const isExplicitPageCmd = Boolean(term.match(new RegExp("^(?:v|vol|p\.?|page|#)", "i")));
+
+  if (term.length < 2 && !hasFilter && !directPage) {
     resEl.innerHTML = '';
     statsEl.textContent = `Indexed ${PAGES.length.toLocaleString()} pages.`;
     if (serenBox) serenBox.style.display = 'block';
@@ -803,51 +835,73 @@ function runSearch() {
   }
   if (serenBox) serenBox.style.display = 'none';
 
-  const exactRe = term.length >= 2 ? new RegExp('(' + escRe(term) + ')', 'gi') : null;
-  const tokens = term.length >= 2 ? term.toLowerCase().split(new RegExp("\s+")).filter(t => t.length >= 4) : [];
+  const exactRe = (!isExplicitPageCmd && term.length >= 2) ? new RegExp('(' + escRe(term) + ')', 'gi') : null;
+  const tokens = (!isExplicitPageCmd && term.length >= 2) ? term.toLowerCase().split(new RegExp("\s+")).filter(t => t.length >= 4) : [];
   const useFuzzy = fuzzyEl.checked && tokens.length > 0;
 
-  const hits = [];
-  for (const p of PAGES) {
-    if (!matchesFilters(p, _vf, _df, _dt)) continue;
-    if (!exactRe) {
-      hits.push({ p, re: null });
-      continue;
+  const exactHits = [];
+  const fuzzyHits = [];
+
+  if (directPage) {
+    exactHits.push({ p: directPage, re: null, dist: -1 });
+    if (openDirectPeek && window.openPeekDrawer) {
+      window.openPeekDrawer(directPage.g);
     }
-    if (exactRe.test(p.x)) {
-      exactRe.lastIndex = 0;
-      hits.push({ p, re: exactRe });
-      continue;
-    }
-    if (useFuzzy) {
-      const words = p.x.toLowerCase().match(new RegExp("[a-z0-9']{3,}", "g")) || [];
-      const matchedWords = new Set();
-      let allMatched = true;
-      for (const tok of tokens) {
-        const maxD = tok.length >= 6 ? 2 : 1;
-        let found = false;
-        for (const w of words) {
-          if (w.startsWith(tok) || editDist(tok, w) <= maxD) {
-            matchedWords.add(w);
-            found = true;
-          }
-        }
-        if (!found) { allMatched = false; break; }
+  }
+
+  if (!isExplicitPageCmd) {
+    for (const p of PAGES) {
+      if (directPage && p.g === directPage.g) continue;
+      if (!matchesFilters(p, _vf, _df, _dt)) continue;
+      if (!exactRe) {
+        exactHits.push({ p, re: null, dist: 0 });
+        continue;
       }
-      if (allMatched && matchedWords.size > 0) {
-        const alt = Array.from(matchedWords).map(w => escRe(w)).join('|');
-        hits.push({ p, re: new RegExp('\b(' + alt + ')\b', 'gi') });
+      if (exactRe.test(p.x)) {
+        exactRe.lastIndex = 0;
+        exactHits.push({ p, re: exactRe, dist: 0 });
+        continue;
+      }
+      if (useFuzzy) {
+        const words = p.x.toLowerCase().match(new RegExp("[a-z0-9']{3,}", "g")) || [];
+        const matchedWords = new Set();
+        let allMatched = true;
+        let totalDist = 0;
+        for (const tok of tokens) {
+          const maxD = tok.length >= 6 ? 2 : 1;
+          let bestD = 99;
+          for (const w of words) {
+            const d = w.startsWith(tok) ? 0 : editDist(tok, w);
+            if (d <= maxD) {
+              matchedWords.add(w);
+              if (d < bestD) bestD = d;
+            }
+          }
+          if (bestD > maxD) { allMatched = false; break; }
+          totalDist += bestD;
+        }
+        if (allMatched && matchedWords.size > 0) {
+          const alt = Array.from(matchedWords).map(w => escRe(w)).join('|');
+          fuzzyHits.push({ p, re: new RegExp('\b(' + alt + ')\b', 'gi'), dist: totalDist });
+        }
       }
     }
   }
 
+  fuzzyHits.sort((a, b) => a.dist - b.dist || a.p.g - b.p.g);
+  const hits = exactHits.concat(fuzzyHits);
+
   if (window.updateSparkline) window.updateSparkline(hits);
   if (window.updateEntityPulse) window.updateEntityPulse(hits, term);
-  statsEl.textContent = `${hits.length.toLocaleString()} matching page(s) out of ${PAGES.length.toLocaleString()} indexed.`;
+  const fuzzyNote = fuzzyHits.length ? ` (${exactHits.length} exact, ${fuzzyHits.length} fuzzy)` : "";
+  statsEl.textContent = `${hits.length.toLocaleString()} matching page(s)${fuzzyNote} out of ${PAGES.length.toLocaleString()} indexed.`;
   const qTerms = term.split(new RegExp("\s+")).filter(Boolean);
-  resEl.innerHTML = hits.slice(0, 100).map(({ p, re }, idx) => renderPageCard(p, re, idx, qTerms)).join('');
+  resEl.innerHTML = hits.slice(0, 200).map(({ p, re }, idx) => renderPageCard(p, re, idx, qTerms)).join('');
 }
-qEl.addEventListener('input', runSearch);
+qEl.addEventListener('input', () => runSearch(false));
+qEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') runSearch(true);
+});
 fuzzyEl.addEventListener('change', runSearch);
 
 ["volFilter", "dateFrom", "dateTo"].forEach(id => {
