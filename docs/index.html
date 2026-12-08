@@ -592,6 +592,45 @@
     align-items: center;
     gap: 10px;
   }
+  .ocr-fix-panel {
+    display: none;
+    padding: 0.9rem 1.2rem;
+    background: rgba(212, 175, 55, 0.06);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+    gap: 8px;
+    flex-direction: column;
+  }
+  .ocr-fix-panel.open {
+    display: flex;
+  }
+  .ocr-fix-panel label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--gold-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ocr-fix-panel textarea {
+    width: 100%;
+    min-height: 54px;
+    background: #0b0e16;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 7px;
+    color: #f1f5f9;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    padding: 7px 9px;
+    resize: vertical;
+  }
+  .bm-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
 </style>
 </head>
 <body data-base-url="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/">
@@ -644,6 +683,11 @@
 
 <details id="bookmarks-drawer" style="display:none;">
   <summary id="bookmarks-summary">Saved Passages (0)</summary>
+  <div class="bm-toolbar">
+    <button type="button" id="bm-export-btn" class="btn-card-act">Export JSON</button>
+    <button type="button" id="bm-import-btn" class="btn-card-act">Import JSON</button>
+    <input type="file" id="bm-import-file" accept=".json,application/json" style="display:none;" />
+  </div>
   <div id="bookmarks-list" style="margin-top:10px;display:grid;gap:8px;"></div>
 </details>
 
@@ -662,12 +706,30 @@
 <aside id="peek-drawer" class="peek-drawer" aria-hidden="true">
   <div class="peek-head">
     <span id="peek-title" class="peek-title">Page Preview</span>
-    <div style="display:flex;gap:6px;">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" id="peek-fix-toggle-btn" class="btn-card-act">Fix OCR</button>
+      <button type="button" id="peek-cite-btn" class="btn-card-act">Cite</button>
       <button type="button" id="peek-star-btn" class="btn-card-act">&#9734; Save</button>
       <button type="button" id="peek-close-btn" class="btn-card-act">&times; Close</button>
     </div>
   </div>
   <div id="peek-sub" class="peek-sub"></div>
+  <div id="ocr-fix-panel" class="ocr-fix-panel">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--muted);">
+      Tip: Highlight misread text below first (or paste it) to auto-fill Original OCR Text.
+    </div>
+    <label>Original Misread OCR Text
+      <textarea id="ocr-fix-bad" placeholder="Select misread text in the page below or paste here..."></textarea>
+    </label>
+    <label>Corrected Text
+      <textarea id="ocr-fix-good" placeholder="Type the corrected text..."></textarea>
+    </label>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button type="button" id="ocr-fix-copy-cmd" class="btn-card-act is-starred">Copy fix-ocr Terminal Command</button>
+      <button type="button" id="ocr-fix-copy-json" class="btn-card-act">Copy JSON Rule</button>
+      <span id="ocr-fix-status" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#81c995;"></span>
+    </div>
+  </div>
   <div id="peek-body" class="peek-body"><pre id="peek-pre"></pre></div>
   <div class="peek-foot">
     <button type="button" id="peek-prev-btn" class="btn-card-act">&larr; Prev Page</button>
@@ -771,6 +833,7 @@ function renderPageCard(p, re, idx = 0, terms = []) {
         <div class="hdr">Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Volume ${p.v} (Vol. p. ${p.l})</div>
         <div class="card-actions">
           <button type="button" class="btn-card-act" onclick="openPeekDrawer(${p.g})">Peek</button>
+          <button type="button" class="btn-card-act" onclick="copyPageCitation(${p.g}, this)">Cite</button>
           <button type="button" class="${starCls}" data-star-g="${p.g}" onclick="toggleStarPage(${p.g})">${starTxt}</button>
         </div>
       </div>
@@ -832,6 +895,38 @@ function resolveDirectPage(rawTerm) {
   return null;
 }
 
+function parseBooleanQuery(raw) {
+  const branches = raw.split(new RegExp("\s+OR\s+")).map(b => b.trim()).filter(Boolean);
+  const parsedBranches = branches.map(branch => {
+    const mustPhrases = [];
+    const notPhrases = [];
+    const mustTokens = [];
+    const notTokens = [];
+    let rest = branch;
+
+    // Extract -"excluded phrase" and "exact phrase"
+    const quoteRe = new RegExp('(-?)"([^"]+)"', 'g');
+    rest = rest.replace(quoteRe, (_m, neg, phrase) => {
+      const clean = phrase.trim();
+      if (clean) {
+        if (neg === "-") notPhrases.push(clean);
+        else mustPhrases.push(clean);
+      }
+      return " ";
+    });
+
+    for (const rawTok of rest.split(new RegExp("\s+")).filter(Boolean)) {
+      if (rawTok.startsWith("-") && rawTok.length > 1) {
+        notTokens.push(rawTok.slice(1).toLowerCase());
+      } else {
+        mustTokens.push(rawTok.toLowerCase());
+      }
+    }
+    return { mustPhrases, notPhrases, mustTokens, notTokens };
+  });
+  return parsedBranches;
+}
+
 function runSearch(openDirectPeek = false) {
   const term = qEl.value.trim();
   const _vf = document.getElementById("volFilter")?.value || "";
@@ -842,7 +937,7 @@ function runSearch(openDirectPeek = false) {
 
   if (!term && !hasFilter) {
     resEl.innerHTML = '';
-    statsEl.textContent = `Indexed ${PAGES.length.toLocaleString()} pages. Tip: type page 2000, p.3082, or v2 p.615 to jump to a page.`;
+    statsEl.textContent = `Indexed ${PAGES.length.toLocaleString()} pages. Supports "exact phrase", -exclude, OR, and page jumps (p.4293, v2 p.615).`;
     if (serenBox) serenBox.style.display = 'block';
     if (window.updateSparkline) window.updateSparkline(null);
     if (window.updateEntityPulse) window.updateEntityPulse(null, term);
@@ -863,9 +958,13 @@ function runSearch(openDirectPeek = false) {
   }
   if (serenBox) serenBox.style.display = 'none';
 
-  const exactRe = (!isExplicitPageCmd && term.length >= 2) ? new RegExp('(' + escRe(term) + ')', 'gi') : null;
-  const tokens = (!isExplicitPageCmd && term.length >= 2) ? term.toLowerCase().split(new RegExp("\s+")).filter(t => t.length >= 4) : [];
-  const useFuzzy = fuzzyEl.checked && tokens.length > 0;
+  const branches = (!isExplicitPageCmd && term.length >= 2) ? parseBooleanQuery(term) : [];
+  const useFuzzy = fuzzyEl.checked;
+  const highlightSet = new Set();
+  for (const b of branches) {
+    for (const ph of b.mustPhrases) highlightSet.add(ph);
+    for (const tk of b.mustTokens) if (tk.length >= 2) highlightSet.add(tk);
+  }
 
   const exactHits = [];
   const fuzzyHits = [];
@@ -881,38 +980,85 @@ function runSearch(openDirectPeek = false) {
     for (const p of PAGES) {
       if (directPage && p.g === directPage.g) continue;
       if (!matchesFilters(p, _vf, _df, _dt)) continue;
-      if (!exactRe) {
+      if (!branches.length) {
         exactHits.push({ p, re: null, dist: 0 });
         continue;
       }
-      if (exactRe.test(p.x)) {
-        exactRe.lastIndex = 0;
-        exactHits.push({ p, re: exactRe, dist: 0 });
-        continue;
-      }
-      if (useFuzzy) {
-        const words = p.x.toLowerCase().match(new RegExp("[a-z0-9']{3,}", "g")) || [];
-        const matchedWords = new Set();
-        let allMatched = true;
-        let totalScore = 0;
-        for (const tok of tokens) {
-          const maxD = tok.length >= 8 ? 2 : 1;
-          let bestScore = 99;
-          for (const w of words) {
-            const d = w.startsWith(tok) ? 0 : editDist(tok, w);
-            if (d <= maxD) {
-              matchedWords.add(w);
-              const score = d * 10 + Math.abs(w.length - tok.length);
-              if (score < bestScore) bestScore = score;
+
+      const lowerText = p.x.toLowerCase();
+      let matchedExactBranch = false;
+      let matchedFuzzyBranch = false;
+      let bestFuzzyScore = 999;
+      const fuzzyMatchedWords = new Set();
+
+      for (const b of branches) {
+        // Check exclusions first
+        let excluded = false;
+        for (const nph of b.notPhrases) {
+          if (lowerText.includes(nph.toLowerCase())) { excluded = true; break; }
+        }
+        if (excluded) continue;
+        for (const ntk of b.notTokens) {
+          if (lowerText.includes(ntk)) { excluded = true; break; }
+        }
+        if (excluded) continue;
+
+        // Check exact phrases and tokens
+        let allPhrasesOk = true;
+        for (const ph of b.mustPhrases) {
+          if (!lowerText.includes(ph.toLowerCase())) { allPhrasesOk = false; break; }
+        }
+        if (!allPhrasesOk) continue;
+
+        let allTokensExact = true;
+        for (const tk of b.mustTokens) {
+          if (!lowerText.includes(tk)) { allTokensExact = false; break; }
+        }
+        if (allTokensExact) {
+          matchedExactBranch = true;
+          break;
+        }
+
+        // Try fuzzy fallback for tokens >= 4 chars in this branch
+        if (useFuzzy && b.mustTokens.some(t => t.length >= 4)) {
+          const words = lowerText.match(new RegExp("[a-z0-9']{3,}", "g")) || [];
+          let branchFuzzyOk = true;
+          let branchScore = 0;
+          for (const tk of b.mustTokens) {
+            if (lowerText.includes(tk)) {
+              fuzzyMatchedWords.add(tk);
+              continue;
             }
+            if (tk.length < 4) { branchFuzzyOk = false; break; }
+            const maxD = tk.length >= 8 ? 2 : 1;
+            let bestScore = 99;
+            for (const w of words) {
+              const d = w.startsWith(tk) ? 0 : editDist(tk, w);
+              if (d <= maxD) {
+                fuzzyMatchedWords.add(w);
+                const score = d * 10 + Math.abs(w.length - tk.length);
+                if (score < bestScore) bestScore = score;
+              }
+            }
+            if (bestScore >= 99) { branchFuzzyOk = false; break; }
+            branchScore += bestScore;
           }
-          if (bestScore >= 99) { allMatched = false; break; }
-          totalScore += bestScore;
+          if (branchFuzzyOk) {
+            matchedFuzzyBranch = true;
+            if (branchScore < bestFuzzyScore) bestFuzzyScore = branchScore;
+          }
         }
-        if (allMatched && matchedWords.size > 0) {
-          const alt = Array.from(matchedWords).map(w => escRe(w)).join('|');
-          fuzzyHits.push({ p, re: new RegExp('\b(' + alt + ')\b', 'gi'), dist: totalScore });
-        }
+      }
+
+      if (matchedExactBranch) {
+        const alt = Array.from(highlightSet).map(w => escRe(w)).join('|');
+        const re = alt ? new RegExp('(' + alt + ')', 'gi') : null;
+        exactHits.push({ p, re, dist: 0 });
+      } else if (matchedFuzzyBranch) {
+        const allHi = new Set([...highlightSet, ...fuzzyMatchedWords]);
+        const alt = Array.from(allHi).map(w => escRe(w)).join('|');
+        const re = alt ? new RegExp('(' + alt + ')', 'gi') : null;
+        fuzzyHits.push({ p, re, dist: bestFuzzyScore });
       }
     }
   }
@@ -924,7 +1070,7 @@ function runSearch(openDirectPeek = false) {
   if (window.updateEntityPulse) window.updateEntityPulse(hits, term);
   const fuzzyNote = fuzzyHits.length ? ` (${exactHits.length} exact, ${fuzzyHits.length} fuzzy)` : "";
   statsEl.textContent = `${hits.length.toLocaleString()} matching page(s)${fuzzyNote} out of ${PAGES.length.toLocaleString()} indexed.`;
-  const qTerms = term.split(new RegExp("\s+")).filter(Boolean);
+  const qTerms = Array.from(highlightSet);
   resEl.innerHTML = hits.slice(0, 200).map(({ p, re }, idx) => renderPageCard(p, re, idx, qTerms)).join('');
 }
 qEl.addEventListener('input', () => runSearch(false));
@@ -1258,6 +1404,150 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   });
   if (starBtn) starBtn.addEventListener("click", () => {
     if (currentPeekG) toggleStarPage(currentPeekG);
+  });
+
+  // --- Copy Citation helper ---
+  function formatCitation(p) {
+    return `Twelve — Vol ${p.v}, p. ${p.l} (Global p. ${p.g.toLocaleString()}, ${p.d})`;
+  }
+
+  window.copyPageCitation = function(g, btnEl) {
+    const p = PAGE_BY_G.get(Number(g));
+    if (!p) return;
+    navigator.clipboard.writeText(formatCitation(p)).then(() => {
+      if (btnEl) {
+        const orig = btnEl.textContent;
+        btnEl.textContent = "Copied!";
+        setTimeout(() => { btnEl.textContent = orig; }, 1200);
+      }
+    });
+  };
+
+  const peekCiteBtn = document.getElementById("peek-cite-btn");
+  if (peekCiteBtn) peekCiteBtn.addEventListener("click", () => {
+    if (currentPeekG) window.copyPageCitation(currentPeekG, peekCiteBtn);
+  });
+
+  // --- Bookmarks Export / Import JSON ---
+  const bmExportBtn = document.getElementById("bm-export-btn");
+  const bmImportBtn = document.getElementById("bm-import-btn");
+  const bmImportFile = document.getElementById("bm-import-file");
+
+  if (bmExportBtn) bmExportBtn.addEventListener("click", () => {
+    const payload = JSON.stringify({
+      archive: "Twelve",
+      exported_at: new Date().toISOString(),
+      pages: Array.from(starredSet).sort((a, b) => a - b)
+    }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "twelve-bookmarks.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  if (bmImportBtn && bmImportFile) {
+    bmImportBtn.addEventListener("click", () => bmImportFile.click());
+    bmImportFile.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.pages) ? parsed.pages : []);
+          for (const num of arr) {
+            const n = Number(num);
+            if (PAGE_BY_G.has(n)) starredSet.add(n);
+          }
+          saveStars();
+          renderBookmarksDrawer();
+          if (currentPeekG) syncStarButtons(currentPeekG);
+        } catch (_err) {
+          alert("Invalid bookmarks JSON file.");
+        }
+      };
+      reader.readAsText(file);
+      bmImportFile.value = "";
+    });
+  }
+
+  // --- In-Drawer "Fix OCR" Rule Generator ---
+  const fixToggleBtn = document.getElementById("peek-fix-toggle-btn");
+  const fixPanel = document.getElementById("ocr-fix-panel");
+  const fixBadEl = document.getElementById("ocr-fix-bad");
+  const fixGoodEl = document.getElementById("ocr-fix-good");
+  const fixCopyCmdBtn = document.getElementById("ocr-fix-copy-cmd");
+  const fixCopyJsonBtn = document.getElementById("ocr-fix-copy-json");
+  const fixStatusEl = document.getElementById("ocr-fix-status");
+
+  function openFixPanelWithSelection() {
+    if (!fixPanel) return;
+    const sel = (window.getSelection ? window.getSelection().toString() : "").trim();
+    if (sel && fixBadEl && fixGoodEl) {
+      fixBadEl.value = sel;
+      fixGoodEl.value = sel;
+    }
+    fixPanel.classList.add("open");
+    if (fixGoodEl) fixGoodEl.focus();
+  }
+
+  if (fixToggleBtn && fixPanel) {
+    fixToggleBtn.addEventListener("click", () => {
+      if (fixPanel.classList.contains("open")) {
+        fixPanel.classList.remove("open");
+      } else {
+        openFixPanelWithSelection();
+      }
+    });
+  }
+
+  // Auto-populate Original/Corrected boxes whenever you highlight text inside the Quick-Peek drawer
+  if (peekPre) {
+    peekPre.addEventListener("mouseup", () => {
+      const sel = (window.getSelection ? window.getSelection().toString() : "").trim();
+      if (sel && sel.length >= 2 && fixBadEl && fixGoodEl) {
+        fixBadEl.value = sel;
+        fixGoodEl.value = sel;
+      }
+    });
+  }
+
+  function sqEscape(s) {
+    return "'" + String(s).replace(/'/g, "'\''") + "'";
+  }
+
+  function buildRegexPattern(badStr) {
+    const toks = badStr.trim().split(new RegExp("\s+")).filter(Boolean);
+    return toks.map(t => t.replace(new RegExp("([.*+?^${}()|[\]\\])", "g"), "\\$1")).join("\\s+");
+  }
+
+  if (fixCopyCmdBtn) fixCopyCmdBtn.addEventListener("click", () => {
+    const bad = (fixBadEl?.value || "").trim();
+    const good = (fixGoodEl?.value || "").trim();
+    if (!bad || !good) return;
+    const cmd = `fix-ocr ${sqEscape(bad)} ${sqEscape(good)}`;
+    navigator.clipboard.writeText(cmd).then(() => {
+      if (fixStatusEl) {
+        fixStatusEl.textContent = "Copied fix-ocr command! Paste into Terminal.";
+        setTimeout(() => { fixStatusEl.textContent = ""; }, 3000);
+      }
+    });
+  });
+
+  if (fixCopyJsonBtn) fixCopyJsonBtn.addEventListener("click", () => {
+    const bad = (fixBadEl?.value || "").trim();
+    const good = (fixGoodEl?.value || "").trim();
+    if (!bad || !good) return;
+    const jsonSnippet = JSON.stringify([buildRegexPattern(bad), good], null, 2);
+    navigator.clipboard.writeText(jsonSnippet).then(() => {
+      if (fixStatusEl) {
+        fixStatusEl.textContent = "Copied JSON [pattern, replacement] pair!";
+        setTimeout(() => { fixStatusEl.textContent = ""; }, 2500);
+      }
+    });
   });
   document.addEventListener("keydown", (e) => {
     if (!drawer || !drawer.classList.contains("open")) return;
