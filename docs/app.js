@@ -1932,20 +1932,23 @@ document.addEventListener("keydown", (e) => {
       const pdfjs = await ensurePdfJs();
       if (seq !== renderSeq) return;
 
-      const res1 = await drawSinglePdfPage(pdfjs, p1, pdfCanvasEl, effectiveScale, seq);
-      if (!res1 || seq !== renderSeq) return;
-
-      let totalHits = res1.hits || 0;
       if (p2 && pdfCanvas2El) {
         pdfCanvas2El.style.display = "block";
-        const res2 = await drawSinglePdfPage(pdfjs, p2, pdfCanvas2El, effectiveScale, seq);
-        if (seq !== renderSeq) return;
-        totalHits += (res2 && res2.hits) || 0;
-        const hitTag = totalHits ? ` · ${totalHits} hit${totalHits === 1 ? "" : "s"}` : "";
+      } else if (pdfCanvas2El) {
+        pdfCanvas2El.style.display = "none";
+      }
+
+      const [res1, res2] = await Promise.all([
+        drawSinglePdfPage(pdfjs, p1, pdfCanvasEl, effectiveScale, seq),
+        (p2 && pdfCanvas2El) ? drawSinglePdfPage(pdfjs, p2, pdfCanvas2El, effectiveScale, seq) : Promise.resolve(null),
+      ]);
+      if (!res1 || seq !== renderSeq) return;
+
+      let totalHits = (res1.hits || 0) + ((res2 && res2.hits) || 0);
+      const hitTag = totalHits ? ` · ${totalHits} hit${totalHits === 1 ? "" : "s"}` : "";
+      if (p2 && pdfCanvas2El) {
         pdfStatusEl.textContent = `Vol ${p1.v} p. ${p1.l} + Vol ${p2.v} p. ${p2.l} (2-Page Spread)${hitTag}`;
       } else {
-        if (pdfCanvas2El) pdfCanvas2El.style.display = "none";
-        const hitTag = totalHits ? ` · ${totalHits} hit${totalHits === 1 ? "" : "s"}` : "";
         pdfStatusEl.textContent = `Vol ${p1.v} p. ${p1.l} (Part p. ${res1.targetPageNum}/${res1.numPages})${hitTag}`;
       }
 
