@@ -2387,7 +2387,38 @@ document.addEventListener("keydown", (e) => {
   zenExitPill.type = "button";
   zenExitPill.className = "zen-exit-pill";
   zenExitPill.textContent = "Exit Zen (z)";
+  zenExitPill.style.transition = "opacity 0.45s ease";
   document.body.appendChild(zenExitPill);
+
+  let zenPillFadeTimer = null;
+  function nudgeZenExitPill() {
+    const drawerOpen = drawer && drawer.classList.contains("open");
+    if (!isZenMode || !drawerOpen) {
+      clearTimeout(zenPillFadeTimer);
+      zenExitPill.style.display = "none";
+      zenExitPill.style.opacity = "0";
+      zenExitPill.style.pointerEvents = "none";
+      return;
+    }
+    zenExitPill.style.display = "inline-block";
+    zenExitPill.style.opacity = "1";
+    zenExitPill.style.pointerEvents = "auto";
+    clearTimeout(zenPillFadeTimer);
+    zenPillFadeTimer = setTimeout(() => {
+      zenExitPill.style.opacity = "0";
+      zenExitPill.style.pointerEvents = "none";
+    }, 2500);
+  }
+
+  ["mousemove", "touchstart"].forEach((evtName) => {
+    document.addEventListener(evtName, () => {
+      if (isZenMode && drawer && drawer.classList.contains("open")) {
+        nudgeZenExitPill();
+      }
+    }, { passive: true });
+  });
+  zenExitPill.addEventListener("mouseenter", () => clearTimeout(zenPillFadeTimer));
+  zenExitPill.addEventListener("mouseleave", () => nudgeZenExitPill());
 
   function syncZenUi() {
     const drawerOpen = drawer && drawer.classList.contains("open");
@@ -2396,7 +2427,7 @@ document.addEventListener("keydown", (e) => {
       zenBtn.textContent = isZenMode ? "Zen: On" : "Zen";
       zenBtn.classList.toggle("is-starred", isZenMode);
     }
-    zenExitPill.style.display = (isZenMode && drawerOpen) ? "inline-block" : "none";
+    nudgeZenExitPill();
   }
 
   window.toggleZenMode = function(forceVal) {
