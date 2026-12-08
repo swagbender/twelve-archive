@@ -2416,6 +2416,9 @@ document.addEventListener("keydown", (e) => {
   if (typeof window.openPeekDrawer === "function") {
     const prevOpenForZen = window.openPeekDrawer;
     window.openPeekDrawer = function() {
+      if (typeof qEl !== "undefined" && qEl && document.activeElement === qEl) {
+        qEl.blur();
+      }
       prevOpenForZen.apply(this, arguments);
       syncZenUi();
     };
