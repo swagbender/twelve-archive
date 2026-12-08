@@ -2534,6 +2534,44 @@ document.addEventListener("keydown", (e) => {
     }
   }
 
+  async function highlightPdfSearchHits(page, viewport, ctx) {
+    const rawQuery = (typeof qEl !== "undefined" && qEl ? qEl.value : new URLSearchParams(location.search).get("q") || "").trim();
+    const terms = rawQuery
+      .replace(/["']/g, " ")
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((t) => t.length >= 2 && !["and", "or", "not"].includes(t));
+    if (!terms.length) return { hits: 0, firstY: null };
+
+    const textContent = await page.getTextContent();
+    let hits = 0;
+    let firstY = null;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 214, 10, 0.38)";
+    ctx.strokeStyle = "rgba(217, 119, 6, 0.85)";
+    ctx.lineWidth = Math.max(1.5, viewport.scale * 0.9);
+
+    for (const item of textContent.items) {
+      if (!item.str) continue;
+      const str = item.str.toLowerCase();
+      if (!terms.some((t) => str.includes(t))) continue;
+
+      const tx = window.pdfjsLib.Util.transform(viewport.transform, item.transform);
+      const height = Math.hypot(tx[2], tx[3]) || (item.height * viewport.scale) || 14;
+      const width = Math.max(item.width * viewport.scale, 8);
+      const x = tx[4];
+      const y = tx[5] - height;
+
+      ctx.fillRect(x - 2, y - 2, width + 4, height + 4);
+      ctx.strokeRect(x - 2, y - 2, width + 4, height + 4);
+      hits++;
+      if (firstY === null || y < firstY) firstY = y;
+    }
+    ctx.restore();
+    return { hits, firstY };
+  }
+
   async function drawSinglePdfPage(pdfjs, p, canvasEl, scaleVal, seq) {
     const prefix = document.body.dataset.baseUrl || "";
     const relPath = p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
@@ -2559,7 +2597,10 @@ document.addEventListener("keydown", (e) => {
     canvasEl.style.width = `${Math.floor(viewport.width / dpr)}px`;
 
     await page.render({ canvasContext: ctx, viewport }).promise;
-    return { pdfUrl, targetPageNum, numPages: pdfDoc.numPages };
+    if (seq !== renderSeq) return null;
+
+    const hl = await highlightPdfSearchHits(page, viewport, ctx);
+    return { pdfUrl, targetPageNum, numPages: pdfDoc.numPages, dpr, hits: hl.hits, firstY: hl.firstY };
   }
 
   async function renderPdfScanForPage(g) {
@@ -2583,14 +2624,26 @@ document.addEventListener("keydown", (e) => {
       const res1 = await drawSinglePdfPage(pdfjs, p1, pdfCanvasEl, effectiveScale, seq);
       if (!res1 || seq !== renderSeq) return;
 
+      let totalHits = res1.hits || 0;
       if (p2 && pdfCanvas2El) {
         pdfCanvas2El.style.display = "block";
-        await drawSinglePdfPage(pdfjs, p2, pdfCanvas2El, effectiveScale, seq);
+        const res2 = await drawSinglePdfPage(pdfjs, p2, pdfCanvas2El, effectiveScale, seq);
         if (seq !== renderSeq) return;
-        pdfStatusEl.textContent = `Vol ${p1.v} p. ${p1.l} + Vol ${p2.v} p. ${p2.l} (2-Page Spread)`;
+        totalHits += (res2 && res2.hits) || 0;
+        const hitTag = totalHits ? ` · ${totalHits} hit${totalHits === 1 ? "" : "s"}` : "";
+        pdfStatusEl.textContent = `Vol ${p1.v} p. ${p1.l} + Vol ${p2.v} p. ${p2.l} (2-Page Spread)${hitTag}`;
       } else {
         if (pdfCanvas2El) pdfCanvas2El.style.display = "none";
-        pdfStatusEl.textContent = `Vol ${p1.v} p. ${p1.l} (Part p. ${res1.targetPageNum}/${res1.numPages})`;
+        const hitTag = totalHits ? ` · ${totalHits} hit${totalHits === 1 ? "" : "s"}` : "";
+        pdfStatusEl.textContent = `Vol ${p1.v} p. ${p1.l} (Part p. ${res1.targetPageNum}/${res1.numPages})${hitTag}`;
+      }
+
+      if (res1.firstY !== null && pdfPaneEl) {
+        const cssY = (res1.firstY / res1.dpr) + pdfCanvasEl.offsetTop;
+        const scrollTarget = pdfPaneEl.scrollHeight > pdfPaneEl.clientHeight ? pdfPaneEl : peekBodyEl;
+        if (scrollTarget) {
+          scrollTarget.scrollTo({ top: Math.max(0, cssY - 110), behavior: "smooth" });
+        }
       }
       if (zoomResetBtn) zoomResetBtn.textContent = `${Math.round((pdfScale / 1.35) * 100)}%`;
     } catch (err) {
