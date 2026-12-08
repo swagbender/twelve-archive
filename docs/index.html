@@ -741,6 +741,53 @@
     gap: 7px;
     align-items: center;
   }
+  .peek-drawer.is-wide {
+    width: min(1140px, 96vw) !important;
+    max-width: 96vw !important;
+  }
+  .peek-body.is-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .peek-body.is-split {
+      grid-template-columns: 1fr;
+    }
+  }
+  .pdf-pane {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 10px;
+    overflow: auto;
+  }
+  .pdf-pane.open {
+    display: flex;
+  }
+  .pdf-toolbar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.69rem;
+    color: var(--muted);
+  }
+  #peek-pdf-canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+    background: #fff;
+  }
 </style>
 </head>
 <body data-base-url="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/">
@@ -822,6 +869,7 @@
   <div class="peek-head">
     <span id="peek-title" class="peek-title">Page Preview</span>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" id="peek-view-mode-btn" class="btn-card-act" title="Toggle OCR Text, PDF Scan, or Side-by-Side Split View">View: OCR</button>
       <button type="button" id="peek-copy-link-btn" class="btn-card-act" title="Copy deep link to this page">Copy Link</button>
       <button type="button" id="peek-fix-toggle-btn" class="btn-card-act">Fix OCR</button>
       <button type="button" id="peek-cite-btn" class="btn-card-act">Cite</button>
@@ -857,7 +905,20 @@
       <div id="ocr-queue-list" class="ocr-queue-list"></div>
     </div>
   </div>
-  <div id="peek-body" class="peek-body"><pre id="peek-pre"></pre></div>
+  <div id="peek-body" class="peek-body">
+    <div id="peek-pdf-pane" class="pdf-pane">
+      <div class="pdf-toolbar">
+        <span id="peek-pdf-status">Loading PDF scan...</span>
+        <div style="display:flex;gap:5px;">
+          <button type="button" id="pdf-zoom-out" class="btn-card-act" title="Zoom out">&minus;</button>
+          <button type="button" id="pdf-zoom-reset" class="btn-card-act" title="Reset zoom">100%</button>
+          <button type="button" id="pdf-zoom-in" class="btn-card-act" title="Zoom in">+</button>
+        </div>
+      </div>
+      <canvas id="peek-pdf-canvas"></canvas>
+    </div>
+    <pre id="peek-pre"></pre>
+  </div>
   <div class="peek-foot">
     <button type="button" id="peek-prev-btn" class="btn-card-act">&larr; Prev Page</button>
     <span id="peek-pos" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--muted);"></span>
@@ -2206,6 +2267,151 @@ document.addEventListener("keydown", (e) => {
     });
   }
 
+  // --- E. Inline PDF.js Scan Reader (with automatic progress tracking) ---
+  const VIEW_MODE_KEY = "twelve_peek_view_mode_v1";
+  const viewModeBtn = document.getElementById("peek-view-mode-btn");
+  const peekBodyEl = document.getElementById("peek-body");
+  const peekPreEl = document.getElementById("peek-pre");
+  const pdfPaneEl = document.getElementById("peek-pdf-pane");
+  const pdfCanvasEl = document.getElementById("peek-pdf-canvas");
+  const pdfStatusEl = document.getElementById("peek-pdf-status");
+  const zoomOutBtn = document.getElementById("pdf-zoom-out");
+  const zoomResetBtn = document.getElementById("pdf-zoom-reset");
+  const zoomInBtn = document.getElementById("pdf-zoom-in");
+
+  let viewMode = "ocr";
+  try {
+    const savedMode = localStorage.getItem(VIEW_MODE_KEY);
+    if (["ocr", "pdf", "split"].includes(savedMode)) viewMode = savedMode;
+  } catch (_e) {}
+
+  let pdfScale = 1.35;
+  let pdfLibPromise = null;
+  const pdfDocCache = new Map();
+  let renderSeq = 0;
+
+  function ensurePdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfLibPromise) return pdfLibPromise;
+    pdfLibPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+      s.onload = () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          resolve(window.pdfjsLib);
+        } else {
+          reject(new Error("pdfjsLib unavailable"));
+        }
+      };
+      s.onerror = () => reject(new Error("Failed to load PDF.js"));
+      document.head.appendChild(s);
+    });
+    return pdfLibPromise;
+  }
+
+  function applyViewModeLayout() {
+    if (!viewModeBtn || !peekBodyEl || !peekPreEl || !pdfPaneEl) return;
+    const labels = { ocr: "View: OCR", pdf: "View: PDF Scan", split: "View: Split" };
+    viewModeBtn.textContent = labels[viewMode] || "View: OCR";
+    viewModeBtn.classList.toggle("is-starred", viewMode !== "ocr");
+
+    if (drawer) drawer.classList.toggle("is-wide", viewMode === "split");
+    peekBodyEl.classList.toggle("is-split", viewMode === "split");
+
+    if (viewMode === "ocr") {
+      pdfPaneEl.classList.remove("open");
+      peekPreEl.style.display = "block";
+    } else if (viewMode === "pdf") {
+      pdfPaneEl.classList.add("open");
+      peekPreEl.style.display = "none";
+    } else {
+      pdfPaneEl.classList.add("open");
+      peekPreEl.style.display = "block";
+    }
+  }
+
+  async function renderPdfScanForPage(g) {
+    if (viewMode === "ocr" || !pdfCanvasEl || !pdfStatusEl || typeof PAGE_BY_G === "undefined") return;
+    const p = PAGE_BY_G.get(Number(g));
+    if (!p) return;
+
+    const seq = ++renderSeq;
+    const prefix = document.body.dataset.baseUrl || "";
+    const relPath = p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
+    const pdfUrl = `${prefix}${encodeURI(relPath)}`;
+    const targetPageNum = Number(p.sp) || 1;
+
+    pdfStatusEl.textContent = `Loading Vol ${p.v} p. ${p.l} (Part p. ${targetPageNum})...`;
+
+    try {
+      const pdfjs = await ensurePdfJs();
+      if (seq !== renderSeq) return;
+
+      let docPromise = pdfDocCache.get(pdfUrl);
+      if (!docPromise) {
+        docPromise = pdfjs.getDocument({ url: pdfUrl, disableAutoFetch: true, disableStream: false }).promise;
+        pdfDocCache.set(pdfUrl, docPromise);
+      }
+      const pdfDoc = await docPromise;
+      if (seq !== renderSeq) return;
+
+      const page = await pdfDoc.getPage(Math.min(Math.max(1, targetPageNum), pdfDoc.numPages));
+      if (seq !== renderSeq) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const viewport = page.getViewport({ scale: pdfScale * dpr });
+      const ctx = pdfCanvasEl.getContext("2d");
+      pdfCanvasEl.width = Math.floor(viewport.width);
+      pdfCanvasEl.height = Math.floor(viewport.height);
+      pdfCanvasEl.style.width = `${Math.floor(viewport.width / dpr)}px`;
+
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      if (seq !== renderSeq) return;
+
+      pdfStatusEl.textContent = `Vol ${p.v} p. ${p.l} (Part p. ${targetPageNum}/${pdfDoc.numPages})`;
+      if (zoomResetBtn) zoomResetBtn.textContent = `${Math.round((pdfScale / 1.35) * 100)}%`;
+    } catch (err) {
+      if (seq !== renderSeq) return;
+      pdfDocCache.delete(pdfUrl);
+      pdfStatusEl.innerHTML = `Could not render inline PDF (<a style="color:#8ab4f8;" href="${pdfUrl}#page=${targetPageNum}" target="_blank">open PDF directly</a>)`;
+    }
+  }
+
+  if (viewModeBtn) {
+    viewModeBtn.addEventListener("click", () => {
+      const order = ["ocr", "pdf", "split"];
+      viewMode = order[(order.indexOf(viewMode) + 1) % order.length];
+      try { localStorage.setItem(VIEW_MODE_KEY, viewMode); } catch (_e) {}
+      applyViewModeLayout();
+      if (activePeekPage) renderPdfScanForPage(activePeekPage);
+    });
+  }
+
+  if (zoomInBtn) zoomInBtn.addEventListener("click", () => {
+    pdfScale = Math.min(3.0, +(pdfScale + 0.2).toFixed(2));
+    if (activePeekPage) renderPdfScanForPage(activePeekPage);
+  });
+  if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => {
+    pdfScale = Math.max(0.6, +(pdfScale - 0.2).toFixed(2));
+    if (activePeekPage) renderPdfScanForPage(activePeekPage);
+  });
+  if (zoomResetBtn) zoomResetBtn.addEventListener("click", () => {
+    pdfScale = 1.35;
+    if (activePeekPage) renderPdfScanForPage(activePeekPage);
+  });
+
+  if (typeof window.openPeekDrawer === "function") {
+    const prevOpenForPdf = window.openPeekDrawer;
+    window.openPeekDrawer = function(g) {
+      prevOpenForPdf.apply(this, arguments);
+      applyViewModeLayout();
+      renderPdfScanForPage(g);
+    };
+  }
+
+  applyViewModeLayout();
   renderResumeBar();
   applyUrlState();
   updateInsights();
