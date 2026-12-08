@@ -1865,7 +1865,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   const selPill = document.createElement("button");
   selPill.type = "button";
   selPill.className = "btn-card-act is-starred";
-  selPill.style.cssText = "position:fixed;z-index:9999;display:none;box-shadow:0 6px 20px rgba(0,0,0,0.55);font-size:0.72rem;padding:4px 10px;";
+  selPill.style.cssText = "position:fixed;z-index:2147483647;display:none;box-shadow:0 6px 20px rgba(0,0,0,0.65);font-size:0.74rem;padding:5px 11px;background:#1c2128;border:1px solid #d4af37;color:#f5d77f;";
   document.body.appendChild(selPill);
 
   function hideSelPill() {
@@ -1879,30 +1879,35 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     hideSelPill();
   });
 
-  function bindOcrSelectionFill(preEl) {
-    if (!preEl) return;
-    preEl.addEventListener("mouseup", () => {
-      const selection = window.getSelection ? window.getSelection() : null;
-      const sel = (selection ? selection.toString() : "").trim();
-      if (sel && sel.length >= 2 && fixBadEl && fixGoodEl) {
-        fixBadEl.value = sel;
-        fixGoodEl.value = sel;
-        if (fixPanel && !fixPanel.classList.contains("open") && selection.rangeCount > 0) {
-          const rect = selection.getRangeAt(0).getBoundingClientRect();
+  function syncSelectionToFixUi() {
+    const selection = window.getSelection ? window.getSelection() : null;
+    const sel = (selection ? selection.toString() : "").trim();
+    const p1 = document.getElementById("peek-pre");
+    const p2 = document.getElementById("peek-pre-2");
+    const anchor = selection && selection.anchorNode;
+    const inOcr = anchor && ((p1 && p1.contains(anchor)) || (p2 && p2.contains(anchor)));
+
+    if (inOcr && sel && sel.length >= 2 && fixBadEl && fixGoodEl) {
+      fixBadEl.value = sel;
+      fixGoodEl.value = sel;
+      if (fixPanel && !fixPanel.classList.contains("open") && selection.rangeCount > 0) {
+        const rect = selection.getRangeAt(0).getBoundingClientRect();
+        if (rect.width > 0 || rect.height > 0) {
           const preview = sel.length > 22 ? sel.slice(0, 20) + "…" : sel;
           selPill.textContent = `Fix "${preview}" (f)`;
           selPill.style.left = `${Math.min(window.innerWidth - 220, Math.max(12, rect.left))}px`;
-          selPill.style.top = `${Math.max(12, rect.top - 34)}px`;
+          selPill.style.top = `${Math.max(12, rect.top - 36)}px`;
           selPill.style.display = "inline-block";
         }
       } else {
         hideSelPill();
       }
-    });
+    } else {
+      hideSelPill();
+    }
   }
 
-  bindOcrSelectionFill(peekPre);
-  bindOcrSelectionFill(document.getElementById("peek-pre-2"));
+  document.addEventListener("selectionchange", syncSelectionToFixUi);
   document.addEventListener("mousedown", (e) => {
     if (e.target !== selPill) hideSelPill();
   });
