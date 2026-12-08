@@ -1276,6 +1276,12 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         filterBtn.click();
       }
+    } else if (e.key === "w") {
+      const fitBtn = document.getElementById("pdf-fit-width");
+      if (drawer && drawer.classList.contains("open") && fitBtn) {
+        e.preventDefault();
+        fitBtn.click();
+      }
     } else if (e.key === "Escape" && drawer && drawer.classList.contains("open") && closePeekBtn) {
       e.preventDefault();
       closePeekBtn.click();
@@ -1556,6 +1562,7 @@ document.addEventListener("keydown", (e) => {
   const pdfStatusEl = document.getElementById("peek-pdf-status");
   const zoomOutBtn = document.getElementById("pdf-zoom-out");
   const zoomResetBtn = document.getElementById("pdf-zoom-reset");
+  const fitWidthBtn = document.getElementById("pdf-fit-width");
   const zoomInBtn = document.getElementById("pdf-zoom-in");
 
   let viewMode = "ocr";
@@ -1565,6 +1572,34 @@ document.addEventListener("keydown", (e) => {
   } catch (_e) {}
 
   let pdfScale = 1.35;
+  let fitWidthMode = false;
+  try { fitWidthMode = localStorage.getItem("twelve_pdf_fit_width_v1") === "1"; } catch (_e) {}
+
+  function updateFitWidthBtn() {
+    if (!fitWidthBtn) return;
+    fitWidthBtn.classList.toggle("is-starred", fitWidthMode);
+  }
+  updateFitWidthBtn();
+
+  async function computeFitWidthScale(p1, effectiveSpread) {
+    if (!pdfPaneEl || !p1) return pdfScale;
+    const pdfjs = await ensurePdfJs();
+    const prefix = document.body.dataset.baseUrl || "";
+    const relPath = p1.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
+    const pdfUrl = `${prefix}${encodeURI(relPath)}`;
+    const targetPageNum = Number(p1.sp) || 1;
+    let docPromise = pdfDocCache.get(pdfUrl);
+    if (!docPromise) {
+      docPromise = pdfjs.getDocument({ url: pdfUrl, disableAutoFetch: true, disableStream: false }).promise;
+      pdfDocCache.set(pdfUrl, docPromise);
+    }
+    const pdfDoc = await docPromise;
+    const page = await pdfDoc.getPage(Math.min(Math.max(1, targetPageNum), pdfDoc.numPages));
+    const baseVp = page.getViewport({ scale: 1 });
+    const availW = Math.max(240, (pdfPaneEl.clientWidth || 720) - (effectiveSpread ? 48 : 32));
+    const perPageW = effectiveSpread ? availW / 2 : availW;
+    return Math.min(3.0, Math.max(0.4, +(perPageW / baseVp.width).toFixed(2)));
+  }
   let pdfLibPromise = null;
   const pdfDocCache = new Map();
   let renderSeq = 0;
@@ -1808,7 +1843,14 @@ document.addEventListener("keydown", (e) => {
     const effectiveSpread = isSpread && viewMode !== "split";
     const p2 = effectiveSpread ? PAGE_BY_G.get(Number(g) + 1) : null;
     const seq = ++renderSeq;
-    const effectiveScale = effectiveSpread ? +(pdfScale * 0.85).toFixed(2) : pdfScale;
+    let effectiveScale = effectiveSpread ? +(pdfScale * 0.85).toFixed(2) : pdfScale;
+    if (fitWidthMode) {
+      try {
+        effectiveScale = await computeFitWidthScale(p1, effectiveSpread);
+        if (seq !== renderSeq) return;
+        pdfScale = effectiveSpread ? +(effectiveScale / 0.85).toFixed(2) : effectiveScale;
+      } catch (_e) {}
+    }
 
     pdfStatusEl.textContent = p2
       ? `Loading Vol ${p1.v} pp. ${p1.l}–${p2.l}...`
@@ -1865,16 +1907,37 @@ document.addEventListener("keydown", (e) => {
   }
 
   if (zoomInBtn) zoomInBtn.addEventListener("click", () => {
+    fitWidthMode = false;
+    try { localStorage.setItem("twelve_pdf_fit_width_v1", "0"); } catch (_e) {}
+    updateFitWidthBtn();
     pdfScale = Math.min(3.0, +(pdfScale + 0.2).toFixed(2));
     if (activePeekPage) renderPdfScanForPage(activePeekPage);
   });
   if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => {
+    fitWidthMode = false;
+    try { localStorage.setItem("twelve_pdf_fit_width_v1", "0"); } catch (_e) {}
+    updateFitWidthBtn();
     pdfScale = Math.max(0.6, +(pdfScale - 0.2).toFixed(2));
     if (activePeekPage) renderPdfScanForPage(activePeekPage);
   });
   if (zoomResetBtn) zoomResetBtn.addEventListener("click", () => {
+    fitWidthMode = false;
+    try { localStorage.setItem("twelve_pdf_fit_width_v1", "0"); } catch (_e) {}
+    updateFitWidthBtn();
     pdfScale = 1.35;
     if (activePeekPage) renderPdfScanForPage(activePeekPage);
+  });
+  if (fitWidthBtn) fitWidthBtn.addEventListener("click", () => {
+    fitWidthMode = !fitWidthMode;
+    try { localStorage.setItem("twelve_pdf_fit_width_v1", fitWidthMode ? "1" : "0"); } catch (_e) {}
+    updateFitWidthBtn();
+    if (activePeekPage) renderPdfScanForPage(activePeekPage);
+  });
+  let fitResizeTimer = null;
+  window.addEventListener("resize", () => {
+    if (!fitWidthMode || !activePeekPage || viewMode === "ocr") return;
+    clearTimeout(fitResizeTimer);
+    fitResizeTimer = setTimeout(() => renderPdfScanForPage(activePeekPage), 140);
   });
 
   if (typeof window.openPeekDrawer === "function") {
