@@ -673,7 +673,8 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     });
     const term = (qEl.value || "").trim();
     const re = term.length >= 2 ? new RegExp('(' + escRe(term) + ')', 'gi') : null;
-    peekPre.innerHTML = re ? esc(p.x).replace(re, '<mark>$1</mark>') : esc(p.x);
+    const displayTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p.x) : p.x;
+    peekPre.innerHTML = re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt);
     peekPos.textContent = `${p.g.toLocaleString()} / ${p.t.toLocaleString()}`;
     if (prevBtn) prevBtn.disabled = !PAGE_BY_G.has(p.g - 1);
     if (nextBtn) nextBtn.disabled = !PAGE_BY_G.has(p.g + 1);
@@ -1282,6 +1283,12 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         fitBtn.click();
       }
+    } else if (e.key === "r") {
+      const reflowBtn = document.getElementById("peek-reflow-btn");
+      if (drawer && drawer.classList.contains("open") && reflowBtn) {
+        e.preventDefault();
+        reflowBtn.click();
+      }
     } else if (e.key === "Escape" && drawer && drawer.classList.contains("open") && closePeekBtn) {
       e.preventDefault();
       closePeekBtn.click();
@@ -1690,11 +1697,12 @@ document.addEventListener("keydown", (e) => {
     const term = (qEl.value || "").trim();
     const escHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const header = `— Vol ${p2.v} p. ${p2.l} (Global #${p2.g.toLocaleString()}) —\n\n`;
+    const bodyTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p2.x) : p2.x;
     if (term.length >= 2) {
       const safeRe = typeof escRe === "function" ? escRe(term) : term.replace(/[.*+?^${}()|[\]\\\\]/g, "\\\\$&");
-      peekPre2El.innerHTML = escHtml(header) + escHtml(p2.x).replace(new RegExp("(" + safeRe + ")", "gi"), "<mark>$1</mark>");
+      peekPre2El.innerHTML = escHtml(header) + escHtml(bodyTxt).replace(new RegExp("(" + safeRe + ")", "gi"), "<mark>$1</mark>");
     } else {
-      peekPre2El.textContent = header + p2.x;
+      peekPre2El.textContent = header + bodyTxt;
     }
   }
 
@@ -2244,6 +2252,61 @@ document.addEventListener("keydown", (e) => {
       prevOpenForNotes.apply(this, arguments);
       syncNotesUiForPage(g);
     };
+  }
+
+
+  // --- I. Smart OCR Paragraph Reflow Toggle ('r') ---
+  const REFLOW_KEY = "twelve_ocr_reflow_v1";
+  const reflowBtn = document.getElementById("peek-reflow-btn");
+  let isReflow = false;
+  try { isReflow = localStorage.getItem(REFLOW_KEY) === "1"; } catch (_e) {}
+
+  function reflowOcrText(raw) {
+    if (!raw) return "";
+    const blocks = String(raw).replace(/\r\n?/g, "\n").split(/\n{2,}/);
+    return blocks.map(block => {
+      const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+      if (lines.length <= 1) return lines.join("");
+      let out = lines[0];
+      for (let i = 1; i < lines.length; i++) {
+        const prev = lines[i - 1];
+        const cur = lines[i];
+        const startsNewItem = /^([•\-*\u2022\u2023\u25E6]|\d+[.)]|\(?[a-zA-Z]\)|[IVXLCDM]+\.|—|–)/.test(cur);
+        const prevIsShortCitation = prev.length < 42 && /[.!?:”"']$/.test(prev) && /^[A-Z0-9•\-—–"'(]/.test(cur);
+        const curIsAttribution = /^[-–—]\s*[A-Z0-9]/.test(cur);
+        if (startsNewItem || prevIsShortCitation || curIsAttribution) {
+          out += "\n" + cur;
+        } else if (/[a-zA-Z]-$/.test(out) && /^[a-z]/.test(cur)) {
+          out = out.slice(0, -1) + cur;
+        } else {
+          out += " " + cur;
+        }
+      }
+      return out;
+    }).join("\n\n");
+  }
+
+  window.formatOcrForDisplay = function(raw) {
+    return isReflow ? reflowOcrText(raw) : raw;
+  };
+
+  function updateReflowBtn() {
+    if (!reflowBtn) return;
+    reflowBtn.textContent = isReflow ? "Reflow: On" : "Reflow";
+    reflowBtn.classList.toggle("is-starred", isReflow);
+  }
+  updateReflowBtn();
+
+  if (reflowBtn) {
+    reflowBtn.addEventListener("click", () => {
+      isReflow = !isReflow;
+      try { localStorage.setItem(REFLOW_KEY, isReflow ? "1" : "0"); } catch (_e) {}
+      updateReflowBtn();
+      if (activePeekPage && typeof window.openPeekDrawer === "function") {
+        window.__twelveSuppressPush = true;
+        try { window.openPeekDrawer(activePeekPage); } finally { window.__twelveSuppressPush = false; }
+      }
+    });
   }
 
   // --- H. Scan Dark-Mode Inversion & High-Contrast Filter ('i') ---
