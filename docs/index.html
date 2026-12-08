@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>TWELVE — Book of Remembrance (9,610 Pages)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -493,6 +499,54 @@ document.addEventListener("keydown", (e) => {
     qEl.dispatchEvent(new Event("input"));
   }
 });
+
+
+(function initUrlHashSyncAndPwa() {
+  const qEl = document.getElementById("q");
+  const volEl = document.getElementById("volFilter");
+  const fromEl = document.getElementById("dateFrom");
+  const toEl = document.getElementById("dateTo");
+  const fuzzyEl = document.getElementById("fuzzy");
+  const clearBtn = document.getElementById("clearFilters");
+  if (!qEl) return;
+
+  function applyHash() {
+    const raw = location.hash.startsWith("#") ? location.hash.slice(1) : "";
+    if (!raw) return;
+    const params = new URLSearchParams(raw);
+    if (params.has("q")) qEl.value = params.get("q");
+    if (volEl && params.has("v")) volEl.value = params.get("v");
+    if (fromEl && params.has("from")) fromEl.value = params.get("from");
+    if (toEl && params.has("to")) toEl.value = params.get("to");
+    if (fuzzyEl && params.has("fuzzy")) fuzzyEl.checked = params.get("fuzzy") !== "0";
+    qEl.dispatchEvent(new Event("input"));
+  }
+
+  function writeHash() {
+    const params = new URLSearchParams();
+    if (qEl.value.trim()) params.set("q", qEl.value.trim());
+    if (volEl && volEl.value) params.set("v", volEl.value);
+    if (fromEl && fromEl.value) params.set("from", fromEl.value);
+    if (toEl && toEl.value) params.set("to", toEl.value);
+    if (fuzzyEl && !fuzzyEl.checked) params.set("fuzzy", "0");
+    const next = params.toString();
+    const target = next ? `#${next}` : location.pathname + location.search;
+    history.replaceState(null, "", target);
+  }
+
+  [qEl, volEl, fromEl, toEl, fuzzyEl].forEach((el) => {
+    if (!el) return;
+    el.addEventListener("input", writeHash);
+    el.addEventListener("change", writeHash);
+  });
+  if (clearBtn) clearBtn.addEventListener("click", () => setTimeout(writeHash, 0));
+  window.addEventListener("hashchange", applyHash);
+  applyHash();
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+})();
 
 </script>
 </body>

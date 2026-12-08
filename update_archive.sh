@@ -45,3 +45,15 @@ rsync -avh --progress \
   "$TWELVE_GDRIVE_TARGET"
 
 echo "Google Drive one-way push complete."
+
+if [[ "${1:-}" == "--publish" ]]; then
+  echo "6/6 Publishing updated index to GitHub Pages..."
+  git -C "$ROOT" add docs/index.html docs/manifest.webmanifest docs/icon.svg docs/sw.js
+  if ! git -C "$ROOT" diff --cached --quiet; then
+    git -C "$ROOT" commit -m "Update Twelve searchable archive index"
+    git -C "$ROOT" push
+    echo "GitHub Pages publish complete."
+  else
+    echo "No docs changes to commit."
+  fi
+fi
