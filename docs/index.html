@@ -2463,7 +2463,7 @@ document.addEventListener("keydown", (e) => {
 
 `;
     if (term.length >= 2) {
-      const safeRe = term.replace(/[.*+?^${}()|[\]\]/g, "\$&");
+      const safeRe = typeof escRe === "function" ? escRe(term) : term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       peekPre2El.innerHTML = escHtml(header) + escHtml(p2.x).replace(new RegExp("(" + safeRe + ")", "gi"), "<mark>$1</mark>");
     } else {
       peekPre2El.textContent = header + p2.x;
