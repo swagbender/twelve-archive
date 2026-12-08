@@ -1,9 +1,7 @@
-const CACHE_NAME = "twelve-codex-v4";
+const CACHE_NAME = "twelve-codex-v5";
 const ASSETS = [
   "./",
-  "./index.html",
   "./app.js",
-  "./pages_data.js",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
@@ -25,6 +23,9 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.pathname.endsWith("/pages_data.js")) return;
+
   event.respondWith(
     fetch(event.request)
       .then((res) => {
