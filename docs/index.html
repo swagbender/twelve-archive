@@ -663,6 +663,63 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .card.is-active-card {
+    border-color: var(--gold-soft) !important;
+    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.45), 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .insights-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+  }
+  .vol-dist-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .vol-pill {
+    cursor: pointer;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.68rem;
+  }
+  .vol-pill:hover, .vol-pill.active {
+    border-color: var(--gold-soft);
+    background: rgba(212, 175, 55, 0.18);
+    color: var(--gold-soft);
+  }
+  .concept-chips {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .concept-chip {
+    cursor: pointer;
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1px solid rgba(138, 180, 248, 0.25);
+    background: rgba(138, 180, 248, 0.08);
+    color: #9ec1ff;
+    font-family: inherit;
+    font-size: 0.67rem;
+  }
+  .concept-chip:hover {
+    background: rgba(138, 180, 248, 0.2);
+    border-color: #8ab4f8;
+  }
 </style>
 </head>
 <body data-base-url="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/">
@@ -708,6 +765,10 @@
       <span id="sparkline-hover">Click any month bar to filter</span>
     </div>
     <div id="sparkline-bars" class="sparkline-bars"></div>
+    <div id="insights-strip" class="insights-strip" style="display:none;">
+      <div id="vol-dist-group" class="vol-dist-group"></div>
+      <div id="concept-chips" class="concept-chips"></div>
+    </div>
   </div>
 </section>
 
@@ -739,6 +800,7 @@
   <div class="peek-head">
     <span id="peek-title" class="peek-title">Page Preview</span>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" id="peek-copy-link-btn" class="btn-card-act" title="Copy deep link to this page">Copy Link</button>
       <button type="button" id="peek-fix-toggle-btn" class="btn-card-act">Fix OCR</button>
       <button type="button" id="peek-cite-btn" class="btn-card-act">Cite</button>
       <button type="button" id="peek-star-btn" class="btn-card-act">&#9734; Save</button>
@@ -1751,47 +1813,286 @@ document.addEventListener("keydown", (e) => {
 });
 
 
-(function initUrlHashSyncAndPwa() {
+(function initDeepLinksShortcutsAndInsights() {
   const qEl = document.getElementById("q");
   const volEl = document.getElementById("volFilter");
   const fromEl = document.getElementById("dateFrom");
   const toEl = document.getElementById("dateTo");
   const fuzzyEl = document.getElementById("fuzzy");
   const clearBtn = document.getElementById("clearFilters");
+  const resEl = document.getElementById("results");
+  const drawer = document.getElementById("peek-drawer");
+  const closePeekBtn = document.getElementById("peek-close-btn");
+  const copyLinkBtn = document.getElementById("peek-copy-link-btn");
+  const fixToggleBtn = document.getElementById("peek-fix-toggle-btn");
+  const sparkBox = document.getElementById("sparkline-box");
+  const insightsStrip = document.getElementById("insights-strip");
+  const volDistGroup = document.getElementById("vol-dist-group");
+  const conceptChips = document.getElementById("concept-chips");
   if (!qEl) return;
 
-  function applyHash() {
-    const raw = location.hash.startsWith("#") ? location.hash.slice(1) : "";
-    if (!raw) return;
-    const params = new URLSearchParams(raw);
-    if (params.has("q")) qEl.value = params.get("q");
-    if (volEl && params.has("v")) volEl.value = params.get("v");
-    if (fromEl && params.has("from")) fromEl.value = params.get("from");
-    if (toEl && params.has("to")) toEl.value = params.get("to");
-    if (fuzzyEl && params.has("fuzzy")) fuzzyEl.checked = params.get("fuzzy") !== "0";
-    qEl.dispatchEvent(new Event("input"));
+  let activeCardIdx = -1;
+  let activePeekPage = null;
+  let suppressUrlWrite = false;
+
+  // --- A. Deep-Link Query Parameters (?q=...&p=...&v=...&from=...&to=...) ---
+  function readUrlParams() {
+    const raw = location.search && location.search.length > 1
+      ? location.search.slice(1)
+      : (location.hash.startsWith("#") ? location.hash.slice(1) : "");
+    return new URLSearchParams(raw);
   }
 
-  function writeHash() {
+  function writeUrlState(pushHistory = false) {
+    if (suppressUrlWrite) return;
     const params = new URLSearchParams();
     if (qEl.value.trim()) params.set("q", qEl.value.trim());
     if (volEl && volEl.value) params.set("v", volEl.value);
     if (fromEl && fromEl.value) params.set("from", fromEl.value);
     if (toEl && toEl.value) params.set("to", toEl.value);
     if (fuzzyEl && !fuzzyEl.checked) params.set("fuzzy", "0");
-    const next = params.toString();
-    const target = next ? `#${next}` : location.pathname + location.search;
-    history.replaceState(null, "", target);
+    if (drawer && drawer.classList.contains("open") && activePeekPage) {
+      params.set("p", String(activePeekPage));
+    }
+    const qs = params.toString();
+    const target = qs ? `${location.pathname}?${qs}` : location.pathname;
+    if (target === `${location.pathname}${location.search}`) return;
+    if (pushHistory) history.pushState(null, "", target);
+    else history.replaceState(null, "", target);
+  }
+
+  function applyUrlState() {
+    const params = readUrlParams();
+    suppressUrlWrite = true;
+    try {
+      qEl.value = params.get("q") || "";
+      if (volEl) volEl.value = params.get("v") || "";
+      if (fromEl) fromEl.value = params.get("from") || "";
+      if (toEl) toEl.value = params.get("to") || "";
+      if (fuzzyEl) fuzzyEl.checked = params.get("fuzzy") !== "0";
+      qEl.dispatchEvent(new Event("input"));
+
+      const pParam = Number(params.get("p") || 0);
+      if (pParam > 0 && typeof window.openPeekDrawer === "function") {
+        window.openPeekDrawer(pParam);
+      } else if (drawer && drawer.classList.contains("open") && closePeekBtn) {
+        closePeekBtn.click();
+      }
+    } finally {
+      suppressUrlWrite = false;
+    }
+  }
+
+  // Wrap window.openPeekDrawer to track activePeekPage + sync ?p=
+  if (typeof window.openPeekDrawer === "function") {
+    const origOpen = window.openPeekDrawer;
+    window.openPeekDrawer = function(g) {
+      activePeekPage = Number(g) || null;
+      origOpen.apply(this, arguments);
+      highlightCardByPage(activePeekPage);
+      writeUrlState(false);
+    };
+  }
+
+  if (closePeekBtn) {
+    closePeekBtn.addEventListener("click", () => {
+      activePeekPage = null;
+      writeUrlState(false);
+    });
+  }
+
+  if (copyLinkBtn) {
+    copyLinkBtn.addEventListener("click", () => {
+      writeUrlState(false);
+      navigator.clipboard.writeText(location.href).then(() => {
+        const prev = copyLinkBtn.textContent;
+        copyLinkBtn.textContent = "Link Copied!";
+        setTimeout(() => { copyLinkBtn.textContent = prev; }, 1800);
+      });
+    });
   }
 
   [qEl, volEl, fromEl, toEl, fuzzyEl].forEach((el) => {
     if (!el) return;
-    el.addEventListener("input", writeHash);
-    el.addEventListener("change", writeHash);
+    el.addEventListener("input", () => writeUrlState(false));
+    el.addEventListener("change", () => writeUrlState(false));
   });
-  if (clearBtn) clearBtn.addEventListener("click", () => setTimeout(writeHash, 0));
-  window.addEventListener("hashchange", applyHash);
-  applyHash();
+  if (clearBtn) clearBtn.addEventListener("click", () => setTimeout(() => writeUrlState(false), 0));
+  window.addEventListener("popstate", applyUrlState);
+  window.addEventListener("hashchange", applyUrlState);
+
+  // --- B. Vim-Style Result Navigation (j / k / f) ---
+  function getResultCards() {
+    return resEl ? Array.from(resEl.querySelectorAll(".card")) : [];
+  }
+
+  function extractCardPage(card) {
+    if (!card) return null;
+    if (card.dataset && card.dataset.g) return Number(card.dataset.g);
+    const btn = card.querySelector("[data-peek-g], [onclick*='openPeekDrawer']");
+    if (btn && btn.dataset && btn.dataset.peekG) return Number(btn.dataset.peekG);
+    const m = (btn?.getAttribute("onclick") || card.innerHTML).match(/openPeekDrawer\((\d+)\)/);
+    return m ? Number(m[1]) : null;
+  }
+
+  function highlightCardByPage(g) {
+    const cards = getResultCards();
+    cards.forEach((c, i) => {
+      const cg = extractCardPage(c);
+      if (g && cg === g) {
+        c.classList.add("is-active-card");
+        activeCardIdx = i;
+      } else {
+        c.classList.remove("is-active-card");
+      }
+    });
+  }
+
+  function stepResultCard(delta) {
+    const cards = getResultCards();
+    if (!cards.length) return;
+    activeCardIdx = Math.max(0, Math.min(cards.length - 1, activeCardIdx + delta));
+    cards.forEach((c, i) => c.classList.toggle("is-active-card", i === activeCardIdx));
+    const card = cards[activeCardIdx];
+    card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const g = extractCardPage(card);
+    if (g && typeof window.openPeekDrawer === "function") {
+      window.openPeekDrawer(g);
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const tag = document.activeElement?.tagName;
+    const isTyping = ["INPUT", "TEXTAREA", "SELECT"].includes(tag);
+    if (isTyping) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if (e.key === "j") {
+      e.preventDefault();
+      stepResultCard(1);
+    } else if (e.key === "k") {
+      e.preventDefault();
+      stepResultCard(-1);
+    } else if (e.key === "f") {
+      if (drawer && drawer.classList.contains("open") && fixToggleBtn) {
+        e.preventDefault();
+        fixToggleBtn.click();
+      }
+    } else if (e.key === "Escape" && drawer && drawer.classList.contains("open") && closePeekBtn) {
+      e.preventDefault();
+      closePeekBtn.click();
+    }
+  });
+
+  // --- C. Volume Distribution & Co-Occurring Concept Insights ---
+  const STOPWORDS = new Set([
+    "the","and","that","have","for","not","with","you","this","but","his","from","they",
+    "say","her","she","will","one","all","would","there","their","what","out","about",
+    "who","get","which","when","make","can","like","time","just","him","know","take",
+    "into","year","your","some","could","them","see","other","than","then","now","look",
+    "only","come","its","over","think","also","back","after","use","two","how","our",
+    "work","first","well","way","even","new","want","because","any","these","give","most",
+    "page","volume","notes","more","very","much","been","were","was","are","has","had","does"
+  ]);
+
+  function updateInsights() {
+    if (!insightsStrip || !volDistGroup || !conceptChips || typeof PAGES === "undefined") return;
+    const rawTerm = qEl.value.trim();
+    const curVol = volEl ? volEl.value : "";
+    if (!rawTerm && !curVol) {
+      insightsStrip.style.display = "none";
+      return;
+    }
+
+    // Match active query tokens across PAGES to compute Volume breakdown + co-occurring terms
+    const cleanTokens = rawTerm
+      .toLowerCase()
+      .replace(/["()]/g, " ")
+      .split(new RegExp("\s+"))
+      .filter(t => t && t !== "or" && t !== "and" && !t.startsWith("-") && t.length >= 2);
+
+    const volCounts = { I: 0, II: 0, III: 0 };
+    const freq = new Map();
+    let matchedDocs = 0;
+
+    for (let i = 0; i < PAGES.length; i++) {
+      const p = PAGES[i];
+      const txt = p.x.toLowerCase();
+      let hit = true;
+      for (let j = 0; j < cleanTokens.length; j++) {
+        if (!txt.includes(cleanTokens[j])) { hit = false; break; }
+      }
+      if (!hit) continue;
+      if (volCounts[p.v] !== undefined) volCounts[p.v]++;
+      if (curVol && p.v !== curVol) continue;
+      matchedDocs++;
+
+      if (matchedDocs <= 400) {
+        const words = txt.match(/[a-z](4,)/g) || [];
+        const seen = new Set();
+        for (let w = 0; w < words.length; w++) {
+          const tok = words[w];
+          if (STOPWORDS.has(tok) || cleanTokens.includes(tok) || seen.has(tok)) continue;
+          seen.add(tok);
+          freq.set(tok, (freq.get(tok) || 0) + 1);
+        }
+      }
+    }
+
+    const totalHits = volCounts.I + volCounts.II + volCounts.III;
+    if (!totalHits) {
+      insightsStrip.style.display = "none";
+      return;
+    }
+
+    if (sparkBox) sparkBox.style.display = "block";
+    insightsStrip.style.display = "flex";
+
+    volDistGroup.innerHTML = ["I", "II", "III"].map(v => {
+      const c = volCounts[v];
+      const pct = Math.round((c / totalHits) * 100);
+      const isAct = curVol === v ? " active" : "";
+      return `<button type="button" class="vol-pill${isAct}" data-insight-vol="${v}">Vol ${v}: ${c} (${pct}%)</button>`;
+    }).join("");
+
+    volDistGroup.querySelectorAll("[data-insight-vol]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!volEl) return;
+        const v = btn.dataset.insightVol;
+        volEl.value = volEl.value === v ? "" : v;
+        volEl.dispatchEvent(new Event("change"));
+      });
+    });
+
+    const topTerms = Array.from(freq.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6);
+
+    if (topTerms.length) {
+      conceptChips.innerHTML = `<span style="color:var(--muted);">Related:</span>` + topTerms.map(([w, cnt]) =>
+        `<button type="button" class="concept-chip" data-insight-term="${w}">+ ${w} (${cnt})</button>`
+      ).join("");
+      conceptChips.querySelectorAll("[data-insight-term]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const w = btn.dataset.insightTerm;
+          qEl.value = qEl.value.trim() ? `${qEl.value.trim()} ${w}` : w;
+          qEl.dispatchEvent(new Event("input"));
+        });
+      });
+    } else {
+      conceptChips.innerHTML = "";
+    }
+  }
+
+  [qEl, volEl, fromEl, toEl].forEach(el => {
+    if (!el) return;
+    el.addEventListener("input", () => setTimeout(updateInsights, 0));
+    el.addEventListener("change", () => setTimeout(updateInsights, 0));
+  });
+  if (clearBtn) clearBtn.addEventListener("click", () => setTimeout(updateInsights, 0));
+
+  applyUrlState();
+  updateInsights();
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
