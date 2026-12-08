@@ -157,6 +157,10 @@
     [
       "\\-\\.\\-\\s+the\\s+Unrevenled\\s+led",
       "... the Unrevealed God"
+    ],
+    [
+      "differen't\\s+from\\s+Him,\\s+uttered\\s+these\\s+predictions\\.\\s+the\\s+practice,\\s+moreover,\\s+of\\s+the\\s+savion\\s+or\\s+tis\\s+apostles,",
+      "different from Him, uttered\nthese predictions. the practice,\nmoreover, of the Savior or\nHis apostles,"
     ]
   ]
 }
