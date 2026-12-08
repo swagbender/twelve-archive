@@ -679,31 +679,6 @@ function makeCompactSnippet(text, terms) {{
   const start = Math.max(0, hitIdx - 2);
   const end = Math.min(lines.length, start + 5);
   return {{ compact: lines.slice(start, end).join("\n"), truncated: true }};
-}}
-
-const PAGE_BY_G = new Map();
-const LAST_HIGHLIGHT_RE = new Map();
-
-window.toggleFullText = function(btn) {{
-  const card = btn.closest(".card");
-  const pre = card && card.querySelector("pre[data-g]");
-  if (!pre) return;
-  const g = Number(pre.dataset.g);
-  const p = PAGE_BY_G.get(g);
-  if (!p) return;
-  const re = LAST_HIGHLIGHT_RE.get(g) || null;
-  const expanded = btn.dataset.expanded === "1";
-  if (expanded) {{
-    const terms = (qEl.value || "").trim().split(/\s+/).filter(Boolean);
-    const snip = makeCompactSnippet(p.x, terms);
-    pre.innerHTML = re ? esc(snip.compact).replace(re, '<mark>$1</mark>') : esc(snip.compact);
-    btn.dataset.expanded = "0";
-    btn.textContent = "Show full page text";
-  }} else {{
-    pre.innerHTML = re ? esc(p.x).replace(re, '<mark>$1</mark>') : esc(p.x);
-    btn.dataset.expanded = "1";
-    btn.textContent = "Collapse text";
-  }}
 }};
 
 const PAGES = {json.dumps(records)};
