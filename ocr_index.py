@@ -668,7 +668,7 @@ function matchesFilters(p, volVal, dFrom, dTo) {{
 }}
 
 function makeCompactSnippet(text, terms) {{
-  const lines = (text || "").split(/\\r?\\n/);
+  const lines = (text || "").split(/\r?\n/);
   if (lines.length <= 6) return {{ compact: text, truncated: false }};
   let hitIdx = 0;
   if (terms && terms.length) {{
@@ -678,17 +678,32 @@ function makeCompactSnippet(text, terms) {{
   }}
   const start = Math.max(0, hitIdx - 2);
   const end = Math.min(lines.length, start + 5);
-  return {{ compact: lines.slice(start, end).join("\\n"), truncated: true }};
+  return {{ compact: lines.slice(start, end).join("\n"), truncated: true }};
 }}
 
+const PAGE_BY_G = new Map();
+const LAST_HIGHLIGHT_RE = new Map();
+
 window.toggleFullText = function(btn) {{
-  const card = btn.closest(".card, .result, article, div");
-  const pre = card && card.querySelector("[data-full]");
+  const card = btn.closest(".card");
+  const pre = card && card.querySelector("pre[data-g]");
   if (!pre) return;
+  const g = Number(pre.dataset.g);
+  const p = PAGE_BY_G.get(g);
+  if (!p) return;
+  const re = LAST_HIGHLIGHT_RE.get(g) || null;
   const expanded = btn.dataset.expanded === "1";
-  pre.innerHTML = expanded ? pre.dataset.compact : pre.dataset.full;
-  btn.dataset.expanded = expanded ? "0" : "1";
-  btn.textContent = expanded ? "Show full page text" : "Collapse text";
+  if (expanded) {{
+    const terms = (qEl.value || "").trim().split(/\s+/).filter(Boolean);
+    const snip = makeCompactSnippet(p.x, terms);
+    pre.innerHTML = re ? esc(snip.compact).replace(re, '<mark>$1</mark>') : esc(snip.compact);
+    btn.dataset.expanded = "0";
+    btn.textContent = "Show full page text";
+  }} else {{
+    pre.innerHTML = re ? esc(p.x).replace(re, '<mark>$1</mark>') : esc(p.x);
+    btn.dataset.expanded = "1";
+    btn.textContent = "Collapse text";
+  }}
 }};
 
 const PAGES = {json.dumps(records)};
@@ -713,13 +728,15 @@ function editDist(a, b) {{
   return dp[a.length];
 }}
 
+for (const _p of PAGES) PAGE_BY_G.set(_p.g, _p);
+
 function renderPageCard(p, re, idx = 0, terms = []) {{
   const delay = Math.min(idx * 18, 220);
-  const fullHtml = re ? esc(p.x).replace(re, '<mark>$1</mark>') : esc(p.x);
+  if (re) LAST_HIGHLIGHT_RE.set(p.g, re);
+  else LAST_HIGHLIGHT_RE.delete(p.g);
   const snip = makeCompactSnippet(p.x, terms);
-  const compactHtml = snip.truncated
-    ? (re ? esc(snip.compact).replace(re, '<mark>$1</mark>') : esc(snip.compact))
-    : fullHtml;
+  const shownText = snip.truncated ? snip.compact : p.x;
+  const shownHtml = re ? esc(shownText).replace(re, '<mark>$1</mark>') : esc(shownText);
   const toggleBtn = snip.truncated
     ? `<button type="button" class="toggle-btn" data-expanded="0" onclick="toggleFullText(this)" style="margin-top:8px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.32);color:#e7c96b;font-family:'JetBrains Mono',monospace;font-size:0.72rem;padding:4px 9px;border-radius:6px;cursor:pointer;">Show full page text</button>`
     : "";
@@ -727,7 +744,7 @@ function renderPageCard(p, re, idx = 0, terms = []) {{
     <div class="card" style="animation-delay:${{delay}}ms;">
       <div class="hdr">Page ${{p.g.toLocaleString()}} of ${{p.t.toLocaleString()}} — Volume ${{p.v}} (Vol. p. ${{p.l}})</div>
       <div class="sub">${{esc(p.d)}} &bull; <a style="color:#8ab4f8" href="{prefix}${{encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}}#page=${{p.sp}}" target="_blank">Split Part (p. ${{p.sp}})</a>${{p.vf ? ` &bull; <a style="color:#81c995" href="{prefix}${{encodeURI(p.vf)}}#page=${{p.l}}" target="_blank">Full Vol ${{p.v}} (p. ${{p.l}})</a>` : ""}}</div>
-      <pre data-compact="${{esc(compactHtml)}}" data-full="${{esc(fullHtml)}}">${{compactHtml}}</pre>
+      <pre data-g="${{p.g}}">${{shownHtml}}</pre>
       ${{toggleBtn}}
     </div>
   `;
@@ -761,16 +778,6 @@ function runSearch() {{
       hits.push({{ p, re: null }});
       continue;
     }}
-  const exactRe = new RegExp('(' + term.replace(/[.*+?^${{}}()|[\\]\\\\]/g, '\\\\$&') + ')', 'gi');
-  const tokens = term.toLowerCase().split(/\\s+/).filter(t => t.length >= 4);
-  const useFuzzy = fuzzyEl.checked && tokens.length > 0;
-
-  const hits = [];
-  const _vf = document.getElementById("volFilter")?.value || "";
-  const _df = document.getElementById("dateFrom")?.value || "";
-  const _dt = document.getElementById("dateTo")?.value || "";
-  for (const p of PAGES) {{
-    if (!matchesFilters(p, _vf, _df, _dt)) continue;
     if (exactRe.test(p.x)) {{
       exactRe.lastIndex = 0;
       hits.push({{ p, re: exactRe }});
@@ -792,8 +799,8 @@ function runSearch() {{
         if (!found) {{ allMatched = false; break; }}
       }}
       if (allMatched && matchedWords.size > 0) {{
-        const alt = Array.from(matchedWords).map(w => w.replace(/[.*+?^${{}}()|[\\]\\\\]/g, '\\\\$&')).join('|');
-        hits.push({{ p, re: new RegExp('\\\\b(' + alt + ')\\\\b', 'gi') }});
+        const alt = Array.from(matchedWords).map(w => w.replace(/[.*+?^${{}}()|[\]\\]/g, '\\$&')).join('|');
+        hits.push({{ p, re: new RegExp('\\b(' + alt + ')\\b', 'gi') }});
       }}
     }}
   }}
