@@ -955,9 +955,25 @@ def export_search_html(conn, base_url="", out_path=None):
     gap: 14px;
     align-items: start;
   }}
+  .peek-body.is-split > * {{
+    min-width: 0;
+    width: 100%;
+  }}
   @media (max-width: 820px) {{
     .peek-body.is-split {{
-      grid-template-columns: 1fr;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 12px !important;
+    }}
+    .peek-body.is-split > .pdf-pane,
+    .peek-body.is-split > .ocr-spread-wrap,
+    .peek-body.is-split #peek-pre {{
+      position: static !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      flex: 0 0 auto !important;
     }}
   }}
   .pdf-pane {{
