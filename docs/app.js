@@ -2420,8 +2420,9 @@ document.addEventListener("keydown", (e) => {
   if (typeof closePeekBtn !== "undefined" && closePeekBtn) {
     closePeekBtn.addEventListener("click", () => { zenExitPill.style.display = "none"; });
   }
-  if (backdrop) {
-    backdrop.addEventListener("click", () => { zenExitPill.style.display = "none"; });
+  const peekBackdropEl = document.getElementById("peek-backdrop");
+  if (peekBackdropEl) {
+    peekBackdropEl.addEventListener("click", () => { zenExitPill.style.display = "none"; });
   }
 
   const scBackdrop = document.createElement("div");
@@ -2477,7 +2478,8 @@ document.addEventListener("keydown", (e) => {
     if (!clearHlBtn) return;
     const urlQ = new URLSearchParams(window.location.search).get("q") || "";
     const activeQ = ((qEl && qEl.value) || urlQ).trim();
-    const hasQuery = activeQ.length >= 2;
+    const hasMarks = Boolean(document.querySelector(".peek-body mark"));
+    const hasQuery = activeQ.length >= 2 || hasMarks;
     clearHlBtn.style.display = hasQuery ? "inline-block" : "none";
     clearHlBtn.textContent = window.__twelveSuppressHighlight ? "Show Highlights" : "Clear Highlights";
     clearHlBtn.classList.toggle("is-starred", !window.__twelveSuppressHighlight);
