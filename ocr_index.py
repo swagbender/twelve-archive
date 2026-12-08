@@ -912,6 +912,27 @@ def export_search_html(conn, base_url="", out_path=None):
     background: rgba(138, 180, 248, 0.2);
     border-color: #8ab4f8;
   }}
+  .reader-resume-bar {{
+    max-width: 1120px;
+    margin: 10px auto 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    background: rgba(212, 175, 55, 0.06);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+  }}
+  .reader-vol-btns {{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+  }}
 </style>
 </head>
 <body data-base-url="{prefix}">
@@ -965,6 +986,7 @@ def export_search_html(conn, base_url="", out_path=None):
 </section>
 
 <div class="meta" id="stats">Indexed {len(records):,} pages. Press / to search or expand the codex below.</div>
+<div id="reader-resume-bar" class="reader-resume-bar" style="display:none;"></div>
 
 <details id="bookmarks-drawer" style="display:none;">
   <summary id="bookmarks-summary">Saved Passages (0)</summary>
@@ -2283,6 +2305,100 @@ document.addEventListener("keydown", (e) => {{
   }});
   if (clearBtn) clearBtn.addEventListener("click", () => setTimeout(updateInsights, 0));
 
+  // --- D. Persistent Per-Volume Reader Mode (localStorage) ---
+  const READER_KEY = "twelve_reader_progress_v1";
+  const resumeBar = document.getElementById("reader-resume-bar");
+  const peekBody = document.querySelector("#peek-drawer .peek-body") || document.getElementById("peek-text");
+
+  function loadReaderState() {{
+    try {{
+      const raw = JSON.parse(localStorage.getItem(READER_KEY) || "{{}}");
+      return (raw && typeof raw === "object") ? raw : {{}};
+    }} catch (_e) {{
+      return {{}};
+    }}
+  }}
+
+  function saveReaderPage(g, scrollTop = 0) {{
+    if (typeof PAGE_BY_G === "undefined") return;
+    const p = PAGE_BY_G.get(Number(g));
+    if (!p) return;
+    const st = loadReaderState();
+    st.last = {{ g: p.g, v: p.v, l: p.l, d: p.d, scroll: scrollTop, ts: Date.now() }};
+    st.vols = st.vols || {{}};
+    st.vols[p.v] = {{ g: p.g, v: p.v, l: p.l, d: p.d, scroll: scrollTop, ts: Date.now() }};
+    try {{
+      localStorage.setItem(READER_KEY, JSON.stringify(st));
+    }} catch (_e) {{}}
+    renderResumeBar();
+  }}
+
+  function firstPageOfVolume(vol) {{
+    if (typeof PAGES === "undefined") return 1;
+    const found = PAGES.find(p => p.v === vol);
+    return found ? found.g : 1;
+  }}
+
+  function renderResumeBar() {{
+    if (!resumeBar || typeof PAGES === "undefined" || !PAGES.length) return;
+    const st = loadReaderState();
+    const vols = st.vols || {{}};
+    const volOrder = ["I", "II", "III"];
+
+    const buttonsHtml = volOrder.map(v => {{
+      const saved = vols[v];
+      if (saved && saved.g) {{
+        const pct = Math.min(100, Math.max(1, Math.round((saved.l / (PAGES.filter(x => x.v === v).length || 1)) * 100)));
+        return `<button type="button" class="btn-card-act is-starred" data-resume-g="${{saved.g}}" data-resume-scroll="${{saved.scroll || 0}}">Resume Vol ${{v}} &mdash; p. ${{saved.l}} (${{pct}}%)</button>`;
+      }}
+      const startG = firstPageOfVolume(v);
+      return `<button type="button" class="btn-card-act" data-resume-g="${{startG}}" data-resume-scroll="0">Start Vol ${{v}} (p. 1)</button>`;
+    }}).join("");
+
+    const lastLabel = st.last && st.last.g
+      ? `Last read: <strong style="color:var(--gold-soft);">Vol ${{st.last.v}} p. ${{st.last.l}}</strong> (Global #${{st.last.g.toLocaleString()}})`
+      : `Reader Mode: Pick a volume to begin reading`;
+
+    resumeBar.style.display = "flex";
+    resumeBar.innerHTML = `
+      <span>${{lastLabel}}</span>
+      <div class="reader-vol-btns">${{buttonsHtml}}</div>
+    `;
+
+    resumeBar.querySelectorAll("[data-resume-g]").forEach(btn => {{
+      btn.addEventListener("click", () => {{
+        const g = Number(btn.dataset.resumeG);
+        const sc = Number(btn.dataset.resumeScroll || 0);
+        if (typeof window.openPeekDrawer === "function") {{
+          window.openPeekDrawer(g);
+          if (peekBody && sc > 0) {{
+            setTimeout(() => {{ peekBody.scrollTop = sc; }}, 30);
+          }}
+        }}
+      }});
+    }});
+  }}
+
+  if (typeof window.openPeekDrawer === "function") {{
+    const prevOpen = window.openPeekDrawer;
+    window.openPeekDrawer = function(g) {{
+      prevOpen.apply(this, arguments);
+      saveReaderPage(g, 0);
+    }};
+  }}
+
+  if (peekBody) {{
+    let scrollTimer = null;
+    peekBody.addEventListener("scroll", () => {{
+      if (!activePeekPage) return;
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {{
+        saveReaderPage(activePeekPage, peekBody.scrollTop || 0);
+      }}, 250);
+    }});
+  }}
+
+  renderResumeBar();
   applyUrlState();
   updateInsights();
 
