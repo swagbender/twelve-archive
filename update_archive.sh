@@ -28,6 +28,15 @@ echo "4.5/5 Embedding coordinate-aligned OCR text layer into searchable volumes.
 /Users/cooleyo/Desktop/Twelve/embed_ocr_layer.py --volumes I II III --splits
 
 echo "5/5 Syncing one-way to Google Drive..."
+if [ -n "${TWELVE_R2_BASE_URL:-}" ]; then
+  "$ROOT/ocr_index.py" --reclean --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
+fi
+
+if [ -n "${TWELVE_R2_BUCKET:-}" ]; then
+  rclone sync "$ROOT/web_ready/searchable_volumes" "$TWELVE_R2_BUCKET/web_ready/searchable_volumes" --s3-no-check-bucket --progress
+  rclone sync "$ROOT/web_ready/searchable_pdfs" "$TWELVE_R2_BUCKET/web_ready/searchable_pdfs" --s3-no-check-bucket --progress
+fi
+
 rsync -avh --progress \
   --exclude='.git/' \
   --exclude='.gitignore' \
