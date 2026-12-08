@@ -2417,8 +2417,8 @@ document.addEventListener("keydown", (e) => {
       syncZenUi();
     };
   }
-  if (closeBtn) {
-    closeBtn.addEventListener("click", () => { zenExitPill.style.display = "none"; });
+  if (typeof closePeekBtn !== "undefined" && closePeekBtn) {
+    closePeekBtn.addEventListener("click", () => { zenExitPill.style.display = "none"; });
   }
   if (backdrop) {
     backdrop.addEventListener("click", () => { zenExitPill.style.display = "none"; });
@@ -2475,11 +2475,14 @@ document.addEventListener("keydown", (e) => {
 
   function syncClearHlBtn() {
     if (!clearHlBtn) return;
-    const hasQuery = Boolean(qEl && qEl.value.trim().length >= 2);
+    const urlQ = new URLSearchParams(window.location.search).get("q") || "";
+    const activeQ = ((qEl && qEl.value) || urlQ).trim();
+    const hasQuery = activeQ.length >= 2;
     clearHlBtn.style.display = hasQuery ? "inline-block" : "none";
     clearHlBtn.textContent = window.__twelveSuppressHighlight ? "Show Highlights" : "Clear Highlights";
     clearHlBtn.classList.toggle("is-starred", !window.__twelveSuppressHighlight);
   }
+  syncClearHlBtn();
 
   if (clearHlBtn) {
     clearHlBtn.addEventListener("click", () => {
