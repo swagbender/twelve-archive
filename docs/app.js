@@ -671,7 +671,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
         }
       });
     });
-    const term = (qEl.value || "").trim();
+    const term = window.__twelveSuppressHighlight ? "" : (qEl.value || "").trim();
     const re = term.length >= 2 ? new RegExp('(' + escRe(term) + ')', 'gi') : null;
     const displayTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p.x) : p.x;
     peekPre.innerHTML = re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt);
@@ -1328,10 +1328,16 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         window.toggleZenMode();
       }
-    } else if (e.key === "?") {
+    } else if (e.key === "?" || (e.code === "Slash" && e.shiftKey)) {
       if (window.toggleShortcutModal) {
         e.preventDefault();
         window.toggleShortcutModal();
+      }
+    } else if (e.key === "h") {
+      const hlBtn = document.getElementById("peek-clear-hl-btn");
+      if (drawer && drawer.classList.contains("open") && hlBtn && hlBtn.style.display !== "none") {
+        e.preventDefault();
+        hlBtn.click();
       }
     } else if (e.key === "Escape") {
       const scModal = document.getElementById("twelve-shortcut-modal");
@@ -1751,7 +1757,7 @@ document.addEventListener("keydown", (e) => {
       peekPre2El.textContent = "[End of archive]";
       return;
     }
-    const term = (qEl.value || "").trim();
+    const term = window.__twelveSuppressHighlight ? "" : (qEl.value || "").trim();
     const escHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const header = `— Vol ${p2.v} p. ${p2.l} (Global #${p2.g.toLocaleString()}) —\n\n`;
     const bodyTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p2.x) : p2.x;
@@ -1764,6 +1770,7 @@ document.addEventListener("keydown", (e) => {
   }
 
   async function highlightPdfSearchHits(page, viewport, ctx) {
+    if (window.__twelveSuppressHighlight) return { hits: 0, firstY: null };
     const rawQuery = (typeof qEl !== "undefined" && qEl ? qEl.value : new URLSearchParams(location.search).get("q") || "").trim();
     const terms = rawQuery
       .replace(/["']/g, " ")
@@ -2437,6 +2444,7 @@ document.addEventListener("keydown", (e) => {
         <span class="shortcut-kbd">i</span><span>Cycle scan filter (Normal / Dark / Crisp)</span>
         <span class="shortcut-kbd">f</span><span>Fix highlighted OCR text</span>
         <span class="shortcut-kbd">n</span><span>Toggle margin notes for page</span>
+        <span class="shortcut-kbd">h</span><span>Clear / restore search highlights on page</span>
         <span class="shortcut-kbd">?</span><span>Toggle this shortcut guide</span>
         <span class="shortcut-kbd">Esc</span><span>Close modal / exit Zen / close Fix OCR / close reader</span>
       </div>
@@ -2453,6 +2461,63 @@ document.addEventListener("keydown", (e) => {
       scBackdrop.classList.remove("open");
     }
   });
+
+
+  // --- K. Highlight Toggle ('h') & Reliable '?' Shortcut Button ---
+  window.__twelveSuppressHighlight = false;
+  const clearHlBtn = document.getElementById("peek-clear-hl-btn");
+  const shortcutsBtn = document.getElementById("peek-shortcuts-btn");
+
+  if (typeof qEl !== "undefined" && qEl) {
+    qEl.addEventListener("input", () => { window.__twelveSuppressHighlight = false; });
+    qEl.addEventListener("change", () => { window.__twelveSuppressHighlight = false; });
+  }
+
+  function syncClearHlBtn() {
+    if (!clearHlBtn) return;
+    const hasQuery = Boolean(qEl && qEl.value.trim().length >= 2);
+    clearHlBtn.style.display = hasQuery ? "inline-block" : "none";
+    clearHlBtn.textContent = window.__twelveSuppressHighlight ? "Show Highlights" : "Clear Highlights";
+    clearHlBtn.classList.toggle("is-starred", !window.__twelveSuppressHighlight);
+  }
+
+  if (clearHlBtn) {
+    clearHlBtn.addEventListener("click", () => {
+      window.__twelveSuppressHighlight = !window.__twelveSuppressHighlight;
+      syncClearHlBtn();
+      if (activePeekPage && typeof window.openPeekDrawer === "function") {
+        window.__twelveSuppressPush = true;
+        try { window.openPeekDrawer(activePeekPage); } finally { window.__twelveSuppressPush = false; }
+      }
+    });
+  }
+
+  if (shortcutsBtn) {
+    shortcutsBtn.addEventListener("click", () => {
+      if (window.toggleShortcutModal) window.toggleShortcutModal();
+    });
+  }
+
+  // Capture-phase listener so '?' works even if an earlier handler checks shiftKey
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName || "").toUpperCase();
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
+    if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.key === "?" || (e.code === "Slash" && e.shiftKey))) {
+      if (window.toggleShortcutModal) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.toggleShortcutModal();
+      }
+    }
+  }, true);
+
+  if (typeof window.openPeekDrawer === "function") {
+    const prevOpenForHl = window.openPeekDrawer;
+    window.openPeekDrawer = function() {
+      prevOpenForHl.apply(this, arguments);
+      syncClearHlBtn();
+    };
+  }
 
   // --- H. Scan Dark-Mode Inversion & High-Contrast Filter ('i') ---
   const SCAN_FILTER_KEY = "twelve_scan_filter_v1";
