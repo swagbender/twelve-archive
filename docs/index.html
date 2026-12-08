@@ -2625,22 +2625,59 @@ document.addEventListener("keydown", (e) => {
 
   const peekPrevBtn = document.getElementById("peek-prev-btn");
   const peekNextBtn = document.getElementById("peek-next-btn");
+
+  function stepPeekPage(direction) {
+    if (!activePeekPage || typeof PAGES === "undefined" || !PAGES.length) return false;
+    const step = (isSpread && viewMode !== "split") ? 2 : 1;
+    if (direction < 0) {
+      if (activePeekPage <= 1) return true;
+      const target = Math.max(1, activePeekPage - step);
+      window.openPeekDrawer(target);
+      return true;
+    } else {
+      if (activePeekPage >= PAGES.length) return true;
+      const target = Math.min(PAGES.length, activePeekPage + step);
+      window.openPeekDrawer(target);
+      return true;
+    }
+  }
+
   if (peekPrevBtn) {
     peekPrevBtn.addEventListener("click", (e) => {
-      if (isSpread && viewMode !== "split" && activePeekPage && activePeekPage > 2) {
+      if (isSpread && viewMode !== "split" && activePeekPage) {
         e.stopImmediatePropagation();
-        window.openPeekDrawer(activePeekPage - 2);
+        e.preventDefault();
+        stepPeekPage(-1);
       }
     }, true);
   }
   if (peekNextBtn) {
     peekNextBtn.addEventListener("click", (e) => {
-      if (isSpread && viewMode !== "split" && activePeekPage && typeof PAGES !== "undefined" && activePeekPage + 2 <= PAGES.length) {
+      if (isSpread && viewMode !== "split" && activePeekPage) {
         e.stopImmediatePropagation();
-        window.openPeekDrawer(activePeekPage + 2);
+        e.preventDefault();
+        stepPeekPage(1);
       }
     }, true);
   }
+
+  document.addEventListener("keydown", (e) => {
+    const tag = document.activeElement?.tagName;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!drawer || !drawer.classList.contains("open")) return;
+    if (isSpread && viewMode !== "split") {
+      if (e.key === "ArrowLeft") {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        stepPeekPage(-1);
+      } else if (e.key === "ArrowRight") {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        stepPeekPage(1);
+      }
+    }
+  }, true);
 
   // --- F. Direct Jump-to-Page & Mobile Touch Swipe Navigation ---
   const jumpVolEl = document.getElementById("peek-jump-vol");
