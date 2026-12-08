@@ -2800,7 +2800,7 @@ document.addEventListener("keydown", (e) => {
     "kawthar": 108, "kafirun": 109, "nasr": 110, "masad": 111, "ikhlas": 112,
     "falaq": 113, "nas": 114
   };
-  const QURAN_NUM_REGEX = /\b(?:Qur['’]?an|Surah|Sura|Q\.?)\s*(\d{1,3})\s*:\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\b/gi;
+  const QURAN_NUM_REGEX = /\b(?:Qu['’]?r['’]?[aeo][nm]|Quraan|Surah|Sura|Q\.?)\s*(\d{1,3})\s*:\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\b/gi;
   const QURAN_NAME_REGEX = /\b(?:Surah\s+|Sura\s+|Al-)?([A-Za-z'’]{3,14})\s+(\d{1,3})\s*:\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\b/gi;
 
   function detectScriptureCitations(text) {
@@ -2961,13 +2961,15 @@ document.addEventListener("keydown", (e) => {
     if (typeof PAGE_BY_G === "undefined" || !peekBodyEl) return;
     const p = PAGE_BY_G.get(Number(g));
     if (!p) return;
+    const pNext = (typeof isSpread !== "undefined" && isSpread) ? PAGE_BY_G.get(Number(g) + 1) : null;
+    const combinedText = pNext ? `${p.t || ""}\n${pNext.t || ""}` : (p.t || "");
 
     const existingBar = document.getElementById("peek-scripture-bar");
     if (existingBar) existingBar.remove();
     const existingCard = document.getElementById("peek-scripture-card");
     if (existingCard) existingCard.remove();
 
-    const citations = detectScriptureCitations(p.t || "");
+    const citations = detectScriptureCitations(combinedText);
     if (!citations.length) return;
 
     const bar = document.createElement("div");
@@ -2995,7 +2997,7 @@ document.addEventListener("keydown", (e) => {
       try {
         const res = await fetchScripturePassage(cite, bibleVersion);
         if (activeKey !== cite.key) return;
-        const cmp = compareVerseWithOcr(res.english, p.t || "");
+        const cmp = compareVerseWithOcr(res.english, combinedText);
         const pct = Math.round(cmp.ratio * 100);
         let badge = `<span style="color:#a8a29e;">Reference only (${pct}% word overlap)</span>`;
         if (pct >= 75) {
@@ -3077,8 +3079,14 @@ document.addEventListener("keydown", (e) => {
       bar.appendChild(btn);
     }
 
-    peekBodyEl.insertBefore(card, peekBodyEl.firstChild);
-    peekBodyEl.insertBefore(bar, card);
+    const metaHost = document.getElementById("peek-meta");
+    if (metaHost) {
+      metaHost.appendChild(bar);
+      metaHost.appendChild(card);
+    } else {
+      peekBodyEl.insertBefore(card, peekBodyEl.firstChild);
+      peekBodyEl.insertBefore(bar, card);
+    }
   }
 
   if (typeof window.openPeekDrawer === "function") {
