@@ -1323,7 +1323,7 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         reflowBtn.click();
       }
-    } else if (e.key === "z") {
+    } else if (e.key && e.key.toLowerCase() === "z") {
       if (drawer && drawer.classList.contains("open") && window.toggleZenMode) {
         e.preventDefault();
         window.toggleZenMode();
