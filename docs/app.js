@@ -1340,24 +1340,9 @@ document.addEventListener("keydown", (e) => {
         hlBtn.click();
       }
     } else if (e.key && e.key.toLowerCase() === "g") {
-      e.preventDefault();
-      if (drawer && !drawer.classList.contains("open") && typeof window.openPeekDrawer === "function") {
-        const startG = Number(localStorage.getItem("twelve_last_page_v1")) || 1;
-        window.openPeekDrawer(startG);
-      }
-      const jumpInput = document.getElementById("peek-jump-num");
-      const footEl = drawer ? drawer.querySelector(".peek-foot") : null;
-      if (footEl && drawer && drawer.classList.contains("is-zen")) {
-        footEl.style.display = "flex";
-        const restoreFoot = () => {
-          footEl.style.display = "";
-          if (jumpInput) jumpInput.removeEventListener("blur", restoreFoot);
-        };
-        if (jumpInput) jumpInput.addEventListener("blur", restoreFoot);
-      }
-      if (jumpInput) {
-        jumpInput.focus();
-        jumpInput.select();
+      if (window.openGotoModal) {
+        e.preventDefault();
+        window.openGotoModal();
       }
     } else if (e.key === "Escape") {
       const scModal = document.getElementById("twelve-shortcut-modal");
@@ -2615,6 +2600,93 @@ document.addEventListener("keydown", (e) => {
       scanModeIdx = (scanModeIdx + 1) % SCAN_MODES.length;
       try { localStorage.setItem(SCAN_FILTER_KEY, SCAN_MODES[scanModeIdx].id); } catch (_e) {}
       applyScanFilter();
+    });
+  }
+
+
+  // --- L. Floating Go-to-Page Modal ('g') ---
+  const gotoBackdrop = document.createElement("div");
+  gotoBackdrop.id = "twelve-goto-modal";
+  gotoBackdrop.className = "shortcut-modal-backdrop";
+  gotoBackdrop.innerHTML = `
+    <div class="shortcut-modal" role="dialog" aria-modal="true" aria-label="Go to Page" style="max-width:340px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:0.92rem;color:#f5d77f;">Go to Page</strong>
+        <button type="button" id="twelve-goto-close" class="btn-card-act">&times;</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="twelve-goto-vol" style="background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:6px 8px;font-family:'JetBrains Mono',monospace;font-size:0.82rem;">
+          <option value="I">Vol I</option>
+          <option value="II">Vol II</option>
+          <option value="III">Vol III</option>
+          <option value="G">Global</option>
+        </select>
+        <input type="number" id="twelve-goto-num" min="1" inputmode="numeric" placeholder="Page #" style="flex:1;min-width:0;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:0.88rem;" />
+        <button type="button" id="twelve-goto-submit" class="btn-card-act is-starred" style="padding:6px 12px;">Go</button>
+      </div>
+      <div style="margin-top:8px;font-size:0.72rem;color:#a8a29e;">Press Enter to jump &bull; Esc to cancel</div>
+    </div>
+  `;
+  document.body.appendChild(gotoBackdrop);
+
+  const gotoVolInput = document.getElementById("twelve-goto-vol");
+  const gotoNumInput = document.getElementById("twelve-goto-num");
+  const gotoSubmitBtn = document.getElementById("twelve-goto-submit");
+
+  function closeGotoModal() {
+    gotoBackdrop.classList.remove("open");
+  }
+
+  function submitGotoModal() {
+    if (!gotoVolInput || !gotoNumInput || typeof PAGES === "undefined" || !PAGES.length) return;
+    const rawNum = Number(gotoNumInput.value);
+    if (!rawNum || rawNum < 1) return;
+    const targetVol = gotoVolInput.value;
+    let targetPage = null;
+    if (targetVol === "G") {
+      targetPage = PAGE_BY_G.get(Math.min(Math.max(1, Math.floor(rawNum)), PAGES.length));
+    } else {
+      const volPages = PAGES.filter(p => (p.v || "I") === targetVol);
+      if (volPages.length) {
+        const clampedLocal = Math.min(Math.max(1, Math.floor(rawNum)), volPages.length);
+        targetPage = volPages.find(p => p.l === clampedLocal) || volPages[clampedLocal - 1];
+      }
+    }
+    closeGotoModal();
+    if (targetPage && typeof window.openPeekDrawer === "function") {
+      window.openPeekDrawer(targetPage.g);
+    }
+  }
+
+  window.openGotoModal = function() {
+    if (typeof PAGE_BY_G !== "undefined" && activePeekPage) {
+      const cur = PAGE_BY_G.get(Number(activePeekPage));
+      if (cur && gotoVolInput && gotoNumInput) {
+        gotoVolInput.value = cur.v || "I";
+        gotoNumInput.value = String(cur.l || cur.g);
+      }
+    }
+    gotoBackdrop.classList.add("open");
+    if (gotoNumInput) {
+      gotoNumInput.focus();
+      gotoNumInput.select();
+    }
+  };
+
+  gotoBackdrop.addEventListener("click", (e) => {
+    if (e.target === gotoBackdrop || e.target.id === "twelve-goto-close") closeGotoModal();
+  });
+  if (gotoSubmitBtn) gotoSubmitBtn.addEventListener("click", submitGotoModal);
+  if (gotoNumInput) {
+    gotoNumInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitGotoModal();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        closeGotoModal();
+      }
     });
   }
 
