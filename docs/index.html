@@ -3182,15 +3182,9 @@ document.addEventListener("keydown", (e) => {
         "# Twelve Archive — Margin Notes",
         "",
         ...items.map(it =>
-          `## Vol ${it.v} p. ${it.l} (Global #${it.g})${it.d ? ` — ${it.d}` : ""}
-
-${it.text.trim()}
-`
+          `## Vol ${it.v} p. ${it.l} (Global #${it.g})${it.d ? ` — ${it.d}` : ""}\n\n${it.text.trim()}\n`
         )
-      ].join("
----
-
-");
+      ].join("\n---\n\n");
       downloadTextFile("twelve-margin-notes.md", md, "text/markdown;charset=utf-8");
     });
   }
