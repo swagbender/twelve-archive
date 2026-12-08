@@ -874,12 +874,16 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     });
   }
 
-  // Floating "Fix selection" pill near highlighted OCR text
-  const selPill = document.createElement("button");
-  selPill.type = "button";
-  selPill.className = "btn-card-act is-starred";
-  selPill.style.cssText = "position:fixed;z-index:2147483647;display:none;box-shadow:0 6px 20px rgba(0,0,0,0.65);font-size:0.74rem;padding:5px 11px;background:#1c2128;border:1px solid #d4af37;color:#f5d77f;";
+  // Floating 3-action Selection Popover (Fix OCR / Search / Cite)
+  const selPill = document.createElement("div");
+  selPill.style.cssText = "position:fixed;z-index:2147483647;display:none;gap:5px;align-items:center;padding:4px 6px;border-radius:7px;background:#161b22;border:1px solid #d4af37;box-shadow:0 8px 24px rgba(0,0,0,0.72);";
+  selPill.innerHTML = `
+    <button type="button" data-sel-act="fix" class="btn-card-act is-starred" style="font-size:0.72rem;padding:3px 8px;">Fix OCR (f)</button>
+    <button type="button" data-sel-act="search" class="btn-card-act" style="font-size:0.72rem;padding:3px 8px;">Search</button>
+    <button type="button" data-sel-act="cite" class="btn-card-act" style="font-size:0.72rem;padding:3px 8px;">Cite</button>
+  `;
   document.body.appendChild(selPill);
+  let lastOcrSelection = "";
 
   function hideSelPill() {
     selPill.style.display = "none";
@@ -888,7 +892,38 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   selPill.addEventListener("mousedown", (e) => {
     e.preventDefault();
     e.stopPropagation();
-    openFixPanelWithSelection();
+    const btn = e.target.closest("[data-sel-act]");
+    if (!btn) return;
+    const act = btn.dataset.selAct;
+    const sel = lastOcrSelection || (window.getSelection ? window.getSelection().toString().trim() : "");
+    if (!sel) {
+      hideSelPill();
+      return;
+    }
+    if (act === "fix") {
+      if (drawer && drawer.classList.contains("is-zen") && window.toggleZenMode) {
+        window.toggleZenMode(false);
+      }
+      openFixPanelWithSelection();
+    } else if (act === "search") {
+      if (qEl) {
+        qEl.value = sel.length > 80 ? sel.slice(0, 80) : sel;
+        if (typeof closePeekDrawer === "function") closePeekDrawer();
+        if (typeof runSearch === "function") runSearch();
+      }
+    } else if (act === "cite") {
+      const p = currentPeekG ? PAGE_BY_G.get(Number(currentPeekG)) : null;
+      const cleanQuote = sel.replace(/\s+/g, " ").trim();
+      const citation = p
+        ? `"${cleanQuote}" — Twelve, Vol ${p.v}, p. ${p.l} (Global #${p.g}${p.d ? ", " + p.d : ""})`
+        : `"${cleanQuote}"`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(citation).catch(() => {});
+      }
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Cite"; hideSelPill(); }, 700);
+      return;
+    }
     hideSelPill();
   });
 
@@ -901,16 +936,15 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const inOcr = anchor && ((p1 && p1.contains(anchor)) || (p2 && p2.contains(anchor)));
 
     if (inOcr && sel && sel.length >= 2 && fixBadEl && fixGoodEl) {
+      lastOcrSelection = sel;
       fixBadEl.value = sel;
       fixGoodEl.value = sel;
       if (fixPanel && !fixPanel.classList.contains("open") && selection.rangeCount > 0) {
         const rect = selection.getRangeAt(0).getBoundingClientRect();
         if (rect.width > 0 || rect.height > 0) {
-          const preview = sel.length > 22 ? sel.slice(0, 20) + "…" : sel;
-          selPill.textContent = `Fix "${preview}" (f)`;
-          selPill.style.left = `${Math.min(window.innerWidth - 220, Math.max(12, rect.left))}px`;
-          selPill.style.top = `${Math.max(12, rect.top - 36)}px`;
-          selPill.style.display = "inline-block";
+          selPill.style.left = `${Math.min(window.innerWidth - 250, Math.max(12, rect.left))}px`;
+          selPill.style.top = `${Math.max(12, rect.top - 40)}px`;
+          selPill.style.display = "inline-flex";
         }
       } else {
         hideSelPill();
@@ -922,7 +956,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 
   document.addEventListener("selectionchange", syncSelectionToFixUi);
   document.addEventListener("mousedown", (e) => {
-    if (e.target !== selPill) hideSelPill();
+    if (!selPill.contains(e.target)) hideSelPill();
   });
 
   // Press Enter (without Shift) in Corrected Text to immediately + Queue Fix
@@ -1289,9 +1323,32 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         reflowBtn.click();
       }
-    } else if (e.key === "Escape" && drawer && drawer.classList.contains("open") && closePeekBtn) {
-      e.preventDefault();
-      closePeekBtn.click();
+    } else if (e.key === "z") {
+      if (drawer && drawer.classList.contains("open") && window.toggleZenMode) {
+        e.preventDefault();
+        window.toggleZenMode();
+      }
+    } else if (e.key === "?") {
+      if (window.toggleShortcutModal) {
+        e.preventDefault();
+        window.toggleShortcutModal();
+      }
+    } else if (e.key === "Escape") {
+      const scModal = document.getElementById("twelve-shortcut-modal");
+      if (scModal && scModal.classList.contains("open")) {
+        e.preventDefault();
+        scModal.classList.remove("open");
+        return;
+      }
+      if (drawer && drawer.classList.contains("open") && drawer.classList.contains("is-zen") && window.toggleZenMode) {
+        e.preventDefault();
+        window.toggleZenMode(false);
+        return;
+      }
+      if (drawer && drawer.classList.contains("open") && closePeekBtn) {
+        e.preventDefault();
+        closePeekBtn.click();
+      }
     }
   });
 
@@ -2308,6 +2365,94 @@ document.addEventListener("keydown", (e) => {
       }
     });
   }
+
+
+  // --- J. Explicit Zen Mode ('z') & Keyboard Shortcut Cheatsheet ('?') ---
+  const ZEN_KEY = "twelve_peek_zen_v1";
+  const zenBtn = document.getElementById("peek-zen-btn");
+  let isZenMode = false;
+  try { isZenMode = localStorage.getItem(ZEN_KEY) === "1"; } catch (_e) {}
+
+  const zenExitPill = document.createElement("button");
+  zenExitPill.type = "button";
+  zenExitPill.className = "zen-exit-pill";
+  zenExitPill.textContent = "Exit Zen (z)";
+  document.body.appendChild(zenExitPill);
+
+  function syncZenUi() {
+    const drawerOpen = drawer && drawer.classList.contains("open");
+    if (drawer) drawer.classList.toggle("is-zen", isZenMode);
+    if (zenBtn) {
+      zenBtn.textContent = isZenMode ? "Zen: On" : "Zen";
+      zenBtn.classList.toggle("is-starred", isZenMode);
+    }
+    zenExitPill.style.display = (isZenMode && drawerOpen) ? "inline-block" : "none";
+  }
+
+  window.toggleZenMode = function(forceVal) {
+    isZenMode = typeof forceVal === "boolean" ? forceVal : !isZenMode;
+    try { localStorage.setItem(ZEN_KEY, isZenMode ? "1" : "0"); } catch (_e) {}
+    syncZenUi();
+    if (activePeekPage && typeof renderPdfScanForPage === "function") {
+      renderPdfScanForPage(activePeekPage);
+    }
+  };
+
+  if (zenBtn) {
+    zenBtn.addEventListener("click", () => window.toggleZenMode());
+  }
+  zenExitPill.addEventListener("click", () => window.toggleZenMode(false));
+
+  if (typeof window.openPeekDrawer === "function") {
+    const prevOpenForZen = window.openPeekDrawer;
+    window.openPeekDrawer = function() {
+      prevOpenForZen.apply(this, arguments);
+      syncZenUi();
+    };
+  }
+  if (closeBtn) {
+    closeBtn.addEventListener("click", () => { zenExitPill.style.display = "none"; });
+  }
+  if (backdrop) {
+    backdrop.addEventListener("click", () => { zenExitPill.style.display = "none"; });
+  }
+
+  const scBackdrop = document.createElement("div");
+  scBackdrop.id = "twelve-shortcut-modal";
+  scBackdrop.className = "shortcut-modal-backdrop";
+  scBackdrop.innerHTML = `
+    <div class="shortcut-modal" role="dialog" aria-modal="true" aria-label="Keyboard Shortcuts">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:0.92rem;color:#f5d77f;">Twelve Reader Shortcuts</strong>
+        <button type="button" id="twelve-sc-close" class="btn-card-act">&times; Close</button>
+      </div>
+      <div class="shortcut-grid">
+        <span class="shortcut-kbd">/</span><span>Focus search box</span>
+        <span class="shortcut-kbd">&larr; / &rarr;</span><span>Previous / next page (steps by 2 in Spread)</span>
+        <span class="shortcut-kbd">z</span><span>Toggle Zen reading mode (hide toolbars)</span>
+        <span class="shortcut-kbd">m</span><span>Toggle Full Page width/height</span>
+        <span class="shortcut-kbd">s</span><span>Toggle 1-Page / 2-Page Spread</span>
+        <span class="shortcut-kbd">r</span><span>Reflow ragged OCR line breaks</span>
+        <span class="shortcut-kbd">w</span><span>Fit PDF scan width to pane</span>
+        <span class="shortcut-kbd">i</span><span>Cycle scan filter (Normal / Dark / Crisp)</span>
+        <span class="shortcut-kbd">f</span><span>Fix highlighted OCR text</span>
+        <span class="shortcut-kbd">n</span><span>Toggle margin notes for page</span>
+        <span class="shortcut-kbd">?</span><span>Toggle this shortcut guide</span>
+        <span class="shortcut-kbd">Esc</span><span>Close modal / exit Zen / close Fix OCR / close reader</span>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(scBackdrop);
+
+  window.toggleShortcutModal = function(forceVal) {
+    const next = typeof forceVal === "boolean" ? forceVal : !scBackdrop.classList.contains("open");
+    scBackdrop.classList.toggle("open", next);
+  };
+  scBackdrop.addEventListener("click", (e) => {
+    if (e.target === scBackdrop || e.target.id === "twelve-sc-close") {
+      scBackdrop.classList.remove("open");
+    }
+  });
 
   // --- H. Scan Dark-Mode Inversion & High-Contrast Filter ('i') ---
   const SCAN_FILTER_KEY = "twelve_scan_filter_v1";
