@@ -966,7 +966,10 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const b64 = utf8ToBase64(JSON.stringify(pairs));
     const cmd = `fix-ocr-batch '${b64}'`;
     navigator.clipboard.writeText(cmd).then(() => {
-      showFixStatus(`Copied batch command for ${pairs.length} fix(es)! Paste into Terminal.`, 3600);
+      fixQueue = [];
+      saveFixQueue();
+      renderFixQueue();
+      showFixStatus(`Copied batch command for ${pairs.length} fix(es) & cleared queue! Paste into Terminal.`, 3600);
     });
   });
 
@@ -1007,13 +1010,32 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   });
   document.addEventListener("keydown", (e) => {
     if (!drawer || !drawer.classList.contains("open")) return;
+    const fixOpen = fixPanel && fixPanel.style.display !== "none" && getComputedStyle(fixPanel).display !== "none";
+    if (e.key === "Escape" && fixOpen) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (document.activeElement && fixPanel.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+      if (fixToggleBtn) fixToggleBtn.click();
+      else fixPanel.style.display = "none";
+      return;
+    }
     const tag = document.activeElement?.tagName;
     if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || document.activeElement?.isContentEditable) {
-      if (e.key === "Escape") document.activeElement.blur();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        document.activeElement.blur();
+      }
       return;
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === "Escape") closePeekDrawer();
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closePeekDrawer();
+    }
     else if (e.key === "ArrowLeft" && currentPeekG && PAGE_BY_G.has(currentPeekG - 1)) openPeekDrawer(currentPeekG - 1);
     else if (e.key === "ArrowRight" && currentPeekG && PAGE_BY_G.has(currentPeekG + 1)) openPeekDrawer(currentPeekG + 1);
   });
