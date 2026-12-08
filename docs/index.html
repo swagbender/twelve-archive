@@ -290,24 +290,29 @@
   }
   .hero {
     position: relative;
+    overflow: hidden;
+  }
+  .hero > * {
+    position: relative;
+    z-index: 1;
   }
   .hero::before {
     content: "";
     position: absolute;
-    top: 10px;
+    top: -15px;
     left: 50%;
     transform: translateX(-50%);
-    width: 340px;
-    height: 170px;
+    width: 460px;
+    height: 230px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(212, 175, 55, 0.16) 0%, rgba(212, 175, 55, 0) 72%);
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.34) 0%, rgba(212, 175, 55, 0.10) 45%, rgba(212, 175, 55, 0) 74%);
     pointer-events: none;
-    animation: auraPulse 8s ease-in-out infinite;
-    z-index: -1;
+    animation: auraPulse 5s ease-in-out infinite;
+    z-index: 0;
   }
   @keyframes auraPulse {
-    0%, 100% { opacity: 0.65; transform: translateX(-50%) scale(0.96); }
-    50% { opacity: 1; transform: translateX(-50%) scale(1.07); }
+    0%, 100% { opacity: 0.45; transform: translateX(-50%) scale(0.92); }
+    50% { opacity: 1; transform: translateX(-50%) scale(1.12); }
   }
   @keyframes cardReveal {
     from { opacity: 0; transform: translateY(6px); }
@@ -516,14 +521,22 @@ function editDist(a, b) {
   return dp[a.length];
 }
 
-function renderPageCard(p, re, idx = 0) {
+function renderPageCard(p, re, idx = 0, terms = []) {
   const delay = Math.min(idx * 18, 220);
-  const body = re ? esc(p.x).replace(re, '<mark>$1</mark>') : esc(p.x);
+  const fullHtml = re ? esc(p.x).replace(re, '<mark>$1</mark>') : esc(p.x);
+  const snip = makeCompactSnippet(p.x, terms);
+  const compactHtml = snip.truncated
+    ? (re ? esc(snip.compact).replace(re, '<mark>$1</mark>') : esc(snip.compact))
+    : fullHtml;
+  const toggleBtn = snip.truncated
+    ? `<button type="button" class="toggle-btn" data-expanded="0" onclick="toggleFullText(this)" style="margin-top:8px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.32);color:#e7c96b;font-family:'JetBrains Mono',monospace;font-size:0.72rem;padding:4px 9px;border-radius:6px;cursor:pointer;">Show full page text</button>`
+    : "";
   return `
     <div class="card" style="animation-delay:${delay}ms;">
       <div class="hdr">Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Volume ${p.v} (Vol. p. ${p.l})</div>
       <div class="sub">${esc(p.d)} &bull; <a style="color:#8ab4f8" href="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}" target="_blank">Split Part (p. ${p.sp})</a>${p.vf ? ` &bull; <a style="color:#81c995" href="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/${encodeURI(p.vf)}#page=${p.l}" target="_blank">Full Vol ${p.v} (p. ${p.l})</a>` : ""}</div>
-      <pre>${body}</pre>
+      <pre data-compact="${esc(compactHtml)}" data-full="${esc(fullHtml)}">${compactHtml}</pre>
+      ${toggleBtn}
     </div>
   `;
 }
@@ -595,7 +608,8 @@ function runSearch() {
 
   if (window.updateSparkline) window.updateSparkline(hits);
   statsEl.textContent = `${hits.length.toLocaleString()} matching page(s) out of ${PAGES.length.toLocaleString()} indexed.`;
-  resEl.innerHTML = hits.slice(0, 100).map(({ p, re }, idx) => renderPageCard(p, re, idx)).join('');
+  const qTerms = term.split(/\s+/).filter(Boolean);
+  resEl.innerHTML = hits.slice(0, 100).map(({ p, re }, idx) => renderPageCard(p, re, idx, qTerms)).join('');
 }
 qEl.addEventListener('input', runSearch);
 fuzzyEl.addEventListener('change', runSearch);
