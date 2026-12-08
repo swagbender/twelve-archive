@@ -16,7 +16,7 @@
   mark { background: #fbbc04; color: #000; padding: 0 2px; border-radius: 2px; }
 </style>
 </head>
-<body>
+<body data-base-url="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/">
 <h2>Twelve — Book of Remembrance Full-Text Search</h2>
 <div class="bar">
   <input id="q" type="search" placeholder="Search handwritten notes, dates (e.g. 5/2/21), names, or phrases..." autofocus>
@@ -40,7 +40,13 @@
   <label><input id="fuzzy" type="checkbox" checked> Fuzzy OCR match</label>
 </div>
 <div class="meta" id="stats">Indexed 9,610 pages. Type at least 2 characters to search.</div>
-<div id="results"></div>
+
+  <details id="browse-drawer" style="margin:14px 0 18px;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:10px 14px;">
+    <summary style="cursor:pointer;color:#8ab4f8;font-weight:600;user-select:none;">Browse Volumes &amp; Split Parts (3 Volumes &bull; 36 Parts)</summary>
+    <div id="browse-content" style="margin-top:12px;display:grid;gap:14px;"></div>
+  </details>
+
+  <div id="results"></div>
 <script>
 
 function matchesFilters(p, volVal, dFrom, dTo) {
@@ -164,6 +170,41 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   document.getElementById("dateTo").value = "";
   if (typeof runSearch === "function") runSearch(); else if (typeof search === "function") search();
 });
+
+
+(function buildBrowseDrawer() {
+  const container = document.getElementById("browse-content");
+  if (!container || typeof PAGES === "undefined") return;
+  const vols = new Map();
+  for (const p of PAGES) {
+    if (!vols.has(p.v)) vols.set(p.v, { vf: p.vf, parts: new Map(), maxPage: 0 });
+    const vObj = vols.get(p.v);
+    if (p.vf && !vObj.vf) vObj.vf = p.vf;
+    if (p.l > vObj.maxPage) vObj.maxPage = p.l;
+    const normF = (p.f || "").replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
+    if (normF && !vObj.parts.has(normF)) {
+      const label = normF.split("/").pop().replace(/^Twelve - Book of Remembrance Volume [I]+ - /, "").replace(/\.pdf$/i, "");
+      vObj.parts.set(normF, label);
+    }
+  }
+  const basePrefix = document.body.dataset.baseUrl || "";
+  for (const [v, info] of [...vols.entries()].sort((a, b) => a[0] - b[0])) {
+    const card = document.createElement("div");
+    card.style.cssText = "border-top:1px solid #21262d;padding-top:10px;";
+    const fullHref = info.vf ? `${basePrefix}${encodeURI(info.vf)}` : "";
+    let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="color:#e6edf3;">Volume ${v} <span style="color:#8b949e;font-weight:normal;">(${info.maxPage.toLocaleString()} pages)</span></strong>
+      ${fullHref ? `<a href="${fullHref}" target="_blank" style="color:#81c995;text-decoration:none;font-size:0.9rem;">Open Full Volume ${v} PDF &rarr;</a>` : ""}
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;">`;
+    for (const [fPath, label] of info.parts.entries()) {
+      html += `<a href="${basePrefix}${encodeURI(fPath)}" target="_blank" style="color:#8ab4f8;text-decoration:none;font-size:0.85rem;padding:4px 8px;background:#0d1117;border:1px solid #21262d;border-radius:5px;">${label}</a>`;
+    }
+    html += `</div>`;
+    card.innerHTML = html;
+    container.appendChild(card);
+  }
+})();
 
 </script>
 </body>
