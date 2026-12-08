@@ -37,6 +37,21 @@ if [[ "$FAST" -eq 0 ]]; then
 
   echo "4.5/5 Embedding coordinate-aligned OCR text layer into searchable volumes..."
   "$ROOT/embed_ocr_layer.py" --volumes I II III --splits
+  if command -v qpdf >/dev/null 2>&1; then
+    echo "4.6/5 Linearizing PDFs for Fast Web View (qpdf)..."
+    python3 - <<'PY_LIN'
+import subprocess
+from pathlib import Path
+
+root = Path("/Users/cooleyo/Desktop/Twelve/web_ready")
+pdfs = sorted(root.glob("searchable_volumes/*.pdf")) + sorted(root.glob("searchable_pdfs/**/*.pdf"))
+for p in pdfs:
+    tmp = p.with_suffix(".lin.pdf")
+    subprocess.run(["qpdf", "--linearize", str(p), str(tmp)], check=True)
+    tmp.replace(p)
+print(f"Linearized {len(pdfs)} PDFs.")
+PY_LIN
+  fi
 
   echo "5/5 Syncing R2 and one-way to Google Drive..."
   if [ -n "${TWELVE_R2_BASE_URL:-}" ]; then
@@ -50,8 +65,8 @@ if [[ "$FAST" -eq 0 ]]; then
     export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-secret-access-key" -w)"
     export RCLONE_CONFIG_R2_ENDPOINT="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-endpoint" -w)"
     export RCLONE_CONFIG_R2_NO_CHECK_BUCKET="true"
-    rclone sync "$ROOT/web_ready/searchable_volumes" "$TWELVE_R2_BUCKET/web_ready/searchable_volumes" --s3-no-check-bucket --progress
-    rclone sync "$ROOT/web_ready/searchable_pdfs" "$TWELVE_R2_BUCKET/web_ready/searchable_pdfs" --s3-no-check-bucket --progress
+    rclone sync "$ROOT/web_ready/searchable_volumes" "$TWELVE_R2_BUCKET/web_ready/searchable_volumes" --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000" --progress
+    rclone sync "$ROOT/web_ready/searchable_pdfs" "$TWELVE_R2_BUCKET/web_ready/searchable_pdfs" --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000" --progress
   fi
 
   rsync -avh --progress \
