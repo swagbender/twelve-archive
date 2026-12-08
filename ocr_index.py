@@ -750,6 +750,10 @@ function renderPageCard(p, re, idx = 0, terms = []) {{
   `;
 }}
 
+function escRe(s) {{
+  return String(s).replace(new RegExp("[^a-zA-Z0-9_]", "g"), "\\$&");
+}}
+
 function runSearch() {{
   const term = qEl.value.trim();
   const _vf = document.getElementById("volFilter")?.value || "";
@@ -767,8 +771,8 @@ function runSearch() {{
   }}
   if (serenBox) serenBox.style.display = 'none';
 
-  const exactRe = term.length >= 2 ? new RegExp('(' + term.replace(/[.*+?^${{}}()|[\]\\]/g, '\\$&') + ')', 'gi') : null;
-  const tokens = term.length >= 2 ? term.toLowerCase().split(/\s+/).filter(t => t.length >= 4) : [];
+  const exactRe = term.length >= 2 ? new RegExp('(' + escRe(term) + ')', 'gi') : null;
+  const tokens = term.length >= 2 ? term.toLowerCase().split(new RegExp("\\s+")).filter(t => t.length >= 4) : [];
   const useFuzzy = fuzzyEl.checked && tokens.length > 0;
 
   const hits = [];
@@ -784,7 +788,7 @@ function runSearch() {{
       continue;
     }}
     if (useFuzzy) {{
-      const words = p.x.toLowerCase().match(/[a-z0-9']{{3,}}/g) || [];
+      const words = p.x.toLowerCase().match(new RegExp("[a-z0-9']{{3,}}", "g")) || [];
       const matchedWords = new Set();
       let allMatched = true;
       for (const tok of tokens) {{
@@ -799,7 +803,7 @@ function runSearch() {{
         if (!found) {{ allMatched = false; break; }}
       }}
       if (allMatched && matchedWords.size > 0) {{
-        const alt = Array.from(matchedWords).map(w => w.replace(/[.*+?^${{}}()|[\]\\]/g, '\\$&')).join('|');
+        const alt = Array.from(matchedWords).map(w => escRe(w)).join('|');
         hits.push({{ p, re: new RegExp('\\b(' + alt + ')\\b', 'gi') }});
       }}
     }}
@@ -807,7 +811,7 @@ function runSearch() {{
 
   if (window.updateSparkline) window.updateSparkline(hits);
   statsEl.textContent = `${{hits.length.toLocaleString()}} matching page(s) out of ${{PAGES.length.toLocaleString()}} indexed.`;
-  const qTerms = term.split(/\s+/).filter(Boolean);
+  const qTerms = term.split(new RegExp("\\s+")).filter(Boolean);
   resEl.innerHTML = hits.slice(0, 100).map(({{ p, re }}, idx) => renderPageCard(p, re, idx, qTerms)).join('');
 }}
 qEl.addEventListener('input', runSearch);
