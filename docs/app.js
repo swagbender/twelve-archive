@@ -4416,6 +4416,19 @@ document.addEventListener("keydown", (e) => {
     scheduleFade(1200);
   });
 
+  // Hide immediately on body click (outside toolbar & interactive controls) so it matches the top bar
+  [peekBody, pdfPane].forEach((el) => {
+    if (!el) return;
+    el.addEventListener("click", (e) => {
+      if (!drawer.classList.contains("open")) return;
+      if (toolbar.contains(e.target)) return;
+      if (e.target.closest("button, a, input, select, textarea, summary, [role='button']")) return;
+      if (hideTimer) clearTimeout(hideTimer);
+      toolbar.classList.remove("is-hud-visible");
+      toolbar.classList.add("is-autohide");
+    });
+  });
+
   // Reveal briefly on scroll or zoom/fit actions, then fade away
   [peekBody, pdfPane].forEach((el) => {
     if (!el) return;
