@@ -786,6 +786,50 @@
   .peek-sub.is-collapsed {
     display: none !important;
   }
+  .peek-mode-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(138, 180, 248, 0.14);
+    border: 1px solid rgba(138, 180, 248, 0.35);
+    color: #9ec5fe;
+    white-space: nowrap;
+  }
+  .peek-drawer.is-reader-mode .peek-mode-badge {
+    background: rgba(212, 175, 55, 0.16);
+    border-color: rgba(212, 175, 55, 0.42);
+    color: #f3d98b;
+  }
+  .peek-drawer.is-quick-peek #peek-spread-btn,
+  .peek-drawer.is-quick-peek #peek-scroll-btn,
+  .peek-drawer.is-quick-peek #peek-fullpage-btn,
+  .peek-drawer.is-quick-peek #peek-reflow-btn,
+  .peek-drawer.is-quick-peek #peek-zen-btn,
+  .peek-drawer.is-quick-peek #peek-notes-toggle-btn,
+  .peek-drawer.is-quick-peek #peek-set-place-btn,
+  .peek-drawer.is-quick-peek #peek-fix-toggle-btn,
+  .peek-drawer.is-quick-peek #peek-star-btn,
+  .peek-drawer.is-quick-peek #page-notes-panel,
+  .peek-drawer.is-quick-peek #ocr-fix-panel {
+    display: none !important;
+  }
+  .peek-drawer.is-reader-mode #peek-open-reader-btn {
+    display: none !important;
+  }
+  @media (max-width: 640px) {
+    .peek-head {
+      padding: 0.7rem 0.85rem;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .peek-title {
+      font-size: 0.78rem;
+      width: 100%;
+    }
+  }
   .peek-more-menu {
     display: none;
     position: absolute;
@@ -1566,8 +1610,12 @@
 <div id="peek-backdrop" class="peek-backdrop"></div>
 <aside id="peek-drawer" class="peek-drawer" aria-hidden="true">
   <div class="peek-head">
-    <span id="peek-title" class="peek-title">Page Preview</span>
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+      <span id="peek-mode-badge" class="peek-mode-badge">Quick Peek</span>
+      <span id="peek-title" class="peek-title">Page Preview</span>
+    </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:relative;">
+      <button type="button" id="peek-open-reader-btn" class="btn-card-act is-starred" title="Open this page in the full Codex Reader">Open in Reader &rarr;</button>
       <button type="button" id="peek-view-mode-btn" class="btn-card-act" title="Toggle OCR Text, PDF Scan, or Side-by-Side Split View">View: OCR</button>
       <button type="button" id="peek-meta-toggle-btn" class="btn-card-act" title="Show/hide page dates, volume links, and scripture refs (shortcut: i)">Info</button>
       <div class="peek-more-wrap" style="position:relative;display:inline-block;">
