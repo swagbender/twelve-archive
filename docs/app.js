@@ -4377,3 +4377,76 @@ document.addEventListener("keydown", (e) => {
 
   updateScrollBtnUi();
 })();
+
+// --- Auto-fade floating PDF zoom / Fit Width toolbar after brief inactivity ---
+(function initPdfToolbarAutoFade() {
+  const toolbar = document.querySelector(".pdf-toolbar");
+  const drawer = document.getElementById("peek-drawer");
+  const peekBody = document.getElementById("peek-body");
+  const pdfPane = document.getElementById("peek-pdf-pane");
+  if (!toolbar || !drawer) return;
+
+  let hideTimer = null;
+  let hoveringToolbar = false;
+
+  function scheduleFade(delayMs = 2200) {
+    if (hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      if (hoveringToolbar) return;
+      toolbar.classList.remove("is-hud-visible");
+      toolbar.classList.add("is-autohide");
+    }, delayMs);
+  }
+
+  function revealBriefly(delayMs = 2200) {
+    toolbar.classList.remove("is-autohide");
+    toolbar.classList.add("is-hud-visible");
+    scheduleFade(delayMs);
+  }
+
+  toolbar.addEventListener("mouseenter", () => {
+    hoveringToolbar = true;
+    if (hideTimer) clearTimeout(hideTimer);
+    toolbar.classList.remove("is-autohide");
+    toolbar.classList.add("is-hud-visible");
+  });
+
+  toolbar.addEventListener("mouseleave", () => {
+    hoveringToolbar = false;
+    scheduleFade(1200);
+  });
+
+  // Reveal briefly on scroll or zoom/fit actions, then fade away
+  [peekBody, pdfPane].forEach((el) => {
+    if (!el) return;
+    el.addEventListener("scroll", () => {
+      if (!drawer.classList.contains("open")) return;
+      if (hoveringToolbar) return;
+      toolbar.classList.remove("is-hud-visible");
+      toolbar.classList.add("is-autohide");
+    }, { passive: true });
+  });
+
+  // Reveal briefly when mouse moves near the bottom edge of the reader
+  drawer.addEventListener("mousemove", (e) => {
+    if (!drawer.classList.contains("open")) return;
+    if (window.innerHeight - e.clientY <= 110) {
+      revealBriefly(2200);
+    }
+  }, { passive: true });
+
+  ["pdf-zoom-out", "pdf-zoom-in", "pdf-zoom-reset", "pdf-fit-width", "peek-view-mode-btn"].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener("click", () => revealBriefly(2200));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!drawer.classList.contains("open")) return;
+    if (["+", "=", "-", "_", "w", "v"].includes(e.key)) {
+      revealBriefly(2200);
+    }
+  });
+
+  // Start initial fade timer when drawer opens
+  scheduleFade(2400);
+})();
