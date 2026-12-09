@@ -1,25 +1,3 @@
-(function initTwelveCorpusCache() {
-  if (!("indexedDB" in window) || !Array.isArray(window.PAGES) || !window.PAGES.length) return;
-  const sig = window.PAGES.length + ":" + (window.PAGES[0]?.t || 0) + ":" + (window.PAGES[window.PAGES.length - 1]?.g || 0) + ":" + (window.PAGES[window.PAGES.length - 1]?.x?.length || 0);
-  const req = indexedDB.open("twelve_archive_cache_v1", 1);
-  req.onupgradeneeded = () => {
-    const db = req.result;
-    if (!db.objectStoreNames.contains("corpus")) db.createObjectStore("corpus");
-  };
-  req.onsuccess = () => {
-    const db = req.result;
-    try {
-      const tx = db.transaction("corpus", "readonly");
-      const getReq = tx.objectStore("corpus").get("pages_payload");
-      getReq.onsuccess = () => {
-        if (getReq.result && getReq.result.sig === sig) return;
-        const wtx = db.transaction("corpus", "readwrite");
-        wtx.objectStore("corpus").put({ sig, pages: window.PAGES, savedAt: Date.now() }, "pages_payload");
-      };
-    } catch (_e) {}
-  };
-})();
-
 function matchesFilters(p, volVal, dFrom, dTo) {
   if (volVal && p.v !== volVal) return false;
   if (dFrom || dTo) {
@@ -639,15 +617,8 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const p = PAGE_BY_G.get(Number(g));
     if (!p || !drawer || !backdrop) return;
     currentPeekG = p.g;
-    if (window.__twelveIsScrollMode && window.__twelveIsScrollMode()) {
-      if (typeof window.__twelveSyncScrollForPage === "function") {
-        window.__twelveSyncScrollForPage(p.g);
-      }
-    }
     peekTitle.textContent = `Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (p. ${p.l})`;
-    const basePrefix = (typeof PREFIX !== "undefined" ? PREFIX : (document.body.dataset.baseUrl || ""));
-    const safeEsc = typeof esc === "function" ? esc : (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    const splitHref = `${basePrefix}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}`;
+    const splitHref = `${PREFIX}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}`;
     const fullHref = p.vf ? `${PREFIX}${encodeURI(p.vf)}#page=${p.l}` : "";
     const backStack = window.__twelveJumpBackStack || (window.__twelveJumpBackStack = []);
     const backG = backStack.length ? backStack[backStack.length - 1] : null;
@@ -807,36 +778,6 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   }
 
   // --- In-Drawer "Fix OCR" Queue & Rule Generator ---
-  const ADMIN_KEY = "twelve_admin_mode";
-  function setAdminMode(enabled) {
-    document.body.classList.toggle("is-admin", !!enabled);
-    try {
-      if (enabled) localStorage.setItem(ADMIN_KEY, "1");
-      else localStorage.removeItem(ADMIN_KEY);
-    } catch (_) {}
-  }
-  (function initAdminMode() {
-    const params = new URLSearchParams(window.location.search);
-    const q = params.get("admin");
-    if (q === "1" || q === "true") {
-      setAdminMode(true);
-    } else if (q === "0" || q === "false") {
-      setAdminMode(false);
-    } else {
-      let saved = false;
-      try { saved = localStorage.getItem(ADMIN_KEY) === "1"; } catch (_) {}
-      setAdminMode(saved);
-    }
-  })();
-  document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key && e.key.toLowerCase() === "a") {
-      e.preventDefault();
-      const next = !document.body.classList.contains("is-admin");
-      setAdminMode(next);
-      if (!next && fixPanel) fixPanel.classList.remove("open");
-    }
-  });
-
   const QUEUE_KEY = "twelve_ocr_fix_queue_v1";
   const fixToggleBtn = document.getElementById("peek-fix-toggle-btn");
   const fixPanel = document.getElementById("ocr-fix-panel");
@@ -938,7 +879,6 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   selPill.style.cssText = "position:fixed;z-index:2147483647;display:none;gap:5px;align-items:center;padding:4px 6px;border-radius:7px;background:#161b22;border:1px solid #d4af37;box-shadow:0 8px 24px rgba(0,0,0,0.72);";
   selPill.innerHTML = `
     <button type="button" data-sel-act="fix" class="btn-card-act is-starred" style="font-size:0.72rem;padding:3px 8px;">Fix OCR (f)</button>
-    <button type="button" data-sel-act="define" class="btn-card-act" style="font-size:0.72rem;padding:3px 8px;">Define</button>
     <button type="button" data-sel-act="search" class="btn-card-act" style="font-size:0.72rem;padding:3px 8px;">Search</button>
     <button type="button" data-sel-act="cite" class="btn-card-act" style="font-size:0.72rem;padding:3px 8px;">Cite</button>
   `;
@@ -965,10 +905,6 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
         window.toggleZenMode(false);
       }
       openFixPanelWithSelection();
-    } else if (act === "define") {
-      if (typeof window.openTwelveDictionary === "function") {
-        window.openTwelveDictionary(sel);
-      }
     } else if (act === "search") {
       if (qEl) {
         qEl.value = sel.length > 80 ? sel.slice(0, 80) : sel;
@@ -1228,8 +1164,6 @@ document.addEventListener("keydown", (e) => {
     if (fromEl && fromEl.value) params.set("from", fromEl.value);
     if (toEl && toEl.value) params.set("to", toEl.value);
     if (fuzzyEl && !fuzzyEl.checked) params.set("fuzzy", "0");
-    const curAdmin = new URLSearchParams(window.location.search).get("admin");
-    if (curAdmin === "1") params.set("admin", "1");
     if (drawer && drawer.classList.contains("open") && activePeekPage) {
       params.set("p", String(activePeekPage));
     }
@@ -1238,13 +1172,6 @@ document.addEventListener("keydown", (e) => {
     if (target === `${location.pathname}${location.search}`) return;
     if (pushHistory) history.pushState(null, "", target);
     else history.replaceState(null, "", target);
-    if (drawer && drawer.classList.contains("open") && activePeekPage) {
-      const pObj = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(Number(activePeekPage)) : null;
-      const vTag = pObj && pObj.v ? `Vol. ${pObj.v} · ` : "";
-      document.title = `Page ${activePeekPage} (${vTag}TWELVE — Book of Remembrance)`;
-    } else {
-      document.title = "TWELVE — Book of Remembrance (9,610 Pages)";
-    }
   }
 
   function applyUrlState() {
@@ -1385,11 +1312,6 @@ document.addEventListener("keydown", (e) => {
       if (drawer && drawer.classList.contains("open") && filterBtn) {
         e.preventDefault();
         filterBtn.click();
-      }
-    } else if (e.key === "c") {
-      if (drawer && drawer.classList.contains("open") && typeof window.toggleTwelveScrollMode === "function") {
-        e.preventDefault();
-        window.toggleTwelveScrollMode();
       }
     } else if (e.key === "w") {
       const fitBtn = document.getElementById("pdf-fit-width");
@@ -1675,7 +1597,6 @@ document.addEventListener("keydown", (e) => {
   const VIEW_MODE_KEY = "twelve_peek_view_mode_v1";
   const FULLPAGE_KEY = "twelve_peek_fullpage_v1";
   const SPREAD_KEY = "twelve_peek_spread_v1";
-  
   const viewModeBtn = document.getElementById("peek-view-mode-btn");
   const spreadBtn = document.getElementById("peek-spread-btn");
   const fullPageBtn = document.getElementById("peek-fullpage-btn");
@@ -1720,191 +1641,6 @@ document.addEventListener("keydown", (e) => {
   const zoomResetBtn = document.getElementById("pdf-zoom-reset");
   const fitWidthBtn = document.getElementById("pdf-fit-width");
   const zoomInBtn = document.getElementById("pdf-zoom-in");
-
-  const SCROLL_KEY = "twelve_peek_scroll_v1";
-  const scrollModeBtn = document.getElementById("peek-scroll-btn");
-  let isScrollMode = false;
-  try { isScrollMode = localStorage.getItem(SCROLL_KEY) === "1"; } catch (_e) {}
-
-  let scrollStreamEl = null;
-  let scrollWindowStart = 1;
-  let scrollWindowEnd = 1;
-  let scrollSyncTimer = null;
-
-  function ensureScrollStream() {
-    if (scrollStreamEl) return scrollStreamEl;
-    if (!peekBodyEl) return null;
-    scrollStreamEl = document.createElement("div");
-    scrollStreamEl.id = "twelve-scroll-stream";
-    scrollStreamEl.style.cssText = "display:none;flex-direction:column;gap:18px;padding:8px 4px 28px;width:100%;max-width:1180px;margin:0 auto;";
-    peekBodyEl.appendChild(scrollStreamEl);
-
-    peekBodyEl.addEventListener("scroll", () => {
-      if (!isScrollMode || !scrollStreamEl || scrollStreamEl.style.display === "none") return;
-      if (scrollSyncTimer) clearTimeout(scrollSyncTimer);
-      scrollSyncTimer = setTimeout(() => {
-        const bodyRect = peekBodyEl.getBoundingClientRect();
-        const midY = bodyRect.top + bodyRect.height * 0.35;
-        const cards = scrollStreamEl.querySelectorAll("[data-scroll-g]");
-        let bestG = null;
-        let bestDist = Infinity;
-        cards.forEach((card) => {
-          const r = card.getBoundingClientRect();
-          const dist = Math.abs(r.top - midY);
-          if (dist < bestDist) {
-            bestDist = dist;
-            bestG = Number(card.getAttribute("data-scroll-g"));
-          }
-        });
-        if (bestG && bestG !== currentPeekG) {
-          const p = PAGE_BY_G.get(bestG);
-          if (p) {
-            currentPeekG = p.g;
-            activePeekPage = p;
-            if (peekTitle) peekTitle.textContent = `Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (p. ${p.l})`;
-            if (peekPos) peekPos.textContent = `${p.g.toLocaleString()} / ${p.t.toLocaleString()}`;
-            const jumpInp = document.getElementById("peek-jump-input");
-            if (jumpInp && document.activeElement !== jumpInp) jumpInp.value = String(p.g);
-            try {
-              const u = new URL(window.location.href);
-              u.searchParams.set("p", String(p.g));
-              history.replaceState(null, "", u.toString());
-            } catch (_e) {}
-          }
-        }
-        if (peekBodyEl.scrollTop < 220 && scrollWindowStart > 1) {
-          const prevHeight = scrollStreamEl.scrollHeight;
-          scrollWindowStart = Math.max(1, scrollWindowStart - 6);
-          renderScrollStreamWindow(null, false);
-          peekBodyEl.scrollTop += (scrollStreamEl.scrollHeight - prevHeight);
-        } else if (peekBodyEl.scrollTop + peekBodyEl.clientHeight > peekBodyEl.scrollHeight - 280 && scrollWindowEnd < PAGES.length) {
-          scrollWindowEnd = Math.min(PAGES.length, scrollWindowEnd + 6);
-          renderScrollStreamWindow(null, false);
-        }
-      }, 90);
-    }, { passive: true });
-    return scrollStreamEl;
-  }
-
-  function buildScrollCard(p) {
-    const card = document.createElement("section");
-    card.setAttribute("data-scroll-g", String(p.g));
-    card.style.cssText = "background:rgba(18,21,30,0.88);border:1px solid rgba(212,175,55,0.22);border-radius:10px;padding:14px 16px;";
-    const showPdf = (viewMode === "pdf" || viewMode === "split");
-    const showOcr = (viewMode === "ocr" || viewMode === "split");
-    const basePrefix = typeof PREFIX !== "undefined" ? PREFIX : (document.body.dataset.baseUrl || "");
-    const safeEsc = typeof esc === "function" ? esc : (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    const splitHref = `${basePrefix}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}`;
-
-    card.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px;margin-bottom:10px;">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:#f5d77f;">
-          Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} &bull; Vol ${safeEsc(p.v)} (p. ${p.l}) &bull; <span style="color:#a8a29e;">${safeEsc(p.d || "")}</span>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="btn-card-act" style="padding:2px 8px;font-size:0.72rem;" onclick="copyPageCitation(${p.g}, this)">Cite</button>
-          <a class="btn-card-act" style="padding:2px 8px;font-size:0.72rem;text-decoration:none;" href="${splitHref}" target="_blank">PDF p.${p.sp}</a>
-        </div>
-      </div>
-      <div class="scroll-card-grid" style="display:grid;grid-template-columns:${viewMode === "split" ? "1fr 1fr" : "1fr"};gap:14px;align-items:start;">
-        ${showPdf ? `<div class="scroll-pdf-slot" data-pdf-g="${p.g}" style="min-height:260px;background:#0b0d13;border:1px solid rgba(255,255,255,0.07);border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:auto;padding:6px;"><span style="color:#a8a29e;font-size:0.76rem;">Loading scan p. ${p.g}...</span></div>` : ""}
-        ${showOcr ? `<pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:'JetBrains Mono',monospace;font-size:0.84rem;line-height:1.65;color:#f3efe6;">${safeEsc(p.x || p.tx || "")}</pre>` : ""}
-      </div>
-    `;
-    if (showPdf) {
-      const slot = card.querySelector(".scroll-pdf-slot");
-      (async () => {
-        try {
-          const pdfjs = typeof ensurePdfJs === "function" ? await ensurePdfJs() : (window.pdfjsLib || null);
-          if (!pdfjs) throw new Error("PDF.js not loaded");
-          const scaleVal = (typeof pdfScale === "number" && pdfScale > 0) ? pdfScale : 1.15;
-          const entry = await renderPdfPageToCache(pdfjs, p, scaleVal);
-          if (!entry || !entry.canvas || !slot) return;
-          const c = document.createElement("canvas");
-          c.width = entry.canvas.width;
-          c.height = entry.canvas.height;
-          c.style.maxWidth = "100%";
-          c.style.height = "auto";
-          c.style.display = "block";
-          const ctx = c.getContext("2d");
-          ctx.drawImage(entry.canvas, 0, 0);
-          slot.innerHTML = "";
-          slot.appendChild(c);
-        } catch (_err) {
-          if (slot) slot.innerHTML = `<span style="color:#a8a29e;font-size:0.76rem;">Scan unavailable (open PDF link above)</span>`;
-        }
-      })();
-    }
-    return card;
-  }
-
-  function renderScrollStreamWindow(focusG, resetWindow = true) {
-    const stream = ensureScrollStream();
-    if (!stream) return;
-    stream.dataset.renderedViewMode = viewMode;
-    const targetG = Number(focusG || currentPeekG || 1);
-    if (resetWindow) {
-      scrollWindowStart = Math.max(1, targetG - 4);
-      scrollWindowEnd = Math.min(PAGES.length, targetG + 6);
-    }
-    stream.innerHTML = "";
-    if (scrollWindowStart > 1) {
-      const topBtn = document.createElement("button");
-      topBtn.type = "button";
-      topBtn.className = "btn-card-act";
-      topBtn.style.alignSelf = "center";
-      topBtn.textContent = `Load earlier pages (${Math.max(1, scrollWindowStart - 8)}–${scrollWindowStart - 1})`;
-      topBtn.onclick = () => {
-        const prevH = stream.scrollHeight;
-        scrollWindowStart = Math.max(1, scrollWindowStart - 8);
-        renderScrollStreamWindow(null, false);
-        peekBodyEl.scrollTop += (stream.scrollHeight - prevH);
-      };
-      stream.appendChild(topBtn);
-    }
-    for (let g = scrollWindowStart; g <= scrollWindowEnd; g++) {
-      const p = PAGE_BY_G.get(g);
-      if (p) stream.appendChild(buildScrollCard(p));
-    }
-    if (scrollWindowEnd < PAGES.length) {
-      const botBtn = document.createElement("button");
-      botBtn.type = "button";
-      botBtn.className = "btn-card-act";
-      botBtn.style.alignSelf = "center";
-      botBtn.textContent = `Load more pages (${scrollWindowEnd + 1}–${Math.min(PAGES.length, scrollWindowEnd + 8)})`;
-      botBtn.onclick = () => {
-        scrollWindowEnd = Math.min(PAGES.length, scrollWindowEnd + 8);
-        renderScrollStreamWindow(null, false);
-      };
-      stream.appendChild(botBtn);
-    }
-    if (focusG) {
-      requestAnimationFrame(() => {
-        const el = stream.querySelector(`[data-scroll-g="${targetG}"]`);
-        if (el) el.scrollIntoView({ block: "start", behavior: "auto" });
-      });
-    }
-  }
-
-  window.__twelveIsScrollMode = function() { return Boolean(isScrollMode); };
-  window.__twelveSyncScrollForPage = function(g) {
-    applyViewModeLayout();
-    renderScrollStreamWindow(g, true);
-  };
-  window.toggleTwelveScrollMode = function(forceState) {
-    isScrollMode = typeof forceState === "boolean" ? forceState : !isScrollMode;
-    try { localStorage.setItem(SCROLL_KEY, isScrollMode ? "1" : "0"); } catch (_e) {}
-    applyViewModeLayout();
-    if (isScrollMode) {
-      renderScrollStreamWindow(currentPeekG || 1, true);
-    } else if (activePeekPage) {
-      openPeekDrawer(activePeekPage.g);
-    }
-  };
-
-  if (scrollModeBtn) {
-    scrollModeBtn.addEventListener("click", () => window.toggleTwelveScrollMode());
-  }
 
   let viewMode = "ocr";
   try {
@@ -1997,27 +1733,6 @@ document.addEventListener("keydown", (e) => {
     if (fullPageBtn) {
       fullPageBtn.textContent = isFullPage ? "Exit Full Page" : "Full Page";
       fullPageBtn.classList.toggle("is-starred", isFullPage);
-    }
-    if (scrollModeBtn) {
-      scrollModeBtn.textContent = isScrollMode ? "Mode: Scroll" : "Mode: Flip";
-      scrollModeBtn.classList.toggle("is-starred", isScrollMode);
-    }
-    const streamEl = ensureScrollStream();
-    if (streamEl) {
-      streamEl.style.display = isScrollMode ? "flex" : "none";
-      if (isScrollMode) {
-        if (pdfPaneEl) pdfPaneEl.style.display = "none";
-        if (ocrSpreadWrap) ocrSpreadWrap.style.display = "none";
-        peekPreEl.style.display = "none";
-        if (peekPre2El) peekPre2El.style.display = "none";
-        if (streamEl.dataset.renderedViewMode !== viewMode) {
-          streamEl.dataset.renderedViewMode = viewMode;
-          renderScrollStreamWindow(currentPeekG || 1, false);
-        }
-        return;
-      } else {
-        if (pdfPaneEl) pdfPaneEl.style.display = "";
-      }
     }
     peekBodyEl.classList.toggle("is-split", viewMode === "split");
     if (pdfCanvasRow) pdfCanvasRow.classList.toggle("is-spread", effectiveSpread);
@@ -2132,15 +1847,14 @@ document.addEventListener("keydown", (e) => {
     }
 
     const job = (async () => {
-      const isRemoteHost = !["127.0.0.1", "localhost", ""].includes(window.location.hostname);
-      const prefix = document.body.dataset.baseUrl || (isRemoteHost ? "http://127.0.0.1:8712/" : "");
+      const prefix = document.body.dataset.baseUrl || "";
       const relPath = p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
       const pdfUrl = `${prefix}${encodeURI(relPath)}`;
       const targetPageNum = Number(p.sp) || 1;
 
       let docPromise = pdfDocCache.get(pdfUrl);
       if (!docPromise) {
-        docPromise = pdfjs.getDocument({ url: pdfUrl, disableRange: true, disableStream: true }).promise;
+        docPromise = pdfjs.getDocument({ url: pdfUrl, rangeChunkSize: 262144, disableAutoFetch: true, disableStream: true }).promise;
         pdfDocCache.set(pdfUrl, docPromise);
       }
       const pdfDoc = await docPromise;
@@ -2261,17 +1975,14 @@ document.addEventListener("keydown", (e) => {
         scrollTarget.scrollTop = savedScrollTop;
       }
       if (zoomResetBtn) zoomResetBtn.textContent = `${Math.round((pdfScale / 1.35) * 100)}%`;
-      if (pdfToolbarEl && !pdfToolbarEl.matches(":hover")) { pdfToolbarEl.classList.remove("is-hud-visible"); pdfToolbarEl.classList.add("is-autohide"); }
       prefetchNeighborPdfPages(pdfjs, g, effectiveScale, effectiveSpread);
     } catch (err) {
       if (seq !== renderSeq) return;
-      const isRemoteHost = !["127.0.0.1", "localhost", ""].includes(window.location.hostname);
-      const prefix = document.body.dataset.baseUrl || (isRemoteHost ? "http://127.0.0.1:8712/" : "");
+      const prefix = document.body.dataset.baseUrl || "";
       const relPath = p1.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
       const pdfUrl = `${prefix}${encodeURI(relPath)}`;
       pdfDocCache.delete(pdfUrl);
-      const hint = isRemoteHost ? " · Start local server (read12) for PDF scans" : ` · ${(err && err.message) || "Load error"}`;
-      pdfStatusEl.innerHTML = `Could not render inline PDF (<a style="color:#8ab4f8;" href="${pdfUrl}#page=${p1.sp || 1}" target="_blank">open PDF directly</a>)${hint}`;
+      pdfStatusEl.innerHTML = `Could not render inline PDF (<a style="color:#8ab4f8;" href="${pdfUrl}#page=${p1.sp || 1}" target="_blank">open PDF directly</a>)`;
     }
   }
 
@@ -2804,7 +2515,6 @@ document.addEventListener("keydown", (e) => {
         <span class="shortcut-kbd">/</span><span>Focus search box</span>
         <span class="shortcut-kbd">g</span><span>Go to page number (jump input)</span>
         <span class="shortcut-kbd">&larr; / &rarr;</span><span>Previous / next page (steps by 2 in Spread)</span>
-        <span class="shortcut-kbd">c</span><span>Switch Page Flip vs. Continuous Scroll</span>
         <span class="shortcut-kbd">z</span><span>Toggle Zen reading mode (hide toolbars)</span>
         <span class="shortcut-kbd">m</span><span>Toggle Full Page width/height</span>
         <span class="shortcut-kbd">s</span><span>Toggle 1-Page / 2-Page Spread</span>
@@ -4034,11 +3744,7 @@ document.addEventListener("keydown", (e) => {
     }
 
     if (moreBtn && moreMenu) {
-      moreBtn.style.position = "relative";
-      moreBtn.style.zIndex = "30";
-      moreMenu.style.zIndex = "40";
       moreBtn.addEventListener("click", (e) => {
-        e.preventDefault();
         e.stopPropagation();
         const next = !moreMenu.classList.contains("open");
         moreMenu.classList.toggle("open", next);
@@ -4046,12 +3752,12 @@ document.addEventListener("keydown", (e) => {
       });
       moreMenu.addEventListener("click", (e) => {
         if (e.target.closest("button")) {
-          closeMoreMenu();
+          setTimeout(closeMoreMenu, 40);
         }
       });
-      document.addEventListener("pointerdown", (e) => {
+      document.addEventListener("click", (e) => {
         if (!e.target.closest(".peek-more-wrap")) closeMoreMenu();
-      }, true);
+      });
     }
 
     document.addEventListener("keydown", (e) => {
@@ -4109,38 +3815,6 @@ document.addEventListener("keydown", (e) => {
     return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  function closeTwelveDictionary() {
-    dictBackdrop.classList.remove("open");
-    dictBackdrop.style.display = "";
-  }
-
-  window.openTwelveDictionary = function(rawWord) {
-    const cleanWord = String(rawWord || "").replace(/^[^\p{L}\p{N}'-]+|[^\p{L}\p{N}'-]+$/gu, "").trim();
-    dictBackdrop.style.display = "";
-    dictBackdrop.classList.add("open");
-    const inp = document.getElementById("twelve-dict-input");
-    if (inp) {
-      inp.value = cleanWord;
-      inp.focus();
-    }
-    if (cleanWord) lookupDictionaryWord(cleanWord);
-  };
-
-  document.getElementById("twelve-dict-close")?.addEventListener("click", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    closeTwelveDictionary();
-  });
-  dictBackdrop.addEventListener("click", (e) => {
-    if (e.target === dictBackdrop) closeTwelveDictionary();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && dictBackdrop.classList.contains("open")) {
-      e.stopImmediatePropagation();
-      closeTwelveDictionary();
-    }
-  }, true);
-
   async function lookupDictionaryWord(rawWord) {
     const body = document.getElementById("twelve-dict-body");
     const input = document.getElementById("twelve-dict-input");
@@ -4174,59 +3848,6 @@ document.addEventListener("keydown", (e) => {
           }
         }
       } catch (_e) {}
-    }
-    // Tier 2 Fallback: Wiktionary REST API (handles Arabic, Greek, Hebrew, Sanskrit & philosophical loanwords)
-    if (!localEntry && !onlineData) {
-      for (const wiktTerm of [key, clean.trim()]) {
-        if (!wiktTerm) continue;
-        try {
-          const wResp = await fetch(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(wiktTerm)}`);
-          if (wResp.ok) {
-            const wJson = await wResp.json();
-            const langKeys = Object.keys(wJson || {});
-            const pickedLang = langKeys.includes("en") ? "en" : langKeys[0];
-            if (pickedLang && Array.isArray(wJson[pickedLang]) && wJson[pickedLang].length) {
-              const meanings = wJson[pickedLang].map((entry) => ({
-                partOfSpeech: `${entry.partOfSpeech || "term"}${pickedLang !== "en" ? ` (${pickedLang})` : ""}`,
-                definitions: (entry.definitions || []).map((d) => ({
-                  definition: String(d.definition || "").replace(/<[^>]+>/g, "").trim(),
-                  example: Array.isArray(d.examples) && d.examples[0] ? String(d.examples[0]).replace(/<[^>]+>/g, "").trim() : ""
-                })).filter((d) => d.definition)
-              })).filter((m) => m.definitions.length);
-              if (meanings.length) {
-                onlineData = { word: wiktTerm, phonetic: "Wiktionary", meanings };
-                liveDictCache.set(key, onlineData);
-                break;
-              }
-            }
-          }
-        } catch (_e) {}
-      }
-    }
-    // Tier 3 Fallback: Wikipedia REST Summary API (handles Sira/Sirah, Sirat, proper theological/historical terms)
-    if (!localEntry && !onlineData) {
-      const cap = key.charAt(0).toUpperCase() + key.slice(1);
-      for (const wikiTerm of [cap, clean.trim()]) {
-        if (!wikiTerm) continue;
-        try {
-          const wkResp = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiTerm)}`);
-          if (wkResp.ok) {
-            const wk = await wkResp.json();
-            if (wk && wk.extract && wk.type !== "disambiguation") {
-              onlineData = {
-                word: wk.title || wikiTerm,
-                phonetic: wk.description || "Encyclopedia Reference",
-                meanings: [{
-                  partOfSpeech: "reference",
-                  definitions: [{ definition: wk.extract, example: "" }]
-                }]
-              };
-              liveDictCache.set(key, onlineData);
-              break;
-            }
-          }
-        } catch (_e) {}
-      }
     }
 
     const searchBtnHtml = `<button type="button" id="twelve-dict-search-archive" class="btn-card-act is-starred" style="margin-top:10px;font-size:0.75rem;">Search "${escDict(clean)}" across Twelve</button>`;
@@ -4392,144 +4013,15 @@ document.addEventListener("keydown", (e) => {
   document.addEventListener("click", (e) => {
     if (e.button !== 0) return;
     if (dictDownPos && Math.hypot(e.clientX - dictDownPos.x, e.clientY - dictDownPos.y) > 6) return;
-    const el = e.target && e.target.nodeType === Node.TEXT_NODE ? e.target.parentElement : e.target;
-    if (!el || !el.closest) return;
-    if (el.closest("summary, button, a, input, textarea, select, label, [role='button'], [data-sc-key], #twelve-dict-modal, #twelve-scripture-reader, #twelve-shortcut-modal, #peek-scripture-bar, #peek-scripture-card, .ocr-fix-panel, .peek-head, .peek-sub, .peek-foot, .peek-more-menu, .card-actions")) return;
-    if (!el.closest(".card-snippet, .card-ocr, .peek-ocr, .textLayer, .ocr-body, .result-snippet")) return;
+    if (e.target && e.target.closest && e.target.closest("button, a, input, textarea, select, label, [role='button'], [data-sc-key], #twelve-dict-modal, #twelve-scripture-reader, #twelve-shortcut-modal, #peek-scripture-bar, #peek-scripture-card, .ocr-fix-panel, .peek-head, .peek-sub, .peek-foot, .peek-more-menu, .card-actions")) return;
     const sel = window.getSelection ? window.getSelection() : null;
     if (sel && !sel.isCollapsed && String(sel).trim().length > 0) return;
-    const word = extractWordAtPoint(e.clientX, e.clientY, el);
+    const word = extractWordAtPoint(e.clientX, e.clientY, e.target);
     if (word) {
       e.preventDefault();
       e.stopPropagation();
       window.openDictionaryModal(word);
     }
-  }, false);
+  }, true);
 
-
-  // --- Q. Floating Bottom PDF Toolbar Edge-Proximity Auto-Hide ---
-  let pdfBarIdleTimer = null;
-  function hidePdfToolbar() {
-    const bar = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
-    if (!bar || bar.matches(":hover")) return;
-    bar.classList.remove("is-hud-visible");
-    bar.classList.add("is-autohide");
-  }
-  function showPdfToolbarBriefly() {
-    const bar = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
-    if (!bar) return;
-    bar.classList.remove("is-autohide");
-    bar.classList.add("is-hud-visible");
-    clearTimeout(pdfBarIdleTimer);
-    pdfBarIdleTimer = setTimeout(hidePdfToolbar, 1800);
-  }
-  document.addEventListener("mousemove", (e) => {
-    const bar = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
-    if (!bar || !drawer || !drawer.classList.contains("open")) return;
-    const nearBottom = e.clientY >= window.innerHeight - 90;
-    const nearTop = e.clientY <= 68;
-    if (nearBottom || nearTop || bar.matches(":hover")) {
-      showPdfToolbarBriefly();
-    } else {
-      clearTimeout(pdfBarIdleTimer);
-      hidePdfToolbar();
-    }
-  }, { passive: true });
-  if (pdfPaneEl) {
-    pdfPaneEl.addEventListener("scroll", hidePdfToolbar, { passive: true });
-  }
-  if (peekBodyEl) {
-    peekBodyEl.addEventListener("scroll", hidePdfToolbar, { passive: true });
-  }
-
-
-  // --- R. About & Colophon Modal + Dynamic Page Title ---
-  (function initAboutColophon() {
-    const btn = document.getElementById("about-colophon-btn");
-    const modal = document.getElementById("twelve-about-modal");
-    const closeBtn = document.getElementById("twelve-about-close");
-    if (!btn || !modal) return;
-    const openAbout = () => {
-      modal.style.display = "flex";
-      modal.setAttribute("aria-hidden", "false");
-    };
-    const closeAbout = () => {
-      modal.style.display = "none";
-      modal.setAttribute("aria-hidden", "true");
-    };
-    btn.addEventListener("click", openAbout);
-    if (closeBtn) closeBtn.addEventListener("click", closeAbout);
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeAbout();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && modal.style.display === "flex") {
-        e.stopPropagation();
-        closeAbout();
-      }
-    });
-  })();
-
-
-  // --- S. Tree of Life Interactive Proximity Bloom & Root Pulse ---
-  (function initEdenBloom() {
-    const svg = document.getElementById("twelve-eden-svg");
-    if (!svg) return;
-    const anchors = Array.from(svg.querySelectorAll(".flower-anchor"));
-
-    const waterTurb = document.getElementById("edenWaterTurb");
-    if (waterTurb && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      let t = 0;
-      let lastFrame = 0;
-      function tickWater(now) {
-        if (!document.hidden && window.scrollY < 420 && now - lastFrame >= 50) {
-          lastFrame = now;
-          t += 0.05;
-          const bx = (0.022 + Math.sin(t * 0.7) * 0.004).toFixed(4);
-          const by = (0.085 + Math.cos(t * 0.55) * 0.014).toFixed(4);
-          waterTurb.setAttribute("baseFrequency", `${bx} ${by}`);
-        }
-        requestAnimationFrame(tickWater);
-      }
-      requestAnimationFrame(tickWater);
-    }
-
-    function applyProximity(clientX, clientY) {
-      const rect = svg.getBoundingClientRect();
-      const mx = ((clientX - rect.left) / rect.width) * 680;
-      const my = ((clientY - rect.top) / rect.height) * 275;
-      anchors.forEach((a) => {
-        const target = a.querySelector(".tol-item, .tol-fruit");
-        if (!target) return;
-        const dx = mx - parseFloat(a.dataset.x || "0");
-        const dy = my - parseFloat(a.dataset.y || "0");
-        const dist = Math.hypot(dx, dy);
-        if (dist < 120) {
-          const boost = 1 + (1 - dist / 120) * 0.36;
-          const rot = ((dx / 120) * 16).toFixed(1);
-          target.style.transform = `scale(${boost.toFixed(2)}) rotate(${rot}deg)`;
-        } else {
-          target.style.transform = "";
-        }
-      });
-    }
-    function resetProximity() {
-      anchors.forEach((a) => {
-        const target = a.querySelector(".tol-item, .tol-fruit");
-        if (target) target.style.transform = "";
-      });
-    }
-    svg.addEventListener("mousemove", (e) => applyProximity(e.clientX, e.clientY));
-    svg.addEventListener("mouseleave", resetProximity);
-    svg.addEventListener("touchmove", (e) => {
-      if (e.touches && e.touches[0]) applyProximity(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    svg.addEventListener("touchend", resetProximity, { passive: true });
-    svg.addEventListener("click", () => {
-      svg.classList.remove("is-pulsing");
-      void svg.offsetWidth;
-      svg.classList.add("is-pulsing");
-      setTimeout(() => svg.classList.remove("is-pulsing"), 2400);
-    });
-  })();
 })();
