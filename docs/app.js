@@ -2334,12 +2334,43 @@ document.addEventListener("keydown", (e) => {
     if (notesTextarea) notesTextarea.value = entry ? (entry.text || "") : "";
   }
 
+  if (notesTextarea) {
+    notesTextarea.style.setProperty("font-size", "16px", "important");
+    notesTextarea.style.setProperty("line-height", "1.5");
+  }
+
+  if (notesPanel && !document.getElementById("page-notes-close")) {
+    const closeNotesBtn = document.createElement("button");
+    closeNotesBtn.type = "button";
+    closeNotesBtn.id = "page-notes-close";
+    closeNotesBtn.className = "btn-card-act";
+    closeNotesBtn.textContent = "Close ×";
+    closeNotesBtn.style.cssText = "padding:3px 9px;font-size:0.75rem;margin-left:auto;";
+    closeNotesBtn.addEventListener("click", () => {
+      if (notesTextarea) notesTextarea.blur();
+      notesPanel.classList.remove("open");
+      if (activePeekPage) syncNotesUiForPage(activePeekPage);
+    });
+    const firstRow = notesPanel.querySelector("div");
+    if (firstRow) {
+      firstRow.style.display = "flex";
+      firstRow.style.alignItems = "center";
+      firstRow.style.gap = "8px";
+      firstRow.style.flexWrap = "wrap";
+      firstRow.appendChild(closeNotesBtn);
+    } else {
+      notesPanel.insertBefore(closeNotesBtn, notesPanel.firstChild);
+    }
+  }
+
   if (notesToggleBtn && notesPanel) {
     notesToggleBtn.addEventListener("click", () => {
       const opening = !notesPanel.classList.contains("open");
       notesPanel.classList.toggle("open", opening);
+      if (!opening && notesTextarea) notesTextarea.blur();
       if (activePeekPage) syncNotesUiForPage(activePeekPage);
-      if (opening && notesTextarea) notesTextarea.focus();
+      const isTouchMobile = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || window.innerWidth <= 900;
+      if (opening && notesTextarea && !isTouchMobile) notesTextarea.focus();
     });
   }
 
@@ -3901,7 +3932,7 @@ document.addEventListener("keydown", (e) => {
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);">
         <strong style="font-size:0.96rem;color:#f5d77f;">Twelve Dictionary &amp; Etymology</strong>
         <div style="display:flex;align-items:center;gap:6px;">
-          <input type="text" id="twelve-dict-input" placeholder="Enter word (e.g. hetaira, dharmakaya)..." style="width:240px;max-width:48vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:16px;" />
+          <input type="text" id="twelve-dict-input" placeholder="Enter word (e.g. hetaira, dharmakaya)..." style="width:240px;max-width:48vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:16px !important;" />
           <button type="button" id="twelve-dict-go" class="btn-card-act is-starred" style="padding:4px 10px;font-size:0.75rem;">Define</button>
           <button type="button" id="twelve-dict-close" class="btn-card-act" style="padding:3px 9px;">&times;</button>
         </div>
