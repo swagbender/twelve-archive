@@ -4294,7 +4294,8 @@ document.addEventListener("keydown", (e) => {
     if (!p2) return buildSinglePageCard(p1, mode);
     const row = document.createElement("div");
     row.setAttribute("data-scroll-g", String(p1.g));
-    row.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;width:100%;";
+    const isNarrowMobile = window.innerWidth <= 768;
+    row.style.cssText = `display:grid;grid-template-columns:${isNarrowMobile ? "1fr" : "minmax(0,1fr) minmax(0,1fr)"};gap:14px;align-items:start;width:100%;`;
     const leftCard = buildSinglePageCard(p1, mode);
     const rightCard = buildSinglePageCard(p2, mode);
     rightCard.removeAttribute("data-scroll-g");
@@ -4565,11 +4566,21 @@ document.addEventListener("keydown", (e) => {
     }, { passive: true });
   });
 
-  // Reveal briefly when mouse moves near the bottom edge of the reader
+  toolbar.style.flexWrap = "wrap";
+  toolbar.style.justifyContent = "center";
+
+  // Reveal briefly when mouse moves near the bottom edge or on touch interaction
   drawer.addEventListener("mousemove", (e) => {
     if (!drawer.classList.contains("open")) return;
     if (window.innerHeight - e.clientY <= 110) {
       revealBriefly(2200);
+    }
+  }, { passive: true });
+
+  drawer.addEventListener("touchstart", (e) => {
+    if (!drawer.classList.contains("open")) return;
+    if (e.touches && e.touches[0] && window.innerHeight - e.touches[0].clientY <= 130) {
+      revealBriefly(2600);
     }
   }, { passive: true });
 
