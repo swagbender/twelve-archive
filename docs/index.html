@@ -1484,9 +1484,11 @@
 
 <section class="search-shell">
   <div class="search-input-wrap">
-    <input id="q" type="search" placeholder="Search handwritten entries, dates (e.g. 5/2/21), names, or phrases...">
-      <button type="button" id="main-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d) — or click any word">Dictionary (d)</button>
-    <span class="kbd-hint">/</span>
+    <div class="search-input-wrap" style="position:relative;flex:1;min-width:0;display:flex;align-items:center;">
+        <input id="q" type="search" placeholder="Search handwritten entries, dates (e.g. 5/2/21), names, or phrases..." style="width:100%;padding-right:2.35rem;">
+        <span class="kbd-hint">/</span>
+      </div>
+      <button type="button" id="main-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d) — or click any word">Dictionary (d)</button style="white-space:nowrap;flex-shrink:0;">
   </div>
   <div class="controls-row">
     <div id="filters">
