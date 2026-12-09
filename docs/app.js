@@ -2433,6 +2433,7 @@ document.addEventListener("keydown", (e) => {
       zenBtn.classList.toggle("is-starred", isZenMode);
     }
     nudgeZenExitPill();
+    if (typeof setZenMetaPeek === "function") setZenMetaPeek(false, false);
   }
 
   window.toggleZenMode = function(forceVal) {
@@ -3175,8 +3176,78 @@ document.addEventListener("keydown", (e) => {
     window.openPeekDrawer = function(g) {
       prevOpenForScripture.apply(this, arguments);
       renderScriptureBarForPage(g);
+      if (typeof setZenMetaPeek === "function") setZenMetaPeek(zenMetaPinned, zenMetaPinned);
     };
   }
+
+
+  // --- N. Zen Mode Metadata & Scripture Peek Overlay ('v' or top-edge hover) ---
+  let zenMetaPinned = false;
+  let zenMetaHideTimer = null;
+
+  function setZenMetaPeek(show, pin = false) {
+    const subEl = document.getElementById("peek-sub");
+    if (!subEl) return;
+    if (!isZenMode || !drawer || !drawer.classList.contains("open")) {
+      zenMetaPinned = false;
+      subEl.style.cssText = "";
+      return;
+    }
+    if (pin) zenMetaPinned = show;
+    const scCard = document.getElementById("peek-scripture-card");
+    const cardOpen = scCard && scCard.style.display !== "none";
+
+    if (show || zenMetaPinned || cardOpen) {
+      clearTimeout(zenMetaHideTimer);
+      subEl.style.setProperty("display", "flex", "important");
+      subEl.style.position = "fixed";
+      subEl.style.top = "12px";
+      subEl.style.left = "50%";
+      subEl.style.transform = "translateX(-50%)";
+      subEl.style.width = "min(92vw, 860px)";
+      subEl.style.zIndex = "10020";
+      subEl.style.background = "rgba(15, 23, 42, 0.94)";
+      subEl.style.backdropFilter = "blur(10px)";
+      subEl.style.border = "1px solid rgba(212, 175, 55, 0.38)";
+      subEl.style.borderRadius = "10px";
+      subEl.style.padding = "8px 14px";
+      subEl.style.boxShadow = "0 12px 32px rgba(0, 0, 0, 0.55)";
+    } else {
+      subEl.style.cssText = "";
+    }
+  }
+
+  document.addEventListener("mousemove", (e) => {
+    if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
+    const subEl = document.getElementById("peek-sub");
+    if (!subEl) return;
+    const overSub = subEl.contains(e.target);
+    if (e.clientY <= 36 || overSub) {
+      setZenMetaPeek(true, false);
+    } else if (!zenMetaPinned) {
+      clearTimeout(zenMetaHideTimer);
+      zenMetaHideTimer = setTimeout(() => setZenMetaPeek(false, false), 450);
+    }
+  }, { passive: true });
+
+  // Press 'v' in Zen Mode (or reader) to toggle metadata + scripture bar
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key && e.key.toLowerCase() === "v" && drawer && drawer.classList.contains("open")) {
+      e.preventDefault();
+      if (!isZenMode) {
+        // Scroll top metadata/scripture bar into view in normal mode
+        const subEl = document.getElementById("peek-sub");
+        if (subEl) subEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+      const subEl = document.getElementById("peek-sub");
+      const currentlyShown = subEl && subEl.style.position === "fixed";
+      setZenMetaPeek(!currentlyShown, !currentlyShown);
+    }
+  });
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
