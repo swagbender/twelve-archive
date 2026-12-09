@@ -4559,8 +4559,10 @@ document.addEventListener("keydown", (e) => {
       }
     } else {
       if (typeof syncZenUi === "function") syncZenUi(false);
-      if (typeof window.__twelveSchedulePdfToolbarFade === "function") {
-        window.__twelveSchedulePdfToolbarFade(1600);
+      const tbReader = document.querySelector(".pdf-toolbar");
+      if (tbReader) {
+        tbReader.classList.remove("is-hud-visible");
+        tbReader.classList.add("is-autohide");
       }
     }
   };
@@ -4756,6 +4758,7 @@ document.addEventListener("keydown", (e) => {
   // Reveal briefly when mouse moves near the bottom edge or on touch interaction
   drawer.addEventListener("mousemove", (e) => {
     if (!drawer.classList.contains("open")) return;
+    if (window.__twelveDrawerMode === "reader") return;
     if (window.innerHeight - e.clientY <= 110) {
       revealBriefly(2200);
     }
