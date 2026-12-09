@@ -3148,9 +3148,11 @@ document.addEventListener("keydown", (e) => {
     }
 
     const metaHost = document.getElementById("peek-meta");
-    if (metaHost) {
-      metaHost.appendChild(bar);
-      metaHost.appendChild(card);
+    if (metaHost && metaHost.parentNode) {
+      bar.style.margin = "6px 14px 0 14px";
+      card.style.margin = "6px 14px 4px 14px";
+      metaHost.parentNode.insertBefore(bar, metaHost.nextSibling);
+      metaHost.parentNode.insertBefore(card, bar.nextSibling);
     } else {
       peekBodyEl.insertBefore(card, peekBodyEl.firstChild);
       peekBodyEl.insertBefore(bar, card);
