@@ -3108,7 +3108,8 @@ document.addEventListener("keydown", (e) => {
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               ${versionToggle}
-              <a href="${res.extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.72rem;text-decoration:none;">Full Context &nearr;</a>
+              <button type="button" id="peek-sc-open-reader" class="btn-card-act is-starred" style="padding:1px 7px;font-size:0.71rem;">Read Chapter</button>
+              <a href="${res.extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.72rem;text-decoration:none;">Web &nearr;</a>
               <a href="${res.lexUrl}" target="_blank" rel="noopener" style="color:#81c995;font-size:0.72rem;text-decoration:none;">Original Lexicon &nearr;</a>
               <button type="button" id="peek-sc-close" class="btn-card-act" style="padding:1px 7px;">&times;</button>
             </div>
@@ -3119,6 +3120,12 @@ document.addEventListener("keydown", (e) => {
           ${missingHtml}
         `;
 
+        const openReaderBtn = document.getElementById("peek-sc-open-reader");
+        if (openReaderBtn) {
+          openReaderBtn.addEventListener("click", () => {
+            if (window.openScriptureReader) window.openScriptureReader(cite);
+          });
+        }
         const closeBtnEl = document.getElementById("peek-sc-close");
         if (closeBtnEl) {
           closeBtnEl.addEventListener("click", () => {
@@ -3180,6 +3187,29 @@ document.addEventListener("keydown", (e) => {
     };
   }
 
+
+
+  // Capture Escape so Zen metadata bar or Scripture Reader modal closes first without closing the reader drawer
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const scReader = document.getElementById("twelve-scripture-reader");
+    if (scReader && scReader.classList.contains("open")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      scReader.classList.remove("open");
+      return;
+    }
+    const subEl = document.getElementById("peek-sub");
+    if (typeof isZenMode !== "undefined" && isZenMode && subEl && subEl.style.position === "fixed") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const scCard = document.getElementById("peek-scripture-card");
+      if (scCard) scCard.style.display = "none";
+      zenMetaPinned = false;
+      clearTimeout(zenMetaHideTimer);
+      subEl.style.cssText = "";
+    }
+  }, true);
 
   // --- N. Zen Mode Metadata & Scripture Peek Overlay ('v' or top-edge hover) ---
   let zenMetaPinned = false;
@@ -3246,6 +3276,343 @@ document.addEventListener("keydown", (e) => {
       const subEl = document.getElementById("peek-sub");
       const currentlyShown = subEl && subEl.style.position === "fixed";
       setZenMetaPeek(!currentlyShown, !currentlyShown);
+    }
+  });
+
+
+  // --- O. Full Offline Bible & Quran Reader + Verse Lookup Modal ('b') ---
+  const scReaderBackdrop = document.createElement("div");
+  scReaderBackdrop.id = "twelve-scripture-reader";
+  scReaderBackdrop.className = "shortcut-modal-backdrop";
+  scReaderBackdrop.innerHTML = `
+    <div class="shortcut-modal" role="dialog" aria-modal="true" aria-label="Bible & Quran Reader" style="max-width:860px;width:94vw;max-height:88vh;display:flex;flex-direction:column;padding:14px 16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:0.96rem;color:#f5d77f;">Scripture Reader</strong>
+          <button type="button" id="scr-corpus-bible" class="btn-card-act is-starred" style="padding:3px 10px;font-size:0.75rem;">Bible (KJV)</button>
+          <button type="button" id="scr-corpus-quran" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">Quran (Sahih + Arabic)</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="text" id="scr-quick-jump" placeholder="Jump (e.g. John 1:1, 6:18) or search text..." style="width:240px;max-width:46vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:0.76rem;" />
+          <button type="button" id="scr-quick-go" class="btn-card-act is-starred" style="padding:4px 9px;font-size:0.75rem;">Go</button>
+          <button type="button" id="scr-close" class="btn-card-act" style="padding:3px 9px;">&times;</button>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.07);">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <select id="scr-book-sel" style="background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:6px;color:#f3efe6;padding:4px 8px;font-size:0.78rem;max-width:220px;"></select>
+          <select id="scr-chap-sel" style="background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:6px;color:#f3efe6;padding:4px 8px;font-size:0.78rem;"></select>
+          <select id="scr-verse-sel" style="background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:6px;color:#f3efe6;padding:4px 8px;font-size:0.78rem;"></select>
+          <label id="scr-ar-wrap" style="display:none;align-items:center;gap:4px;font-size:0.74rem;color:#d6d3d1;cursor:pointer;margin-left:4px;">
+            <input type="checkbox" id="scr-show-ar" checked /> Arabic
+          </label>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" id="scr-prev-chap" class="btn-card-act" style="padding:3px 9px;font-size:0.74rem;">&larr; Prev</button>
+          <button type="button" id="scr-next-chap" class="btn-card-act" style="padding:3px 9px;font-size:0.74rem;">Next &rarr;</button>
+        </div>
+      </div>
+
+      <div id="scr-body" style="flex:1;overflow-y:auto;padding:12px 6px 8px 4px;line-height:1.72;font-size:0.9rem;color:#f3efe6;">
+        <div style="color:#a8a29e;">Loading offline corpus...</div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(scReaderBackdrop);
+
+  const scrBibleBtn = document.getElementById("scr-corpus-bible");
+  const scrQuranBtn = document.getElementById("scr-corpus-quran");
+  const scrBookSel = document.getElementById("scr-book-sel");
+  const scrChapSel = document.getElementById("scr-chap-sel");
+  const scrVerseSel = document.getElementById("scr-verse-sel");
+  const scrArWrap = document.getElementById("scr-ar-wrap");
+  const scrShowAr = document.getElementById("scr-show-ar");
+  const scrBody = document.getElementById("scr-body");
+  const scrQuickJump = document.getElementById("scr-quick-jump");
+  const scrQuickGo = document.getElementById("scr-quick-go");
+  const scrPrevBtn = document.getElementById("scr-prev-chap");
+  const scrNextBtn = document.getElementById("scr-next-chap");
+
+  let scrState = {
+    corpus: "bible", // "bible" | "quran"
+    book: "Genesis",
+    chapter: 1,
+    surah: 1,
+    highlightVerse: null,
+  };
+
+  function syncScrCorpusButtons() {
+    scrBibleBtn.classList.toggle("is-starred", scrState.corpus === "bible");
+    scrQuranBtn.classList.toggle("is-starred", scrState.corpus === "quran");
+    scrArWrap.style.display = scrState.corpus === "quran" ? "inline-flex" : "none";
+  }
+
+  async function renderScrView() {
+    syncScrCorpusButtons();
+    scrBody.innerHTML = `<div style="color:#a8a29e;">Loading...</div>`;
+
+    if (scrState.corpus === "bible") {
+      const kjv = await loadLocalKjv();
+      if (!kjv) {
+        scrBody.innerHTML = `<div style="color:#fca5a5;">Offline KJV corpus (<code>./ref/kjv.json</code>) not found.</div>`;
+        return;
+      }
+      const books = Object.keys(kjv);
+      if (!kjv[scrState.book]) scrState.book = books[0] || "Genesis";
+      scrBookSel.innerHTML = books.map(b => `<option value="${esc(b)}" ${b === scrState.book ? "selected" : ""}>${esc(b)}</option>`).join("");
+
+      const bookObj = kjv[scrState.book] || {};
+      const chaps = Object.keys(bookObj).map(Number).sort((a, b) => a - b);
+      if (!bookObj[String(scrState.chapter)]) scrState.chapter = chaps[0] || 1;
+      scrChapSel.innerHTML = chaps.map(c => `<option value="${c}" ${c === scrState.chapter ? "selected" : ""}>Ch. ${c}</option>`).join("");
+
+      const chObj = bookObj[String(scrState.chapter)] || {};
+      const verses = Object.keys(chObj).map(Number).sort((a, b) => a - b);
+      scrVerseSel.innerHTML = `<option value="">All (${verses.length} vv.)</option>` +
+        verses.map(v => `<option value="${v}" ${v === scrState.highlightVerse ? "selected" : ""}>v. ${v}</option>`).join("");
+
+      const extUrl = `https://www.biblegateway.com/passage/?search=${encodeURIComponent(scrState.book + " " + scrState.chapter)}&version=KJV`;
+      let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:1.05rem;color:#f5d77f;">${esc(scrState.book)} ${scrState.chapter} <span style="font-size:0.75rem;color:#a8a29e;font-weight:400;">(King James Version)</span></h3>
+        <a href="${extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.74rem;text-decoration:none;">BibleGateway &nearr;</a>
+      </div>`;
+
+      for (const v of verses) {
+        const isHl = scrState.highlightVerse === v;
+        html += `<div id="scr-v-${v}" style="padding:5px 8px;margin-bottom:4px;border-radius:6px;${isHl ? "background:rgba(212,175,55,0.2);border-left:3px solid #f5d77f;" : ""}">
+          <span style="color:#f5d77f;font-family:'JetBrains Mono',monospace;font-size:0.75rem;margin-right:6px;">${v}</span>
+          <span>${esc(chObj[String(v)])}</span>
+        </div>`;
+      }
+      scrBody.innerHTML = html;
+    } else {
+      const qData = await loadLocalQuran();
+      if (!qData) {
+        scrBody.innerHTML = `<div style="color:#fca5a5;">Offline Quran corpus (<code>./ref/quran.json</code>) not found.</div>`;
+        return;
+      }
+      const surahNums = Object.keys(qData).map(Number).sort((a, b) => a - b);
+      if (!qData[String(scrState.surah)]) scrState.surah = 1;
+      scrBookSel.innerHTML = surahNums.map(n => {
+        const nm = (qData[String(n)] && qData[String(n)].name) || `Surah ${n}`;
+        return `<option value="${n}" ${n === scrState.surah ? "selected" : ""}>${n}. ${esc(nm)}</option>`;
+      }).join("");
+
+      const sObj = qData[String(scrState.surah)];
+      const ayahsObj = (sObj && sObj.ayahs) || {};
+      const ayahNums = Object.keys(ayahsObj).map(Number).sort((a, b) => a - b);
+      scrChapSel.innerHTML = `<option value="${scrState.surah}">Surah ${scrState.surah}</option>`;
+      scrVerseSel.innerHTML = `<option value="">All (${ayahNums.length} ayahs)</option>` +
+        ayahNums.map(a => `<option value="${a}" ${a === scrState.highlightVerse ? "selected" : ""}>Ayah ${a}</option>`).join("");
+
+      const showAr = scrShowAr && scrShowAr.checked;
+      const extUrl = `https://quran.com/${scrState.surah}`;
+      let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:1.05rem;color:#f5d77f;">Surah ${scrState.surah}: ${esc(sObj.name || "")} <span style="font-size:0.75rem;color:#a8a29e;font-weight:400;">(Sahih International${showAr ? " + Uthmani" : ""})</span></h3>
+        <a href="${extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.74rem;text-decoration:none;">Quran.com &nearr;</a>
+      </div>`;
+
+      for (const a of ayahNums) {
+        const ay = ayahsObj[String(a)] || {};
+        const isHl = scrState.highlightVerse === a;
+        html += `<div id="scr-v-${a}" style="padding:7px 9px;margin-bottom:6px;border-radius:6px;border-bottom:1px solid rgba(255,255,255,0.05);${isHl ? "background:rgba(212,175,55,0.2);border-left:3px solid #f5d77f;" : ""}">
+          ${showAr && ay.ar ? `<div dir="rtl" lang="ar" style="font-size:1.12rem;line-height:1.9;color:#fde68a;margin-bottom:4px;">${esc(ay.ar)} <span style="font-size:0.82rem;color:#f5d77f;">﴿${a}﴾</span></div>` : ""}
+          <div><span style="color:#f5d77f;font-family:'JetBrains Mono',monospace;font-size:0.75rem;margin-right:6px;">${scrState.surah}:${a}</span><span>${esc(ay.en || "")}</span></div>
+        </div>`;
+      }
+      scrBody.innerHTML = html;
+    }
+
+    if (scrState.highlightVerse) {
+      const targetEl = document.getElementById(`scr-v-${scrState.highlightVerse}`);
+      if (targetEl) {
+        setTimeout(() => targetEl.scrollIntoView({ behavior: "smooth", block: "center" }), 40);
+      }
+    } else {
+      scrBody.scrollTop = 0;
+    }
+  }
+
+  async function runScrQuickQuery(raw) {
+    const q = (raw || "").trim();
+    if (!q) return;
+
+    // 1. Try citation match first (e.g. "John 1:1", "Gen 3", "Quran 6:18", or bare "6:18" when in Quran mode)
+    const cites = detectScriptureCitations(q);
+    if (cites.length) {
+      const c = cites[0];
+      if (c.kind === "bible") {
+        scrState.corpus = "bible";
+        scrState.book = c.book;
+        scrState.chapter = c.chapter;
+        scrState.highlightVerse = c.startVerse;
+      } else {
+        scrState.corpus = "quran";
+        scrState.surah = c.surah;
+        scrState.highlightVerse = c.startAyah;
+      }
+      await renderScrView();
+      return;
+    }
+
+    // Bare "Book Chapter" (e.g. "Romans 8" or "Psalms 23")
+    const bookChapMatch = q.match(/^([1-3]?\s*[A-Za-z]+(?:\s+of\s+[A-Za-z]+)?)\s+(\d{1,3})$/i);
+    if (bookChapMatch) {
+      const canon = ALIAS_TO_BOOK.get(bookChapMatch[1].toLowerCase().replace(/\s+/g, " "));
+      if (canon) {
+        scrState.corpus = "bible";
+        scrState.book = canon;
+        scrState.chapter = Number(bookChapMatch[2]);
+        scrState.highlightVerse = null;
+        await renderScrView();
+        return;
+      }
+    }
+
+    // Bare "surah:ayah" (e.g. "6:18") or surah number (e.g. "112")
+    const surahAyahMatch = q.match(/^(\d{1,3})\s*:\s*(\d{1,3})$/);
+    if (surahAyahMatch && Number(surahAyahMatch[1]) >= 1 && Number(surahAyahMatch[1]) <= 114) {
+      scrState.corpus = "quran";
+      scrState.surah = Number(surahAyahMatch[1]);
+      scrState.highlightVerse = Number(surahAyahMatch[2]);
+      await renderScrView();
+      return;
+    }
+
+    // 2. Otherwise perform full-text phrase/keyword search across Bible & Quran
+    const needle = q.toLowerCase();
+    scrBody.innerHTML = `<div style="color:#a8a29e;">Searching Bible &amp; Quran for "${esc(q)}"...</div>`;
+    const [kjv, qData] = await Promise.all([loadLocalKjv(), loadLocalQuran()]);
+    const hits = [];
+
+    if (kjv) {
+      for (const [bName, chaps] of Object.entries(kjv)) {
+        for (const [cNum, verses] of Object.entries(chaps)) {
+          for (const [vNum, txt] of Object.entries(verses)) {
+            if (txt.toLowerCase().includes(needle)) {
+              hits.push({ corpus: "bible", book: bName, chapter: Number(cNum), verse: Number(vNum), ref: `${bName} ${cNum}:${vNum}`, text: txt });
+              if (hits.length >= 60) break;
+            }
+          }
+          if (hits.length >= 60) break;
+        }
+        if (hits.length >= 60) break;
+      }
+    }
+    if (qData && hits.length < 100) {
+      for (const [sNum, sObj] of Object.entries(qData)) {
+        for (const [aNum, ay] of Object.entries(sObj.ayahs || {})) {
+          if ((ay.en || "").toLowerCase().includes(needle)) {
+            hits.push({ corpus: "quran", surah: Number(sNum), verse: Number(aNum), ref: `Quran ${sNum}:${aNum} (${sObj.name})`, text: ay.en });
+            if (hits.length >= 100) break;
+          }
+        }
+        if (hits.length >= 100) break;
+      }
+    }
+
+    if (!hits.length) {
+      scrBody.innerHTML = `<div style="color:#fca5a5;">No verses matched "${esc(q)}".</div>`;
+      return;
+    }
+
+    scrBody.innerHTML = `<div style="font-size:0.78rem;color:#a8a29e;margin-bottom:8px;">Showing ${hits.length}${hits.length >= 100 ? "+" : ""} matching verses (click any result to read in full chapter context):</div>` +
+      hits.map((h, idx) => `
+        <div data-scr-hit="${idx}" style="padding:7px 9px;margin-bottom:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.2);border-radius:6px;cursor:pointer;">
+          <strong style="color:#f5d77f;font-size:0.8rem;">${esc(h.ref)}</strong>
+          <div style="font-size:0.85rem;color:#e7e5e4;margin-top:2px;">${esc(h.text)}</div>
+        </div>
+      `).join("");
+
+    scrBody.querySelectorAll("[data-scr-hit]").forEach((el) => {
+      el.addEventListener("click", async () => {
+        const h = hits[Number(el.dataset.scrHit)];
+        if (!h) return;
+        if (h.corpus === "bible") {
+          scrState.corpus = "bible";
+          scrState.book = h.book;
+          scrState.chapter = h.chapter;
+          scrState.highlightVerse = h.verse;
+        } else {
+          scrState.corpus = "quran";
+          scrState.surah = h.surah;
+          scrState.highlightVerse = h.verse;
+        }
+        await renderScrView();
+      });
+    });
+  }
+
+  window.openScriptureReader = async function(initialCite = null) {
+    if (initialCite) {
+      if (initialCite.kind === "bible") {
+        scrState.corpus = "bible";
+        scrState.book = initialCite.book;
+        scrState.chapter = initialCite.chapter;
+        scrState.highlightVerse = initialCite.startVerse || null;
+      } else if (initialCite.kind === "quran") {
+        scrState.corpus = "quran";
+        scrState.surah = initialCite.surah;
+        scrState.highlightVerse = initialCite.startAyah || null;
+      }
+    }
+    scReaderBackdrop.classList.add("open");
+    await renderScrView();
+  };
+
+  scrBibleBtn.addEventListener("click", () => { scrState.corpus = "bible"; scrState.highlightVerse = null; renderScrView(); });
+  scrQuranBtn.addEventListener("click", () => { scrState.corpus = "quran"; scrState.highlightVerse = null; renderScrView(); });
+  scrBookSel.addEventListener("change", () => {
+    scrState.highlightVerse = null;
+    if (scrState.corpus === "bible") { scrState.book = scrBookSel.value; scrState.chapter = 1; }
+    else { scrState.surah = Number(scrBookSel.value); }
+    renderScrView();
+  });
+  scrChapSel.addEventListener("change", () => {
+    scrState.highlightVerse = null;
+    if (scrState.corpus === "bible") scrState.chapter = Number(scrChapSel.value);
+    renderScrView();
+  });
+  scrVerseSel.addEventListener("change", () => {
+    scrState.highlightVerse = scrVerseSel.value ? Number(scrVerseSel.value) : null;
+    renderScrView();
+  });
+  if (scrShowAr) scrShowAr.addEventListener("change", () => renderScrView());
+  scrPrevBtn.addEventListener("click", () => {
+    scrState.highlightVerse = null;
+    if (scrState.corpus === "bible") {
+      scrState.chapter = Math.max(1, scrState.chapter - 1);
+    } else {
+      scrState.surah = Math.max(1, scrState.surah - 1);
+    }
+    renderScrView();
+  });
+  scrNextBtn.addEventListener("click", () => {
+    scrState.highlightVerse = null;
+    if (scrState.corpus === "bible") {
+      scrState.chapter += 1;
+    } else {
+      scrState.surah = Math.min(114, scrState.surah + 1);
+    }
+    renderScrView();
+  });
+  scrQuickGo.addEventListener("click", () => runScrQuickQuery(scrQuickJump.value));
+  scrQuickJump.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); runScrQuickQuery(scrQuickJump.value); }
+  });
+  scReaderBackdrop.addEventListener("click", (e) => {
+    if (e.target === scReaderBackdrop || e.target.id === "scr-close") scReaderBackdrop.classList.remove("open");
+  });
+
+  // Press 'b' anywhere (not typing in an input) to open the Bible & Quran Reader
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key && e.key.toLowerCase() === "b") {
+      e.preventDefault();
+      window.openScriptureReader();
     }
   });
 
