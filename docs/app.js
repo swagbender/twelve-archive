@@ -1976,6 +1976,7 @@ document.addEventListener("keydown", (e) => {
         scrollTarget.scrollTop = savedScrollTop;
       }
       if (zoomResetBtn) zoomResetBtn.textContent = `${Math.round((pdfScale / 1.35) * 100)}%`;
+      if (pdfToolbarEl && !pdfToolbarEl.matches(":hover")) { pdfToolbarEl.classList.remove("is-hud-visible"); pdfToolbarEl.classList.add("is-autohide"); }
       prefetchNeighborPdfPages(pdfjs, g, effectiveScale, effectiveSpread);
     } catch (err) {
       if (seq !== renderSeq) return;
@@ -4028,39 +4029,39 @@ document.addEventListener("keydown", (e) => {
   }, true);
 
 
-  // --- Q. Floating Bottom PDF Toolbar Auto-Hide ---
+  // --- Q. Floating Bottom PDF Toolbar Edge-Proximity Auto-Hide ---
   let pdfBarIdleTimer = null;
-  function nudgePdfToolbar() {
+  function hidePdfToolbar() {
+    const bar = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
+    if (!bar || bar.matches(":hover")) return;
+    bar.classList.remove("is-hud-visible");
+    bar.classList.add("is-autohide");
+  }
+  function showPdfToolbarBriefly() {
     const bar = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
     if (!bar) return;
     bar.classList.remove("is-autohide");
     bar.classList.add("is-hud-visible");
     clearTimeout(pdfBarIdleTimer);
-    pdfBarIdleTimer = setTimeout(() => {
-      if (!bar.matches(":hover")) {
-        bar.classList.remove("is-hud-visible");
-        bar.classList.add("is-autohide");
-      }
-    }, 2200);
+    pdfBarIdleTimer = setTimeout(hidePdfToolbar, 1800);
   }
+  document.addEventListener("mousemove", (e) => {
+    const bar = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
+    if (!bar || !drawer || !drawer.classList.contains("open")) return;
+    const nearBottom = e.clientY >= window.innerHeight - 90;
+    const nearTop = e.clientY <= 68;
+    if (nearBottom || nearTop || bar.matches(":hover")) {
+      showPdfToolbarBriefly();
+    } else {
+      clearTimeout(pdfBarIdleTimer);
+      hidePdfToolbar();
+    }
+  }, { passive: true });
   if (pdfPaneEl) {
-    pdfPaneEl.addEventListener("mousemove", nudgePdfToolbar, { passive: true });
-    pdfPaneEl.addEventListener("scroll", () => {
-      const bar = pdfPaneEl.querySelector(".pdf-toolbar");
-      if (bar && !bar.matches(":hover")) {
-        bar.classList.remove("is-hud-visible");
-        bar.classList.add("is-autohide");
-      }
-    }, { passive: true });
+    pdfPaneEl.addEventListener("scroll", hidePdfToolbar, { passive: true });
   }
   if (peekBodyEl) {
-    peekBodyEl.addEventListener("scroll", () => {
-      const bar = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
-      if (bar && !bar.matches(":hover")) {
-        bar.classList.remove("is-hud-visible");
-        bar.classList.add("is-autohide");
-      }
-    }, { passive: true });
+    peekBodyEl.addEventListener("scroll", hidePdfToolbar, { passive: true });
   }
 
 })();
