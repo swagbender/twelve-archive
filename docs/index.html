@@ -1003,140 +1003,221 @@
     width: 68px;
     text-align: center;
   }
-  .hero-botanical {
-    position: relative;
-    display: inline-flex;
-    flex-direction: column;
+  .title-tree-wrap {
+    display: flex;
+    justify-content: center;
     align-items: center;
-    margin-bottom: 0.15rem;
+    margin: 0.15rem 0 0.25rem;
   }
-  .crest-bloom {
-    width: 240px;
-    height: 112px;
+  .twelve-wordmark-svg {
+    width: min(460px, 92vw);
+    height: auto;
     overflow: visible;
-    filter: drop-shadow(0 6px 22px rgba(212, 175, 55, 0.22));
+    filter: drop-shadow(0 8px 26px rgba(212, 175, 55, 0.16));
   }
-  .crest-bloom .vine-draw {
-    stroke-dasharray: 260;
+  .twelve-wordmark-svg .branch-grow {
+    stroke-dasharray: 340;
     stroke-dashoffset: 0;
-    animation: vineGrow 1.8s ease-out both;
+    animation: branchRise 1.9s ease-out both;
   }
-  .crest-bloom .leaf-sprout {
-    transform-box: fill-box;
-    transform-origin: bottom center;
-    animation: leafSway 6.5s ease-in-out infinite alternate;
-  }
-  .crest-bloom .leaf-sprout.delay-1 { animation-delay: 0.7s; }
-  .crest-bloom .leaf-sprout.delay-2 { animation-delay: 1.4s; }
-  .crest-bloom .blossom-glow {
+  .twelve-wordmark-svg .blossom-bloom {
     transform-box: fill-box;
     transform-origin: center;
-    animation: blossomPulse 4.8s ease-in-out infinite alternate;
+    animation: blossomFloat 5.2s ease-in-out infinite alternate;
   }
-  @keyframes vineGrow {
-    from { stroke-dashoffset: 260; opacity: 0.25; }
+  .twelve-wordmark-svg .blossom-bloom.b2 { animation-delay: 0.9s; }
+  .twelve-wordmark-svg .blossom-bloom.b3 { animation-delay: 1.8s; }
+  .twelve-wordmark-svg .leaf-breeze {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: leafBreeze 6s ease-in-out infinite alternate;
+  }
+  @keyframes branchRise {
+    from { stroke-dashoffset: 340; opacity: 0.25; }
     to   { stroke-dashoffset: 0; opacity: 1; }
   }
-  @keyframes leafSway {
-    from { transform: rotate(-2.5deg) scale(0.98); }
-    to   { transform: rotate(2.8deg) scale(1.02); }
+  @keyframes blossomFloat {
+    from { transform: scale(0.94) rotate(-2deg); opacity: 0.88; }
+    to   { transform: scale(1.06) rotate(2deg); opacity: 1; }
   }
-  @keyframes blossomPulse {
-    from { transform: scale(0.94); opacity: 0.86; }
-    to   { transform: scale(1.06); opacity: 1; }
+  @keyframes leafBreeze {
+    from { transform: rotate(-2.5deg); }
+    to   { transform: rotate(2.5deg); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .crest-bloom .vine-draw,
-    .crest-bloom .leaf-sprout,
-    .crest-bloom .blossom-glow { animation: none !important; }
+    .twelve-wordmark-svg .branch-grow,
+    .twelve-wordmark-svg .blossom-bloom,
+    .twelve-wordmark-svg .leaf-breeze { animation: none !important; }
   }
 </style>
 </head>
 <body data-base-url="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/">
 <header class="hero">
-  <div class="hero-botanical">
-    <svg class="crest-bloom" viewBox="0 0 260 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="XII — Twelve">
+  <div class="crest">XII</div>
+  <h1 class="title-tree-wrap" aria-label="Twelve">
+    <svg class="twelve-wordmark-svg" viewBox="0 0 560 225" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TWELVE">
       <defs>
-        <linearGradient id="xiiGold" x1="65" y1="22" x2="195" y2="98" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#f7e3a1"/>
+        <linearGradient id="trunkGrad" x1="280" y1="215" x2="280" y2="35" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#5a4636" stop-opacity="0.25"/>
+          <stop offset="28%" stop-color="#8b6f4e"/>
+          <stop offset="68%" stop-color="#b5945b"/>
+          <stop offset="100%" stop-color="#81c995"/>
+        </linearGradient>
+        <linearGradient id="letterGrad" x1="90" y1="78" x2="470" y2="128" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f5e1a4"/>
           <stop offset="50%" stop-color="#d4af37"/>
-          <stop offset="100%" stop-color="#9e7b22"/>
+          <stop offset="100%" stop-color="#c49b3b"/>
         </linearGradient>
-        <linearGradient id="vineSage" x1="20" y1="95" x2="240" y2="25" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#5d9c72"/>
-          <stop offset="55%" stop-color="#81c995"/>
-          <stop offset="100%" stop-color="#d4af37"/>
-        </linearGradient>
-        <radialGradient id="flowerCore" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#fff6d6"/>
-          <stop offset="65%" stop-color="#f3d98b"/>
-          <stop offset="100%" stop-color="#d4af37"/>
+        <radialGradient id="sakuraPink" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff0f5"/>
+          <stop offset="58%" stop-color="#f4b8c8"/>
+          <stop offset="100%" stop-color="#d9829b"/>
+        </radialGradient>
+        <radialGradient id="amberGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#d4af37" stop-opacity="0.24"/>
+          <stop offset="100%" stop-color="#d4af37" stop-opacity="0"/>
         </radialGradient>
       </defs>
 
-      <!-- Left climbing vine growing from bottom of X -->
-      <path class="vine-draw" d="M88 92 C66 96, 44 84, 38 64 C32 45, 48 28, 68 28 C82 28, 90 38, 86 48"
-            stroke="url(#vineSage)" stroke-width="1.65" stroke-linecap="round"/>
-      <!-- Right climbing vine growing from second I -->
-      <path class="vine-draw" d="M174 88 C196 92, 218 80, 224 58 C229 38, 212 22, 192 24 C178 26, 172 36, 176 46"
-            stroke="url(#vineSage)" stroke-width="1.65" stroke-linecap="round"/>
-      <!-- Upper tendril sprouting from top of first I -->
-      <path class="vine-draw" d="M142 32 C136 16, 118 10, 104 18 C95 23, 96 33, 104 35"
-            stroke="url(#vineSage)" stroke-width="1.35" stroke-linecap="round"/>
-      <path class="vine-draw" d="M145 32 C152 15, 170 11, 182 20"
-            stroke="url(#vineSage)" stroke-width="1.3" stroke-linecap="round"/>
+      <!-- Warm golden aura behind the trunk & letters -->
+      <ellipse cx="265" cy="128" rx="170" ry="68" fill="url(#amberGlow)"/>
 
-      <!-- Sage Leaves -->
-      <g class="leaf-sprout">
-        <path d="M54 88 C42 93, 30 87, 29 77 C39 76, 49 80, 54 88 Z" fill="#6fb383" fill-opacity="0.82"/>
-        <path d="M39 67 C26 65, 20 54, 25 45 C34 50, 39 58, 39 67 Z" fill="#81c995" fill-opacity="0.88"/>
-        <path d="M50 38 C42 27, 47 16, 57 16 C59 25, 56 33, 50 38 Z" fill="#81c995" fill-opacity="0.78"/>
-      </g>
-      <g class="leaf-sprout delay-1">
-        <path d="M206 86 C218 91, 230 85, 231 75 C221 74, 211 78, 206 86 Z" fill="#6fb383" fill-opacity="0.82"/>
-        <path d="M222 63 C235 61, 241 50, 236 41 C227 46, 222 54, 222 63 Z" fill="#81c995" fill-opacity="0.88"/>
-        <path d="M209 34 C216 23, 211 13, 201 13 C199 22, 203 29, 209 34 Z" fill="#81c995" fill-opacity="0.78"/>
-      </g>
-      <g class="leaf-sprout delay-2">
-        <path d="M126 16 C121 7, 110 5, 104 11 C111 16, 119 17, 126 16 Z" fill="#81c995" fill-opacity="0.85"/>
-        <path d="M159 17 C165 8, 175 7, 181 13 C174 18, 166 18, 159 17 Z" fill="#81c995" fill-opacity="0.85"/>
+      <!-- Intertwined Roots & Twisted Trunk rising into TWELVE -->
+      <g stroke="url(#trunkGrad)" stroke-linecap="round" fill="none">
+        <!-- Spreading base roots -->
+        <path class="branch-grow" d="M210 212 C242 206, 265 196, 276 176" stroke-width="2.1"/>
+        <path class="branch-grow" d="M352 212 C318 205, 294 195, 283 175" stroke-width="2.1"/>
+        <path class="branch-grow" d="M240 216 C260 207, 272 195, 279 176" stroke-width="1.5"/>
+        <path class="branch-grow" d="M322 215 C301 206, 289 194, 281 176" stroke-width="1.5"/>
+
+        <!-- Intertwined double-helix trunk -->
+        <path class="branch-grow" d="M275 182 C264 164, 292 148, 278 128" stroke-width="4.2"/>
+        <path class="branch-grow" d="M285 182 C295 162, 267 148, 282 128" stroke-width="3.6"/>
+
+        <!-- Main limbs branching beneath and through the letters -->
+        <!-- Left limb reaching under W and curling around T -->
+        <path class="branch-grow" d="M277 134 C244 132, 205 128, 165 123 C124 118, 86 112, 74 92 C63 73, 76 48, 102 42 C122 37, 138 45, 148 53" stroke-width="2.1"/>
+        <path class="branch-grow" d="M102 42 C116 28, 138 22, 158 28" stroke-width="1.35"/>
+        <path class="branch-grow" d="M192 125 C176 135, 162 146, 152 156" stroke-width="1.35"/>
+
+        <!-- Center-left upward branch rising between W and E -->
+        <path class="branch-grow" d="M268 130 C252 108, 244 74, 234 48 C227 30, 214 22, 204 26" stroke-width="1.7"/>
+        <path class="branch-grow" d="M242 66 C254 52, 266 44, 278 44" stroke-width="1.25"/>
+
+        <!-- Center-right graceful arch above L and V -->
+        <path class="branch-grow" d="M284 130 C302 104, 316 68, 336 42 C350 24, 372 20, 388 28" stroke-width="1.6"/>
+        <path class="branch-grow" d="M326 56 C312 46, 300 46, 293 54" stroke-width="1.2"/>
+
+        <!-- Right limb sweeping beneath E/L/V/E and rising past E -->
+        <path class="branch-grow" d="M284 134 C324 132, 374 128, 424 118 C462 110, 488 92, 486 68 C484 48, 466 36, 446 40" stroke-width="2.0"/>
+        <path class="branch-grow" d="M366 127 C384 138, 398 148, 408 158" stroke-width="1.35"/>
+        <path class="branch-grow" d="M454 108 C472 106, 488 112, 498 122" stroke-width="1.25"/>
       </g>
 
-      <!-- Small Blossoms -->
-      <g class="blossom-glow" transform="translate(68, 28)">
-        <circle cx="0" cy="-4.5" r="2.6" fill="url(#flowerCore)" fill-opacity="0.9"/>
-        <circle cx="4.3" cy="-1.4" r="2.6" fill="url(#flowerCore)" fill-opacity="0.9"/>
-        <circle cx="2.6" cy="3.7" r="2.6" fill="url(#flowerCore)" fill-opacity="0.9"/>
-        <circle cx="-2.6" cy="3.7" r="2.6" fill="url(#flowerCore)" fill-opacity="0.9"/>
-        <circle cx="-4.3" cy="-1.4" r="2.6" fill="url(#flowerCore)" fill-opacity="0.9"/>
-        <circle cx="0" cy="0" r="2.1" fill="#d4af37"/>
-      </g>
-      <g class="blossom-glow" transform="translate(192, 24)">
-        <circle cx="0" cy="-4.2" r="2.4" fill="url(#flowerCore)" fill-opacity="0.9"/>
-        <circle cx="4.0" cy="-1.3" r="2.4" fill="url(#flowerCore)" fill-opacity="0.9"/>
-        <circle cx="2.5" cy="3.4" r="2.4" fill="url(#flowerCore)" fill-opacity="0.9"/>
-        <circle cx="-2.5" cy="3.4" r="2.4" fill="url(#flowerCore)" fill-opacity="0.9"/>
-        <circle cx="-4.0" cy="-1.3" r="2.4" fill="url(#flowerCore)" fill-opacity="0.9"/>
-        <circle cx="0" cy="0" r="1.9" fill="#d4af37"/>
-      </g>
-      <g class="blossom-glow" transform="translate(104, 18)">
-        <circle cx="0" cy="-3.2" r="1.9" fill="#f3d98b"/>
-        <circle cx="3.0" cy="1.0" r="1.9" fill="#f3d98b"/>
-        <circle cx="-3.0" cy="1.0" r="1.9" fill="#f3d98b"/>
-        <circle cx="0" cy="0" r="1.5" fill="#81c995"/>
-      </g>
-      <circle cx="182" cy="20" r="2.4" fill="#f3d98b"/>
-      <circle cx="38" cy="64" r="2.1" fill="#f3d98b"/>
-      <circle cx="224" cy="58" r="2.1" fill="#f3d98b"/>
-
-      <!-- Central Roman Numeral XII -->
-      <text x="130" y="84" text-anchor="middle"
+      <!-- Serif Wordmark: TWELVE -->
+      <text x="280" y="124" text-anchor="middle"
             font-family="'Cormorant Garamond', Georgia, serif"
-            font-size="64" font-weight="600" letter-spacing="6"
-            fill="url(#xiiGold)">XII</text>
+            font-size="82" font-weight="600" letter-spacing="7"
+            fill="url(#letterGrad)"
+            stroke="rgba(18, 21, 30, 0.55)" stroke-width="0.8">TWELVE</text>
+
+      <!-- Subtle front tendrils overlapping letter strokes -->
+      <path class="branch-grow" d="M266 126 C260 112, 266 96, 276 86" stroke="#9ec49a" stroke-width="1.25" stroke-linecap="round" fill="none"/>
+      <path class="branch-grow" d="M126 116 C118 104, 114 94, 118 84" stroke="#9ec49a" stroke-width="1.15" stroke-linecap="round" fill="none"/>
+
+      <!-- Tender Sage Leaves -->
+      <g class="leaf-breeze" fill="#81c995" fill-opacity="0.78">
+        <path d="M84 62 C72 58, 68 47, 75 41 C82 46, 85 54, 84 62 Z"/>
+        <path d="M132 34 C128 23, 136 15, 145 18 C144 26, 139 32, 132 34 Z"/>
+        <path d="M226 38 C215 35, 211 25, 217 19 C224 23, 227 30, 226 38 Z"/>
+        <path d="M356 29 C358 18, 368 14, 375 19 C370 26, 363 29, 356 29 Z"/>
+        <path d="M476 84 C488 82, 495 72, 490 64 C482 68, 477 76, 476 84 Z"/>
+        <path d="M170 144 C162 152, 151 151, 148 143 C156 140, 164 141, 170 144 Z"/>
+        <path d="M390 144 C398 152, 409 151, 412 143 C404 140, 396 141, 390 144 Z"/>
+      </g>
+
+      <!-- Cherry / Plum Blossoms -->
+      <!-- Top-left T arch blossoms -->
+      <g class="blossom-bloom" transform="translate(158, 28)">
+        <circle cx="0" cy="-5" r="3.4" fill="url(#sakuraPink)"/>
+        <circle cx="4.8" cy="-1.5" r="3.4" fill="url(#sakuraPink)"/>
+        <circle cx="3" cy="4.2" r="3.4" fill="url(#sakuraPink)"/>
+        <circle cx="-3" cy="4.2" r="3.4" fill="url(#sakuraPink)"/>
+        <circle cx="-4.8" cy="-1.5" r="3.4" fill="url(#sakuraPink)"/>
+        <circle cx="0" cy="0" r="2.2" fill="#f3d98b"/>
+      </g>
+      <g class="blossom-bloom b2" transform="translate(148, 53)">
+        <circle cx="0" cy="-4" r="2.7" fill="url(#sakuraPink)"/>
+        <circle cx="3.8" cy="-1.2" r="2.7" fill="url(#sakuraPink)"/>
+        <circle cx="2.3" cy="3.3" r="2.7" fill="url(#sakuraPink)"/>
+        <circle cx="-2.3" cy="3.3" r="2.7" fill="url(#sakuraPink)"/>
+        <circle cx="-3.8" cy="-1.2" r="2.7" fill="url(#sakuraPink)"/>
+        <circle cx="0" cy="0" r="1.8" fill="#f3d98b"/>
+      </g>
+
+      <!-- Upper center-left blossoms -->
+      <g class="blossom-bloom b3" transform="translate(204, 26)">
+        <circle cx="0" cy="-4.5" r="3.1" fill="url(#sakuraPink)"/>
+        <circle cx="4.3" cy="-1.4" r="3.1" fill="url(#sakuraPink)"/>
+        <circle cx="2.6" cy="3.7" r="3.1" fill="url(#sakuraPink)"/>
+        <circle cx="-2.6" cy="3.7" r="3.1" fill="url(#sakuraPink)"/>
+        <circle cx="-4.3" cy="-1.4" r="3.1" fill="url(#sakuraPink)"/>
+        <circle cx="0" cy="0" r="2.0" fill="#f3d98b"/>
+      </g>
+      <g class="blossom-bloom" transform="translate(278, 44)">
+        <circle cx="0" cy="-3.6" r="2.5" fill="url(#sakuraPink)"/>
+        <circle cx="3.4" cy="-1.1" r="2.5" fill="url(#sakuraPink)"/>
+        <circle cx="2.1" cy="2.9" r="2.5" fill="url(#sakuraPink)"/>
+        <circle cx="-2.1" cy="2.9" r="2.5" fill="url(#sakuraPink)"/>
+        <circle cx="-3.4" cy="-1.1" r="2.5" fill="url(#sakuraPink)"/>
+        <circle cx="0" cy="0" r="1.6" fill="#f3d98b"/>
+      </g>
+
+      <!-- Upper center-right & right E blossoms -->
+      <g class="blossom-bloom b2" transform="translate(388, 28)">
+        <circle cx="0" cy="-4.8" r="3.3" fill="url(#sakuraPink)"/>
+        <circle cx="4.6" cy="-1.5" r="3.3" fill="url(#sakuraPink)"/>
+        <circle cx="2.8" cy="4.0" r="3.3" fill="url(#sakuraPink)"/>
+        <circle cx="-2.8" cy="4.0" r="3.3" fill="url(#sakuraPink)"/>
+        <circle cx="-4.6" cy="-1.5" r="3.3" fill="url(#sakuraPink)"/>
+        <circle cx="0" cy="0" r="2.1" fill="#f3d98b"/>
+      </g>
+      <g class="blossom-bloom b3" transform="translate(446, 40)">
+        <circle cx="0" cy="-4.6" r="3.2" fill="url(#sakuraPink)"/>
+        <circle cx="4.4" cy="-1.4" r="3.2" fill="url(#sakuraPink)"/>
+        <circle cx="2.7" cy="3.8" r="3.2" fill="url(#sakuraPink)"/>
+        <circle cx="-2.7" cy="3.8" r="3.2" fill="url(#sakuraPink)"/>
+        <circle cx="-4.4" cy="-1.4" r="3.2" fill="url(#sakuraPink)"/>
+        <circle cx="0" cy="0" r="2.0" fill="#f3d98b"/>
+      </g>
+      <g class="blossom-bloom" transform="translate(498, 122)">
+        <circle cx="0" cy="-3.8" r="2.6" fill="url(#sakuraPink)"/>
+        <circle cx="3.6" cy="-1.2" r="2.6" fill="url(#sakuraPink)"/>
+        <circle cx="2.2" cy="3.1" r="2.6" fill="url(#sakuraPink)"/>
+        <circle cx="-2.2" cy="3.1" r="2.6" fill="url(#sakuraPink)"/>
+        <circle cx="-3.6" cy="-1.2" r="2.6" fill="url(#sakuraPink)"/>
+        <circle cx="0" cy="0" r="1.7" fill="#f3d98b"/>
+      </g>
+
+      <!-- Lower branch blossoms below W & V -->
+      <g class="blossom-bloom b2" transform="translate(152, 156)">
+        <circle cx="0" cy="-4.2" r="2.9" fill="url(#sakuraPink)"/>
+        <circle cx="4.0" cy="-1.3" r="2.9" fill="url(#sakuraPink)"/>
+        <circle cx="2.5" cy="3.5" r="2.9" fill="url(#sakuraPink)"/>
+        <circle cx="-2.5" cy="3.5" r="2.9" fill="url(#sakuraPink)"/>
+        <circle cx="-4.0" cy="-1.3" r="2.9" fill="url(#sakuraPink)"/>
+        <circle cx="0" cy="0" r="1.9" fill="#f3d98b"/>
+      </g>
+      <g class="blossom-bloom b3" transform="translate(408, 158)">
+        <circle cx="0" cy="-4.2" r="2.9" fill="url(#sakuraPink)"/>
+        <circle cx="4.0" cy="-1.3" r="2.9" fill="url(#sakuraPink)"/>
+        <circle cx="2.5" cy="3.5" r="2.9" fill="url(#sakuraPink)"/>
+        <circle cx="-2.5" cy="3.5" r="2.9" fill="url(#sakuraPink)"/>
+        <circle cx="-4.0" cy="-1.3" r="2.9" fill="url(#sakuraPink)"/>
+        <circle cx="0" cy="0" r="1.9" fill="#f3d98b"/>
+      </g>
     </svg>
-  </div>
-  <h1>Twelve</h1>
+  </h1>
   <div class="subtitle">Book of Remembrance &bull; Digital Codex &amp; Full-Text Archive</div>
   <div class="pill-row">
     <span class="pill">Volumes I &ndash; III</span>
