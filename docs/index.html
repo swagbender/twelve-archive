@@ -841,7 +841,15 @@
     text-overflow: ellipsis;
   }
   .peek-drawer.is-quick-peek .peek-body.is-split {
-    grid-template-columns: 1fr !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+  .peek-drawer.is-quick-peek .peek-body.is-split > * {
+    position: static !important;
+    grid-area: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
   body.has-quick-peek .peek-backdrop {
     background: transparent !important;
