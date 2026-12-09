@@ -3247,12 +3247,20 @@ document.addEventListener("keydown", (e) => {
   let zenMetaPinned = false;
   let zenMetaHideTimer = null;
 
+  function dismissZenMetaOverlay() {
+    const subEl = document.getElementById("peek-sub");
+    const scCard = document.getElementById("peek-scripture-card");
+    if (scCard) scCard.style.display = "none";
+    zenMetaPinned = false;
+    clearTimeout(zenMetaHideTimer);
+    if (subEl) subEl.style.cssText = "";
+  }
+
   function setZenMetaPeek(show, pin = false) {
     const subEl = document.getElementById("peek-sub");
     if (!subEl) return;
     if (!isZenMode || !drawer || !drawer.classList.contains("open")) {
-      zenMetaPinned = false;
-      subEl.style.cssText = "";
+      dismissZenMetaOverlay();
       return;
     }
     if (pin) zenMetaPinned = show;
@@ -3272,12 +3280,36 @@ document.addEventListener("keydown", (e) => {
       subEl.style.backdropFilter = "blur(10px)";
       subEl.style.border = "1px solid rgba(212, 175, 55, 0.38)";
       subEl.style.borderRadius = "10px";
-      subEl.style.padding = "8px 14px";
+      subEl.style.padding = "8px 36px 8px 14px";
       subEl.style.boxShadow = "0 12px 32px rgba(0, 0, 0, 0.55)";
+
+      let closeX = document.getElementById("zen-meta-close-btn");
+      if (!closeX) {
+        closeX = document.createElement("button");
+        closeX.id = "zen-meta-close-btn";
+        closeX.type = "button";
+        closeX.className = "btn-card-act";
+        closeX.title = "Close metadata overlay (Esc)";
+        closeX.textContent = "×";
+        closeX.style.cssText = "position:absolute;top:6px;right:8px;padding:1px 7px;font-size:0.78rem;line-height:1.3;";
+        closeX.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          dismissZenMetaOverlay();
+        });
+      }
+      if (closeX.parentNode !== subEl) subEl.appendChild(closeX);
     } else {
       subEl.style.cssText = "";
     }
   }
+
+  document.addEventListener("mousedown", (e) => {
+    if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
+    const subEl = document.getElementById("peek-sub");
+    if (subEl && subEl.style.position === "fixed" && !subEl.contains(e.target)) {
+      dismissZenMetaOverlay();
+    }
+  }, true);
 
   document.addEventListener("mousemove", (e) => {
     if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
