@@ -4008,11 +4008,14 @@ document.addEventListener("keydown", (e) => {
   }
 
   window.openDictionaryModal = function(initialWord = "") {
+    dictBackdrop.style.display = "flex";
+    dictBackdrop.style.pointerEvents = "auto";
     dictBackdrop.classList.add("open");
     const input = document.getElementById("twelve-dict-input");
+    const isTouchMobile = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || window.innerWidth <= 900;
     if (initialWord) {
       lookupDictionaryWord(initialWord);
-    } else if (input) {
+    } else if (input && !isTouchMobile) {
       setTimeout(() => { input.focus(); input.select(); }, 30);
     }
   };
@@ -4021,13 +4024,14 @@ document.addEventListener("keydown", (e) => {
     const inp = document.getElementById("twelve-dict-input");
     if (inp) inp.blur();
     dictBackdrop.classList.remove("open");
-    if (window.innerWidth <= 900) {
-      setTimeout(() => { window.scrollTo(0, 0); }, 30);
-    }
+    dictBackdrop.style.display = "none";
+    dictBackdrop.style.pointerEvents = "none";
   }
 
   dictBackdrop.addEventListener("click", (e) => {
-    if (e.target === dictBackdrop || e.target.id === "twelve-dict-close") {
+    if (e.target === dictBackdrop || (e.target && e.target.closest && e.target.closest("#twelve-dict-close"))) {
+      e.preventDefault();
+      e.stopPropagation();
       closeDictionaryModal();
     }
   });
