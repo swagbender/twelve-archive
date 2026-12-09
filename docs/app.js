@@ -2638,35 +2638,26 @@ document.addEventListener("keydown", (e) => {
   document.body.appendChild(zenExitPill);
 
   let zenPillFadeTimer = null;
+  window.__twelveClearZenPillTimer = () => clearTimeout(zenPillFadeTimer);
   function nudgeZenExitPill() {
     const drawerOpen = drawer && drawer.classList.contains("open");
-    const zenPdfBar = document.querySelector(".pdf-toolbar");
     if (!isZenMode || !drawerOpen) {
       clearTimeout(zenPillFadeTimer);
       zenExitPill.style.display = "none";
       zenExitPill.style.opacity = "0";
       zenExitPill.style.pointerEvents = "none";
-      if (zenPdfBar && window.__twelveDrawerMode === "reader") {
-        zenPdfBar.classList.remove("is-hud-visible");
-        zenPdfBar.classList.add("is-autohide");
-      }
       return;
     }
     zenExitPill.style.display = "inline-block";
     zenExitPill.style.opacity = "1";
     zenExitPill.style.pointerEvents = "auto";
-    if (zenPdfBar) {
-      zenPdfBar.classList.remove("is-autohide");
-      zenPdfBar.classList.add("is-hud-visible");
+    if (typeof window.__twelveRevealPdfToolbar === "function") {
+      window.__twelveRevealPdfToolbar(2500);
     }
     clearTimeout(zenPillFadeTimer);
     zenPillFadeTimer = setTimeout(() => {
       zenExitPill.style.opacity = "0";
       zenExitPill.style.pointerEvents = "none";
-      if (zenPdfBar) {
-        zenPdfBar.classList.remove("is-hud-visible");
-        zenPdfBar.classList.add("is-autohide");
-      }
     }, 2500);
   }
 
@@ -2688,20 +2679,10 @@ document.addEventListener("keydown", (e) => {
   }, { passive: true });
   zenExitPill.addEventListener("mouseenter", () => clearTimeout(zenPillFadeTimer));
   zenExitPill.addEventListener("mouseleave", () => nudgeZenExitPill());
-  const zenToolbarEl = document.querySelector(".pdf-toolbar");
-  if (zenToolbarEl) {
-    zenToolbarEl.addEventListener("mouseenter", () => clearTimeout(zenPillFadeTimer));
-    zenToolbarEl.addEventListener("mouseleave", () => nudgeZenExitPill());
-  }
 
   function syncZenUi(showHud) {
     const drawerOpen = drawer && drawer.classList.contains("open");
     if (drawer) drawer.classList.toggle("is-zen", isZenMode);
-    const bar = document.querySelector(".pdf-toolbar");
-    if (bar && window.__twelveDrawerMode === "reader" && !showHud) {
-      bar.classList.remove("is-hud-visible");
-      bar.classList.add("is-autohide");
-    }
     if (zenBtn) {
       zenBtn.textContent = isZenMode ? "Zen: On" : "Zen";
       zenBtn.classList.toggle("is-starred", isZenMode);
@@ -2712,6 +2693,9 @@ document.addEventListener("keydown", (e) => {
       nudgeZenExitPill();
     }
     if (typeof setZenMetaPeek === "function") setZenMetaPeek(false, false);
+    if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
+      window.__twelveSyncFloatingToolbarVisibility();
+    }
   }
 
   window.toggleZenMode = function(forceVal) {
@@ -4720,16 +4704,32 @@ document.addEventListener("keydown", (e) => {
 
   let hideTimer = null;
   let hoveringToolbar = false;
-
   let suppressToolbarRevealUntil = 0;
 
   function isTouchMobile() {
-    return (("ontouchstart" in window) || (navigator.maxTouchPoints > 0)) && window.innerWidth <= 820;
+    return (("ontouchstart" in window) || (navigator.maxTouchPoints > 0)) && window.innerWidth <= 900;
+  }
+
+  function ensureToolbarHost() {
+    const isReaderOpen = drawer.classList.contains("open") && window.__twelveDrawerMode === "reader";
+    if (isReaderOpen) {
+      if (toolbar.parentElement !== document.body) {
+        document.body.appendChild(toolbar);
+      }
+    } else if (toolbar.parentElement !== drawer) {
+      drawer.appendChild(toolbar);
+    }
   }
 
   function applyReaderToolbarLayout(visible) {
+    ensureToolbarHost();
+    const drawerOpen = drawer.classList.contains("open");
+    if (!drawerOpen) {
+      toolbar.style.setProperty("display", "none", "important");
+      return;
+    }
     if (window.__twelveDrawerMode !== "reader") {
-      ["opacity", "pointer-events", "left", "right", "transform", "bottom", "width", "max-width", "z-index", "justify-content"].forEach((prop) => {
+      ["opacity", "pointer-events", "left", "right", "transform", "bottom", "width", "max-width", "z-index", "justify-content", "position"].forEach((prop) => {
         toolbar.style.removeProperty(prop);
       });
       return;
@@ -4738,7 +4738,7 @@ document.addEventListener("keydown", (e) => {
     const isZen = drawer.classList.contains("is-zen");
     const effectiveVisible = touchMob ? true : Boolean(visible);
     toolbar.style.setProperty("position", "fixed", "important");
-    toolbar.style.setProperty("z-index", "10025", "important");
+    toolbar.style.setProperty("z-index", "10040", "important");
     toolbar.style.setProperty("bottom", isZen ? "16px" : (touchMob ? "64px" : "66px"), "important");
     if (touchMob) {
       toolbar.classList.remove("is-autohide");
@@ -4761,13 +4761,6 @@ document.addEventListener("keydown", (e) => {
   }
   window.__twelveApplyReaderToolbarLayout = applyReaderToolbarLayout;
 
-  window.addEventListener("resize", () => {
-    if (!drawer.classList.contains("open")) return;
-    if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
-      window.__twelveSyncFloatingToolbarVisibility();
-    }
-  }, { passive: true });
-
   function hideToolbarNow() {
     if (isTouchMobile() && window.__twelveDrawerMode === "reader") {
       applyReaderToolbarLayout(true);
@@ -4775,12 +4768,17 @@ document.addEventListener("keydown", (e) => {
     }
     hoveringToolbar = false;
     if (hideTimer) clearTimeout(hideTimer);
+    if (typeof window.__twelveClearZenPillTimer === "function") window.__twelveClearZenPillTimer();
     toolbar.classList.remove("is-hud-visible");
     toolbar.classList.add("is-autohide");
     applyReaderToolbarLayout(false);
   }
 
   function scheduleFade(delayMs = 2200) {
+    if (!drawer.classList.contains("open")) {
+      toolbar.style.setProperty("display", "none", "important");
+      return;
+    }
     if (window.__twelveDrawerMode !== "reader" || isTouchMobile()) {
       toolbar.classList.remove("is-autohide");
       applyReaderToolbarLayout(true);
@@ -4795,20 +4793,30 @@ document.addEventListener("keydown", (e) => {
   window.__twelveSchedulePdfToolbarFade = scheduleFade;
 
   function revealBriefly(delayMs = 2200) {
+    if (!drawer.classList.contains("open")) return;
     if (Date.now() < suppressToolbarRevealUntil && !isTouchMobile()) return;
-    if (window.__twelveDrawerMode === "reader") {
-      toolbar.style.display = "flex";
+    if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
+      window.__twelveSyncFloatingToolbarVisibility();
     }
     toolbar.classList.remove("is-autohide");
     toolbar.classList.add("is-hud-visible");
     applyReaderToolbarLayout(true);
     scheduleFade(delayMs);
   }
+  window.__twelveRevealPdfToolbar = revealBriefly;
+
+  window.addEventListener("resize", () => {
+    if (!drawer.classList.contains("open")) return;
+    if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
+      window.__twelveSyncFloatingToolbarVisibility();
+    }
+  }, { passive: true });
 
   toolbar.addEventListener("mouseenter", () => {
     if (Date.now() < suppressToolbarRevealUntil && !isTouchMobile()) return;
     hoveringToolbar = true;
     if (hideTimer) clearTimeout(hideTimer);
+    if (typeof window.__twelveClearZenPillTimer === "function") window.__twelveClearZenPillTimer();
     toolbar.classList.remove("is-autohide");
     toolbar.classList.add("is-hud-visible");
     applyReaderToolbarLayout(true);
@@ -4821,7 +4829,7 @@ document.addEventListener("keydown", (e) => {
 
   // Hide immediately on desktop mousedown anywhere outside .pdf-toolbar (matching the Zen metabar)
   let lastTouchRevealAt = 0;
-  drawer.addEventListener("touchstart", () => { lastTouchRevealAt = Date.now(); }, { passive: true });
+  document.addEventListener("touchstart", () => { lastTouchRevealAt = Date.now(); }, { passive: true });
   document.addEventListener("mousedown", (e) => {
     if (!drawer.classList.contains("open")) return;
     if (window.__twelveDrawerMode !== "reader") return;
@@ -4832,39 +4840,25 @@ document.addEventListener("keydown", (e) => {
     hideToolbarNow();
   }, { capture: true });
 
-  // Reveal briefly on scroll or zoom/fit actions, then fade away
+  // Hide on scroll on desktop
   [peekBody, pdfPane].forEach((el) => {
     if (!el) return;
     el.addEventListener("scroll", () => {
       if (!drawer.classList.contains("open")) return;
-      if (hoveringToolbar) return;
-      toolbar.classList.remove("is-hud-visible");
-      toolbar.classList.add("is-autohide");
+      if (hoveringToolbar || isTouchMobile()) return;
+      hideToolbarNow();
     }, { passive: true });
   });
 
   toolbar.style.flexWrap = "wrap";
   toolbar.style.justifyContent = "center";
 
-  // Reveal briefly when mouse moves near the bottom edge or on touch interaction
-  drawer.addEventListener("mousemove", (e) => {
+  // Reveal briefly when mouse moves near the bottom edge on laptop (works in BOTH normal Reader and full-screen Zen)
+  document.addEventListener("mousemove", (e) => {
     if (!drawer.classList.contains("open")) return;
-    if (window.__twelveDrawerMode === "reader") return;
-    if (window.innerHeight - e.clientY <= 110) {
+    if (isTouchMobile()) return;
+    if (window.innerHeight - e.clientY <= 115) {
       revealBriefly(2200);
-    }
-  }, { passive: true });
-
-  drawer.addEventListener("touchstart", (e) => {
-    if (!drawer.classList.contains("open")) return;
-    if (e.target && e.target.closest(".peek-foot, .peek-head, .peek-sub, button, input, select, a")) return;
-    if (e.target && e.target.closest("#peek-body, #twelve-scroll-stream, .pdf-toolbar")) {
-      if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
-        window.__twelveSyncFloatingToolbarVisibility();
-      } else {
-        toolbar.style.display = "flex";
-      }
-      revealBriefly(3500);
     }
   }, { passive: true });
 
@@ -4880,6 +4874,5 @@ document.addEventListener("keydown", (e) => {
     }
   });
 
-  // Start initial fade timer when drawer opens
   scheduleFade(2400);
 })();
