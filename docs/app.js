@@ -3839,6 +3839,7 @@ document.addEventListener("keydown", (e) => {
     function closeMoreMenu() {
       if (!moreMenu || !moreBtn) return;
       moreMenu.classList.remove("open");
+      moreMenu.style.display = "";
       moreBtn.setAttribute("aria-expanded", "false");
     }
 
@@ -3846,6 +3847,7 @@ document.addEventListener("keydown", (e) => {
       moreBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         const next = !moreMenu.classList.contains("open");
+        moreMenu.style.display = "";
         moreMenu.classList.toggle("open", next);
         moreBtn.setAttribute("aria-expanded", next ? "true" : "false");
       });
@@ -4036,7 +4038,10 @@ document.addEventListener("keydown", (e) => {
     if (btn) {
       e.preventDefault();
       const moreMenu = document.getElementById("peek-more-menu");
-      if (moreMenu) moreMenu.style.display = "none";
+      if (moreMenu) {
+        moreMenu.classList.remove("open");
+        moreMenu.style.display = "";
+      }
       window.openDictionaryModal("");
     }
   });
