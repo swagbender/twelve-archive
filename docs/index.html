@@ -1084,9 +1084,17 @@
   .pdf-pane.open {
     display: flex;
   }
+  .peek-drawer.is-reader-mode .pdf-toolbar {
+    position: fixed;
+    bottom: 66px;
+    left: 50%;
+  }
+  .peek-drawer.is-reader-mode.is-zen .pdf-toolbar {
+    bottom: 18px;
+  }
   .pdf-toolbar {
     position: fixed;
-    bottom: 16px;
+    bottom: 66px;
     left: 50%;
     transform: translateX(-50%) translateY(0);
     z-index: 60;

@@ -4559,6 +4559,9 @@ document.addEventListener("keydown", (e) => {
       }
     } else {
       if (typeof syncZenUi === "function") syncZenUi(false);
+      if (typeof window.__twelveSchedulePdfToolbarFade === "function") {
+        window.__twelveSchedulePdfToolbarFade(1600);
+      }
     }
   };
 
@@ -4692,13 +4695,18 @@ document.addEventListener("keydown", (e) => {
   let hoveringToolbar = false;
 
   function scheduleFade(delayMs = 2200) {
+    if (window.__twelveDrawerMode !== "reader") {
+      toolbar.classList.remove("is-autohide");
+      return;
+    }
     if (hideTimer) clearTimeout(hideTimer);
     hideTimer = setTimeout(() => {
-      if (hoveringToolbar) return;
+      if (hoveringToolbar || window.__twelveDrawerMode !== "reader") return;
       toolbar.classList.remove("is-hud-visible");
       toolbar.classList.add("is-autohide");
     }, delayMs);
   }
+  window.__twelveSchedulePdfToolbarFade = scheduleFade;
 
   function revealBriefly(delayMs = 2200) {
     toolbar.classList.remove("is-autohide");
