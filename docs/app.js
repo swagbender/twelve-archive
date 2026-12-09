@@ -4140,6 +4140,20 @@ document.addEventListener("keydown", (e) => {
     const svg = document.getElementById("twelve-eden-svg");
     if (!svg) return;
     const anchors = Array.from(svg.querySelectorAll(".flower-anchor"));
+
+    const waterTurb = document.getElementById("edenWaterTurb");
+    if (waterTurb && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let t = 0;
+      function tickWater() {
+        t += 0.016;
+        const bx = (0.022 + Math.sin(t * 0.7) * 0.004).toFixed(4);
+        const by = (0.085 + Math.cos(t * 0.55) * 0.014).toFixed(4);
+        waterTurb.setAttribute("baseFrequency", `${bx} ${by}`);
+        requestAnimationFrame(tickWater);
+      }
+      requestAnimationFrame(tickWater);
+    }
+
     svg.addEventListener("mousemove", (e) => {
       const rect = svg.getBoundingClientRect();
       const mx = ((e.clientX - rect.left) / rect.width) * 680;
