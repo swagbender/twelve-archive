@@ -2026,9 +2026,21 @@ document.addEventListener("keydown", (e) => {
       if (!res1 || seq !== renderSeq) return;
 
       if (p2 && pdfCanvas2El) {
+        if (pdfCanvasRow) {
+          pdfCanvasRow.style.display = "grid";
+          pdfCanvasRow.style.gridTemplateColumns = "minmax(0,1fr) minmax(0,1fr)";
+          pdfCanvasRow.style.gap = "12px";
+          pdfCanvasRow.style.alignItems = "start";
+        }
+        pdfCanvasEl.style.maxWidth = "100%";
+        pdfCanvas2El.style.maxWidth = "100%";
         pdfCanvas2El.style.display = "block";
-      } else if (pdfCanvas2El) {
-        pdfCanvas2El.style.display = "none";
+      } else {
+        if (pdfCanvasRow) {
+          pdfCanvasRow.style.display = "flex";
+          pdfCanvasRow.style.gridTemplateColumns = "";
+        }
+        if (pdfCanvas2El) pdfCanvas2El.style.display = "none";
       }
 
       let totalHits = (res1.hits || 0) + ((res2 && res2.hits) || 0);
@@ -4085,18 +4097,11 @@ document.addEventListener("keydown", (e) => {
     return /^[A-Za-z'-]{2,28}$/.test(word) ? word : "";
   }
 
-  let dictDownPos = null;
-  document.addEventListener("pointerdown", (e) => {
-    dictDownPos = { x: e.clientX, y: e.clientY };
-  }, true);
-
-  document.addEventListener("click", (e) => {
+  document.addEventListener("dblclick", (e) => {
     if (e.button !== 0) return;
-    if (dictDownPos && Math.hypot(e.clientX - dictDownPos.x, e.clientY - dictDownPos.y) > 6) return;
     if (e.target && e.target.closest && e.target.closest("button, a, input, textarea, select, label, [role='button'], [data-sc-key], #twelve-dict-modal, #twelve-scripture-reader, #twelve-shortcut-modal, #peek-scripture-bar, #peek-scripture-card, .ocr-fix-panel, .peek-head, .peek-sub, .peek-foot, .peek-more-menu, .card-actions")) return;
-    const sel = window.getSelection ? window.getSelection() : null;
-    if (sel && !sel.isCollapsed && String(sel).trim().length > 0) return;
-    const word = extractWordAtPoint(e.clientX, e.clientY, e.target);
+    const sel = (window.getSelection ? String(window.getSelection()) : "").trim().replace(/^[^A-Za-z'-]+|[^A-Za-z'-]+$/g, "");
+    const word = (/^[A-Za-z'-]{2,28}$/.test(sel) ? sel : "") || extractWordAtPoint(e.clientX, e.clientY, e.target);
     if (word) {
       e.preventDefault();
       e.stopPropagation();
@@ -4282,7 +4287,7 @@ document.addEventListener("keydown", (e) => {
     if (!p2) return buildSinglePageCard(p1, mode);
     const row = document.createElement("div");
     row.setAttribute("data-scroll-g", String(p1.g));
-    row.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;";
+    row.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;width:100%;";
     const leftCard = buildSinglePageCard(p1, mode);
     const rightCard = buildSinglePageCard(p2, mode);
     rightCard.removeAttribute("data-scroll-g");
