@@ -4027,4 +4027,40 @@ document.addEventListener("keydown", (e) => {
     }
   }, true);
 
+
+  // --- Q. Floating Bottom PDF Toolbar Auto-Hide ---
+  let pdfBarIdleTimer = null;
+  function nudgePdfToolbar() {
+    const bar = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
+    if (!bar) return;
+    bar.classList.remove("is-autohide");
+    bar.classList.add("is-hud-visible");
+    clearTimeout(pdfBarIdleTimer);
+    pdfBarIdleTimer = setTimeout(() => {
+      if (!bar.matches(":hover")) {
+        bar.classList.remove("is-hud-visible");
+        bar.classList.add("is-autohide");
+      }
+    }, 2200);
+  }
+  if (pdfPaneEl) {
+    pdfPaneEl.addEventListener("mousemove", nudgePdfToolbar, { passive: true });
+    pdfPaneEl.addEventListener("scroll", () => {
+      const bar = pdfPaneEl.querySelector(".pdf-toolbar");
+      if (bar && !bar.matches(":hover")) {
+        bar.classList.remove("is-hud-visible");
+        bar.classList.add("is-autohide");
+      }
+    }, { passive: true });
+  }
+  if (peekBodyEl) {
+    peekBodyEl.addEventListener("scroll", () => {
+      const bar = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
+      if (bar && !bar.matches(":hover")) {
+        bar.classList.remove("is-hud-visible");
+        bar.classList.add("is-autohide");
+      }
+    }, { passive: true });
+  }
+
 })();
