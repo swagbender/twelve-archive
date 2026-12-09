@@ -2886,11 +2886,52 @@ document.addEventListener("keydown", (e) => {
     return Array.from(found.values());
   }
 
+  let localKjvPromise = null;
+  let localQuranPromise = null;
+
+  function loadLocalKjv() {
+    if (!localKjvPromise) {
+      localKjvPromise = fetch("./ref/kjv.json").then(r => r.ok ? r.json() : null).catch(() => null);
+    }
+    return localKjvPromise;
+  }
+
+  function loadLocalQuran() {
+    if (!localQuranPromise) {
+      localQuranPromise = fetch("./ref/quran.json").then(r => r.ok ? r.json() : null).catch(() => null);
+    }
+    return localQuranPromise;
+  }
+
   async function fetchScripturePassage(cite, bibleVersion = "kjv") {
     const cacheKey = `${cite.key}:${bibleVersion}`;
     if (scriptureCache.has(cacheKey)) return scriptureCache.get(cacheKey);
 
     if (cite.kind === "bible") {
+      if (bibleVersion === "kjv") {
+        const kjv = await loadLocalKjv();
+        const bookObj = kjv && (kjv[cite.book] || (cite.book === "Song of Solomon" ? kjv["Song of Solomon"] : null));
+        const chObj = bookObj && bookObj[String(cite.chapter)];
+        if (chObj) {
+          const parts = [];
+          const maxV = Math.min(cite.endVerse, cite.startVerse + 12);
+          for (let v = cite.startVerse; v <= maxV; v++) {
+            if (chObj[String(v)]) parts.push(cite.endVerse > cite.startVerse ? `[${v}] ${chObj[String(v)]}` : chObj[String(v)]);
+          }
+          if (parts.length) {
+            const result = {
+              reference: cite.label,
+              translation: "King James Version (Offline Local)",
+              english: parts.join(" "),
+              arabic: "",
+              extUrl: `https://www.biblegateway.com/passage/?search=${encodeURIComponent(cite.label)}&version=KJV`,
+              lexUrl: `https://www.blueletterbible.org/search/preSearch.cfm?Criteria=${encodeURIComponent(cite.label)}&t=KJV`,
+            };
+            scriptureCache.set(cacheKey, result);
+            return result;
+          }
+        }
+      }
       const q = encodeURIComponent(cite.label);
       const resp = await fetch(`https://bible-api.com/${q}?translation=${encodeURIComponent(bibleVersion)}`);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -2906,6 +2947,33 @@ document.addEventListener("keydown", (e) => {
       scriptureCache.set(cacheKey, result);
       return result;
     } else {
+      const qData = await loadLocalQuran();
+      const sObj = qData && qData[String(cite.surah)];
+      if (sObj && sObj.ayahs) {
+        const maxSpan = Math.min(cite.endAyah, cite.startAyah + 12);
+        const enParts = [];
+        const arParts = [];
+        for (let a = cite.startAyah; a <= maxSpan; a++) {
+          const ay = sObj.ayahs[String(a)];
+          if (ay) {
+            if (ay.en) enParts.push(`[${a}] ${ay.en}`);
+            if (ay.ar) arParts.push(`${ay.ar} ﴿${a}﴾`);
+          }
+        }
+        if (enParts.length) {
+          const range = cite.endAyah > cite.startAyah ? `${cite.startAyah}-${cite.endAyah}` : `${cite.startAyah}`;
+          const result = {
+            reference: `Quran ${cite.surah}:${range} — ${sObj.name} (${cite.surah})`,
+            translation: "Sahih International + Uthmani Arabic (Offline Local)",
+            english: enParts.join(" "),
+            arabic: arParts.join(" "),
+            extUrl: `https://quran.com/${cite.surah}/${range}`,
+            lexUrl: `https://corpus.quran.com/wordbyword.jsp?chapter=${cite.surah}&verse=${cite.startAyah}`,
+          };
+          scriptureCache.set(cacheKey, result);
+          return result;
+        }
+      }
       const maxSpan = Math.min(cite.endAyah, cite.startAyah + 7);
       const enParts = [];
       const arParts = [];
