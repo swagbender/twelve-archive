@@ -4741,21 +4741,18 @@ document.addEventListener("keydown", (e) => {
     scheduleFade(1200);
   });
 
-  // Hide on desktop body click (outside toolbar & interactive controls); on touch devices let the 3.5s timer hide it
+  // Hide immediately on desktop mousedown anywhere outside .pdf-toolbar (matching the Zen metabar); on touch devices let the 3.5s timer hide it
   let lastTouchRevealAt = 0;
   drawer.addEventListener("touchstart", () => { lastTouchRevealAt = Date.now(); }, { passive: true });
-  [peekBody, pdfPane, document.getElementById("twelve-scroll-stream")].forEach((el) => {
-    if (!el) return;
-    el.addEventListener("click", (e) => {
-      if (!drawer.classList.contains("open")) return;
-      if (Date.now() - lastTouchRevealAt < 600) return;
-      if (toolbar.contains(e.target)) return;
-      if (e.target.closest("button, a, input, select, textarea, summary, [role='button']")) return;
-      if (hideTimer) clearTimeout(hideTimer);
-      toolbar.classList.remove("is-hud-visible");
-      toolbar.classList.add("is-autohide");
-    });
-  });
+  document.addEventListener("mousedown", (e) => {
+    if (!drawer.classList.contains("open")) return;
+    if (window.__twelveDrawerMode !== "reader") return;
+    if (Date.now() - lastTouchRevealAt < 600) return;
+    if (toolbar.contains(e.target)) return;
+    if (hideTimer) clearTimeout(hideTimer);
+    toolbar.classList.remove("is-hud-visible");
+    toolbar.classList.add("is-autohide");
+  }, { capture: true });
 
   // Reveal briefly on scroll or zoom/fit actions, then fade away
   [peekBody, pdfPane].forEach((el) => {
