@@ -1319,6 +1319,18 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         fitBtn.click();
       }
+    } else if (e.key === "-" || e.key === "_") {
+      const zOut = document.getElementById("pdf-zoom-out");
+      if (drawer && drawer.classList.contains("open") && zOut) {
+        e.preventDefault();
+        zOut.click();
+      }
+    } else if (e.key === "+" || e.key === "=") {
+      const zIn = document.getElementById("pdf-zoom-in");
+      if (drawer && drawer.classList.contains("open") && zIn) {
+        e.preventDefault();
+        zIn.click();
+      }
     } else if (e.key === "r") {
       const reflowBtn = document.getElementById("peek-reflow-btn");
       if (drawer && drawer.classList.contains("open") && reflowBtn) {
@@ -2540,6 +2552,7 @@ document.addEventListener("keydown", (e) => {
         <span class="shortcut-kbd">c</span><span>Switch Page Flip vs. Continuous Scroll</span>
         <span class="shortcut-kbd">r</span><span>Reflow ragged OCR line breaks</span>
         <span class="shortcut-kbd">w</span><span>Fit PDF scan width to pane</span>
+        <span class="shortcut-kbd">+ / -</span><span>Zoom PDF scan in / out (adjust %)</span>
         <span class="shortcut-kbd">i</span><span>Toggle page Info / metadata bar</span>
         <span class="shortcut-kbd">p</span><span>Cycle scan filter (Normal / Dark / Crisp)</span>
         <span class="shortcut-kbd">f</span><span>Fix highlighted OCR text</span>
@@ -4330,6 +4343,10 @@ document.addEventListener("keydown", (e) => {
 
   if (viewModeBtn) viewModeBtn.addEventListener("click", refreshScrollIfActive);
   if (spreadBtn) spreadBtn.addEventListener("click", refreshScrollIfActive);
+  ["pdf-zoom-out", "pdf-zoom-in", "pdf-zoom-reset", "pdf-fit-width"].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener("click", refreshScrollIfActive);
+  });
 
   document.addEventListener("keydown", (e) => {
     const tag = document.activeElement?.tagName;
