@@ -4571,10 +4571,14 @@ document.addEventListener("keydown", (e) => {
       }
     } else {
       if (typeof syncZenUi === "function") syncZenUi(false);
+      const isTouchMobile = (("ontouchstart" in window) || (navigator.maxTouchPoints > 0)) && window.innerWidth <= 820;
       const tbReader = document.querySelector(".pdf-toolbar");
-      if (tbReader) {
+      if (tbReader && !isTouchMobile) {
         tbReader.classList.remove("is-hud-visible");
         tbReader.classList.add("is-autohide");
+      }
+      if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
+        window.__twelveSyncFloatingToolbarVisibility();
       }
     }
   };
@@ -4613,25 +4617,18 @@ document.addEventListener("keydown", (e) => {
     drawer.appendChild(floatingToolbar);
   }
 
+  function isTouchMobileViewport() {
+    return (("ontouchstart" in window) || (navigator.maxTouchPoints > 0)) && window.innerWidth <= 820;
+  }
+
   function syncFloatingToolbarVisibility() {
     if (!floatingToolbar) return;
     const mode = getActiveViewMode();
-    const isNarrowReader = window.__twelveDrawerMode === "reader" && window.innerWidth <= 820;
-    const showBar = (mode === "pdf" || mode === "split") || isNarrowReader;
+    const isTouchMobReader = window.__twelveDrawerMode === "reader" && isTouchMobileViewport();
+    const showBar = (mode === "pdf" || mode === "split") || isTouchMobReader;
     floatingToolbar.style.display = showBar ? "flex" : "none";
-    if (isNarrowReader && showBar) {
-      floatingToolbar.classList.remove("is-autohide");
-      floatingToolbar.classList.add("is-hud-visible");
-      floatingToolbar.style.setProperty("position", "fixed", "important");
-      floatingToolbar.style.setProperty("z-index", "10025", "important");
-      floatingToolbar.style.setProperty("left", "10px", "important");
-      floatingToolbar.style.setProperty("right", "10px", "important");
-      floatingToolbar.style.setProperty("bottom", drawer.classList.contains("is-zen") ? "16px" : "64px", "important");
-      floatingToolbar.style.setProperty("width", "auto", "important");
-      floatingToolbar.style.setProperty("max-width", "none", "important");
-      floatingToolbar.style.setProperty("transform", "translateY(0)", "important");
-      floatingToolbar.style.setProperty("opacity", "1", "important");
-      floatingToolbar.style.setProperty("pointer-events", "auto", "important");
+    if (typeof window.__twelveApplyReaderToolbarLayout === "function") {
+      window.__twelveApplyReaderToolbarLayout(isTouchMobReader ? true : floatingToolbar.classList.contains("is-hud-visible"));
     }
   }
   window.__twelveSyncFloatingToolbarVisibility = syncFloatingToolbarVisibility;
@@ -4726,6 +4723,10 @@ document.addEventListener("keydown", (e) => {
 
   let suppressToolbarRevealUntil = 0;
 
+  function isTouchMobile() {
+    return (("ontouchstart" in window) || (navigator.maxTouchPoints > 0)) && window.innerWidth <= 820;
+  }
+
   function applyReaderToolbarLayout(visible) {
     if (window.__twelveDrawerMode !== "reader") {
       ["opacity", "pointer-events", "left", "right", "transform", "bottom", "width", "max-width", "z-index", "justify-content"].forEach((prop) => {
@@ -4733,14 +4734,13 @@ document.addEventListener("keydown", (e) => {
       });
       return;
     }
-    const isNarrow = window.innerWidth <= 820;
+    const touchMob = isTouchMobile();
     const isZen = drawer.classList.contains("is-zen");
-    // On mobile phones, keep the PDF zoom/width pill always visible above the footer when viewing scans
-    const effectiveVisible = isNarrow ? true : Boolean(visible);
+    const effectiveVisible = touchMob ? true : Boolean(visible);
     toolbar.style.setProperty("position", "fixed", "important");
     toolbar.style.setProperty("z-index", "10025", "important");
-    toolbar.style.setProperty("bottom", isZen ? "16px" : (isNarrow ? "64px" : "66px"), "important");
-    if (isNarrow) {
+    toolbar.style.setProperty("bottom", isZen ? "16px" : (touchMob ? "64px" : "66px"), "important");
+    if (touchMob) {
       toolbar.classList.remove("is-autohide");
       toolbar.classList.add("is-hud-visible");
       toolbar.style.setProperty("left", "10px", "important");
@@ -4753,15 +4753,23 @@ document.addEventListener("keydown", (e) => {
       toolbar.style.setProperty("left", "50%", "important");
       toolbar.style.setProperty("right", "auto", "important");
       toolbar.style.setProperty("width", "auto", "important");
-      toolbar.style.setProperty("max-width", "min(94vw, 820px)", "important");
+      toolbar.style.setProperty("max-width", "min(92vw, 820px)", "important");
       toolbar.style.setProperty("transform", effectiveVisible ? "translateX(-50%) translateY(0)" : "translateX(-50%) translateY(14px)", "important");
     }
     toolbar.style.setProperty("opacity", effectiveVisible ? "1" : "0", "important");
     toolbar.style.setProperty("pointer-events", effectiveVisible ? "auto" : "none", "important");
   }
+  window.__twelveApplyReaderToolbarLayout = applyReaderToolbarLayout;
+
+  window.addEventListener("resize", () => {
+    if (!drawer.classList.contains("open")) return;
+    if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
+      window.__twelveSyncFloatingToolbarVisibility();
+    }
+  }, { passive: true });
 
   function hideToolbarNow() {
-    if (window.innerWidth <= 820 && window.__twelveDrawerMode === "reader") {
+    if (isTouchMobile() && window.__twelveDrawerMode === "reader") {
       applyReaderToolbarLayout(true);
       return;
     }
@@ -4773,7 +4781,7 @@ document.addEventListener("keydown", (e) => {
   }
 
   function scheduleFade(delayMs = 2200) {
-    if (window.__twelveDrawerMode !== "reader" || window.innerWidth <= 820) {
+    if (window.__twelveDrawerMode !== "reader" || isTouchMobile()) {
       toolbar.classList.remove("is-autohide");
       applyReaderToolbarLayout(true);
       return;
@@ -4787,7 +4795,7 @@ document.addEventListener("keydown", (e) => {
   window.__twelveSchedulePdfToolbarFade = scheduleFade;
 
   function revealBriefly(delayMs = 2200) {
-    if (Date.now() < suppressToolbarRevealUntil && window.innerWidth > 820) return;
+    if (Date.now() < suppressToolbarRevealUntil && !isTouchMobile()) return;
     if (window.__twelveDrawerMode === "reader") {
       toolbar.style.display = "flex";
     }
@@ -4798,7 +4806,7 @@ document.addEventListener("keydown", (e) => {
   }
 
   toolbar.addEventListener("mouseenter", () => {
-    if (Date.now() < suppressToolbarRevealUntil && window.innerWidth > 820) return;
+    if (Date.now() < suppressToolbarRevealUntil && !isTouchMobile()) return;
     hoveringToolbar = true;
     if (hideTimer) clearTimeout(hideTimer);
     toolbar.classList.remove("is-autohide");
@@ -4817,7 +4825,7 @@ document.addEventListener("keydown", (e) => {
   document.addEventListener("mousedown", (e) => {
     if (!drawer.classList.contains("open")) return;
     if (window.__twelveDrawerMode !== "reader") return;
-    if (window.innerWidth <= 820) return;
+    if (isTouchMobile()) return;
     if (Date.now() - lastTouchRevealAt < 600) return;
     if (toolbar.contains(e.target)) return;
     suppressToolbarRevealUntil = Date.now() + 900;
