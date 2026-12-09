@@ -1672,6 +1672,52 @@ document.addEventListener("keydown", (e) => {
   const VIEW_MODE_KEY = "twelve_peek_view_mode_v1";
   const FULLPAGE_KEY = "twelve_peek_fullpage_v1";
   const SPREAD_KEY = "twelve_peek_spread_v1";
+  
+  const viewModeBtn = document.getElementById("peek-view-mode-btn");
+  const spreadBtn = document.getElementById("peek-spread-btn");
+  const fullPageBtn = document.getElementById("peek-fullpage-btn");
+  const pdfCanvasRow = document.getElementById("pdf-canvas-row");
+  const pdfCanvas2El = document.getElementById("peek-pdf-canvas-2");
+  const ocrSpreadWrap = document.getElementById("ocr-spread-wrap");
+  const peekPre2El = document.getElementById("peek-pre-2");
+
+  let isFullPage = false;
+  let isSpread = false;
+  try {
+    isFullPage = localStorage.getItem(FULLPAGE_KEY) === "1";
+    isSpread = localStorage.getItem(SPREAD_KEY) === "1";
+  } catch (_e) {}
+
+  if (spreadBtn) {
+    spreadBtn.addEventListener("click", () => {
+      isSpread = !isSpread;
+      try { localStorage.setItem(SPREAD_KEY, isSpread ? "1" : "0"); } catch (_e) {}
+      applyViewModeLayout();
+      if (activePeekPage) {
+        renderCompanionOcrPage(activePeekPage);
+        renderPdfScanForPage(activePeekPage);
+      }
+    });
+  }
+
+  if (fullPageBtn) {
+    fullPageBtn.addEventListener("click", () => {
+      isFullPage = !isFullPage;
+      try { localStorage.setItem(FULLPAGE_KEY, isFullPage ? "1" : "0"); } catch (_e) {}
+      applyViewModeLayout();
+      if (activePeekPage) renderPdfScanForPage(activePeekPage);
+    });
+  }
+  const peekBodyEl = document.getElementById("peek-body");
+  const peekPreEl = document.getElementById("peek-pre");
+  const pdfPaneEl = document.getElementById("peek-pdf-pane");
+  const pdfCanvasEl = document.getElementById("peek-pdf-canvas");
+  const pdfStatusEl = document.getElementById("peek-pdf-status");
+  const zoomOutBtn = document.getElementById("pdf-zoom-out");
+  const zoomResetBtn = document.getElementById("pdf-zoom-reset");
+  const fitWidthBtn = document.getElementById("pdf-fit-width");
+  const zoomInBtn = document.getElementById("pdf-zoom-in");
+
   const SCROLL_KEY = "twelve_peek_scroll_v1";
   const scrollModeBtn = document.getElementById("peek-scroll-btn");
   let isScrollMode = false;
@@ -1835,50 +1881,6 @@ document.addEventListener("keydown", (e) => {
   if (scrollModeBtn) {
     scrollModeBtn.addEventListener("click", () => window.toggleTwelveScrollMode());
   }
-  const viewModeBtn = document.getElementById("peek-view-mode-btn");
-  const spreadBtn = document.getElementById("peek-spread-btn");
-  const fullPageBtn = document.getElementById("peek-fullpage-btn");
-  const pdfCanvasRow = document.getElementById("pdf-canvas-row");
-  const pdfCanvas2El = document.getElementById("peek-pdf-canvas-2");
-  const ocrSpreadWrap = document.getElementById("ocr-spread-wrap");
-  const peekPre2El = document.getElementById("peek-pre-2");
-
-  let isFullPage = false;
-  let isSpread = false;
-  try {
-    isFullPage = localStorage.getItem(FULLPAGE_KEY) === "1";
-    isSpread = localStorage.getItem(SPREAD_KEY) === "1";
-  } catch (_e) {}
-
-  if (spreadBtn) {
-    spreadBtn.addEventListener("click", () => {
-      isSpread = !isSpread;
-      try { localStorage.setItem(SPREAD_KEY, isSpread ? "1" : "0"); } catch (_e) {}
-      applyViewModeLayout();
-      if (activePeekPage) {
-        renderCompanionOcrPage(activePeekPage);
-        renderPdfScanForPage(activePeekPage);
-      }
-    });
-  }
-
-  if (fullPageBtn) {
-    fullPageBtn.addEventListener("click", () => {
-      isFullPage = !isFullPage;
-      try { localStorage.setItem(FULLPAGE_KEY, isFullPage ? "1" : "0"); } catch (_e) {}
-      applyViewModeLayout();
-      if (activePeekPage) renderPdfScanForPage(activePeekPage);
-    });
-  }
-  const peekBodyEl = document.getElementById("peek-body");
-  const peekPreEl = document.getElementById("peek-pre");
-  const pdfPaneEl = document.getElementById("peek-pdf-pane");
-  const pdfCanvasEl = document.getElementById("peek-pdf-canvas");
-  const pdfStatusEl = document.getElementById("peek-pdf-status");
-  const zoomOutBtn = document.getElementById("pdf-zoom-out");
-  const zoomResetBtn = document.getElementById("pdf-zoom-reset");
-  const fitWidthBtn = document.getElementById("pdf-fit-width");
-  const zoomInBtn = document.getElementById("pdf-zoom-in");
 
   let viewMode = "ocr";
   try {
