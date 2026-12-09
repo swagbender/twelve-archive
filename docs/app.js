@@ -1665,7 +1665,7 @@ document.addEventListener("keydown", (e) => {
     const targetPageNum = Number(p1.sp) || 1;
     let docPromise = pdfDocCache.get(pdfUrl);
     if (!docPromise) {
-      docPromise = pdfjs.getDocument({ url: pdfUrl, disableAutoFetch: true, disableStream: false }).promise;
+      docPromise = pdfjs.getDocument({ url: pdfUrl, rangeChunkSize: 262144, disableAutoFetch: true, disableStream: true }).promise;
       pdfDocCache.set(pdfUrl, docPromise);
     }
     const pdfDoc = await docPromise;
@@ -1852,7 +1852,7 @@ document.addEventListener("keydown", (e) => {
 
       let docPromise = pdfDocCache.get(pdfUrl);
       if (!docPromise) {
-        docPromise = pdfjs.getDocument({ url: pdfUrl, disableAutoFetch: true, disableStream: false }).promise;
+        docPromise = pdfjs.getDocument({ url: pdfUrl, rangeChunkSize: 262144, disableAutoFetch: true, disableStream: true }).promise;
         pdfDocCache.set(pdfUrl, docPromise);
       }
       const pdfDoc = await docPromise;
