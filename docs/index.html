@@ -600,6 +600,10 @@
     gap: 8px;
     flex-direction: column;
   }
+  body:not(.is-admin) #peek-fix-toggle-btn,
+  body:not(.is-admin) #ocr-fix-panel {
+    display: none !important;
+  }
   .ocr-fix-panel.open {
     display: flex;
   }

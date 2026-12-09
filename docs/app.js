@@ -778,6 +778,36 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   }
 
   // --- In-Drawer "Fix OCR" Queue & Rule Generator ---
+  const ADMIN_KEY = "twelve_admin_mode";
+  function setAdminMode(enabled) {
+    document.body.classList.toggle("is-admin", !!enabled);
+    try {
+      if (enabled) localStorage.setItem(ADMIN_KEY, "1");
+      else localStorage.removeItem(ADMIN_KEY);
+    } catch (_) {}
+  }
+  (function initAdminMode() {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("admin");
+    if (q === "1" || q === "true") {
+      setAdminMode(true);
+    } else if (q === "0" || q === "false") {
+      setAdminMode(false);
+    } else {
+      let saved = false;
+      try { saved = localStorage.getItem(ADMIN_KEY) === "1"; } catch (_) {}
+      setAdminMode(saved);
+    }
+  })();
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key && e.key.toLowerCase() === "a") {
+      e.preventDefault();
+      const next = !document.body.classList.contains("is-admin");
+      setAdminMode(next);
+      if (!next && fixPanel) fixPanel.classList.remove("open");
+    }
+  });
+
   const QUEUE_KEY = "twelve_ocr_fix_queue_v1";
   const fixToggleBtn = document.getElementById("peek-fix-toggle-btn");
   const fixPanel = document.getElementById("ocr-fix-panel");
