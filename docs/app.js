@@ -1937,10 +1937,11 @@ document.addEventListener("keydown", (e) => {
       const pdfjs = await ensurePdfJs();
       if (seq !== renderSeq) return;
 
-      if (p2 && pdfCanvas2El) {
-        pdfCanvas2El.style.display = "block";
-      } else if (pdfCanvas2El) {
-        pdfCanvas2El.style.display = "none";
+      const scrollTarget = pdfPaneEl && pdfPaneEl.scrollHeight > pdfPaneEl.clientHeight ? pdfPaneEl : peekBodyEl;
+      const savedScrollTop = scrollTarget ? scrollTarget.scrollTop : 0;
+      const pdfToolbarEl = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
+      if (pdfToolbarEl && isFullPage && savedScrollTop > 24) {
+        pdfToolbarEl.classList.add("is-autohide");
       }
 
       const [res1, res2] = await Promise.all([
@@ -1948,6 +1949,12 @@ document.addEventListener("keydown", (e) => {
         (p2 && pdfCanvas2El) ? drawSinglePdfPage(pdfjs, p2, pdfCanvas2El, effectiveScale, seq) : Promise.resolve(null),
       ]);
       if (!res1 || seq !== renderSeq) return;
+
+      if (p2 && pdfCanvas2El) {
+        pdfCanvas2El.style.display = "block";
+      } else if (pdfCanvas2El) {
+        pdfCanvas2El.style.display = "none";
+      }
 
       let totalHits = (res1.hits || 0) + ((res2 && res2.hits) || 0);
       const hitTag = totalHits ? ` · ${totalHits} hit${totalHits === 1 ? "" : "s"}` : "";
@@ -1959,10 +1966,11 @@ document.addEventListener("keydown", (e) => {
 
       if (res1.firstY !== null && pdfPaneEl) {
         const cssY = (res1.firstY / res1.dpr) + pdfCanvasEl.offsetTop;
-        const scrollTarget = pdfPaneEl.scrollHeight > pdfPaneEl.clientHeight ? pdfPaneEl : peekBodyEl;
         if (scrollTarget) {
           scrollTarget.scrollTo({ top: Math.max(0, cssY - 110), behavior: "smooth" });
         }
+      } else if (scrollTarget && savedScrollTop > 0) {
+        scrollTarget.scrollTop = savedScrollTop;
       }
       if (zoomResetBtn) zoomResetBtn.textContent = `${Math.round((pdfScale / 1.35) * 100)}%`;
       prefetchNeighborPdfPages(pdfjs, g, effectiveScale, effectiveSpread);
@@ -3631,4 +3639,75 @@ document.addEventListener("keydown", (e) => {
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
+
+  // --- K. Compact Tools Menu & Meta Bar Toggle ('i') ---
+  (function initCompactPeekControls() {
+    const META_OPEN_KEY = "twelve_peek_meta_open_v1";
+    const metaBtn = document.getElementById("peek-meta-toggle-btn");
+    const subEl = document.getElementById("peek-sub");
+    const moreBtn = document.getElementById("peek-more-btn");
+    const moreMenu = document.getElementById("peek-more-menu");
+
+    let isMetaOpen = false;
+    try { isMetaOpen = localStorage.getItem(META_OPEN_KEY) === "1"; } catch (_e) {}
+
+    function applyMetaVisibility() {
+      if (subEl) subEl.classList.toggle("is-collapsed", !isMetaOpen);
+      if (metaBtn) {
+        metaBtn.textContent = isMetaOpen ? "Info: On" : "Info";
+        metaBtn.classList.toggle("is-starred", isMetaOpen);
+      }
+    }
+    applyMetaVisibility();
+
+    window.togglePeekMeta = function(forceVal) {
+      isMetaOpen = typeof forceVal === "boolean" ? forceVal : !isMetaOpen;
+      try { localStorage.setItem(META_OPEN_KEY, isMetaOpen ? "1" : "0"); } catch (_e) {}
+      applyMetaVisibility();
+    };
+
+    if (metaBtn) {
+      metaBtn.addEventListener("click", () => window.togglePeekMeta());
+    }
+
+    function closeMoreMenu() {
+      if (!moreMenu || !moreBtn) return;
+      moreMenu.classList.remove("open");
+      moreBtn.setAttribute("aria-expanded", "false");
+    }
+
+    if (moreBtn && moreMenu) {
+      moreBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const next = !moreMenu.classList.contains("open");
+        moreMenu.classList.toggle("open", next);
+        moreBtn.setAttribute("aria-expanded", next ? "true" : "false");
+      });
+      moreMenu.addEventListener("click", (e) => {
+        if (e.target.closest("button")) {
+          setTimeout(closeMoreMenu, 40);
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".peek-more-wrap")) closeMoreMenu();
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key && e.key.toLowerCase() === "i") {
+        const d = document.getElementById("peek-drawer");
+        if (d && d.classList.contains("open")) {
+          e.preventDefault();
+          window.togglePeekMeta();
+        }
+      } else if (e.key === "Escape" && moreMenu && moreMenu.classList.contains("open")) {
+        e.stopImmediatePropagation();
+        closeMoreMenu();
+      }
+    }, true);
+  })();
+
 })();
