@@ -1108,37 +1108,38 @@
     .twelve-wordmark-svg .falling-petal { animation: none !important; }
   }
   .twelve-wordmark-svg .tol-river-water {
-    filter: url(#edenWaterShader);
     transition: opacity 0.5s ease;
   }
   .twelve-wordmark-svg .tol-caustic-wave {
-    stroke-dasharray: 44 28;
-    animation: riverFlowPerspective 5.4s linear infinite;
+    stroke-dasharray: 44 24;
+    animation: riverFlowPerspective 4.8s linear infinite;
   }
   .twelve-wordmark-svg .tol-caustic-wave.c2 {
-    stroke-dasharray: 26 42;
-    animation-duration: 7.6s;
+    stroke-dasharray: 28 36;
+    animation-duration: 6.8s;
     animation-delay: -1.8s;
   }
   .twelve-wordmark-svg .tol-caustic-wave.c3 {
-    stroke-dasharray: 18 36;
-    animation-duration: 4.3s;
+    stroke-dasharray: 20 30;
+    animation-duration: 4.1s;
     animation-delay: -0.9s;
   }
   .twelve-wordmark-svg .tol-water-ripple {
     transform-box: fill-box;
     transform-origin: center;
-    animation: rippleExpand 4.2s ease-out infinite;
+    animation: rippleExpand 3.8s ease-out infinite;
   }
   .twelve-wordmark-svg.is-pulsing .tol-river-bed {
-    filter: drop-shadow(0 0 18px rgba(145, 205, 255, 0.92)) drop-shadow(0 0 28px rgba(243, 217, 139, 0.65));
+    filter: drop-shadow(0 0 18px rgba(155, 215, 255, 0.95)) drop-shadow(0 0 28px rgba(243, 217, 139, 0.7));
   }
   @keyframes riverFlowPerspective {
     from { stroke-dashoffset: 168; }
     to   { stroke-dashoffset: 0; }
   }
   @keyframes rippleExpand {
-    0%   { transform: scale(0.55); opacity: 0.75; }
+    0%   { transform: scale(0.55); opacity: 0.85; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
     100% { transform: scale(1.45); opacity: 0; }
   }
     to   { transform: scale(1.25); opacity: 0.95; }
@@ -1201,108 +1202,98 @@
           <stop offset="48%" stop-color="#5d9c72" stop-opacity="0.14"/>
           <stop offset="100%" stop-color="#08090d" stop-opacity="0"/>
         </radialGradient>
-        <!-- Live refractive water turbulence & specular surface lighting -->
-        <filter id="edenWaterShader" x="-12%" y="-15%" width="124%" height="135%" color-interpolation-filters="sRGB">
-          <feTurbulence id="edenWaterTurb" type="fractalNoise" baseFrequency="0.022 0.085" numOctaves="3" seed="7" result="noise"/>
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="9.5" xChannelSelector="R" yChannelSelector="G" result="refracted"/>
-          <feGaussianBlur in="refracted" stdDeviation="0.45" result="softWater"/>
-          <feMerge>
-            <feMergeNode in="softWater"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
-        </filter>
         <radialGradient id="riverSourceGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
-          <stop offset="30%" stop-color="#d8eeff" stop-opacity="0.72"/>
-          <stop offset="68%" stop-color="#7eb3f7" stop-opacity="0.26"/>
-          <stop offset="100%" stop-color="#7eb3f7" stop-opacity="0"/>
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+          <stop offset="32%" stop-color="#d8eeff" stop-opacity="0.82"/>
+          <stop offset="68%" stop-color="#8ab4f8" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#8ab4f8" stop-opacity="0"/>
         </radialGradient>
-        <!-- Deep riverbed & mid-water translucency -->
+        <!-- Luminous crystal-blue water body visible against dark background on mobile & desktop -->
         <linearGradient id="riverDepthGrad" x1="340" y1="202" x2="340" y2="275" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#cce8ff" stop-opacity="0.82"/>
-          <stop offset="28%" stop-color="#4e89d4" stop-opacity="0.62"/>
-          <stop offset="68%" stop-color="#1e4985" stop-opacity="0.48"/>
-          <stop offset="100%" stop-color="#0d2242" stop-opacity="0"/>
+          <stop offset="0%" stop-color="#e3f3ff" stop-opacity="0.92"/>
+          <stop offset="30%" stop-color="#7cb8ff" stop-opacity="0.72"/>
+          <stop offset="72%" stop-color="#4888db" stop-opacity="0.52"/>
+          <stop offset="100%" stop-color="#2a5ca8" stop-opacity="0.08"/>
         </linearGradient>
         <!-- Reflected golden canopy light on the water surface -->
         <linearGradient id="riverCanopyReflection" x1="340" y1="202" x2="340" y2="272" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#fff8dc" stop-opacity="0.9"/>
-          <stop offset="35%" stop-color="#f3d98b" stop-opacity="0.52"/>
-          <stop offset="72%" stop-color="#81c995" stop-opacity="0.22"/>
+          <stop offset="0%" stop-color="#fff8dc" stop-opacity="0.96"/>
+          <stop offset="38%" stop-color="#f3d98b" stop-opacity="0.68"/>
+          <stop offset="75%" stop-color="#9ad8ab" stop-opacity="0.34"/>
           <stop offset="100%" stop-color="#8ab4f8" stop-opacity="0"/>
         </linearGradient>
-        <!-- Specular silver-blue wave crest highlights -->
+        <!-- Specular silver-white wave crest highlights -->
         <linearGradient id="riverCrestSpec" x1="340" y1="204" x2="340" y2="274" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-          <stop offset="50%" stop-color="#bfe0ff" stop-opacity="0.68"/>
-          <stop offset="100%" stop-color="#7ab4f8" stop-opacity="0"/>
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+          <stop offset="55%" stop-color="#cce8ff" stop-opacity="0.82"/>
+          <stop offset="100%" stop-color="#8ab4f8" stop-opacity="0.1"/>
         </linearGradient>
       </defs>
 
       <!-- Luminous Tree of Life Halo -->
       <ellipse cx="340" cy="134" rx="285" ry="104" fill="url(#edenCanopyGlow)"/>
-      <!-- LAYER 0.5: Refractive River of the Water of Life (Revelation 22:1-2) -->
+      <!-- LAYER 0.5: Luminous River of the Water of Life (Revelation 22:1-2, iOS Safari safe) -->
       <g class="tol-river-bed">
         <!-- Luminous springhead emerging beneath the trunk -->
-        <ellipse cx="340" cy="205" rx="38" ry="13" fill="url(#riverSourceGlow)"/>
+        <ellipse cx="340" cy="205" rx="44" ry="15" fill="url(#riverSourceGlow)"/>
 
-        <!-- Refracted Water Body & Banks (processed through live feTurbulence water shader) -->
+        <!-- Water Body & Luminous Banks -->
         <g class="tol-river-water">
           <!-- Main western/central perspective channel -->
           <path d="M334 204
-                   C312 213, 244 219, 224 233
-                   C204 247, 276 258, 354 267
-                   C396 271, 442 274, 482 275
-                   L236 275
-                   C198 267, 164 254, 176 236
-                   C188 218, 290 211, 326 204 Z"
+                   C312 213, 240 219, 218 234
+                   C196 249, 272 260, 354 268
+                   C398 272, 446 274, 488 275
+                   L230 275
+                   C190 267, 154 253, 168 235
+                   C182 217, 288 211, 326 204 Z"
                 fill="url(#riverDepthGrad)"/>
 
           <!-- Eastern channel wrapping around the right root bank -->
           <path d="M346 204
-                   C368 212, 440 217, 464 231
-                   C486 244, 444 257, 396 265
-                   L442 270
-                   C496 259, 528 243, 504 227
-                   C482 213, 390 208, 354 204 Z"
-                fill="url(#riverDepthGrad)" opacity="0.86"/>
+                   C370 212, 444 217, 468 231
+                   C492 245, 448 258, 398 266
+                   L448 271
+                   C504 260, 536 243, 510 227
+                   C486 213, 392 208, 354 204 Z"
+                fill="url(#riverDepthGrad)" opacity="0.9"/>
 
           <!-- Reflected golden canopy shimmer pooled in the center of the stream -->
           <path d="M338 205
-                   C316 215, 256 222, 242 236
-                   C228 250, 296 260, 366 271
-                   L324 271
-                   C264 260, 206 249, 218 235
-                   C230 221, 304 214, 334 205 Z"
-                fill="url(#riverCanopyReflection)" opacity="0.78"/>
+                   C316 215, 254 222, 238 236
+                   C222 250, 294 261, 368 272
+                   L320 272
+                   C258 261, 198 249, 212 235
+                   C226 221, 302 214, 334 205 Z"
+                fill="url(#riverCanopyReflection)" opacity="0.88"/>
 
-          <!-- Foaming translucent water-edge banks -->
+          <!-- Crisp foaming water-edge banks -->
           <g fill="none" stroke-linecap="round">
-            <path d="M326 204 C290 211, 188 218, 176 236 C164 254, 198 267, 236 275"
-                  stroke="#d9eeff" stroke-width="1.35" stroke-opacity="0.45"/>
-            <path d="M334 204 C312 213, 244 219, 224 233 C204 247, 276 258, 354 267"
-                  stroke="#e8f5ff" stroke-width="1.2" stroke-opacity="0.38"/>
-            <path d="M354 204 C390 208, 482 213, 504 227 C528 243, 496 259, 442 270"
-                  stroke="#d9eeff" stroke-width="1.25" stroke-opacity="0.4"/>
+            <path d="M326 204 C288 211, 182 217, 168 235 C154 253, 190 267, 230 275"
+                  stroke="#e3f3ff" stroke-width="1.6" stroke-opacity="0.65"/>
+            <path d="M334 204 C312 213, 240 219, 218 234 C196 249, 272 260, 354 268"
+                  stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.52"/>
+            <path d="M354 204 C392 208, 486 213, 510 227 C536 243, 504 260, 448 271"
+                  stroke="#e3f3ff" stroke-width="1.5" stroke-opacity="0.6"/>
           </g>
         </g>
 
-        <!-- Crisp Specular Caustic Wave Crests & Concentric Ripples -->
+        <!-- Specular Caustic Wave Crests & Concentric Ripples -->
         <g fill="none" stroke-linecap="round">
           <path class="tol-caustic-wave"
-                d="M336 205 C306 215, 218 222, 206 237 C194 252, 292 262, 378 273"
-                stroke="url(#riverCrestSpec)" stroke-width="1.7"/>
+                d="M336 205 C304 215, 214 222, 200 237 C186 252, 290 262, 380 273"
+                stroke="url(#riverCrestSpec)" stroke-width="2.1"/>
           <path class="tol-caustic-wave c2"
-                d="M340 205 C318 216, 244 224, 234 238 C224 251, 314 261, 414 273"
-                stroke="url(#riverCanopyReflection)" stroke-width="1.5"/>
+                d="M340 205 C318 216, 242 224, 230 238 C218 251, 312 261, 416 273"
+                stroke="url(#riverCanopyReflection)" stroke-width="1.8"/>
           <path class="tol-caustic-wave c3"
-                d="M346 205 C376 214, 466 220, 480 234 C492 246, 448 256, 404 265"
-                stroke="url(#riverCrestSpec)" stroke-width="1.45"/>
+                d="M346 205 C378 214, 470 220, 484 234 C496 246, 450 256, 404 265"
+                stroke="url(#riverCrestSpec)" stroke-width="1.75"/>
 
           <!-- Concentric expanding water rings around the springhead & bends -->
-          <ellipse class="tol-water-ripple" cx="340" cy="207" rx="18" ry="4.5" stroke="#ffffff" stroke-width="1.0"/>
-          <ellipse class="tol-water-ripple" cx="216" cy="238" rx="16" ry="3.8" stroke="#cce8ff" stroke-width="0.9" style="animation-delay:1.4s;"/>
-          <ellipse class="tol-water-ripple" cx="468" cy="232" rx="15" ry="3.5" stroke="#cce8ff" stroke-width="0.9" style="animation-delay:2.6s;"/>
+          <ellipse class="tol-water-ripple" cx="340" cy="207" rx="20" ry="5" stroke="#ffffff" stroke-width="1.2"/>
+          <ellipse class="tol-water-ripple" cx="212" cy="238" rx="18" ry="4.2" stroke="#d8eeff" stroke-width="1.1" style="animation-delay:1.3s;"/>
+          <ellipse class="tol-water-ripple" cx="472" cy="232" rx="17" ry="4" stroke="#d8eeff" stroke-width="1.1" style="animation-delay:2.4s;"/>
         </g>
       </g>
 
