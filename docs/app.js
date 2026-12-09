@@ -631,6 +631,10 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     if (document.body) {
       document.body.classList.toggle("has-quick-peek", !isReader);
     }
+    const tb = document.querySelector(".pdf-toolbar");
+    if (tb && drawer && tb.parentElement !== drawer) {
+      drawer.appendChild(tb);
+    }
     const badgeEl = document.getElementById("peek-mode-badge");
     if (badgeEl) badgeEl.textContent = isReader ? "Codex Reader" : "Quick Peek";
     if (closeBtn) {
@@ -753,6 +757,16 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   }
 
   if (backdrop) backdrop.addEventListener("click", closePeekDrawer);
+
+  // Close Quick-Peek when clicking outside #peek-drawer on desktop (while allowing Peek buttons to switch pages)
+  document.addEventListener("click", (e) => {
+    if (!drawer || !drawer.classList.contains("open")) return;
+    if (window.__twelveDrawerMode !== "peek") return;
+    const target = e.target;
+    if (!target || drawer.contains(target)) return;
+    if (target.closest("[onclick*='openPeekDrawer'], [data-peek-g], #twelve-dict-modal, #twelve-scripture-reader, #twelve-shortcut-modal, #twelve-goto-modal")) return;
+    closePeekDrawer();
+  });
   if (closeBtn) closeBtn.addEventListener("click", closePeekDrawer);
   if (prevBtn) prevBtn.addEventListener("click", () => {
     if (currentPeekG && PAGE_BY_G.has(currentPeekG - 1)) openPeekDrawer(currentPeekG - 1);

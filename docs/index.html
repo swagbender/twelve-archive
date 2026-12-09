@@ -871,7 +871,17 @@
     height: auto !important;
     margin: 0 auto !important;
   }
+  .peek-drawer.is-quick-peek .peek-head {
+    order: 0;
+  }
+  .peek-drawer.is-quick-peek .peek-sub {
+    order: 1;
+  }
+  .peek-drawer.is-quick-peek .peek-body {
+    order: 2;
+  }
   .peek-drawer.is-quick-peek .pdf-toolbar {
+    order: 3;
     position: static !important;
     left: auto !important;
     bottom: auto !important;
@@ -890,6 +900,9 @@
     pointer-events: auto !important;
     box-shadow: none !important;
     justify-content: space-between !important;
+  }
+  .peek-drawer.is-quick-peek .peek-foot {
+    order: 4;
   }
   .peek-drawer.is-quick-peek #peek-jump-vol,
   .peek-drawer.is-quick-peek #peek-jump-num,
