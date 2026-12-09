@@ -1114,7 +1114,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 document.addEventListener("keydown", (e) => {
   const qEl = document.getElementById("q");
   if (!qEl) return;
-  if (e.key === "/" && document.activeElement !== qEl && !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
+  const peekOpen = document.getElementById("peek-drawer")?.classList.contains("open");
+  if (peekOpen && document.activeElement === qEl) qEl.blur();
+  if (e.key === "/" && !peekOpen && document.activeElement !== qEl && !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
     e.preventDefault();
     qEl.focus();
   } else if (e.key === "Escape" && document.activeElement === qEl && qEl.value) {

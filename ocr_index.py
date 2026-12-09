@@ -1276,7 +1276,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
 
 <section class="search-shell">
   <div class="search-input-wrap">
-    <input id="q" type="search" placeholder="Search handwritten entries, dates (e.g. 5/2/21), names, or phrases..." autofocus>
+    <input id="q" type="search" placeholder="Search handwritten entries, dates (e.g. 5/2/21), names, or phrases...">
     <span class="kbd-hint">/</span>
   </div>
   <div class="controls-row">
