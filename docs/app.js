@@ -2640,24 +2640,33 @@ document.addEventListener("keydown", (e) => {
   let zenPillFadeTimer = null;
   function nudgeZenExitPill() {
     const drawerOpen = drawer && drawer.classList.contains("open");
-    const zenPdfBar = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
+    const zenPdfBar = document.querySelector(".pdf-toolbar");
     if (!isZenMode || !drawerOpen) {
       clearTimeout(zenPillFadeTimer);
       zenExitPill.style.display = "none";
       zenExitPill.style.opacity = "0";
       zenExitPill.style.pointerEvents = "none";
-      if (zenPdfBar) zenPdfBar.classList.remove("is-hud-visible");
+      if (zenPdfBar && window.__twelveDrawerMode === "reader") {
+        zenPdfBar.classList.remove("is-hud-visible");
+        zenPdfBar.classList.add("is-autohide");
+      }
       return;
     }
     zenExitPill.style.display = "inline-block";
     zenExitPill.style.opacity = "1";
     zenExitPill.style.pointerEvents = "auto";
-    if (zenPdfBar) zenPdfBar.classList.add("is-hud-visible");
+    if (zenPdfBar) {
+      zenPdfBar.classList.remove("is-autohide");
+      zenPdfBar.classList.add("is-hud-visible");
+    }
     clearTimeout(zenPillFadeTimer);
     zenPillFadeTimer = setTimeout(() => {
       zenExitPill.style.opacity = "0";
       zenExitPill.style.pointerEvents = "none";
-      if (zenPdfBar) zenPdfBar.classList.remove("is-hud-visible");
+      if (zenPdfBar) {
+        zenPdfBar.classList.remove("is-hud-visible");
+        zenPdfBar.classList.add("is-autohide");
+      }
     }, 2500);
   }
 
@@ -2679,7 +2688,7 @@ document.addEventListener("keydown", (e) => {
   }, { passive: true });
   zenExitPill.addEventListener("mouseenter", () => clearTimeout(zenPillFadeTimer));
   zenExitPill.addEventListener("mouseleave", () => nudgeZenExitPill());
-  const zenToolbarEl = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
+  const zenToolbarEl = document.querySelector(".pdf-toolbar");
   if (zenToolbarEl) {
     zenToolbarEl.addEventListener("mouseenter", () => clearTimeout(zenPillFadeTimer));
     zenToolbarEl.addEventListener("mouseleave", () => nudgeZenExitPill());
@@ -2688,8 +2697,11 @@ document.addEventListener("keydown", (e) => {
   function syncZenUi(showHud) {
     const drawerOpen = drawer && drawer.classList.contains("open");
     if (drawer) drawer.classList.toggle("is-zen", isZenMode);
-    const bar = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
-    if (bar && isZenMode) bar.classList.remove("is-autohide");
+    const bar = document.querySelector(".pdf-toolbar");
+    if (bar && window.__twelveDrawerMode === "reader" && !showHud) {
+      bar.classList.remove("is-hud-visible");
+      bar.classList.add("is-autohide");
+    }
     if (zenBtn) {
       zenBtn.textContent = isZenMode ? "Zen: On" : "Zen";
       zenBtn.classList.toggle("is-starred", isZenMode);
