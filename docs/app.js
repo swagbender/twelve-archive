@@ -3025,12 +3025,23 @@ document.addEventListener("keydown", (e) => {
     };
   }
 
+  function getPageOcrText(pg) {
+    if (!pg) return "";
+    if (typeof pg.x === "string") return pg.x;
+    if (typeof pg.text === "string") return pg.text;
+    if (typeof pg.ocr === "string") return pg.ocr;
+    if (typeof pg.t === "string") return pg.t;
+    return "";
+  }
+
   function renderScriptureBarForPage(g) {
     if (typeof PAGE_BY_G === "undefined" || !peekBodyEl) return;
     const p = PAGE_BY_G.get(Number(g));
     if (!p) return;
     const pNext = (typeof isSpread !== "undefined" && isSpread) ? PAGE_BY_G.get(Number(g) + 1) : null;
-    const combinedText = pNext ? `${p.t || ""}\n${pNext.t || ""}` : (p.t || "");
+    const t1 = getPageOcrText(p);
+    const t2 = getPageOcrText(pNext);
+    const combinedText = t2 ? `${t1}\n${t2}` : t1;
 
     const existingBar = document.getElementById("peek-scripture-bar");
     if (existingBar) existingBar.remove();
@@ -3147,12 +3158,12 @@ document.addEventListener("keydown", (e) => {
       bar.appendChild(btn);
     }
 
-    const metaHost = document.getElementById("peek-meta");
-    if (metaHost && metaHost.parentNode) {
-      bar.style.margin = "6px 14px 0 14px";
-      card.style.margin = "6px 14px 4px 14px";
-      metaHost.parentNode.insertBefore(bar, metaHost.nextSibling);
-      metaHost.parentNode.insertBefore(card, bar.nextSibling);
+    const subHost = (typeof peekSub !== "undefined" && peekSub) ? peekSub : document.getElementById("peek-sub");
+    if (subHost) {
+      bar.style.cssText = "width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;padding-top:5px;border-top:1px solid rgba(255,255,255,0.07);font-size:0.72rem;";
+      card.style.cssText = "display:none;width:100%;margin-top:6px;padding:10px 12px;background:rgba(15,23,42,0.95);border:1px solid rgba(212,175,55,0.38);border-radius:8px;font-size:0.82rem;line-height:1.5;color:#f3efe6;";
+      subHost.appendChild(bar);
+      subHost.appendChild(card);
     } else {
       peekBodyEl.insertBefore(card, peekBodyEl.firstChild);
       peekBodyEl.insertBefore(bar, card);
