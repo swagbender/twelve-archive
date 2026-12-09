@@ -1232,68 +1232,54 @@
 
       <!-- Luminous Tree of Life Halo -->
       <ellipse cx="340" cy="134" rx="285" ry="104" fill="url(#edenCanopyGlow)"/>
-      <!-- LAYER 0.5: Luminous River of the Water of Life (Revelation 22:1-2, iOS Safari safe) -->
+      <!-- LAYER 0.5: High-Contrast River of the Water of Life -->
       <g class="tol-river-bed">
-        <!-- Luminous springhead emerging beneath the trunk -->
-        <ellipse cx="340" cy="205" rx="44" ry="15" fill="url(#riverSourceGlow)"/>
+        <!-- Bright springhead right beneath the trunk base -->
+        <ellipse cx="340" cy="204" rx="48" ry="16" fill="#e6f4ff" fill-opacity="0.72"/>
+        <ellipse cx="340" cy="204" rx="24" ry="8" fill="#ffffff" fill-opacity="0.95"/>
 
-        <!-- Water Body & Luminous Banks -->
-        <g class="tol-river-water">
-          <!-- Main western/central perspective channel -->
-          <path d="M334 204
-                   C312 213, 240 219, 218 234
-                   C196 249, 272 260, 354 268
-                   C398 272, 446 274, 488 275
-                   L230 275
-                   C190 267, 154 253, 168 235
-                   C182 217, 288 211, 326 204 Z"
-                fill="url(#riverDepthGrad)"/>
+        <!-- Solid luminous water channels (no gradientUnits="userSpaceOnUse" or filters, 100% iOS Safari safe) -->
+        <path d="M332 204
+                 C306 214, 226 220, 202 236
+                 C178 252, 266 263, 358 271
+                 C406 274, 456 275, 502 275
+                 L218 275
+                 C174 267, 136 252, 152 234
+                 C168 216, 282 210, 324 204 Z"
+              fill="#6cb2ff" fill-opacity="0.68"/>
 
-          <!-- Eastern channel wrapping around the right root bank -->
-          <path d="M346 204
-                   C370 212, 444 217, 468 231
-                   C492 245, 448 258, 398 266
-                   L448 271
-                   C504 260, 536 243, 510 227
-                   C486 213, 392 208, 354 204 Z"
-                fill="url(#riverDepthGrad)" opacity="0.9"/>
+        <path d="M348 204
+                 C376 212, 456 217, 482 232
+                 C508 247, 460 260, 404 268
+                 L458 273
+                 C520 262, 554 244, 526 227
+                 C500 212, 398 208, 356 204 Z"
+              fill="#6cb2ff" fill-opacity="0.62"/>
 
-          <!-- Reflected golden canopy shimmer pooled in the center of the stream -->
-          <path d="M338 205
-                   C316 215, 254 222, 238 236
-                   C222 250, 294 261, 368 272
-                   L320 272
-                   C258 261, 198 249, 212 235
-                   C226 221, 302 214, 334 205 Z"
-                fill="url(#riverCanopyReflection)" opacity="0.88"/>
+        <!-- Golden-silver reflected canopy stream down the center -->
+        <path d="M337 204
+                 C312 215, 244 222, 226 237
+                 C208 252, 288 262, 372 273
+                 L316 273
+                 C248 262, 184 250, 200 235
+                 C216 220, 298 213, 333 204 Z"
+              fill="#dff2ff" fill-opacity="0.78"/>
 
-          <!-- Crisp foaming water-edge banks -->
-          <g fill="none" stroke-linecap="round">
-            <path d="M326 204 C288 211, 182 217, 168 235 C154 253, 190 267, 230 275"
-                  stroke="#e3f3ff" stroke-width="1.6" stroke-opacity="0.65"/>
-            <path d="M334 204 C312 213, 240 219, 218 234 C196 249, 272 260, 354 268"
-                  stroke="#ffffff" stroke-width="1.4" stroke-opacity="0.52"/>
-            <path d="M354 204 C392 208, 486 213, 510 227 C536 243, 504 260, 448 271"
-                  stroke="#e3f3ff" stroke-width="1.5" stroke-opacity="0.6"/>
-          </g>
-        </g>
-
-        <!-- Specular Caustic Wave Crests & Concentric Ripples -->
+        <!-- Crisp glowing water banks & animated current waves -->
         <g fill="none" stroke-linecap="round">
+          <path d="M324 204 C282 210, 168 216, 152 234 C136 252, 174 267, 218 275"
+                stroke="#ffffff" stroke-width="1.8" stroke-opacity="0.72"/>
+          <path d="M356 204 C398 208, 500 212, 526 227 C554 244, 520 262, 458 273"
+                stroke="#ffffff" stroke-width="1.7" stroke-opacity="0.68"/>
           <path class="tol-caustic-wave"
-                d="M336 205 C304 215, 214 222, 200 237 C186 252, 290 262, 380 273"
-                stroke="url(#riverCrestSpec)" stroke-width="2.1"/>
+                d="M336 205 C302 215, 208 222, 194 237 C180 252, 288 263, 384 274"
+                stroke="#fff6d6" stroke-width="2.4"/>
           <path class="tol-caustic-wave c2"
-                d="M340 205 C318 216, 242 224, 230 238 C218 251, 312 261, 416 273"
-                stroke="url(#riverCanopyReflection)" stroke-width="1.8"/>
+                d="M342 205 C318 216, 238 224, 226 238 C214 251, 312 262, 420 274"
+                stroke="#ffffff" stroke-width="2.0"/>
           <path class="tol-caustic-wave c3"
-                d="M346 205 C378 214, 470 220, 484 234 C496 246, 450 256, 404 265"
-                stroke="url(#riverCrestSpec)" stroke-width="1.75"/>
-
-          <!-- Concentric expanding water rings around the springhead & bends -->
-          <ellipse class="tol-water-ripple" cx="340" cy="207" rx="20" ry="5" stroke="#ffffff" stroke-width="1.2"/>
-          <ellipse class="tol-water-ripple" cx="212" cy="238" rx="18" ry="4.2" stroke="#d8eeff" stroke-width="1.1" style="animation-delay:1.3s;"/>
-          <ellipse class="tol-water-ripple" cx="472" cy="232" rx="17" ry="4" stroke="#d8eeff" stroke-width="1.1" style="animation-delay:2.4s;"/>
+                d="M346 205 C380 214, 476 220, 490 234 C502 246, 454 257, 406 266"
+                stroke="#fff6d6" stroke-width="2.0"/>
         </g>
       </g>
 
