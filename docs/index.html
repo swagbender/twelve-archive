@@ -627,6 +627,22 @@
     padding: 7px 9px;
     resize: vertical;
   }
+  #page-notes-panel textarea {
+    font-size: 16px !important;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+  #page-notes-close {
+    margin-left: auto;
+    min-height: 34px;
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    position: relative;
+    z-index: 5;
+  }
   .bm-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -1609,6 +1625,7 @@
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--gold-soft);">Margin Notes for <strong id="page-notes-label">this page</strong></span>
       <span id="page-notes-status" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#81c995;"></span>
+      <button type="button" id="page-notes-close" class="btn-card-act" aria-label="Close Margin Notes">&times; Close</button>
     </div>
     <textarea id="page-notes-textarea" rows="3" placeholder="Jot transcription notes, date estimates, symbols, or cross-references for this page..."></textarea>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
