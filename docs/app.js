@@ -1895,6 +1895,7 @@ document.addEventListener("keydown", (e) => {
     return true;
   };
   window.__twelveGetViewMode = function() { return typeof viewMode === "string" ? viewMode : "ocr"; };
+  window.__twelveIsSpread = function() { return Boolean(typeof isSpread !== "undefined" && isSpread); };
 
   function prefetchNeighborPdfPages(pdfjs, g, scaleVal, effectiveSpread) {
     if (typeof PAGE_BY_G === "undefined") return;
@@ -4058,6 +4059,7 @@ document.addEventListener("keydown", (e) => {
   const peekTitle = document.getElementById("peek-title");
   const peekPos = document.getElementById("peek-pos");
   const viewModeBtn = document.getElementById("peek-view-mode-btn");
+  const spreadBtn = document.getElementById("peek-spread-btn");
   const scrollModeBtn = document.getElementById("peek-scroll-btn");
 
   if (!drawer || !peekBodyEl || typeof PAGE_BY_G === "undefined" || typeof PAGES === "undefined") return;
@@ -4079,6 +4081,11 @@ document.addEventListener("keydown", (e) => {
     return typeof window.__twelveGetViewMode === "function" ? window.__twelveGetViewMode() : "ocr";
   }
 
+  function isEffectiveSpread(mode) {
+    const spreadOn = typeof window.__twelveIsSpread === "function" ? window.__twelveIsSpread() : false;
+    return spreadOn && mode !== "split";
+  }
+
   function updateScrollBtnUi() {
     if (!scrollModeBtn) return;
     scrollModeBtn.textContent = isScrollMode ? "Mode: Scroll" : "Mode: Flip";
@@ -4089,7 +4096,7 @@ document.addEventListener("keydown", (e) => {
     if (streamEl) return streamEl;
     streamEl = document.createElement("div");
     streamEl.id = "twelve-scroll-stream";
-    streamEl.style.cssText = "display:none;flex-direction:column;gap:18px;padding:8px 4px 32px;width:100%;max-width:1220px;margin:0 auto;";
+    streamEl.style.cssText = "display:none;flex-direction:column;gap:18px;padding:8px 4px 32px;width:100%;max-width:1360px;margin:0 auto;";
     peekBodyEl.appendChild(streamEl);
 
     peekBodyEl.addEventListener("scroll", () => {
@@ -4113,8 +4120,18 @@ document.addEventListener("keydown", (e) => {
           const p = PAGE_BY_G.get(bestG);
           if (p) {
             currentScrollG = p.g;
-            if (peekTitle) peekTitle.textContent = `Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (p. ${p.l})`;
-            if (peekPos) peekPos.textContent = `${p.g.toLocaleString()} / ${p.t.toLocaleString()}`;
+            const spreadActive = isEffectiveSpread(getActiveViewMode());
+            const p2 = spreadActive ? PAGE_BY_G.get(p.g + 1) : null;
+            if (peekTitle) {
+              peekTitle.textContent = p2
+                ? `Pages ${p.g.toLocaleString()}–${p2.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (pp. ${p.l}–${p2.l})`
+                : `Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (p. ${p.l})`;
+            }
+            if (peekPos) {
+              peekPos.textContent = p2
+                ? `${p.g.toLocaleString()}–${p2.g.toLocaleString()} / ${p.t.toLocaleString()}`
+                : `${p.g.toLocaleString()} / ${p.t.toLocaleString()}`;
+            }
             const jumpInp = document.getElementById("peek-jump-input");
             if (jumpInp && document.activeElement !== jumpInp) jumpInp.value = String(p.g);
             try {
@@ -4124,14 +4141,14 @@ document.addEventListener("keydown", (e) => {
             } catch (_e) {}
           }
         }
-        // Infinite extend upwards/downwards near edges
+        const step = isEffectiveSpread(getActiveViewMode()) ? 8 : 6;
         if (peekBodyEl.scrollTop < 240 && windowStart > 1) {
           const prevH = streamEl.scrollHeight;
-          windowStart = Math.max(1, windowStart - 6);
+          windowStart = Math.max(1, windowStart - step);
           renderStreamWindow(null, false);
           peekBodyEl.scrollTop += (streamEl.scrollHeight - prevH);
         } else if (peekBodyEl.scrollTop + peekBodyEl.clientHeight > peekBodyEl.scrollHeight - 300 && windowEnd < PAGES.length) {
-          windowEnd = Math.min(PAGES.length, windowEnd + 6);
+          windowEnd = Math.min(PAGES.length, windowEnd + step);
           renderStreamWindow(null, false);
         }
       }, 90);
@@ -4140,10 +4157,10 @@ document.addEventListener("keydown", (e) => {
     return streamEl;
   }
 
-  function buildCard(p, mode) {
+  function buildSinglePageCard(p, mode) {
     const card = document.createElement("section");
     card.setAttribute("data-scroll-g", String(p.g));
-    card.style.cssText = "background:rgba(18,21,30,0.9);border:1px solid rgba(212,175,55,0.22);border-radius:10px;padding:14px 16px;";
+    card.style.cssText = "background:rgba(18,21,30,0.9);border:1px solid rgba(212,175,55,0.22);border-radius:10px;padding:14px 16px;min-width:0;";
 
     const showPdf = (mode === "pdf" || mode === "split");
     const showOcr = (mode === "ocr" || mode === "split");
@@ -4187,6 +4204,19 @@ document.addEventListener("keydown", (e) => {
     return card;
   }
 
+  function buildSpreadRow(p1, p2, mode) {
+    if (!p2) return buildSinglePageCard(p1, mode);
+    const row = document.createElement("div");
+    row.setAttribute("data-scroll-g", String(p1.g));
+    row.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;";
+    const leftCard = buildSinglePageCard(p1, mode);
+    const rightCard = buildSinglePageCard(p2, mode);
+    rightCard.removeAttribute("data-scroll-g");
+    row.appendChild(leftCard);
+    row.appendChild(rightCard);
+    return row;
+  }
+
   function applyScrollVisibility() {
     const s = ensureStreamEl();
     if (!s) return;
@@ -4209,11 +4239,15 @@ document.addEventListener("keydown", (e) => {
     const s = ensureStreamEl();
     if (!s) return;
     const mode = getActiveViewMode();
+    const spreadActive = isEffectiveSpread(mode);
+    const step = spreadActive ? 2 : 1;
+
     s.dataset.renderedViewMode = mode;
+    s.dataset.renderedSpread = spreadActive ? "1" : "0";
     const targetG = Number(focusG || currentScrollG || 1);
     if (resetWindow) {
-      windowStart = Math.max(1, targetG - 4);
-      windowEnd = Math.min(PAGES.length, targetG + 6);
+      windowStart = Math.max(1, targetG - (spreadActive ? 4 : 4));
+      windowEnd = Math.min(PAGES.length, targetG + (spreadActive ? 7 : 6));
     }
     s.innerHTML = "";
 
@@ -4232,9 +4266,15 @@ document.addEventListener("keydown", (e) => {
       s.appendChild(topBtn);
     }
 
-    for (let g = windowStart; g <= windowEnd; g++) {
-      const p = PAGE_BY_G.get(g);
-      if (p) s.appendChild(buildCard(p, mode));
+    for (let g = windowStart; g <= windowEnd; g += step) {
+      const p1 = PAGE_BY_G.get(g);
+      if (!p1) continue;
+      if (spreadActive) {
+        const p2 = g + 1 <= windowEnd ? PAGE_BY_G.get(g + 1) : null;
+        s.appendChild(buildSpreadRow(p1, p2, mode));
+      } else {
+        s.appendChild(buildSinglePageCard(p1, mode));
+      }
     }
 
     if (windowEnd < PAGES.length) {
@@ -4252,7 +4292,7 @@ document.addEventListener("keydown", (e) => {
 
     if (focusG) {
       requestAnimationFrame(() => {
-        const targetCard = s.querySelector(`[data-scroll-g="${focusG}"]`);
+        const targetCard = s.querySelector(`[data-scroll-g="${focusG}"]`) || s.querySelector(`[data-scroll-g="${Number(focusG) - 1}"]`);
         if (targetCard) targetCard.scrollIntoView({ block: "start", behavior: "auto" });
       });
     }
@@ -4279,18 +4319,17 @@ document.addEventListener("keydown", (e) => {
     scrollModeBtn.addEventListener("click", () => window.toggleTwelveScrollMode());
   }
 
-  // Re-render scroll stream when switching View: OCR / PDF Scan / Split (button or 'v')
-  if (viewModeBtn) {
-    viewModeBtn.addEventListener("click", () => {
-      if (!isScrollMode) return;
-      setTimeout(() => {
-        applyScrollVisibility();
-        renderStreamWindow(currentScrollG || 1, false);
-      }, 20);
-    });
+  function refreshScrollIfActive() {
+    if (!isScrollMode) return;
+    setTimeout(() => {
+      applyScrollVisibility();
+      renderStreamWindow(currentScrollG || 1, false);
+    }, 20);
   }
 
-  // Keyboard shortcut 'c' when reader drawer is open
+  if (viewModeBtn) viewModeBtn.addEventListener("click", refreshScrollIfActive);
+  if (spreadBtn) spreadBtn.addEventListener("click", refreshScrollIfActive);
+
   document.addEventListener("keydown", (e) => {
     const tag = document.activeElement?.tagName;
     if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
@@ -4300,15 +4339,11 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "c") {
       e.preventDefault();
       window.toggleTwelveScrollMode();
-    } else if (e.key === "v" && isScrollMode) {
-      setTimeout(() => {
-        applyScrollVisibility();
-        renderStreamWindow(currentScrollG || 1, false);
-      }, 20);
+    } else if ((e.key === "v" || e.key === "s") && isScrollMode) {
+      refreshScrollIfActive();
     }
   });
 
-  // Final wrapper around openPeekDrawer so opening or jumping to any page syncs Continuous Scroll
   if (typeof window.openPeekDrawer === "function") {
     const prevOpen = window.openPeekDrawer;
     window.openPeekDrawer = function(g) {
