@@ -645,7 +645,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       }
     }
     peekTitle.textContent = `Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (p. ${p.l})`;
-    const splitHref = `${PREFIX}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}`;
+    const basePrefix = (typeof PREFIX !== "undefined" ? PREFIX : (document.body.dataset.baseUrl || ""));
+    const safeEsc = typeof esc === "function" ? esc : (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const splitHref = `${basePrefix}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}`;
     const fullHref = p.vf ? `${PREFIX}${encodeURI(p.vf)}#page=${p.l}` : "";
     const backStack = window.__twelveJumpBackStack || (window.__twelveJumpBackStack = []);
     const backG = backStack.length ? backStack[backStack.length - 1] : null;
@@ -1795,7 +1797,7 @@ document.addEventListener("keydown", (e) => {
     card.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px;margin-bottom:10px;">
         <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:#f5d77f;">
-          Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} &bull; Vol ${esc(p.v)} (p. ${p.l}) &bull; <span style="color:#a8a29e;">${esc(p.d || "")}</span>
+          Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} &bull; Vol ${safeEsc(p.v)} (p. ${p.l}) &bull; <span style="color:#a8a29e;">${safeEsc(p.d || "")}</span>
         </div>
         <div style="display:flex;gap:6px;">
           <button type="button" class="btn-card-act" style="padding:2px 8px;font-size:0.72rem;" onclick="copyPageCitation(${p.g}, this)">Cite</button>
@@ -1804,7 +1806,7 @@ document.addEventListener("keydown", (e) => {
       </div>
       <div class="scroll-card-grid" style="display:grid;grid-template-columns:${viewMode === "split" ? "1fr 1fr" : "1fr"};gap:14px;align-items:start;">
         ${showPdf ? `<div class="scroll-pdf-slot" data-pdf-g="${p.g}" style="min-height:260px;background:#0b0d13;border:1px solid rgba(255,255,255,0.07);border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:auto;padding:6px;"><span style="color:#a8a29e;font-size:0.76rem;">Loading scan p. ${p.g}...</span></div>` : ""}
-        ${showOcr ? `<pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:'JetBrains Mono',monospace;font-size:0.84rem;line-height:1.65;color:#f3efe6;">${esc(p.x || p.tx || "")}</pre>` : ""}
+        ${showOcr ? `<pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:'JetBrains Mono',monospace;font-size:0.84rem;line-height:1.65;color:#f3efe6;">${safeEsc(p.x || p.tx || "")}</pre>` : ""}
       </div>
     `;
     if (showPdf) {
