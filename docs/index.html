@@ -1014,7 +1014,7 @@
     <span class="pill">Volumes I &ndash; III</span>
     <span class="pill">9,610 Indexed Pages</span>
     <span class="pill">2021 &ndash; 2026</span>
-    <button type="button" id="about-colophon-btn" class="pill" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About &amp; Colophon</button>
+    <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){m.style.display='flex';m.setAttribute('aria-hidden','false');}" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About &amp; Colophon</button>
   </div>
 </header>
 
@@ -1200,7 +1200,7 @@
         <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:#d4af37;">About &amp; Colophon</div>
         <h2 id="twelve-about-title" style="margin:0.2rem 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.65rem;font-weight:600;color:#f3d98b;letter-spacing:0.02em;">Twelve &mdash; Book of Remembrance</h2>
       </div>
-      <button type="button" id="twelve-about-close" class="btn-card-act" style="flex-shrink:0;">&times; Close</button>
+      <button type="button" id="twelve-about-close" class="btn-card-act" onclick="var m=document.getElementById('twelve-about-modal');if(m){m.style.display='none';m.setAttribute('aria-hidden','true');}" style="flex-shrink:0;">&times; Close</button>
     </div>
     <p style="margin:0 0 0.75rem;font-size:0.9rem;color:#d8dce8;">
       <em>Twelve</em> is a continuous handwritten codex and searchable digital archive spanning <strong>Volumes I &ndash; III</strong> (2021&ndash;2026) across more than 9,600 indexed pages.
