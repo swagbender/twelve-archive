@@ -1,3 +1,4 @@
+window.TWELVE_UI_BUILD = "v55"; console.info("[Twelve UI]", window.TWELVE_UI_BUILD);
 function matchesFilters(p, volVal, dFrom, dTo) {
   if (volVal && p.v !== volVal) return false;
   if (dFrom || dTo) {
@@ -730,6 +731,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     backdrop.classList.add("open");
     drawer.classList.add("open");
     drawer.setAttribute("aria-hidden", "false");
+    if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
+      window.__twelveSyncFloatingToolbarVisibility();
+    }
     const bodyEl = document.getElementById("peek-body");
     if (bodyEl) bodyEl.scrollTop = 0;
   };
@@ -742,6 +746,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     drawer.classList.remove("is-zen");
     drawer.classList.remove("is-quick-peek");
     drawer.classList.remove("is-reader-mode");
+    if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
+      window.__twelveSyncFloatingToolbarVisibility();
+    }
     if (document.body) document.body.classList.remove("has-quick-peek");
     drawer.setAttribute("aria-hidden", "true");
     currentPeekG = null;
@@ -4723,7 +4730,7 @@ document.addEventListener("keydown", (e) => {
 
   function applyReaderToolbarLayout(visible) {
     ensureToolbarHost();
-    const drawerOpen = drawer.classList.contains("open");
+    const drawerOpen = drawer.classList.contains("open") || (document.getElementById("peek-backdrop")?.classList.contains("open"));
     if (!drawerOpen) {
       toolbar.style.setProperty("display", "none", "important");
       return;
