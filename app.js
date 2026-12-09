@@ -2444,6 +2444,8 @@ document.addEventListener("keydown", (e) => {
   function syncZenUi(showHud) {
     const drawerOpen = drawer && drawer.classList.contains("open");
     if (drawer) drawer.classList.toggle("is-zen", isZenMode);
+    const bar = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
+    if (bar && isZenMode) bar.classList.remove("is-autohide");
     if (zenBtn) {
       zenBtn.textContent = isZenMode ? "Zen: On" : "Zen";
       zenBtn.classList.toggle("is-starred", isZenMode);
