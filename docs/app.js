@@ -1,7 +1,7 @@
 if ((location.hostname === "127.0.0.1" || location.hostname === "localhost") && "serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
 }
-window.TWELVE_UI_BUILD = "v64"; console.info("[Twelve UI]", window.TWELVE_UI_BUILD);
+window.TWELVE_UI_BUILD = "v71"; console.info("[Twelve UI]", window.TWELVE_UI_BUILD);
 function matchesFilters(p, volVal, dFrom, dTo) {
   if (volVal && p.v !== volVal) return false;
   if (dFrom || dTo) {
@@ -4443,10 +4443,8 @@ document.addEventListener("keydown", (e) => {
     }
   }, true);
 
-})();
 
-
-// --- Continuous Scroll Mode ('c' / Mode: Flip <-> Mode: Scroll) ---
+  // --- Continuous Scroll Mode ('c' / Mode: Flip <-> Mode: Scroll) ---
 (function initTwelveContinuousScroll() {
   const SCROLL_KEY = "twelve_peek_scroll_v1";
   const drawer = document.getElementById("peek-drawer");
@@ -4486,9 +4484,10 @@ document.addEventListener("keydown", (e) => {
   }
 
   function updateScrollBtnUi() {
-    if (!scrollModeBtn) return;
-    scrollModeBtn.textContent = isScrollMode ? "Mode: Scroll" : "Mode: Flip";
-    scrollModeBtn.classList.toggle("is-starred", isScrollMode);
+    const btn = scrollModeBtn || document.getElementById("peek-scroll-btn");
+    if (!btn) return;
+    btn.textContent = isScrollMode ? "Mode: Scroll" : "Mode: Flip";
+    btn.classList.toggle("is-starred", isScrollMode);
   }
 
   function ensureStreamEl() {
@@ -4632,7 +4631,8 @@ document.addEventListener("keydown", (e) => {
   }
 
   function applyScrollVisibility() {
-    syncFloatingToolbarVisibility();
+    if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") window.__twelveSyncFloatingToolbarVisibility();
+    if (drawer) drawer.classList.toggle("is-scroll-mode", Boolean(isScrollMode));
     const s = ensureStreamEl();
     if (!s) return;
     if (isScrollMode) {
@@ -4713,22 +4713,16 @@ document.addEventListener("keydown", (e) => {
     }
   }
 
-  const prevSyncDrawerModeUi = syncDrawerModeUi;
-  syncDrawerModeUi = function() {
-    prevSyncDrawerModeUi();
+  function handleDrawerModeChangeForScroll() {
     const isReader = window.__twelveDrawerMode === "reader";
     const streamEl = document.getElementById("twelve-scroll-stream");
     const bodyEl = document.getElementById("peek-body");
     if (!isReader) {
+      if (drawer) drawer.classList.remove("is-scroll-mode");
       if (streamEl) streamEl.style.display = "none";
       if (bodyEl) bodyEl.style.display = "";
-      if (typeof isSpread !== "undefined" && isSpread) {
-        const c2 = document.getElementById("peek-pdf-canvas-2");
-        const p2 = document.getElementById("peek-pre-2");
-        if (c2) c2.style.display = "none";
-        if (p2) p2.style.display = "none";
-      }
     } else {
+      applyScrollVisibility();
       if (typeof syncZenUi === "function") syncZenUi(false);
       const isTouchMobile = window.matchMedia && window.matchMedia("(pointer: coarse)").matches && window.innerWidth <= 900;
       const tbReader = document.querySelector(".pdf-toolbar");
@@ -4740,10 +4734,23 @@ document.addEventListener("keydown", (e) => {
         window.__twelveSyncFloatingToolbarVisibility();
       }
     }
-  };
+  }
+  if (typeof syncDrawerModeUi === "function") {
+    const prevSyncDrawerModeUi = syncDrawerModeUi;
+    syncDrawerModeUi = function() {
+      prevSyncDrawerModeUi();
+      handleDrawerModeChangeForScroll();
+    };
+  } else if (drawer && typeof MutationObserver !== "undefined") {
+    new MutationObserver(() => handleDrawerModeChangeForScroll()).observe(drawer, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+  }
 
   window.toggleTwelveScrollMode = function(forceState) {
     isScrollMode = typeof forceState === "boolean" ? forceState : !isScrollMode;
+    console.info("[Twelve Scroll] toggled ->", isScrollMode);
     try { localStorage.setItem(SCROLL_KEY, isScrollMode ? "1" : "0"); } catch (_e) {}
     updateScrollBtnUi();
     applyScrollVisibility();
@@ -4759,9 +4766,26 @@ document.addEventListener("keydown", (e) => {
     }
   };
 
-  if (scrollModeBtn) {
-    scrollModeBtn.addEventListener("click", () => window.toggleTwelveScrollMode());
-  }
+  let lastScrollBtnTouch = 0;
+  document.addEventListener("touchend", (e) => {
+    const btn = e.target && e.target.closest && e.target.closest("#peek-scroll-btn");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    lastScrollBtnTouch = Date.now();
+    window.toggleTwelveScrollMode();
+    const menu = document.getElementById("peek-more-menu");
+    const moreBtn = document.getElementById("peek-more-btn");
+    if (menu) { menu.classList.remove("open"); menu.style.display = ""; }
+    if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
+  }, { capture: true, passive: false });
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest && e.target.closest("#peek-scroll-btn");
+    if (!btn) return;
+    if (Date.now() - lastScrollBtnTouch < 500) return;
+    window.toggleTwelveScrollMode();
+  }, true);
 
   function refreshScrollIfActive() {
     if (!isScrollMode) return;
@@ -4843,17 +4867,19 @@ document.addEventListener("keydown", (e) => {
 
   document.addEventListener("keydown", (e) => {
     const tag = document.activeElement?.tagName;
-    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || document.activeElement?.isContentEditable) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (!drawer.classList.contains("open")) return;
+    const k = (e.key || "").toLowerCase();
 
-    if (e.key === "c") {
+    if (k === "c") {
       e.preventDefault();
+      e.stopPropagation();
       window.toggleTwelveScrollMode();
-    } else if ((e.key === "v" || e.key === "s" || e.key === "h") && isScrollMode) {
+    } else if ((k === "v" || k === "s" || k === "h") && isScrollMode) {
       refreshScrollIfActive();
     }
-  });
+  }, true);
 
   if (typeof window.openPeekDrawer === "function") {
     const prevOpen = window.openPeekDrawer;
@@ -4869,4 +4895,5 @@ document.addEventListener("keydown", (e) => {
   }
 
   updateScrollBtnUi();
+})();
 })();
