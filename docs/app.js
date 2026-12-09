@@ -3787,7 +3787,11 @@ document.addEventListener("keydown", (e) => {
     }
 
     if (moreBtn && moreMenu) {
+      moreBtn.style.position = "relative";
+      moreBtn.style.zIndex = "30";
+      moreMenu.style.zIndex = "40";
       moreBtn.addEventListener("click", (e) => {
+        e.preventDefault();
         e.stopPropagation();
         const next = !moreMenu.classList.contains("open");
         moreMenu.classList.toggle("open", next);
@@ -3795,12 +3799,12 @@ document.addEventListener("keydown", (e) => {
       });
       moreMenu.addEventListener("click", (e) => {
         if (e.target.closest("button")) {
-          setTimeout(closeMoreMenu, 40);
+          closeMoreMenu();
         }
       });
-      document.addEventListener("click", (e) => {
+      document.addEventListener("pointerdown", (e) => {
         if (!e.target.closest(".peek-more-wrap")) closeMoreMenu();
-      });
+      }, true);
     }
 
     document.addEventListener("keydown", (e) => {
@@ -3891,6 +3895,59 @@ document.addEventListener("keydown", (e) => {
           }
         }
       } catch (_e) {}
+    }
+    // Tier 2 Fallback: Wiktionary REST API (handles Arabic, Greek, Hebrew, Sanskrit & philosophical loanwords)
+    if (!localEntry && !onlineData) {
+      for (const wiktTerm of [key, clean.trim()]) {
+        if (!wiktTerm) continue;
+        try {
+          const wResp = await fetch(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(wiktTerm)}`);
+          if (wResp.ok) {
+            const wJson = await wResp.json();
+            const langKeys = Object.keys(wJson || {});
+            const pickedLang = langKeys.includes("en") ? "en" : langKeys[0];
+            if (pickedLang && Array.isArray(wJson[pickedLang]) && wJson[pickedLang].length) {
+              const meanings = wJson[pickedLang].map((entry) => ({
+                partOfSpeech: `${entry.partOfSpeech || "term"}${pickedLang !== "en" ? ` (${pickedLang})` : ""}`,
+                definitions: (entry.definitions || []).map((d) => ({
+                  definition: String(d.definition || "").replace(/<[^>]+>/g, "").trim(),
+                  example: Array.isArray(d.examples) && d.examples[0] ? String(d.examples[0]).replace(/<[^>]+>/g, "").trim() : ""
+                })).filter((d) => d.definition)
+              })).filter((m) => m.definitions.length);
+              if (meanings.length) {
+                onlineData = { word: wiktTerm, phonetic: "Wiktionary", meanings };
+                liveDictCache.set(key, onlineData);
+                break;
+              }
+            }
+          }
+        } catch (_e) {}
+      }
+    }
+    // Tier 3 Fallback: Wikipedia REST Summary API (handles Sira/Sirah, Sirat, proper theological/historical terms)
+    if (!localEntry && !onlineData) {
+      const cap = key.charAt(0).toUpperCase() + key.slice(1);
+      for (const wikiTerm of [cap, clean.trim()]) {
+        if (!wikiTerm) continue;
+        try {
+          const wkResp = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiTerm)}`);
+          if (wkResp.ok) {
+            const wk = await wkResp.json();
+            if (wk && wk.extract && wk.type !== "disambiguation") {
+              onlineData = {
+                word: wk.title || wikiTerm,
+                phonetic: wk.description || "Encyclopedia Reference",
+                meanings: [{
+                  partOfSpeech: "reference",
+                  definitions: [{ definition: wk.extract, example: "" }]
+                }]
+              };
+              liveDictCache.set(key, onlineData);
+              break;
+            }
+          }
+        } catch (_e) {}
+      }
     }
 
     const searchBtnHtml = `<button type="button" id="twelve-dict-search-archive" class="btn-card-act is-starred" style="margin-top:10px;font-size:0.75rem;">Search "${escDict(clean)}" across Twelve</button>`;
