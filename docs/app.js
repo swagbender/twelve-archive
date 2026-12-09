@@ -4144,20 +4144,24 @@ document.addEventListener("keydown", (e) => {
     const waterTurb = document.getElementById("edenWaterTurb");
     if (waterTurb && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       let t = 0;
-      function tickWater() {
-        t += 0.016;
-        const bx = (0.022 + Math.sin(t * 0.7) * 0.004).toFixed(4);
-        const by = (0.085 + Math.cos(t * 0.55) * 0.014).toFixed(4);
-        waterTurb.setAttribute("baseFrequency", `${bx} ${by}`);
+      let lastFrame = 0;
+      function tickWater(now) {
+        if (!document.hidden && window.scrollY < 420 && now - lastFrame >= 50) {
+          lastFrame = now;
+          t += 0.05;
+          const bx = (0.022 + Math.sin(t * 0.7) * 0.004).toFixed(4);
+          const by = (0.085 + Math.cos(t * 0.55) * 0.014).toFixed(4);
+          waterTurb.setAttribute("baseFrequency", `${bx} ${by}`);
+        }
         requestAnimationFrame(tickWater);
       }
       requestAnimationFrame(tickWater);
     }
 
-    svg.addEventListener("mousemove", (e) => {
+    function applyProximity(clientX, clientY) {
       const rect = svg.getBoundingClientRect();
-      const mx = ((e.clientX - rect.left) / rect.width) * 680;
-      const my = ((e.clientY - rect.top) / rect.height) * 275;
+      const mx = ((clientX - rect.left) / rect.width) * 680;
+      const my = ((clientY - rect.top) / rect.height) * 275;
       anchors.forEach((a) => {
         const target = a.querySelector(".tol-item, .tol-fruit");
         if (!target) return;
@@ -4172,13 +4176,19 @@ document.addEventListener("keydown", (e) => {
           target.style.transform = "";
         }
       });
-    });
-    svg.addEventListener("mouseleave", () => {
+    }
+    function resetProximity() {
       anchors.forEach((a) => {
         const target = a.querySelector(".tol-item, .tol-fruit");
         if (target) target.style.transform = "";
       });
-    });
+    }
+    svg.addEventListener("mousemove", (e) => applyProximity(e.clientX, e.clientY));
+    svg.addEventListener("mouseleave", resetProximity);
+    svg.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches[0]) applyProximity(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    svg.addEventListener("touchend", resetProximity, { passive: true });
     svg.addEventListener("click", () => {
       svg.classList.remove("is-pulsing");
       void svg.offsetWidth;
