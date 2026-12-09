@@ -1307,7 +1307,7 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         notesBtn.click();
       }
-    } else if (e.key === "i") {
+    } else if (e.key === "p") {
       const filterBtn = document.getElementById("peek-scan-filter-btn");
       if (drawer && drawer.classList.contains("open") && filterBtn) {
         e.preventDefault();
@@ -2540,7 +2540,8 @@ document.addEventListener("keydown", (e) => {
         <span class="shortcut-kbd">c</span><span>Switch Page Flip vs. Continuous Scroll</span>
         <span class="shortcut-kbd">r</span><span>Reflow ragged OCR line breaks</span>
         <span class="shortcut-kbd">w</span><span>Fit PDF scan width to pane</span>
-        <span class="shortcut-kbd">i</span><span>Cycle scan filter (Normal / Dark / Crisp)</span>
+        <span class="shortcut-kbd">i</span><span>Toggle page Info / metadata bar</span>
+        <span class="shortcut-kbd">p</span><span>Cycle scan filter (Normal / Dark / Crisp)</span>
         <span class="shortcut-kbd">f</span><span>Fix highlighted OCR text</span>
         <span class="shortcut-kbd">n</span><span>Toggle margin notes for page</span>
         <span class="shortcut-kbd">h</span><span>Clear / restore search highlights on page</span>
