@@ -1847,14 +1847,15 @@ document.addEventListener("keydown", (e) => {
     }
 
     const job = (async () => {
-      const prefix = document.body.dataset.baseUrl || "";
+      const isRemoteHost = !["127.0.0.1", "localhost", ""].includes(window.location.hostname);
+      const prefix = document.body.dataset.baseUrl || (isRemoteHost ? "http://127.0.0.1:8712/" : "");
       const relPath = p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
       const pdfUrl = `${prefix}${encodeURI(relPath)}`;
       const targetPageNum = Number(p.sp) || 1;
 
       let docPromise = pdfDocCache.get(pdfUrl);
       if (!docPromise) {
-        docPromise = pdfjs.getDocument({ url: pdfUrl, rangeChunkSize: 262144, disableAutoFetch: true, disableStream: true }).promise;
+        docPromise = pdfjs.getDocument({ url: pdfUrl, disableRange: true, disableStream: true }).promise;
         pdfDocCache.set(pdfUrl, docPromise);
       }
       const pdfDoc = await docPromise;
@@ -1978,11 +1979,13 @@ document.addEventListener("keydown", (e) => {
       prefetchNeighborPdfPages(pdfjs, g, effectiveScale, effectiveSpread);
     } catch (err) {
       if (seq !== renderSeq) return;
-      const prefix = document.body.dataset.baseUrl || "";
+      const isRemoteHost = !["127.0.0.1", "localhost", ""].includes(window.location.hostname);
+      const prefix = document.body.dataset.baseUrl || (isRemoteHost ? "http://127.0.0.1:8712/" : "");
       const relPath = p1.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
       const pdfUrl = `${prefix}${encodeURI(relPath)}`;
       pdfDocCache.delete(pdfUrl);
-      pdfStatusEl.innerHTML = `Could not render inline PDF (<a style="color:#8ab4f8;" href="${pdfUrl}#page=${p1.sp || 1}" target="_blank">open PDF directly</a>)`;
+      const hint = isRemoteHost ? " · Start local server (read12) for PDF scans" : ` · ${(err && err.message) || "Load error"}`;
+      pdfStatusEl.innerHTML = `Could not render inline PDF (<a style="color:#8ab4f8;" href="${pdfUrl}#page=${p1.sp || 1}" target="_blank">open PDF directly</a>)${hint}`;
     }
   }
 
