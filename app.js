@@ -3900,7 +3900,7 @@ document.addEventListener("keydown", (e) => {
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);">
         <strong style="font-size:0.96rem;color:#f5d77f;">Twelve Dictionary &amp; Etymology</strong>
         <div style="display:flex;align-items:center;gap:6px;">
-          <input type="text" id="twelve-dict-input" placeholder="Enter word (e.g. hetaira, dharmakaya)..." style="width:240px;max-width:48vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;" />
+          <input type="text" id="twelve-dict-input" placeholder="Enter word (e.g. hetaira, dharmakaya)..." style="width:240px;max-width:48vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:16px;" />
           <button type="button" id="twelve-dict-go" class="btn-card-act is-starred" style="padding:4px 10px;font-size:0.75rem;">Define</button>
           <button type="button" id="twelve-dict-close" class="btn-card-act" style="padding:3px 9px;">&times;</button>
         </div>
@@ -4017,9 +4017,18 @@ document.addEventListener("keydown", (e) => {
     }
   };
 
+  function closeDictionaryModal() {
+    const inp = document.getElementById("twelve-dict-input");
+    if (inp) inp.blur();
+    dictBackdrop.classList.remove("open");
+    if (window.innerWidth <= 900) {
+      setTimeout(() => { window.scrollTo(0, 0); }, 30);
+    }
+  }
+
   dictBackdrop.addEventListener("click", (e) => {
     if (e.target === dictBackdrop || e.target.id === "twelve-dict-close") {
-      dictBackdrop.classList.remove("open");
+      closeDictionaryModal();
     }
   });
   document.getElementById("twelve-dict-go")?.addEventListener("click", () => {
@@ -4050,7 +4059,7 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && dictBackdrop.classList.contains("open")) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      dictBackdrop.classList.remove("open");
+      closeDictionaryModal();
       return;
     }
     const tag = (e.target && e.target.tagName) || "";
