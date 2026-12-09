@@ -1,4 +1,4 @@
-const CACHE_NAME = "twelve-codex-v71";
+const CACHE_NAME = "twelve-codex-v72";
 const ASSETS = [
   "./",
   "./app.js?v=69",
@@ -44,6 +44,11 @@ self.addEventListener("fetch", (event) => {
         })
       )
     );
+    return;
+  }
+
+  // Skip non-HTTP(S) schemes (e.g. chrome-extension://) and non-GET requests
+  if (event.request.method !== "GET" || (url.protocol !== "http:" && url.protocol !== "https:")) {
     return;
   }
 
