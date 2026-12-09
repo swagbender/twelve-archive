@@ -1194,6 +1194,8 @@ document.addEventListener("keydown", (e) => {
     if (fromEl && fromEl.value) params.set("from", fromEl.value);
     if (toEl && toEl.value) params.set("to", toEl.value);
     if (fuzzyEl && !fuzzyEl.checked) params.set("fuzzy", "0");
+    const curAdmin = new URLSearchParams(window.location.search).get("admin");
+    if (curAdmin === "1") params.set("admin", "1");
     if (drawer && drawer.classList.contains("open") && activePeekPage) {
       params.set("p", String(activePeekPage));
     }
@@ -1202,6 +1204,13 @@ document.addEventListener("keydown", (e) => {
     if (target === `${location.pathname}${location.search}`) return;
     if (pushHistory) history.pushState(null, "", target);
     else history.replaceState(null, "", target);
+    if (drawer && drawer.classList.contains("open") && activePeekPage) {
+      const pObj = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(Number(activePeekPage)) : null;
+      const vTag = pObj && pObj.v ? `Vol. ${pObj.v} · ` : "";
+      document.title = `Page ${activePeekPage} (${vTag}TWELVE — Book of Remembrance)`;
+    } else {
+      document.title = "TWELVE — Book of Remembrance (9,610 Pages)";
+    }
   }
 
   function applyUrlState() {
@@ -4096,5 +4105,33 @@ document.addEventListener("keydown", (e) => {
   if (peekBodyEl) {
     peekBodyEl.addEventListener("scroll", hidePdfToolbar, { passive: true });
   }
+
+
+  // --- R. About & Colophon Modal + Dynamic Page Title ---
+  (function initAboutColophon() {
+    const btn = document.getElementById("about-colophon-btn");
+    const modal = document.getElementById("twelve-about-modal");
+    const closeBtn = document.getElementById("twelve-about-close");
+    if (!btn || !modal) return;
+    const openAbout = () => {
+      modal.style.display = "flex";
+      modal.setAttribute("aria-hidden", "false");
+    };
+    const closeAbout = () => {
+      modal.style.display = "none";
+      modal.setAttribute("aria-hidden", "true");
+    };
+    btn.addEventListener("click", openAbout);
+    if (closeBtn) closeBtn.addEventListener("click", closeAbout);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeAbout();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.style.display === "flex") {
+        e.stopPropagation();
+        closeAbout();
+      }
+    });
+  })();
 
 })();
