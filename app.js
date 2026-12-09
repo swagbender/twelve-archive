@@ -2427,31 +2427,39 @@ document.addEventListener("keydown", (e) => {
     }, 2500);
   }
 
-  ["mousemove", "touchstart"].forEach((evtName) => {
-    document.addEventListener(evtName, () => {
-      if (isZenMode && drawer && drawer.classList.contains("open")) {
-        nudgeZenExitPill();
-      }
-    }, { passive: true });
-  });
+  document.addEventListener("mousemove", (e) => {
+    if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
+    if (e.clientY <= 56) {
+      nudgeZenExitPill();
+    }
+  }, { passive: true });
   zenExitPill.addEventListener("mouseenter", () => clearTimeout(zenPillFadeTimer));
   zenExitPill.addEventListener("mouseleave", () => nudgeZenExitPill());
+  const zenToolbarEl = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
+  if (zenToolbarEl) {
+    zenToolbarEl.addEventListener("mouseenter", () => clearTimeout(zenPillFadeTimer));
+    zenToolbarEl.addEventListener("mouseleave", () => nudgeZenExitPill());
+  }
 
-  function syncZenUi() {
+  function syncZenUi(showHud) {
     const drawerOpen = drawer && drawer.classList.contains("open");
     if (drawer) drawer.classList.toggle("is-zen", isZenMode);
     if (zenBtn) {
       zenBtn.textContent = isZenMode ? "Zen: On" : "Zen";
       zenBtn.classList.toggle("is-starred", isZenMode);
     }
-    nudgeZenExitPill();
+    if (!isZenMode || !drawerOpen) {
+      nudgeZenExitPill();
+    } else if (showHud) {
+      nudgeZenExitPill();
+    }
     if (typeof setZenMetaPeek === "function") setZenMetaPeek(false, false);
   }
 
   window.toggleZenMode = function(forceVal) {
     isZenMode = typeof forceVal === "boolean" ? forceVal : !isZenMode;
     try { localStorage.setItem(ZEN_KEY, isZenMode ? "1" : "0"); } catch (_e) {}
-    syncZenUi();
+    syncZenUi(true);
     if (activePeekPage && typeof renderPdfScanForPage === "function") {
       renderPdfScanForPage(activePeekPage);
     }
