@@ -1,4 +1,7 @@
-window.TWELVE_UI_BUILD = "v55"; console.info("[Twelve UI]", window.TWELVE_UI_BUILD);
+if ((location.hostname === "127.0.0.1" || location.hostname === "localhost") && "serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
+}
+window.TWELVE_UI_BUILD = "v64"; console.info("[Twelve UI]", window.TWELVE_UI_BUILD);
 function matchesFilters(p, volVal, dFrom, dTo) {
   if (volVal && p.v !== volVal) return false;
   if (dFrom || dTo) {
@@ -632,10 +635,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     if (document.body) {
       document.body.classList.toggle("has-quick-peek", !isReader);
     }
-    const tb = document.querySelector(".pdf-toolbar");
-    if (tb && drawer && tb.parentElement !== drawer) {
-      drawer.appendChild(tb);
-    }
+
     const badgeEl = document.getElementById("peek-mode-badge");
     if (badgeEl) badgeEl.textContent = isReader ? "Codex Reader" : "Quick Peek";
     if (closeBtn) {
@@ -2039,6 +2039,7 @@ document.addEventListener("keydown", (e) => {
     }
     try { localStorage.setItem(PDF_SCALE_KEY, String(pdfScale)); } catch (_e) {}
     if (zoomResetBtn) zoomResetBtn.textContent = `${Math.round((pdfScale / 1.35) * 100)}%`;
+      if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") window.__twelveSyncFloatingToolbarVisibility();
     return pdfScale;
   };
 
@@ -2658,9 +2659,6 @@ document.addEventListener("keydown", (e) => {
     zenExitPill.style.display = "inline-block";
     zenExitPill.style.opacity = "1";
     zenExitPill.style.pointerEvents = "auto";
-    if (typeof window.__twelveRevealPdfToolbar === "function") {
-      window.__twelveRevealPdfToolbar(2500);
-    }
     clearTimeout(zenPillFadeTimer);
     zenPillFadeTimer = setTimeout(() => {
       zenExitPill.style.opacity = "0";
@@ -3578,6 +3576,176 @@ document.addEventListener("keydown", (e) => {
       zenMetaHideTimer = setTimeout(() => setZenMetaPeek(false, false), 450);
     }
   }, { passive: true });
+
+// --- Auto-fade floating PDF zoom / Fit Width toolbar (mirrors setZenMetaPeek / dismissZenMetaOverlay) ---
+(function initPdfToolbarAutoFade() {
+  const toolbar = document.querySelector(".pdf-toolbar");
+  const drawer = document.getElementById("peek-drawer");
+  if (!toolbar || !drawer) return;
+
+  let pdfBarHideTimer = null;
+  let barDismissedUntilReenter = false;
+  let barVisible = false;
+
+  function isTouchPhone() {
+    return Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches && window.innerWidth <= 900);
+  }
+
+  function isReaderModeActive() {
+    return window.__twelveDrawerMode === "reader"
+      || drawer.classList.contains("is-reader-mode")
+      || drawer.classList.contains("is-fullpage");
+  }
+
+  function isPdfOrSplitView() {
+    const mode = typeof window.__twelveGetViewMode === "function" ? window.__twelveGetViewMode() : "ocr";
+    return mode === "pdf" || mode === "split";
+  }
+
+  function applyBarStyles(show) {
+    const drawerOpen = drawer.classList.contains("open") || Boolean(document.getElementById("peek-backdrop")?.classList.contains("open"));
+    if (!drawerOpen || !isPdfOrSplitView()) {
+      barVisible = false;
+      clearTimeout(pdfBarHideTimer);
+      toolbar.classList.remove("is-hud-visible");
+      toolbar.style.cssText = "display:none !important;opacity:0 !important;visibility:hidden !important;pointer-events:none !important;";
+      return;
+    }
+
+    if (!isReaderModeActive()) {
+      barVisible = true;
+      const pdfPane = document.getElementById("peek-pdf-pane");
+      if (pdfPane && toolbar.parentElement !== pdfPane) pdfPane.insertBefore(toolbar, pdfPane.firstChild);
+      toolbar.classList.remove("is-autohide", "is-hud-visible");
+      toolbar.style.cssText = "display:flex;";
+      return;
+    }
+
+    if (toolbar.parentElement !== document.body) {
+      document.body.appendChild(toolbar);
+    }
+
+    const touchMob = isTouchPhone();
+    const isZen = drawer.classList.contains("is-zen");
+    barVisible = touchMob ? true : Boolean(show);
+
+    if (!barVisible) {
+      toolbar.classList.remove("is-hud-visible");
+      toolbar.classList.add("is-autohide");
+      toolbar.style.cssText = "display:none !important;opacity:0 !important;visibility:hidden !important;pointer-events:none !important;";
+      return;
+    }
+
+    toolbar.classList.remove("is-autohide");
+    toolbar.classList.add("is-hud-visible");
+    if (touchMob) {
+      toolbar.style.cssText = [
+        "display:flex !important",
+        "position:fixed !important",
+        "left:10px !important",
+        "right:10px !important",
+        `bottom:${isZen ? "16px" : "64px"} !important`,
+        "width:auto !important",
+        "max-width:none !important",
+        "transform:none !important",
+        "justify-content:center !important",
+        "flex-wrap:wrap !important",
+        "z-index:10040 !important",
+        "opacity:1 !important",
+        "visibility:visible !important",
+        "pointer-events:auto !important"
+      ].join(";");
+    } else {
+      toolbar.style.cssText = [
+        "display:flex !important",
+        "position:fixed !important",
+        "left:50% !important",
+        "right:auto !important",
+        `bottom:${isZen ? "16px" : "66px"} !important`,
+        "width:auto !important",
+        "max-width:min(92vw, 820px) !important",
+        "transform:translateX(-50%) !important",
+        "justify-content:center !important",
+        "flex-wrap:wrap !important",
+        "z-index:10040 !important",
+        "opacity:1 !important",
+        "visibility:visible !important",
+        "pointer-events:auto !important"
+      ].join(";");
+    }
+  }
+
+  function dismissPdfToolbar(lockUntilReenter = false) {
+    clearTimeout(pdfBarHideTimer);
+    if (lockUntilReenter) barDismissedUntilReenter = true;
+    applyBarStyles(false);
+  }
+
+  window.__twelveSyncFloatingToolbarVisibility = () => applyBarStyles(isTouchPhone() || barVisible);
+  window.__twelveApplyReaderToolbarLayout = (vis) => applyBarStyles(vis);
+  window.__twelveRevealPdfToolbar = (ms = 2200) => {
+    barDismissedUntilReenter = false;
+    applyBarStyles(true);
+    if (!isTouchPhone()) {
+      clearTimeout(pdfBarHideTimer);
+      pdfBarHideTimer = setTimeout(() => dismissPdfToolbar(false), ms);
+    }
+  };
+  window.__twelveSchedulePdfToolbarFade = (ms = 2200) => {
+    if (isTouchPhone() || !isReaderModeActive()) return;
+    clearTimeout(pdfBarHideTimer);
+    pdfBarHideTimer = setTimeout(() => dismissPdfToolbar(false), ms);
+  };
+
+  // Click anywhere outside .pdf-toolbar dismisses immediately (matching dismissZenMetaOverlay)
+  ["pointerdown", "mousedown", "touchstart"].forEach((evtName) => {
+    document.addEventListener(evtName, (e) => {
+      if (!drawer.classList.contains("open") || !isReaderModeActive()) return;
+      if (isTouchPhone()) return;
+      if (!toolbar.contains(e.target)) {
+        dismissPdfToolbar(true);
+      }
+    }, { capture: true, passive: true });
+  });
+
+  // Hover bottom 36px edge to reveal; leave bar -> fade after 450ms (matching setZenMetaPeek)
+  document.addEventListener("mousemove", (e) => {
+    if (!drawer.classList.contains("open") || !isReaderModeActive()) return;
+    if (isTouchPhone()) return;
+    const inBottomEdge = (window.innerHeight - e.clientY) <= 36;
+    const overBar = toolbar.contains(e.target);
+    if (!inBottomEdge && !overBar) {
+      barDismissedUntilReenter = false;
+    }
+    if ((inBottomEdge && !barDismissedUntilReenter) || overBar) {
+      clearTimeout(pdfBarHideTimer);
+      applyBarStyles(true);
+    } else if (barVisible) {
+      clearTimeout(pdfBarHideTimer);
+      pdfBarHideTimer = setTimeout(() => dismissPdfToolbar(false), 450);
+    }
+  }, { passive: true });
+
+  window.addEventListener("resize", () => {
+    if (drawer.classList.contains("open")) {
+      applyBarStyles(isTouchPhone() || barVisible);
+    }
+  }, { passive: true });
+
+  ["pdf-zoom-out", "pdf-zoom-in", "pdf-zoom-reset", "pdf-fit-width", "peek-view-mode-btn"].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener("click", () => window.__twelveRevealPdfToolbar(2200));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!drawer.classList.contains("open")) return;
+    if (["+", "=", "-", "_", "w"].includes(e.key)) {
+      window.__twelveRevealPdfToolbar(2200);
+    }
+  });
+
+  applyBarStyles(false);
+})();
 
   // Press 'v' in Zen Mode (or reader) to toggle metadata + scripture bar
   document.addEventListener("keydown", (e) => {
@@ -4562,7 +4730,7 @@ document.addEventListener("keydown", (e) => {
       }
     } else {
       if (typeof syncZenUi === "function") syncZenUi(false);
-      const isTouchMobile = (("ontouchstart" in window) || (navigator.maxTouchPoints > 0)) && window.innerWidth <= 820;
+      const isTouchMobile = window.matchMedia && window.matchMedia("(pointer: coarse)").matches && window.innerWidth <= 900;
       const tbReader = document.querySelector(".pdf-toolbar");
       if (tbReader && !isTouchMobile) {
         tbReader.classList.remove("is-hud-visible");
@@ -4616,13 +4784,15 @@ document.addEventListener("keydown", (e) => {
     if (!floatingToolbar) return;
     const mode = getActiveViewMode();
     const isTouchMobReader = window.__twelveDrawerMode === "reader" && isTouchMobileViewport();
-    const showBar = (mode === "pdf" || mode === "split") || isTouchMobReader;
-    floatingToolbar.style.display = showBar ? "flex" : "none";
-    if (typeof window.__twelveApplyReaderToolbarLayout === "function") {
-      window.__twelveApplyReaderToolbarLayout(isTouchMobReader ? true : floatingToolbar.classList.contains("is-hud-visible"));
+    if (window.__twelveDrawerMode === "reader") {
+      if (typeof window.__twelveApplyReaderToolbarLayout === "function") {
+        window.__twelveApplyReaderToolbarLayout(isTouchMobReader ? true : floatingToolbar.classList.contains("is-hud-visible"));
+      }
+      return;
     }
+    const showBar = (mode === "pdf" || mode === "split");
+    floatingToolbar.style.display = showBar ? "flex" : "none";
   }
-  window.__twelveSyncFloatingToolbarVisibility = syncFloatingToolbarVisibility;
 
   let suppressScrollSyncUntil = 0;
 
@@ -4699,187 +4869,4 @@ document.addEventListener("keydown", (e) => {
   }
 
   updateScrollBtnUi();
-})();
-
-// --- Auto-fade floating PDF zoom / Fit Width toolbar after brief inactivity ---
-(function initPdfToolbarAutoFade() {
-  const toolbar = document.querySelector(".pdf-toolbar");
-  const drawer = document.getElementById("peek-drawer");
-  const peekBody = document.getElementById("peek-body");
-  const pdfPane = document.getElementById("peek-pdf-pane");
-  if (!toolbar || !drawer) return;
-
-  let hideTimer = null;
-  let hoveringToolbar = false;
-  let suppressToolbarRevealUntil = 0;
-
-  function isTouchMobile() {
-    return (("ontouchstart" in window) || (navigator.maxTouchPoints > 0)) && window.innerWidth <= 900;
-  }
-
-  function ensureToolbarHost() {
-    const isReaderOpen = drawer.classList.contains("open") && window.__twelveDrawerMode === "reader";
-    if (isReaderOpen) {
-      if (toolbar.parentElement !== document.body) {
-        document.body.appendChild(toolbar);
-      }
-    } else if (toolbar.parentElement !== drawer) {
-      drawer.appendChild(toolbar);
-    }
-  }
-
-  function applyReaderToolbarLayout(visible) {
-    ensureToolbarHost();
-    const drawerOpen = drawer.classList.contains("open") || (document.getElementById("peek-backdrop")?.classList.contains("open"));
-    if (!drawerOpen) {
-      toolbar.style.setProperty("display", "none", "important");
-      return;
-    }
-    if (window.__twelveDrawerMode !== "reader") {
-      ["opacity", "pointer-events", "left", "right", "transform", "bottom", "width", "max-width", "z-index", "justify-content", "position"].forEach((prop) => {
-        toolbar.style.removeProperty(prop);
-      });
-      return;
-    }
-    const touchMob = isTouchMobile();
-    const isZen = drawer.classList.contains("is-zen");
-    const effectiveVisible = touchMob ? true : Boolean(visible);
-    toolbar.style.setProperty("position", "fixed", "important");
-    toolbar.style.setProperty("z-index", "10040", "important");
-    toolbar.style.setProperty("bottom", isZen ? "16px" : (touchMob ? "64px" : "66px"), "important");
-    if (touchMob) {
-      toolbar.classList.remove("is-autohide");
-      toolbar.classList.add("is-hud-visible");
-      toolbar.style.setProperty("left", "10px", "important");
-      toolbar.style.setProperty("right", "10px", "important");
-      toolbar.style.setProperty("width", "auto", "important");
-      toolbar.style.setProperty("max-width", "none", "important");
-      toolbar.style.setProperty("justify-content", "center", "important");
-      toolbar.style.setProperty("transform", "translateY(0)", "important");
-    } else {
-      toolbar.style.setProperty("left", "50%", "important");
-      toolbar.style.setProperty("right", "auto", "important");
-      toolbar.style.setProperty("width", "auto", "important");
-      toolbar.style.setProperty("max-width", "min(92vw, 820px)", "important");
-      toolbar.style.setProperty("transform", effectiveVisible ? "translateX(-50%) translateY(0)" : "translateX(-50%) translateY(14px)", "important");
-    }
-    toolbar.style.setProperty("opacity", effectiveVisible ? "1" : "0", "important");
-    toolbar.style.setProperty("pointer-events", effectiveVisible ? "auto" : "none", "important");
-  }
-  window.__twelveApplyReaderToolbarLayout = applyReaderToolbarLayout;
-
-  function hideToolbarNow() {
-    if (isTouchMobile() && window.__twelveDrawerMode === "reader") {
-      applyReaderToolbarLayout(true);
-      return;
-    }
-    hoveringToolbar = false;
-    if (hideTimer) clearTimeout(hideTimer);
-    if (typeof window.__twelveClearZenPillTimer === "function") window.__twelveClearZenPillTimer();
-    toolbar.classList.remove("is-hud-visible");
-    toolbar.classList.add("is-autohide");
-    applyReaderToolbarLayout(false);
-  }
-
-  function scheduleFade(delayMs = 2200) {
-    if (!drawer.classList.contains("open")) {
-      toolbar.style.setProperty("display", "none", "important");
-      return;
-    }
-    if (window.__twelveDrawerMode !== "reader" || isTouchMobile()) {
-      toolbar.classList.remove("is-autohide");
-      applyReaderToolbarLayout(true);
-      return;
-    }
-    if (hideTimer) clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => {
-      if (hoveringToolbar || window.__twelveDrawerMode !== "reader") return;
-      hideToolbarNow();
-    }, delayMs);
-  }
-  window.__twelveSchedulePdfToolbarFade = scheduleFade;
-
-  function revealBriefly(delayMs = 2200) {
-    if (!drawer.classList.contains("open")) return;
-    if (Date.now() < suppressToolbarRevealUntil && !isTouchMobile()) return;
-    if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
-      window.__twelveSyncFloatingToolbarVisibility();
-    }
-    toolbar.classList.remove("is-autohide");
-    toolbar.classList.add("is-hud-visible");
-    applyReaderToolbarLayout(true);
-    scheduleFade(delayMs);
-  }
-  window.__twelveRevealPdfToolbar = revealBriefly;
-
-  window.addEventListener("resize", () => {
-    if (!drawer.classList.contains("open")) return;
-    if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
-      window.__twelveSyncFloatingToolbarVisibility();
-    }
-  }, { passive: true });
-
-  toolbar.addEventListener("mouseenter", () => {
-    if (Date.now() < suppressToolbarRevealUntil && !isTouchMobile()) return;
-    hoveringToolbar = true;
-    if (hideTimer) clearTimeout(hideTimer);
-    if (typeof window.__twelveClearZenPillTimer === "function") window.__twelveClearZenPillTimer();
-    toolbar.classList.remove("is-autohide");
-    toolbar.classList.add("is-hud-visible");
-    applyReaderToolbarLayout(true);
-  });
-
-  toolbar.addEventListener("mouseleave", () => {
-    hoveringToolbar = false;
-    scheduleFade(1200);
-  });
-
-  // Hide immediately on desktop mousedown anywhere outside .pdf-toolbar (matching the Zen metabar)
-  let lastTouchRevealAt = 0;
-  document.addEventListener("touchstart", () => { lastTouchRevealAt = Date.now(); }, { passive: true });
-  document.addEventListener("mousedown", (e) => {
-    if (!drawer.classList.contains("open")) return;
-    if (window.__twelveDrawerMode !== "reader") return;
-    if (isTouchMobile()) return;
-    if (Date.now() - lastTouchRevealAt < 600) return;
-    if (toolbar.contains(e.target)) return;
-    suppressToolbarRevealUntil = Date.now() + 900;
-    hideToolbarNow();
-  }, { capture: true });
-
-  // Hide on scroll on desktop
-  [peekBody, pdfPane].forEach((el) => {
-    if (!el) return;
-    el.addEventListener("scroll", () => {
-      if (!drawer.classList.contains("open")) return;
-      if (hoveringToolbar || isTouchMobile()) return;
-      hideToolbarNow();
-    }, { passive: true });
-  });
-
-  toolbar.style.flexWrap = "wrap";
-  toolbar.style.justifyContent = "center";
-
-  // Reveal briefly when mouse moves near the bottom edge on laptop (works in BOTH normal Reader and full-screen Zen)
-  document.addEventListener("mousemove", (e) => {
-    if (!drawer.classList.contains("open")) return;
-    if (isTouchMobile()) return;
-    if (window.innerHeight - e.clientY <= 115) {
-      revealBriefly(2200);
-    }
-  }, { passive: true });
-
-  ["pdf-zoom-out", "pdf-zoom-in", "pdf-zoom-reset", "pdf-fit-width", "peek-view-mode-btn"].forEach((id) => {
-    const btn = document.getElementById(id);
-    if (btn) btn.addEventListener("click", () => revealBriefly(2200));
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (!drawer.classList.contains("open")) return;
-    if (["+", "=", "-", "_", "w", "v"].includes(e.key)) {
-      revealBriefly(2200);
-    }
-  });
-
-  scheduleFade(2400);
 })();
