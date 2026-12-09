@@ -4752,6 +4752,7 @@ document.addEventListener("keydown", (e) => {
     if (hideTimer) clearTimeout(hideTimer);
     toolbar.classList.remove("is-hud-visible");
     toolbar.classList.add("is-autohide");
+    toolbar.blur && toolbar.blur();
   }, { capture: true });
 
   // Reveal briefly on scroll or zoom/fit actions, then fade away

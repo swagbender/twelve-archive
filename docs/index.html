@@ -1141,15 +1141,24 @@
     transition: opacity 0.28s ease, transform 0.28s ease;
   }
   .pdf-toolbar.is-autohide {
-    opacity: 0;
+    opacity: 0 !important;
     transform: translateX(-50%) translateY(14px);
-    pointer-events: none;
+    pointer-events: none !important;
   }
   .pdf-toolbar:hover,
   .pdf-toolbar.is-hud-visible {
     opacity: 1 !important;
     transform: translateX(-50%) translateY(0) !important;
     pointer-events: auto !important;
+  }
+  @media (max-width: 820px) {
+    .peek-drawer.is-reader-mode .pdf-toolbar:hover,
+    .peek-drawer.is-reader-mode .pdf-toolbar.is-hud-visible {
+      transform: translateY(0) !important;
+    }
+    .peek-drawer.is-reader-mode .pdf-toolbar.is-autohide {
+      transform: translateY(14px) !important;
+    }
   }
   .pdf-canvas-row {
     display: flex;
