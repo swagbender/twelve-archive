@@ -4017,16 +4017,19 @@ document.addEventListener("keydown", (e) => {
   document.addEventListener("click", (e) => {
     if (e.button !== 0) return;
     if (dictDownPos && Math.hypot(e.clientX - dictDownPos.x, e.clientY - dictDownPos.y) > 6) return;
-    if (e.target && e.target.closest && e.target.closest("button, a, input, textarea, select, label, [role='button'], [data-sc-key], #twelve-dict-modal, #twelve-scripture-reader, #twelve-shortcut-modal, #peek-scripture-bar, #peek-scripture-card, .ocr-fix-panel, .peek-head, .peek-sub, .peek-foot, .peek-more-menu, .card-actions")) return;
+    const el = e.target && e.target.nodeType === Node.TEXT_NODE ? e.target.parentElement : e.target;
+    if (!el || !el.closest) return;
+    if (el.closest("summary, button, a, input, textarea, select, label, [role='button'], [data-sc-key], #twelve-dict-modal, #twelve-scripture-reader, #twelve-shortcut-modal, #peek-scripture-bar, #peek-scripture-card, .ocr-fix-panel, .peek-head, .peek-sub, .peek-foot, .peek-more-menu, .card-actions")) return;
+    if (!el.closest(".card-snippet, .card-ocr, .peek-ocr, .textLayer, .ocr-body, .result-snippet")) return;
     const sel = window.getSelection ? window.getSelection() : null;
     if (sel && !sel.isCollapsed && String(sel).trim().length > 0) return;
-    const word = extractWordAtPoint(e.clientX, e.clientY, e.target);
+    const word = extractWordAtPoint(e.clientX, e.clientY, el);
     if (word) {
       e.preventDefault();
       e.stopPropagation();
       window.openDictionaryModal(word);
     }
-  }, true);
+  }, false);
 
 
   // --- Q. Floating Bottom PDF Toolbar Edge-Proximity Auto-Hide ---
