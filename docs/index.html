@@ -819,9 +819,49 @@
   .peek-drawer.is-reader-mode #peek-open-reader-btn {
     display: none !important;
   }
+  /* Quick-Peek: non-fullscreen drawer so the search page stays visible */
+  .peek-drawer.is-quick-peek {
+    width: min(560px, 46vw) !important;
+    max-width: 46vw !important;
+    height: 100vh !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+  }
+  body.has-quick-peek .peek-backdrop {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    pointer-events: none !important;
+  }
+  @media (max-width: 900px) {
+    .peek-drawer.is-quick-peek {
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 66vh !important;
+      max-height: 66vh !important;
+      top: auto !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      border-left: none !important;
+      border-top: 1px solid rgba(212, 175, 55, 0.42) !important;
+      border-radius: 16px 16px 0 0 !important;
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.75) !important;
+      transform: translateY(100%);
+    }
+    .peek-drawer.is-quick-peek.open {
+      transform: translateY(0);
+    }
+    body.has-quick-peek .peek-backdrop {
+      background: rgba(4, 5, 8, 0.35) !important;
+      pointer-events: auto !important;
+    }
+  }
   @media (max-width: 640px) {
     .peek-head {
-      padding: 0.7rem 0.85rem;
+      padding: 0.65rem 0.85rem;
       flex-wrap: wrap;
       gap: 6px;
     }

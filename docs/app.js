@@ -624,8 +624,12 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
         drawer.classList.add("is-fullpage");
       } else {
         drawer.classList.remove("is-fullpage");
+        drawer.classList.remove("is-split-wide");
         drawer.classList.remove("is-zen");
       }
+    }
+    if (document.body) {
+      document.body.classList.toggle("has-quick-peek", !isReader);
     }
     const badgeEl = document.getElementById("peek-mode-badge");
     if (badgeEl) badgeEl.textContent = isReader ? "Codex Reader" : "Quick Peek";
@@ -732,6 +736,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     drawer.classList.remove("open");
     drawer.classList.remove("is-fullpage");
     drawer.classList.remove("is-zen");
+    drawer.classList.remove("is-quick-peek");
+    drawer.classList.remove("is-reader-mode");
+    if (document.body) document.body.classList.remove("has-quick-peek");
     drawer.setAttribute("aria-hidden", "true");
     currentPeekG = null;
     window.__twelveDrawerMode = "peek";
@@ -1798,7 +1805,7 @@ document.addEventListener("keydown", (e) => {
 
     const effectiveSpread = isSpread && viewMode !== "split";
     if (drawer) {
-      drawer.classList.toggle("is-fullpage", isFullPage);
+      drawer.classList.toggle("is-fullpage", window.__twelveDrawerMode === "reader" ? true : false);
       drawer.classList.toggle("is-wide", !isFullPage && (viewMode === "split" || effectiveSpread));
     }
     if (spreadBtn) {
