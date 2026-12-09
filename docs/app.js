@@ -612,6 +612,42 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   const closeBtn = document.getElementById("peek-close-btn");
   const starBtn = document.getElementById("peek-star-btn");
   let currentPeekG = null;
+  window.__twelveDrawerMode = "peek"; // "peek" (lightweight preview) | "reader" (full Codex Reader)
+
+  function syncDrawerModeUi() {
+    const mode = window.__twelveDrawerMode === "reader" ? "reader" : "peek";
+    const isReader = mode === "reader";
+    if (drawer) {
+      drawer.classList.toggle("is-reader-mode", isReader);
+      drawer.classList.toggle("is-quick-peek", !isReader);
+      if (isReader) {
+        drawer.classList.add("is-fullpage");
+      } else {
+        drawer.classList.remove("is-fullpage");
+        drawer.classList.remove("is-zen");
+      }
+    }
+    const badgeEl = document.getElementById("peek-mode-badge");
+    if (badgeEl) badgeEl.textContent = isReader ? "Codex Reader" : "Quick Peek";
+    if (closeBtn) {
+      closeBtn.innerHTML = isReader ? "&larr; Back to Search" : "&times; Close";
+    }
+    const notesPanelEl = document.getElementById("page-notes-panel");
+    if (!isReader && notesPanelEl) notesPanelEl.classList.remove("open");
+  }
+
+  window.openCodexReader = function(g, scrollTop = 0) {
+    const st = typeof loadReaderState === "function" ? loadReaderState() : {};
+    const targetG = Number(g) || (st.last && st.last.g) || 1;
+    window.__twelveDrawerMode = "reader";
+    if (typeof window.openPeekDrawer === "function") {
+      window.openPeekDrawer(targetG);
+    }
+    const bodyEl = document.getElementById("peek-body");
+    if (bodyEl && scrollTop > 0) {
+      setTimeout(() => { bodyEl.scrollTop = scrollTop; }, 35);
+    }
+  };
 
   window.openPeekDrawer = function(g) {
     const p = PAGE_BY_G.get(Number(g));
@@ -682,6 +718,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       starBtn.dataset.g = String(p.g);
       syncStarButtons(p.g);
     }
+    syncDrawerModeUi();
     backdrop.classList.add("open");
     drawer.classList.add("open");
     drawer.setAttribute("aria-hidden", "false");
@@ -693,8 +730,19 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     if (!drawer || !backdrop) return;
     backdrop.classList.remove("open");
     drawer.classList.remove("open");
+    drawer.classList.remove("is-fullpage");
+    drawer.classList.remove("is-zen");
     drawer.setAttribute("aria-hidden", "true");
     currentPeekG = null;
+    window.__twelveDrawerMode = "peek";
+  }
+
+  const openReaderFromPeekBtn = document.getElementById("peek-open-reader-btn");
+  if (openReaderFromPeekBtn) {
+    openReaderFromPeekBtn.addEventListener("click", () => {
+      const targetG = currentPeekG || activePeekPage || 1;
+      window.openCodexReader(targetG, 0);
+    });
   }
 
   if (backdrop) backdrop.addEventListener("click", closePeekDrawer);
@@ -1166,6 +1214,9 @@ document.addEventListener("keydown", (e) => {
     if (fuzzyEl && !fuzzyEl.checked) params.set("fuzzy", "0");
     if (drawer && drawer.classList.contains("open") && activePeekPage) {
       params.set("p", String(activePeekPage));
+      if (window.__twelveDrawerMode === "reader") {
+        params.set("mode", "reader");
+      }
     }
     const qs = params.toString();
     const target = qs ? `${location.pathname}?${qs}` : location.pathname;
@@ -1186,7 +1237,11 @@ document.addEventListener("keydown", (e) => {
       qEl.dispatchEvent(new Event("input"));
 
       const pParam = Number(params.get("p") || 0);
-      if (pParam > 0 && typeof window.openPeekDrawer === "function") {
+      const modeParam = params.get("mode") || "";
+      if (pParam > 0 && modeParam === "reader" && typeof window.openCodexReader === "function") {
+        window.openCodexReader(pParam, 0);
+      } else if (pParam > 0 && typeof window.openPeekDrawer === "function") {
+        window.__twelveDrawerMode = "peek";
         window.openPeekDrawer(pParam);
       } else if (drawer && drawer.classList.contains("open") && closePeekBtn) {
         closePeekBtn.click();
@@ -1500,6 +1555,7 @@ document.addEventListener("keydown", (e) => {
 
   window.__twelveSaveReaderPage = function(g, scrollTop, immediate) { return saveReaderPage(g, scrollTop, immediate); };
   function saveReaderPage(g, scrollTop = 0, force = false) {
+    if (!force && window.__twelveDrawerMode !== "reader") return;
     if (typeof PAGE_BY_G === "undefined") return;
     const p = PAGE_BY_G.get(Number(g));
     if (!p) return;
@@ -1556,13 +1612,22 @@ document.addEventListener("keydown", (e) => {
       return `<button type="button" class="btn-card-act" data-resume-g="${startG}" data-resume-scroll="0">Start Vol ${v} (p. 1)</button>`;
     }).join("");
 
+    const primaryLabel = st.last && st.last.g
+      ? `Continue Reading (Vol ${st.last.v} p. ${st.last.l})`
+      : `Open Codex Reader (Vol I p. 1)`;
+    const primaryG = (st.last && st.last.g) ? st.last.g : firstPageOfVolume("I");
+    const primaryScroll = (st.last && st.last.scroll) ? st.last.scroll : 0;
+
     const lastLabel = st.last && st.last.g
-      ? `Last read: <strong style="color:var(--gold-soft);">Vol ${st.last.v} p. ${st.last.l}</strong> (Global #${st.last.g.toLocaleString()})`
-      : `Reader Mode: Pick a volume to begin reading`;
+      ? `Codex Reader &bull; Last read: <strong style="color:var(--gold-soft);">Vol ${st.last.v} p. ${st.last.l}</strong> (#${st.last.g.toLocaleString()})`
+      : `Codex Reader &bull; Full-screen reading with notes &amp; progress`;
 
     resumeBar.style.display = "flex";
     resumeBar.innerHTML = `
-      <span>${lastLabel}</span>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn-card-act is-starred" data-resume-g="${primaryG}" data-resume-scroll="${primaryScroll}" style="font-weight:600;padding:5px 12px;">${primaryLabel}</button>
+        <span>${lastLabel}</span>
+      </div>
       <div class="reader-vol-btns">${buttonsHtml}</div>
     `;
 
@@ -1570,11 +1635,8 @@ document.addEventListener("keydown", (e) => {
       btn.addEventListener("click", () => {
         const g = Number(btn.dataset.resumeG);
         const sc = Number(btn.dataset.resumeScroll || 0);
-        if (typeof window.openPeekDrawer === "function") {
-          window.openPeekDrawer(g);
-          if (peekBody && sc > 0) {
-            setTimeout(() => { peekBody.scrollTop = sc; }, 30);
-          }
+        if (typeof window.openCodexReader === "function") {
+          window.openCodexReader(g, sc);
         }
       });
     });
@@ -4459,6 +4521,26 @@ document.addEventListener("keydown", (e) => {
     }
   }
 
+  const prevSyncDrawerModeUi = syncDrawerModeUi;
+  syncDrawerModeUi = function() {
+    prevSyncDrawerModeUi();
+    const isReader = window.__twelveDrawerMode === "reader";
+    const streamEl = document.getElementById("twelve-scroll-stream");
+    const bodyEl = document.getElementById("peek-body");
+    if (!isReader) {
+      if (streamEl) streamEl.style.display = "none";
+      if (bodyEl) bodyEl.style.display = "";
+      if (typeof isSpread !== "undefined" && isSpread) {
+        const c2 = document.getElementById("peek-pdf-canvas-2");
+        const p2 = document.getElementById("peek-pre-2");
+        if (c2) c2.style.display = "none";
+        if (p2) p2.style.display = "none";
+      }
+    } else {
+      if (typeof syncZenUi === "function") syncZenUi(false);
+    }
+  };
+
   window.toggleTwelveScrollMode = function(forceState) {
     isScrollMode = typeof forceState === "boolean" ? forceState : !isScrollMode;
     try { localStorage.setItem(SCROLL_KEY, isScrollMode ? "1" : "0"); } catch (_e) {}
@@ -4568,7 +4650,7 @@ document.addEventListener("keydown", (e) => {
       currentScrollG = Number(g) || currentScrollG || 1;
       updateScrollBtnUi();
       applyScrollVisibility();
-      if (isScrollMode) {
+      if (isScrollMode && window.__twelveDrawerMode === "reader") {
         renderStreamWindow(currentScrollG, true);
       }
     };
