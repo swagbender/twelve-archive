@@ -1088,8 +1088,8 @@
     <svg id="twelve-eden-svg" class="twelve-wordmark-svg" viewBox="0 0 640 245" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TWELVE">
       <defs>
         <linearGradient id="edenTrunk" x1="320" y1="238" x2="320" y2="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#4e3b2c" stop-opacity="0.15"/>
-          <stop offset="25%" stop-color="#7c6244"/>
+          <stop offset="0%" stop-color="#4e3b2c" stop-opacity="0.25"/>
+          <stop offset="25%" stop-color="#8b6f4e"/>
           <stop offset="65%" stop-color="#5d9c72"/>
           <stop offset="100%" stop-color="#9ad8ab"/>
         </linearGradient>
@@ -1100,23 +1100,23 @@
           <stop offset="100%" stop-color="#b88e28"/>
         </linearGradient>
         <radialGradient id="roseOuter" cx="45%" cy="40%" r="55%">
-          <stop offset="0%" stop-color="#ffe6ee"/>
-          <stop offset="55%" stop-color="#eb9cb4"/>
-          <stop offset="100%" stop-color="#b85675"/>
+          <stop offset="0%" stop-color="#fff0f5"/>
+          <stop offset="50%" stop-color="#f29cb7"/>
+          <stop offset="100%" stop-color="#c25276"/>
         </radialGradient>
         <radialGradient id="roseInner" cx="50%" cy="45%" r="50%">
-          <stop offset="0%" stop-color="#fff9eb"/>
-          <stop offset="60%" stop-color="#f7c8d6"/>
-          <stop offset="100%" stop-color="#d97b97"/>
+          <stop offset="0%" stop-color="#fffaf0"/>
+          <stop offset="55%" stop-color="#fbd0de"/>
+          <stop offset="100%" stop-color="#e07c9a"/>
         </radialGradient>
         <radialGradient id="lilyGrad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#fffdf5"/>
-          <stop offset="65%" stop-color="#f6df9e"/>
+          <stop offset="0%" stop-color="#fffef8"/>
+          <stop offset="60%" stop-color="#fae39c"/>
           <stop offset="100%" stop-color="#d4af37"/>
         </radialGradient>
         <radialGradient id="edenCanopyGlow" cx="50%" cy="52%" r="50%">
-          <stop offset="0%" stop-color="#d4af37" stop-opacity="0.24"/>
-          <stop offset="50%" stop-color="#6fb383" stop-opacity="0.11"/>
+          <stop offset="0%" stop-color="#d4af37" stop-opacity="0.26"/>
+          <stop offset="50%" stop-color="#6fb383" stop-opacity="0.12"/>
           <stop offset="100%" stop-color="#08090d" stop-opacity="0"/>
         </radialGradient>
       </defs>
@@ -1124,29 +1124,22 @@
       <!-- Soft Eden light behind canopy -->
       <ellipse cx="320" cy="126" rx="245" ry="82" fill="url(#edenCanopyGlow)"/>
 
-      <!-- LAYER 1: Back Roots, Twisted Trunk & Primary Canopy Branches -->
+      <!-- LAYER 1: Roots, Trunk & Primary Canopy Branches -->
       <g stroke="url(#edenTrunk)" stroke-linecap="round" fill="none">
-        <!-- Deep spreading roots -->
         <path class="vine-stem" d="M225 234 C268 225, 298 212, 315 186" stroke-width="2.4"/>
         <path class="vine-stem" d="M415 234 C372 225, 342 212, 325 186" stroke-width="2.4"/>
         <path class="vine-stem" d="M262 238 C288 226, 306 212, 318 186" stroke-width="1.6"/>
         <path class="vine-stem" d="M378 238 C352 226, 334 212, 322 186" stroke-width="1.6"/>
-
-        <!-- Intertwined trunk -->
         <path class="vine-stem" d="M314 192 C300 170, 336 152, 318 128" stroke-width="5.2"/>
         <path class="vine-stem" d="M326 192 C340 168, 304 152, 322 128" stroke-width="4.4"/>
-
-        <!-- Sweeping left & right boughs cradling TWELVE -->
         <path class="vine-stem" d="M318 136 C265 136, 192 134, 128 126 C96 122, 82 102, 88 78 C94 56, 118 44, 144 48" stroke-width="2.4"/>
         <path class="vine-stem" d="M322 136 C375 136, 448 134, 512 126 C544 122, 558 102, 552 78 C546 56, 522 44, 496 48" stroke-width="2.4"/>
-
-        <!-- Upper canopy arches -->
         <path class="vine-stem" d="M312 130 C286 98, 256 64, 218 44 C194 32, 168 34, 154 46" stroke-width="1.8"/>
         <path class="vine-stem" d="M328 130 C354 98, 384 64, 422 44 C446 32, 472 34, 486 46" stroke-width="1.8"/>
         <path class="vine-stem" d="M320 128 C316 94, 324 62, 338 38" stroke-width="1.6"/>
       </g>
 
-      <!-- LAYER 2: Back Lush Foliage & Fern Fronds -->
+      <!-- LAYER 2: Back Foliage & Fern Fronds -->
       <g class="fern-frond" fill="#5d9c72" fill-opacity="0.72">
         <path d="M104 96 C82 90, 74 72, 86 62 C98 70, 104 82, 104 96 Z"/>
         <path d="M138 56 C128 38, 142 22, 158 28 C154 42, 147 50, 138 56 Z"/>
@@ -1155,35 +1148,28 @@
         <path d="M426 52 C438 34, 426 18, 410 24 C414 38, 419 46, 426 52 Z"/>
         <path d="M502 56 C512 38, 498 22, 482 28 C486 42, 493 50, 502 56 Z"/>
         <path d="M536 96 C558 90, 566 72, 554 62 C542 70, 536 82, 536 96 Z"/>
-        <!-- Lower hanging fronds -->
         <path d="M188 134 C174 150, 154 152, 148 140 C162 134, 176 133, 188 134 Z"/>
         <path d="M452 134 C466 150, 486 152, 492 140 C478 134, 464 133, 452 134 Z"/>
       </g>
 
-      <!-- LAYER 3: Sculpted Gold Serif Wordmark: TWELVE -->
+      <!-- LAYER 3: Gold Serif Wordmark: TWELVE -->
       <text x="320" y="132" text-anchor="middle"
             font-family="'Cormorant Garamond', Georgia, serif"
             font-size="92" font-weight="600" letter-spacing="8"
             fill="url(#edenGoldText)"
             stroke="rgba(12, 14, 20, 0.72)" stroke-width="1.1">TWELVE</text>
 
-      <!-- LAYER 4: Foreground Vines & Leaves Wrapping Over Letter Strokes -->
+      <!-- LAYER 4: Foreground Vines & Emerald Leaves -->
       <g stroke="#8fd1a2" stroke-linecap="round" fill="none">
-        <!-- Vine coiling around T crossbar & stem -->
         <path class="vine-stem" d="M118 82 C132 72, 148 74, 158 84" stroke-width="1.6"/>
         <path class="vine-stem" d="M138 76 C134 94, 140 112, 134 128" stroke-width="1.4"/>
-        <!-- Vine weaving through W -->
         <path class="vine-stem" d="M196 128 C206 108, 214 90, 208 72" stroke-width="1.5"/>
-        <!-- Vine climbing first E -->
         <path class="vine-stem" d="M294 128 C288 110, 296 92, 308 78" stroke-width="1.5"/>
-        <!-- Vine curling across L & V -->
         <path class="vine-stem" d="M364 126 C378 122, 394 112, 404 94" stroke-width="1.45"/>
         <path class="vine-stem" d="M432 76 C442 94, 444 112, 436 128" stroke-width="1.5"/>
-        <!-- Vine wrapping final E -->
         <path class="vine-stem" d="M522 82 C508 72, 492 74, 482 84" stroke-width="1.6"/>
       </g>
 
-      <!-- Foreground Emerald Leaves -->
       <g class="fern-frond" fill="#81c995" fill-opacity="0.92">
         <path d="M126 78 C112 70, 110 56, 122 52 C130 60, 130 70, 126 78 Z"/>
         <path d="M208 82 C196 74, 196 60, 206 58 C212 66, 212 74, 208 82 Z"/>
@@ -1194,97 +1180,111 @@
         <path d="M514 78 C528 70, 530 56, 518 52 C510 60, 510 70, 514 78 Z"/>
       </g>
 
-      <!-- LAYER 5: Full Multi-Petal Eden Roses & Golden Lilies -->
+      <!-- LAYER 5: Full Multi-Petal Eden Roses & Golden Lilies (outer translate isolated from inner scale/rotate!) -->
       <!-- Rose 1: Left T Crown -->
-      <g class="garden-rose" style="--d: 0.35s;" transform="translate(114, 74)">
-        <circle cx="0" cy="-7" r="5.2" fill="url(#roseOuter)"/>
-        <circle cx="6.7" cy="-2.2" r="5.2" fill="url(#roseOuter)"/>
-        <circle cx="4.1" cy="5.7" r="5.2" fill="url(#roseOuter)"/>
-        <circle cx="-4.1" cy="5.7" r="5.2" fill="url(#roseOuter)"/>
-        <circle cx="-6.7" cy="-2.2" r="5.2" fill="url(#roseOuter)"/>
-        <circle cx="0" cy="-3.6" r="3.4" fill="url(#roseInner)"/>
-        <circle cx="3.2" cy="1.8" r="3.4" fill="url(#roseInner)"/>
-        <circle cx="-3.2" cy="1.8" r="3.4" fill="url(#roseInner)"/>
-        <circle cx="0" cy="0" r="2.4" fill="#d4af37"/>
+      <g class="flower-anchor" data-x="114" data-y="74" transform="translate(114, 74)">
+        <g class="garden-rose" style="animation-delay: 0.25s;">
+          <circle cx="0" cy="-8.5" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="8.1" cy="-2.6" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="5.0" cy="6.9" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="-5.0" cy="6.9" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="-8.1" cy="-2.6" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="0" cy="-4.2" r="4.0" fill="url(#roseInner)"/>
+          <circle cx="3.8" cy="2.1" r="4.0" fill="url(#roseInner)"/>
+          <circle cx="-3.8" cy="2.1" r="4.0" fill="url(#roseInner)"/>
+          <circle cx="0" cy="0" r="2.8" fill="#d4af37"/>
+        </g>
       </g>
 
-      <!-- Lily 2: Above T/W -->
-      <g class="garden-rose" style="--d: 0.55s;" transform="translate(166, 54)">
-        <ellipse cx="0" cy="-6.5" rx="2.6" ry="6.2" fill="url(#lilyGrad)"/>
-        <ellipse cx="6.2" cy="-2.0" rx="2.6" ry="6.2" transform="rotate(72 6.2 -2.0)" fill="url(#lilyGrad)"/>
-        <ellipse cx="3.8" cy="5.3" rx="2.6" ry="6.2" transform="rotate(144 3.8 5.3)" fill="url(#lilyGrad)"/>
-        <ellipse cx="-3.8" cy="5.3" rx="2.6" ry="6.2" transform="rotate(216 -3.8 5.3)" fill="url(#lilyGrad)"/>
-        <ellipse cx="-6.2" cy="-2.0" rx="2.6" ry="6.2" transform="rotate(288 -6.2 -2.0)" fill="url(#lilyGrad)"/>
-        <circle cx="0" cy="0" r="2.2" fill="#eb9cb4"/>
+      <!-- Golden Lily 2: Above T/W -->
+      <g class="flower-anchor" data-x="166" data-y="54" transform="translate(166, 54)">
+        <g class="garden-rose" style="animation-delay: 0.45s;">
+          <ellipse cx="0" cy="-8" rx="3.2" ry="7.6" fill="url(#lilyGrad)"/>
+          <ellipse cx="7.6" cy="-2.5" rx="3.2" ry="7.6" transform="rotate(72 7.6 -2.5)" fill="url(#lilyGrad)"/>
+          <ellipse cx="4.7" cy="6.5" rx="3.2" ry="7.6" transform="rotate(144 4.7 6.5)" fill="url(#lilyGrad)"/>
+          <ellipse cx="-4.7" cy="6.5" rx="3.2" ry="7.6" transform="rotate(216 -4.7 6.5)" fill="url(#lilyGrad)"/>
+          <ellipse cx="-7.6" cy="-2.5" rx="3.2" ry="7.6" transform="rotate(288 -7.6 -2.5)" fill="url(#lilyGrad)"/>
+          <circle cx="0" cy="0" r="2.8" fill="#eb9cb4"/>
+        </g>
       </g>
 
       <!-- Rose 3: Center Peak of W -->
-      <g class="garden-rose" style="--d: 0.75s;" transform="translate(216, 72)">
-        <circle cx="0" cy="-6.4" r="4.8" fill="url(#roseOuter)"/>
-        <circle cx="6.1" cy="-2.0" r="4.8" fill="url(#roseOuter)"/>
-        <circle cx="3.8" cy="5.2" r="4.8" fill="url(#roseOuter)"/>
-        <circle cx="-3.8" cy="5.2" r="4.8" fill="url(#roseOuter)"/>
-        <circle cx="-6.1" cy="-2.0" r="4.8" fill="url(#roseOuter)"/>
-        <circle cx="0" cy="-3.2" r="3.1" fill="url(#roseInner)"/>
-        <circle cx="2.9" cy="1.6" r="3.1" fill="url(#roseInner)"/>
-        <circle cx="-2.9" cy="1.6" r="3.1" fill="url(#roseInner)"/>
-        <circle cx="0" cy="0" r="2.2" fill="#d4af37"/>
+      <g class="flower-anchor" data-x="216" data-y="72" transform="translate(216, 72)">
+        <g class="garden-rose" style="animation-delay: 0.65s;">
+          <circle cx="0" cy="-7.8" r="5.8" fill="url(#roseOuter)"/>
+          <circle cx="7.4" cy="-2.4" r="5.8" fill="url(#roseOuter)"/>
+          <circle cx="4.6" cy="6.3" r="5.8" fill="url(#roseOuter)"/>
+          <circle cx="-4.6" cy="6.3" r="5.8" fill="url(#roseOuter)"/>
+          <circle cx="-7.4" cy="-2.4" r="5.8" fill="url(#roseOuter)"/>
+          <circle cx="0" cy="-3.8" r="3.7" fill="url(#roseInner)"/>
+          <circle cx="3.5" cy="1.9" r="3.7" fill="url(#roseInner)"/>
+          <circle cx="-3.5" cy="1.9" r="3.7" fill="url(#roseInner)"/>
+          <circle cx="0" cy="0" r="2.6" fill="#d4af37"/>
+        </g>
       </g>
 
       <!-- Rose 4: Crown of First E -->
-      <g class="garden-rose" style="--d: 0.95s;" transform="translate(314, 68)">
-        <circle cx="0" cy="-6.8" r="5.0" fill="url(#roseOuter)"/>
-        <circle cx="6.5" cy="-2.1" r="5.0" fill="url(#roseOuter)"/>
-        <circle cx="4.0" cy="5.5" r="5.0" fill="url(#roseOuter)"/>
-        <circle cx="-4.0" cy="5.5" r="5.0" fill="url(#roseOuter)"/>
-        <circle cx="-6.5" cy="-2.1" r="5.0" fill="url(#roseOuter)"/>
-        <circle cx="0" cy="-3.4" r="3.2" fill="url(#roseInner)"/>
-        <circle cx="3.0" cy="1.7" r="3.2" fill="url(#roseInner)"/>
-        <circle cx="-3.0" cy="1.7" r="3.2" fill="url(#roseInner)"/>
-        <circle cx="0" cy="0" r="2.3" fill="#d4af37"/>
+      <g class="flower-anchor" data-x="314" data-y="68" transform="translate(314, 68)">
+        <g class="garden-rose" style="animation-delay: 0.85s;">
+          <circle cx="0" cy="-8.2" r="6.0" fill="url(#roseOuter)"/>
+          <circle cx="7.8" cy="-2.5" r="6.0" fill="url(#roseOuter)"/>
+          <circle cx="4.8" cy="6.6" r="6.0" fill="url(#roseOuter)"/>
+          <circle cx="-4.8" cy="6.6" r="6.0" fill="url(#roseOuter)"/>
+          <circle cx="-7.8" cy="-2.5" r="6.0" fill="url(#roseOuter)"/>
+          <circle cx="0" cy="-4.0" r="3.8" fill="url(#roseInner)"/>
+          <circle cx="3.6" cy="2.0" r="3.8" fill="url(#roseInner)"/>
+          <circle cx="-3.6" cy="2.0" r="3.8" fill="url(#roseInner)"/>
+          <circle cx="0" cy="0" r="2.7" fill="#d4af37"/>
+        </g>
       </g>
 
       <!-- Rose 5: Base Foot of L -->
-      <g class="garden-rose" style="--d: 1.15s;" transform="translate(388, 128)">
-        <circle cx="0" cy="-6.2" r="4.6" fill="url(#roseOuter)"/>
-        <circle cx="5.9" cy="-1.9" r="4.6" fill="url(#roseOuter)"/>
-        <circle cx="3.6" cy="5.0" r="4.6" fill="url(#roseOuter)"/>
-        <circle cx="-3.6" cy="5.0" r="4.6" fill="url(#roseOuter)"/>
-        <circle cx="-5.9" cy="-1.9" r="4.6" fill="url(#roseOuter)"/>
-        <circle cx="0" cy="-3.0" r="3.0" fill="url(#roseInner)"/>
-        <circle cx="2.8" cy="1.5" r="3.0" fill="url(#roseInner)"/>
-        <circle cx="-2.8" cy="1.5" r="3.0" fill="url(#roseInner)"/>
-        <circle cx="0" cy="0" r="2.1" fill="#d4af37"/>
+      <g class="flower-anchor" data-x="388" data-y="128" transform="translate(388, 128)">
+        <g class="garden-rose" style="animation-delay: 1.05s;">
+          <circle cx="0" cy="-7.6" r="5.6" fill="url(#roseOuter)"/>
+          <circle cx="7.2" cy="-2.3" r="5.6" fill="url(#roseOuter)"/>
+          <circle cx="4.5" cy="6.1" r="5.6" fill="url(#roseOuter)"/>
+          <circle cx="-4.5" cy="6.1" r="5.6" fill="url(#roseOuter)"/>
+          <circle cx="-7.2" cy="-2.3" r="5.6" fill="url(#roseOuter)"/>
+          <circle cx="0" cy="-3.6" r="3.6" fill="url(#roseInner)"/>
+          <circle cx="3.4" cy="1.8" r="3.6" fill="url(#roseInner)"/>
+          <circle cx="-3.4" cy="1.8" r="3.6" fill="url(#roseInner)"/>
+          <circle cx="0" cy="0" r="2.5" fill="#d4af37"/>
+        </g>
       </g>
 
-      <!-- Lily 6: Above V/E -->
-      <g class="garden-rose" style="--d: 1.35s;" transform="translate(474, 54)">
-        <ellipse cx="0" cy="-6.5" rx="2.6" ry="6.2" fill="url(#lilyGrad)"/>
-        <ellipse cx="6.2" cy="-2.0" rx="2.6" ry="6.2" transform="rotate(72 6.2 -2.0)" fill="url(#lilyGrad)"/>
-        <ellipse cx="3.8" cy="5.3" rx="2.6" ry="6.2" transform="rotate(144 3.8 5.3)" fill="url(#lilyGrad)"/>
-        <ellipse cx="-3.8" cy="5.3" rx="2.6" ry="6.2" transform="rotate(216 -3.8 5.3)" fill="url(#lilyGrad)"/>
-        <ellipse cx="-6.2" cy="-2.0" rx="2.6" ry="6.2" transform="rotate(288 -6.2 -2.0)" fill="url(#lilyGrad)"/>
-        <circle cx="0" cy="0" r="2.2" fill="#eb9cb4"/>
+      <!-- Golden Lily 6: Above V/E -->
+      <g class="flower-anchor" data-x="474" data-y="54" transform="translate(474, 54)">
+        <g class="garden-rose" style="animation-delay: 1.25s;">
+          <ellipse cx="0" cy="-8" rx="3.2" ry="7.6" fill="url(#lilyGrad)"/>
+          <ellipse cx="7.6" cy="-2.5" rx="3.2" ry="7.6" transform="rotate(72 7.6 -2.5)" fill="url(#lilyGrad)"/>
+          <ellipse cx="4.7" cy="6.5" rx="3.2" ry="7.6" transform="rotate(144 4.7 6.5)" fill="url(#lilyGrad)"/>
+          <ellipse cx="-4.7" cy="6.5" rx="3.2" ry="7.6" transform="rotate(216 -4.7 6.5)" fill="url(#lilyGrad)"/>
+          <ellipse cx="-7.6" cy="-2.5" rx="3.2" ry="7.6" transform="rotate(288 -7.6 -2.5)" fill="url(#lilyGrad)"/>
+          <circle cx="0" cy="0" r="2.8" fill="#eb9cb4"/>
+        </g>
       </g>
 
       <!-- Rose 7: Right E Crown -->
-      <g class="garden-rose" style="--d: 1.55s;" transform="translate(526, 74)">
-        <circle cx="0" cy="-7" r="5.2" fill="url(#roseOuter)"/>
-        <circle cx="6.7" cy="-2.2" r="5.2" fill="url(#roseOuter)"/>
-        <circle cx="4.1" cy="5.7" r="5.2" fill="url(#roseOuter)"/>
-        <circle cx="-4.1" cy="5.7" r="5.2" fill="url(#roseOuter)"/>
-        <circle cx="-6.7" cy="-2.2" r="5.2" fill="url(#roseOuter)"/>
-        <circle cx="0" cy="-3.6" r="3.4" fill="url(#roseInner)"/>
-        <circle cx="3.2" cy="1.8" r="3.4" fill="url(#roseInner)"/>
-        <circle cx="-3.2" cy="1.8" r="3.4" fill="url(#roseInner)"/>
-        <circle cx="0" cy="0" r="2.4" fill="#d4af37"/>
+      <g class="flower-anchor" data-x="526" data-y="74" transform="translate(526, 74)">
+        <g class="garden-rose" style="animation-delay: 1.45s;">
+          <circle cx="0" cy="-8.5" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="8.1" cy="-2.6" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="5.0" cy="6.9" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="-5.0" cy="6.9" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="-8.1" cy="-2.6" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="0" cy="-4.2" r="4.0" fill="url(#roseInner)"/>
+          <circle cx="3.8" cy="2.1" r="4.0" fill="url(#roseInner)"/>
+          <circle cx="-3.8" cy="2.1" r="4.0" fill="url(#roseInner)"/>
+          <circle cx="0" cy="0" r="2.8" fill="#d4af37"/>
+        </g>
       </g>
 
       <!-- Drifting Petals on Hover -->
-      <ellipse class="falling-petal" cx="155" cy="70" rx="4.2" ry="2.4" fill="#f7c8d6" style="animation-delay:0.2s;"/>
-      <ellipse class="falling-petal" cx="245" cy="66" rx="3.8" ry="2.2" fill="#fae5b8" style="animation-delay:1.1s;"/>
-      <ellipse class="falling-petal" cx="355" cy="64" rx="4.2" ry="2.4" fill="#f7c8d6" style="animation-delay:0.7s;"/>
-      <ellipse class="falling-petal" cx="465" cy="68" rx="3.8" ry="2.2" fill="#fae5b8" style="animation-delay:1.6s;"/>
+      <ellipse class="falling-petal" cx="155" cy="70" rx="4.5" ry="2.6" fill="#f7c8d6" style="animation-delay:0.2s;"/>
+      <ellipse class="falling-petal" cx="245" cy="66" rx="4.2" ry="2.4" fill="#fae5b8" style="animation-delay:1.1s;"/>
+      <ellipse class="falling-petal" cx="355" cy="64" rx="4.5" ry="2.6" fill="#f7c8d6" style="animation-delay:0.7s;"/>
+      <ellipse class="falling-petal" cx="465" cy="68" rx="4.2" ry="2.4" fill="#fae5b8" style="animation-delay:1.6s;"/>
     </svg>
   </h1>
   <div class="subtitle">Book of Remembrance &bull; Digital Codex &amp; Full-Text Archive</div>

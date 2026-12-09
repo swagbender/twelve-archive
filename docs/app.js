@@ -4139,17 +4139,16 @@ document.addEventListener("keydown", (e) => {
   (function initEdenBloom() {
     const svg = document.getElementById("twelve-eden-svg");
     if (!svg) return;
-    const roses = Array.from(svg.querySelectorAll(".garden-rose"));
+    const anchors = Array.from(svg.querySelectorAll(".flower-anchor"));
     svg.addEventListener("mousemove", (e) => {
       const rect = svg.getBoundingClientRect();
       const mx = ((e.clientX - rect.left) / rect.width) * 640;
       const my = ((e.clientY - rect.top) / rect.height) * 245;
-      roses.forEach((r) => {
-        const tf = r.getAttribute("transform") || "";
-        const m = tf.match(/translate\(([-0-9.]+),\s*([-0-9.]+)\)/);
-        if (!m) return;
-        const dx = mx - parseFloat(m[1]);
-        const dy = my - parseFloat(m[2]);
+      anchors.forEach((a) => {
+        const r = a.querySelector(".garden-rose");
+        if (!r) return;
+        const dx = mx - parseFloat(a.dataset.x || "0");
+        const dy = my - parseFloat(a.dataset.y || "0");
         const dist = Math.hypot(dx, dy);
         if (dist < 110) {
           const boost = 1 + (1 - dist / 110) * 0.34;
