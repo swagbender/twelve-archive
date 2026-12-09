@@ -4616,8 +4616,23 @@ document.addEventListener("keydown", (e) => {
   function syncFloatingToolbarVisibility() {
     if (!floatingToolbar) return;
     const mode = getActiveViewMode();
-    const showBar = (mode === "pdf" || mode === "split") || (window.__twelveDrawerMode === "reader" && window.innerWidth <= 820);
+    const isNarrowReader = window.__twelveDrawerMode === "reader" && window.innerWidth <= 820;
+    const showBar = (mode === "pdf" || mode === "split") || isNarrowReader;
     floatingToolbar.style.display = showBar ? "flex" : "none";
+    if (isNarrowReader && showBar) {
+      floatingToolbar.classList.remove("is-autohide");
+      floatingToolbar.classList.add("is-hud-visible");
+      floatingToolbar.style.setProperty("position", "fixed", "important");
+      floatingToolbar.style.setProperty("z-index", "10025", "important");
+      floatingToolbar.style.setProperty("left", "10px", "important");
+      floatingToolbar.style.setProperty("right", "10px", "important");
+      floatingToolbar.style.setProperty("bottom", drawer.classList.contains("is-zen") ? "16px" : "64px", "important");
+      floatingToolbar.style.setProperty("width", "auto", "important");
+      floatingToolbar.style.setProperty("max-width", "none", "important");
+      floatingToolbar.style.setProperty("transform", "translateY(0)", "important");
+      floatingToolbar.style.setProperty("opacity", "1", "important");
+      floatingToolbar.style.setProperty("pointer-events", "auto", "important");
+    }
   }
   window.__twelveSyncFloatingToolbarVisibility = syncFloatingToolbarVisibility;
 
@@ -4709,43 +4724,47 @@ document.addEventListener("keydown", (e) => {
   let hideTimer = null;
   let hoveringToolbar = false;
 
+  let suppressToolbarRevealUntil = 0;
+
   function applyReaderToolbarLayout(visible) {
     if (window.__twelveDrawerMode !== "reader") {
-      toolbar.style.opacity = "";
-      toolbar.style.pointerEvents = "";
-      toolbar.style.left = "";
-      toolbar.style.right = "";
-      toolbar.style.transform = "";
-      toolbar.style.bottom = "";
-      toolbar.style.width = "";
-      toolbar.style.maxWidth = "";
-      toolbar.style.zIndex = "";
+      ["opacity", "pointer-events", "left", "right", "transform", "bottom", "width", "max-width", "z-index", "justify-content"].forEach((prop) => {
+        toolbar.style.removeProperty(prop);
+      });
       return;
     }
     const isNarrow = window.innerWidth <= 820;
     const isZen = drawer.classList.contains("is-zen");
-    toolbar.style.position = "fixed";
-    toolbar.style.zIndex = "10025";
-    toolbar.style.bottom = isZen ? "16px" : (isNarrow ? "64px" : "66px");
+    // On mobile phones, keep the PDF zoom/width pill always visible above the footer when viewing scans
+    const effectiveVisible = isNarrow ? true : Boolean(visible);
+    toolbar.style.setProperty("position", "fixed", "important");
+    toolbar.style.setProperty("z-index", "10025", "important");
+    toolbar.style.setProperty("bottom", isZen ? "16px" : (isNarrow ? "64px" : "66px"), "important");
     if (isNarrow) {
-      toolbar.style.left = "10px";
-      toolbar.style.right = "10px";
-      toolbar.style.width = "auto";
-      toolbar.style.maxWidth = "none";
-      toolbar.style.justifyContent = "center";
-      toolbar.style.transform = visible ? "translateY(0)" : "translateY(14px)";
+      toolbar.classList.remove("is-autohide");
+      toolbar.classList.add("is-hud-visible");
+      toolbar.style.setProperty("left", "10px", "important");
+      toolbar.style.setProperty("right", "10px", "important");
+      toolbar.style.setProperty("width", "auto", "important");
+      toolbar.style.setProperty("max-width", "none", "important");
+      toolbar.style.setProperty("justify-content", "center", "important");
+      toolbar.style.setProperty("transform", "translateY(0)", "important");
     } else {
-      toolbar.style.left = "50%";
-      toolbar.style.right = "auto";
-      toolbar.style.width = "auto";
-      toolbar.style.maxWidth = "min(94vw, 820px)";
-      toolbar.style.transform = visible ? "translateX(-50%) translateY(0)" : "translateX(-50%) translateY(14px)";
+      toolbar.style.setProperty("left", "50%", "important");
+      toolbar.style.setProperty("right", "auto", "important");
+      toolbar.style.setProperty("width", "auto", "important");
+      toolbar.style.setProperty("max-width", "min(94vw, 820px)", "important");
+      toolbar.style.setProperty("transform", effectiveVisible ? "translateX(-50%) translateY(0)" : "translateX(-50%) translateY(14px)", "important");
     }
-    toolbar.style.opacity = visible ? "1" : "0";
-    toolbar.style.pointerEvents = visible ? "auto" : "none";
+    toolbar.style.setProperty("opacity", effectiveVisible ? "1" : "0", "important");
+    toolbar.style.setProperty("pointer-events", effectiveVisible ? "auto" : "none", "important");
   }
 
   function hideToolbarNow() {
+    if (window.innerWidth <= 820 && window.__twelveDrawerMode === "reader") {
+      applyReaderToolbarLayout(true);
+      return;
+    }
     hoveringToolbar = false;
     if (hideTimer) clearTimeout(hideTimer);
     toolbar.classList.remove("is-hud-visible");
@@ -4754,7 +4773,7 @@ document.addEventListener("keydown", (e) => {
   }
 
   function scheduleFade(delayMs = 2200) {
-    if (window.__twelveDrawerMode !== "reader") {
+    if (window.__twelveDrawerMode !== "reader" || window.innerWidth <= 820) {
       toolbar.classList.remove("is-autohide");
       applyReaderToolbarLayout(true);
       return;
@@ -4768,6 +4787,7 @@ document.addEventListener("keydown", (e) => {
   window.__twelveSchedulePdfToolbarFade = scheduleFade;
 
   function revealBriefly(delayMs = 2200) {
+    if (Date.now() < suppressToolbarRevealUntil && window.innerWidth > 820) return;
     if (window.__twelveDrawerMode === "reader") {
       toolbar.style.display = "flex";
     }
@@ -4778,6 +4798,7 @@ document.addEventListener("keydown", (e) => {
   }
 
   toolbar.addEventListener("mouseenter", () => {
+    if (Date.now() < suppressToolbarRevealUntil && window.innerWidth > 820) return;
     hoveringToolbar = true;
     if (hideTimer) clearTimeout(hideTimer);
     toolbar.classList.remove("is-autohide");
@@ -4790,14 +4811,16 @@ document.addEventListener("keydown", (e) => {
     scheduleFade(1200);
   });
 
-  // Hide immediately on desktop mousedown anywhere outside .pdf-toolbar (matching the Zen metabar); on touch devices let the 3.5s timer hide it
+  // Hide immediately on desktop mousedown anywhere outside .pdf-toolbar (matching the Zen metabar)
   let lastTouchRevealAt = 0;
   drawer.addEventListener("touchstart", () => { lastTouchRevealAt = Date.now(); }, { passive: true });
   document.addEventListener("mousedown", (e) => {
     if (!drawer.classList.contains("open")) return;
     if (window.__twelveDrawerMode !== "reader") return;
+    if (window.innerWidth <= 820) return;
     if (Date.now() - lastTouchRevealAt < 600) return;
     if (toolbar.contains(e.target)) return;
+    suppressToolbarRevealUntil = Date.now() + 900;
     hideToolbarNow();
   }, { capture: true });
 
