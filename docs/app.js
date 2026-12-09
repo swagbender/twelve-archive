@@ -1792,7 +1792,9 @@ document.addEventListener("keydown", (e) => {
     card.style.cssText = "background:rgba(18,21,30,0.88);border:1px solid rgba(212,175,55,0.22);border-radius:10px;padding:14px 16px;";
     const showPdf = (viewMode === "pdf" || viewMode === "split");
     const showOcr = (viewMode === "ocr" || viewMode === "split");
-    const splitHref = `${PREFIX}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}`;
+    const basePrefix = typeof PREFIX !== "undefined" ? PREFIX : (document.body.dataset.baseUrl || "");
+    const safeEsc = typeof esc === "function" ? esc : (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const splitHref = `${basePrefix}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}`;
 
     card.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px;margin-bottom:10px;">

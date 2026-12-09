@@ -1,4 +1,4 @@
-const CACHE_NAME = "twelve-codex-v12";
+const CACHE_NAME = "twelve-codex-v13";
 const ASSETS = [
   "./",
   "./app.js",
