@@ -4778,6 +4778,7 @@ document.addEventListener("keydown", (e) => {
 
   drawer.addEventListener("touchstart", (e) => {
     if (!drawer.classList.contains("open")) return;
+    if (e.target && e.target.closest(".peek-foot, button, input, select, a")) return;
     if (e.touches && e.touches[0] && window.innerHeight - e.touches[0].clientY <= 130) {
       revealBriefly(2600);
     }
