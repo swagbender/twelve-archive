@@ -2406,20 +2406,24 @@ document.addEventListener("keydown", (e) => {
   let zenPillFadeTimer = null;
   function nudgeZenExitPill() {
     const drawerOpen = drawer && drawer.classList.contains("open");
+    const zenPdfBar = pdfPaneEl ? pdfPaneEl.querySelector(".pdf-toolbar") : null;
     if (!isZenMode || !drawerOpen) {
       clearTimeout(zenPillFadeTimer);
       zenExitPill.style.display = "none";
       zenExitPill.style.opacity = "0";
       zenExitPill.style.pointerEvents = "none";
+      if (zenPdfBar) zenPdfBar.classList.remove("is-hud-visible");
       return;
     }
     zenExitPill.style.display = "inline-block";
     zenExitPill.style.opacity = "1";
     zenExitPill.style.pointerEvents = "auto";
+    if (zenPdfBar) zenPdfBar.classList.add("is-hud-visible");
     clearTimeout(zenPillFadeTimer);
     zenPillFadeTimer = setTimeout(() => {
       zenExitPill.style.opacity = "0";
       zenExitPill.style.pointerEvents = "none";
+      if (zenPdfBar) zenPdfBar.classList.remove("is-hud-visible");
     }, 2500);
   }
 
