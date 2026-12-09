@@ -2429,7 +2429,7 @@ document.addEventListener("keydown", (e) => {
 
   document.addEventListener("mousemove", (e) => {
     if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
-    if (e.clientY <= 56) {
+    if (e.clientY <= 56 || e.clientY >= (window.innerHeight - 56)) {
       nudgeZenExitPill();
     }
   }, { passive: true });
@@ -3232,6 +3232,12 @@ document.addEventListener("keydown", (e) => {
       zenMetaPinned = false;
       clearTimeout(zenMetaHideTimer);
       subEl.style.cssText = "";
+      return;
+    }
+    if (typeof isZenMode !== "undefined" && isZenMode && drawer && drawer.classList.contains("open") && typeof window.toggleZenMode === "function") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.toggleZenMode(false);
     }
   }, true);
 
