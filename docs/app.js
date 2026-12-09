@@ -4616,7 +4616,7 @@ document.addEventListener("keydown", (e) => {
   function syncFloatingToolbarVisibility() {
     if (!floatingToolbar) return;
     const mode = getActiveViewMode();
-    const showBar = (mode === "pdf" || mode === "split");
+    const showBar = (mode === "pdf" || mode === "split") || (window.__twelveDrawerMode === "reader" && window.innerWidth <= 820);
     floatingToolbar.style.display = showBar ? "flex" : "none";
   }
   window.__twelveSyncFloatingToolbarVisibility = syncFloatingToolbarVisibility;
@@ -4709,23 +4709,71 @@ document.addEventListener("keydown", (e) => {
   let hideTimer = null;
   let hoveringToolbar = false;
 
+  function applyReaderToolbarLayout(visible) {
+    if (window.__twelveDrawerMode !== "reader") {
+      toolbar.style.opacity = "";
+      toolbar.style.pointerEvents = "";
+      toolbar.style.left = "";
+      toolbar.style.right = "";
+      toolbar.style.transform = "";
+      toolbar.style.bottom = "";
+      toolbar.style.width = "";
+      toolbar.style.maxWidth = "";
+      toolbar.style.zIndex = "";
+      return;
+    }
+    const isNarrow = window.innerWidth <= 820;
+    const isZen = drawer.classList.contains("is-zen");
+    toolbar.style.position = "fixed";
+    toolbar.style.zIndex = "10025";
+    toolbar.style.bottom = isZen ? "16px" : (isNarrow ? "64px" : "66px");
+    if (isNarrow) {
+      toolbar.style.left = "10px";
+      toolbar.style.right = "10px";
+      toolbar.style.width = "auto";
+      toolbar.style.maxWidth = "none";
+      toolbar.style.justifyContent = "center";
+      toolbar.style.transform = visible ? "translateY(0)" : "translateY(14px)";
+    } else {
+      toolbar.style.left = "50%";
+      toolbar.style.right = "auto";
+      toolbar.style.width = "auto";
+      toolbar.style.maxWidth = "min(94vw, 820px)";
+      toolbar.style.transform = visible ? "translateX(-50%) translateY(0)" : "translateX(-50%) translateY(14px)";
+    }
+    toolbar.style.opacity = visible ? "1" : "0";
+    toolbar.style.pointerEvents = visible ? "auto" : "none";
+  }
+
+  function hideToolbarNow() {
+    hoveringToolbar = false;
+    if (hideTimer) clearTimeout(hideTimer);
+    toolbar.classList.remove("is-hud-visible");
+    toolbar.classList.add("is-autohide");
+    applyReaderToolbarLayout(false);
+  }
+
   function scheduleFade(delayMs = 2200) {
     if (window.__twelveDrawerMode !== "reader") {
       toolbar.classList.remove("is-autohide");
+      applyReaderToolbarLayout(true);
       return;
     }
     if (hideTimer) clearTimeout(hideTimer);
     hideTimer = setTimeout(() => {
       if (hoveringToolbar || window.__twelveDrawerMode !== "reader") return;
-      toolbar.classList.remove("is-hud-visible");
-      toolbar.classList.add("is-autohide");
+      hideToolbarNow();
     }, delayMs);
   }
   window.__twelveSchedulePdfToolbarFade = scheduleFade;
 
   function revealBriefly(delayMs = 2200) {
+    if (window.__twelveDrawerMode === "reader") {
+      toolbar.style.display = "flex";
+    }
     toolbar.classList.remove("is-autohide");
     toolbar.classList.add("is-hud-visible");
+    applyReaderToolbarLayout(true);
     scheduleFade(delayMs);
   }
 
@@ -4734,6 +4782,7 @@ document.addEventListener("keydown", (e) => {
     if (hideTimer) clearTimeout(hideTimer);
     toolbar.classList.remove("is-autohide");
     toolbar.classList.add("is-hud-visible");
+    applyReaderToolbarLayout(true);
   });
 
   toolbar.addEventListener("mouseleave", () => {
@@ -4749,10 +4798,7 @@ document.addEventListener("keydown", (e) => {
     if (window.__twelveDrawerMode !== "reader") return;
     if (Date.now() - lastTouchRevealAt < 600) return;
     if (toolbar.contains(e.target)) return;
-    if (hideTimer) clearTimeout(hideTimer);
-    toolbar.classList.remove("is-hud-visible");
-    toolbar.classList.add("is-autohide");
-    toolbar.blur && toolbar.blur();
+    hideToolbarNow();
   }, { capture: true });
 
   // Reveal briefly on scroll or zoom/fit actions, then fade away
