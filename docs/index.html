@@ -1008,75 +1008,106 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    margin: 0.1rem 0 0.2rem;
+    margin: 0.05rem 0 0.25rem;
   }
   .twelve-wordmark-svg {
-    width: min(580px, 96vw);
+    width: min(640px, 97vw);
     height: auto;
     overflow: visible;
     cursor: pointer;
-    filter: drop-shadow(0 12px 34px rgba(0, 0, 0, 0.55));
-    transition: filter 0.6s ease;
+    filter: drop-shadow(0 14px 38px rgba(0, 0, 0, 0.65));
+    transition: filter 0.65s ease;
   }
   .twelve-wordmark-svg:hover {
-    filter: drop-shadow(0 14px 42px rgba(212, 175, 55, 0.34)) drop-shadow(0 0 28px rgba(129, 201, 149, 0.22));
+    filter: drop-shadow(0 16px 46px rgba(212, 175, 55, 0.36)) drop-shadow(0 0 32px rgba(129, 201, 149, 0.24));
   }
-  .twelve-wordmark-svg .vine-stem {
-    stroke-dasharray: 460;
+  .twelve-wordmark-svg .tol-root,
+  .twelve-wordmark-svg .tol-bough {
+    stroke-dasharray: 540;
     stroke-dashoffset: 0;
-    animation: vineUnroll 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: tolGrow 2.3s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .twelve-wordmark-svg .garden-rose {
+  .twelve-wordmark-svg .tol-canopy {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: canopyBreathe 8.5s ease-in-out infinite alternate;
+  }
+  .twelve-wordmark-svg .tol-leaf-cluster {
     transform-box: fill-box;
     transform-origin: center;
-    animation: roseUnfurl 2.1s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0.4s) both;
-    transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.45s ease;
+    animation: frondSway 6.8s ease-in-out infinite alternate;
+    transition: fill 0.45s ease;
   }
-  .twelve-wordmark-svg .garden-rose:hover {
-    transform: scale(1.32) rotate(14deg) !important;
-    filter: drop-shadow(0 0 14px rgba(255, 210, 226, 0.9));
-  }
-  .twelve-wordmark-svg .fern-frond {
-    transform-box: fill-box;
-    transform-origin: bottom center;
-    animation: frondSway 6.5s ease-in-out infinite alternate;
-    transition: transform 0.45s ease, fill 0.45s ease;
-  }
-  .twelve-wordmark-svg:hover .fern-frond {
+  .twelve-wordmark-svg:hover .tol-leaf-cluster {
     fill: #98dba9;
+  }
+  .twelve-wordmark-svg .tol-item {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: roseUnfurl 2.0s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s ease;
+  }
+  .twelve-wordmark-svg .tol-fruit {
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: fruitPendulum 5.4s ease-in-out infinite alternate;
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s ease;
+  }
+  .twelve-wordmark-svg.is-pulsing .tol-item,
+  .twelve-wordmark-svg.is-pulsing .tol-fruit {
+    filter: drop-shadow(0 0 14px rgba(255, 224, 130, 0.95)) drop-shadow(0 0 22px rgba(244, 184, 200, 0.65));
+  }
+  .twelve-wordmark-svg .tol-word {
+    transition: filter 0.5s ease;
+  }
+  .twelve-wordmark-svg:hover .tol-word {
+    filter: drop-shadow(0 2px 18px rgba(243, 217, 139, 0.48));
   }
   .twelve-wordmark-svg .falling-petal {
     opacity: 0;
     pointer-events: none;
   }
-  .twelve-wordmark-svg:hover .falling-petal {
-    animation: petalDrift 4.4s ease-in-out infinite;
+  .twelve-wordmark-svg:hover .falling-petal,
+  .twelve-wordmark-svg.is-pulsing .falling-petal {
+    animation: petalDrift 4.6s ease-in-out infinite;
   }
-  @keyframes vineUnroll {
-    from { stroke-dashoffset: 460; opacity: 0.15; }
+  @keyframes tolGrow {
+    from { stroke-dashoffset: 540; opacity: 0.15; }
     to   { stroke-dashoffset: 0; opacity: 1; }
   }
+  @keyframes canopyBreathe {
+    from { transform: scale(0.992); }
+    to   { transform: scale(1.014); }
+  }
+  @keyframes fruitPendulum {
+    from { transform: rotate(-3.2deg); }
+    to   { transform: rotate(3.2deg); }
+  }
   @keyframes roseUnfurl {
-    0%   { transform: scale(0.12) rotate(-55deg); opacity: 0; }
-    68%  { transform: scale(1.08) rotate(6deg); opacity: 1; }
+    0%   { transform: scale(0.15) rotate(-45deg); opacity: 0; }
+    70%  { transform: scale(1.06) rotate(5deg); opacity: 1; }
     100% { transform: scale(1) rotate(0deg); opacity: 1; }
   }
   @keyframes frondSway {
-    from { transform: rotate(-2.2deg); }
-    to   { transform: rotate(2.6deg); }
+    from { transform: rotate(-2deg); }
+    to   { transform: rotate(2.4deg); }
   }
   @keyframes petalDrift {
     0%   { transform: translate(0, 0) rotate(0deg) scale(0.8); opacity: 0; }
-    20%  { opacity: 0.9; }
-    80%  { opacity: 0.75; }
-    100% { transform: translate(14px, 46px) rotate(140deg) scale(1.05); opacity: 0; }
+    18%  { opacity: 0.92; }
+    82%  { opacity: 0.78; }
+    100% { transform: translate(16px, 52px) rotate(155deg) scale(1.05); opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .twelve-wordmark-svg .vine-stem,
-    .twelve-wordmark-svg .garden-rose,
-    .twelve-wordmark-svg .fern-frond,
+    .twelve-wordmark-svg .tol-root,
+    .twelve-wordmark-svg .tol-bough,
+    .twelve-wordmark-svg .tol-canopy,
+    .twelve-wordmark-svg .tol-leaf-cluster,
+    .twelve-wordmark-svg .tol-item,
+    .twelve-wordmark-svg .tol-fruit,
     .twelve-wordmark-svg .falling-petal { animation: none !important; }
   }
+
 
 
 </style>
@@ -1085,132 +1116,171 @@
 <header class="hero">
   <div class="crest">XII</div>
   <h1 class="title-tree-wrap" aria-label="Twelve">
-    <svg id="twelve-eden-svg" class="twelve-wordmark-svg" viewBox="0 0 640 245" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TWELVE">
+    <svg id="twelve-eden-svg" class="twelve-wordmark-svg" viewBox="0 0 680 275" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TWELVE — Tree of Life">
       <defs>
-        <linearGradient id="edenTrunk" x1="320" y1="238" x2="320" y2="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#4e3b2c" stop-opacity="0.25"/>
-          <stop offset="25%" stop-color="#8b6f4e"/>
-          <stop offset="65%" stop-color="#5d9c72"/>
-          <stop offset="100%" stop-color="#9ad8ab"/>
+        <linearGradient id="tolBark" x1="340" y1="268" x2="340" y2="55" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#3d2e22" stop-opacity="0.1"/>
+          <stop offset="22%" stop-color="#7c6042"/>
+          <stop offset="58%" stop-color="#a88754"/>
+          <stop offset="100%" stop-color="#79b88b"/>
         </linearGradient>
-        <linearGradient id="edenGoldText" x1="110" y1="78" x2="530" y2="142" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#faecc0"/>
-          <stop offset="35%" stop-color="#d4af37"/>
-          <stop offset="70%" stop-color="#f3d98b"/>
-          <stop offset="100%" stop-color="#b88e28"/>
+        <linearGradient id="tolSap" x1="340" y1="255" x2="340" y2="45" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#d4af37" stop-opacity="0.15"/>
+          <stop offset="50%" stop-color="#f3d98b" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#81c995" stop-opacity="0.9"/>
         </linearGradient>
-        <radialGradient id="roseOuter" cx="45%" cy="40%" r="55%">
-          <stop offset="0%" stop-color="#fff0f5"/>
-          <stop offset="50%" stop-color="#f29cb7"/>
-          <stop offset="100%" stop-color="#c25276"/>
+        <linearGradient id="edenGoldText" x1="120" y1="95" x2="560" y2="162" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#fcf0ca"/>
+          <stop offset="32%" stop-color="#d4af37"/>
+          <stop offset="68%" stop-color="#f5dc93"/>
+          <stop offset="100%" stop-color="#b58924"/>
+        </linearGradient>
+        <radialGradient id="roseOuter" cx="42%" cy="38%" r="58%">
+          <stop offset="0%" stop-color="#fff2f6"/>
+          <stop offset="52%" stop-color="#f096b2"/>
+          <stop offset="100%" stop-color="#b84a6e"/>
         </radialGradient>
         <radialGradient id="roseInner" cx="50%" cy="45%" r="50%">
           <stop offset="0%" stop-color="#fffaf0"/>
-          <stop offset="55%" stop-color="#fbd0de"/>
-          <stop offset="100%" stop-color="#e07c9a"/>
+          <stop offset="58%" stop-color="#fbd2df"/>
+          <stop offset="100%" stop-color="#dc7594"/>
         </radialGradient>
         <radialGradient id="lilyGrad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#fffef8"/>
-          <stop offset="60%" stop-color="#fae39c"/>
-          <stop offset="100%" stop-color="#d4af37"/>
+          <stop offset="0%" stop-color="#fffef9"/>
+          <stop offset="62%" stop-color="#fae49e"/>
+          <stop offset="100%" stop-color="#cfa530"/>
         </radialGradient>
-        <radialGradient id="edenCanopyGlow" cx="50%" cy="52%" r="50%">
-          <stop offset="0%" stop-color="#d4af37" stop-opacity="0.26"/>
-          <stop offset="50%" stop-color="#6fb383" stop-opacity="0.12"/>
+        <radialGradient id="goldenFruit" cx="38%" cy="32%" r="65%">
+          <stop offset="0%" stop-color="#fff8dc"/>
+          <stop offset="42%" stop-color="#f5c85c"/>
+          <stop offset="82%" stop-color="#d4882a"/>
+          <stop offset="100%" stop-color="#8f4a18"/>
+        </radialGradient>
+        <radialGradient id="edenCanopyGlow" cx="50%" cy="48%" r="50%">
+          <stop offset="0%" stop-color="#d4af37" stop-opacity="0.28"/>
+          <stop offset="48%" stop-color="#5d9c72" stop-opacity="0.14"/>
           <stop offset="100%" stop-color="#08090d" stop-opacity="0"/>
         </radialGradient>
       </defs>
 
-      <!-- Soft Eden light behind canopy -->
-      <ellipse cx="320" cy="126" rx="245" ry="82" fill="url(#edenCanopyGlow)"/>
+      <!-- Luminous Tree of Life Halo -->
+      <ellipse cx="340" cy="134" rx="285" ry="104" fill="url(#edenCanopyGlow)"/>
 
-      <!-- LAYER 1: Roots, Trunk & Primary Canopy Branches -->
-      <g stroke="url(#edenTrunk)" stroke-linecap="round" fill="none">
-        <path class="vine-stem" d="M225 234 C268 225, 298 212, 315 186" stroke-width="2.4"/>
-        <path class="vine-stem" d="M415 234 C372 225, 342 212, 325 186" stroke-width="2.4"/>
-        <path class="vine-stem" d="M262 238 C288 226, 306 212, 318 186" stroke-width="1.6"/>
-        <path class="vine-stem" d="M378 238 C352 226, 334 212, 322 186" stroke-width="1.6"/>
-        <path class="vine-stem" d="M314 192 C300 170, 336 152, 318 128" stroke-width="5.2"/>
-        <path class="vine-stem" d="M326 192 C340 168, 304 152, 322 128" stroke-width="4.4"/>
-        <path class="vine-stem" d="M318 136 C265 136, 192 134, 128 126 C96 122, 82 102, 88 78 C94 56, 118 44, 144 48" stroke-width="2.4"/>
-        <path class="vine-stem" d="M322 136 C375 136, 448 134, 512 126 C544 122, 558 102, 552 78 C546 56, 522 44, 496 48" stroke-width="2.4"/>
-        <path class="vine-stem" d="M312 130 C286 98, 256 64, 218 44 C194 32, 168 34, 154 46" stroke-width="1.8"/>
-        <path class="vine-stem" d="M328 130 C354 98, 384 64, 422 44 C446 32, 472 34, 486 46" stroke-width="1.8"/>
-        <path class="vine-stem" d="M320 128 C316 94, 324 62, 338 38" stroke-width="1.6"/>
+      <!-- LAYER 1: Deep Anchored Roots & Sculpted Intertwined Trunk -->
+      <g stroke="url(#tolBark)" stroke-linecap="round" fill="none">
+        <!-- Wide outer roots -->
+        <path class="tol-root" d="M205 264 C262 252, 304 236, 331 202" stroke-width="2.8"/>
+        <path class="tol-root" d="M475 264 C418 252, 376 236, 349 202" stroke-width="2.8"/>
+        <!-- Mid roots -->
+        <path class="tol-root" d="M252 268 C290 253, 316 236, 335 202" stroke-width="2.1"/>
+        <path class="tol-root" d="M428 268 C390 253, 364 236, 345 202" stroke-width="2.1"/>
+        <!-- Taproots -->
+        <path class="tol-root" d="M298 270 C318 254, 330 236, 338 202" stroke-width="1.5"/>
+        <path class="tol-root" d="M382 270 C362 254, 350 236, 342 202" stroke-width="1.5"/>
+
+        <!-- Braided ancient trunk -->
+        <path class="tol-bough" d="M331 208 C312 182, 358 164, 336 138" stroke-width="6.5"/>
+        <path class="tol-bough" d="M349 208 C368 180, 322 164, 344 138" stroke-width="5.6"/>
+        <path class="tol-bough" d="M340 206 C336 184, 346 164, 340 138" stroke="url(#tolSap)" stroke-width="1.6"/>
+
+        <!-- Sweeping Primary Boughs forming the Crown of Life -->
+        <!-- Left lower & upper boughs -->
+        <path class="tol-bough" d="M336 148 C272 148, 188 144, 118 132 C84 126, 66 102, 74 74 C82 48, 112 34, 144 40" stroke-width="2.9"/>
+        <path class="tol-bough" d="M332 142 C292 104, 246 62, 192 40 C164 28, 134 32, 118 46" stroke-width="2.2"/>
+        <!-- Right lower & upper boughs -->
+        <path class="tol-bough" d="M344 148 C408 148, 492 144, 562 132 C596 126, 614 102, 606 74 C598 48, 568 34, 536 40" stroke-width="2.9"/>
+        <path class="tol-bough" d="M348 142 C388 104, 434 62, 488 40 C516 28, 546 32, 562 46" stroke-width="2.2"/>
+        <!-- High Crown Arch uniting both halves of the canopy -->
+        <path class="tol-bough" d="M236 58 C272 24, 408 24, 444 58" stroke-width="1.9"/>
+        <path class="tol-bough" d="M340 138 C334 96, 336 58, 340 26" stroke-width="2.0"/>
       </g>
 
-      <!-- LAYER 2: Back Foliage & Fern Fronds -->
-      <g class="fern-frond" fill="#5d9c72" fill-opacity="0.72">
-        <path d="M104 96 C82 90, 74 72, 86 62 C98 70, 104 82, 104 96 Z"/>
-        <path d="M138 56 C128 38, 142 22, 158 28 C154 42, 147 50, 138 56 Z"/>
-        <path d="M214 52 C202 34, 214 18, 230 24 C226 38, 221 46, 214 52 Z"/>
-        <path d="M334 46 C332 28, 348 18, 360 28 C350 38, 342 44, 334 46 Z"/>
-        <path d="M426 52 C438 34, 426 18, 410 24 C414 38, 419 46, 426 52 Z"/>
-        <path d="M502 56 C512 38, 498 22, 482 28 C486 42, 493 50, 502 56 Z"/>
-        <path d="M536 96 C558 90, 566 72, 554 62 C542 70, 536 82, 536 96 Z"/>
-        <path d="M188 134 C174 150, 154 152, 148 140 C162 134, 176 133, 188 134 Z"/>
-        <path d="M452 134 C466 150, 486 152, 492 140 C478 134, 464 133, 452 134 Z"/>
+      <!-- LAYER 2: Full Botanical Canopy Silhouette & Layered Foliage -->
+      <g class="tol-canopy">
+        <g class="tol-leaf-cluster" fill="#4f8c64" fill-opacity="0.62">
+          <!-- Outer canopy crown clusters -->
+          <path d="M96 104 C68 96, 58 72, 74 58 C90 68, 96 84, 96 104 Z"/>
+          <path d="M136 50 C122 28, 140 10, 160 18 C154 34, 146 44, 136 50 Z"/>
+          <path d="M204 44 C192 22, 208 6, 228 14 C222 30, 214 38, 204 44 Z"/>
+          <path d="M282 32 C276 12, 294 2, 310 12 C300 22, 290 28, 282 32 Z"/>
+          <path d="M398 32 C404 12, 386 2, 370 12 C380 22, 390 28, 398 32 Z"/>
+          <path d="M476 44 C488 22, 472 6, 452 14 C458 30, 466 38, 476 44 Z"/>
+          <path d="M544 50 C558 28, 540 10, 520 18 C526 34, 534 44, 544 50 Z"/>
+          <path d="M584 104 C612 96, 622 72, 606 58 C590 68, 584 84, 584 104 Z"/>
+          <!-- Lower bough foliage -->
+          <path d="M184 146 C166 166, 142 168, 136 154 C154 146, 170 144, 184 146 Z"/>
+          <path d="M496 146 C514 166, 538 168, 544 154 C526 146, 510 144, 496 146 Z"/>
+        </g>
       </g>
 
-      <!-- LAYER 3: Gold Serif Wordmark: TWELVE -->
-      <text x="320" y="132" text-anchor="middle"
+      <!-- LAYER 3: Sculpted Gold Serif Wordmark: TWELVE -->
+      <text class="tol-word" x="340" y="148" text-anchor="middle"
             font-family="'Cormorant Garamond', Georgia, serif"
-            font-size="92" font-weight="600" letter-spacing="8"
+            font-size="96" font-weight="600" letter-spacing="8"
             fill="url(#edenGoldText)"
-            stroke="rgba(12, 14, 20, 0.72)" stroke-width="1.1">TWELVE</text>
+            stroke="rgba(10, 12, 18, 0.78)" stroke-width="1.2">TWELVE</text>
 
-      <!-- LAYER 4: Foreground Vines & Emerald Leaves -->
-      <g stroke="#8fd1a2" stroke-linecap="round" fill="none">
-        <path class="vine-stem" d="M118 82 C132 72, 148 74, 158 84" stroke-width="1.6"/>
-        <path class="vine-stem" d="M138 76 C134 94, 140 112, 134 128" stroke-width="1.4"/>
-        <path class="vine-stem" d="M196 128 C206 108, 214 90, 208 72" stroke-width="1.5"/>
-        <path class="vine-stem" d="M294 128 C288 110, 296 92, 308 78" stroke-width="1.5"/>
-        <path class="vine-stem" d="M364 126 C378 122, 394 112, 404 94" stroke-width="1.45"/>
-        <path class="vine-stem" d="M432 76 C442 94, 444 112, 436 128" stroke-width="1.5"/>
-        <path class="vine-stem" d="M522 82 C508 72, 492 74, 482 84" stroke-width="1.6"/>
+      <!-- LAYER 4: Foreground Tendrils & Emerald Leaves Weaving Around Letters -->
+      <g stroke="#92d4a5" stroke-linecap="round" fill="none">
+        <path class="tol-bough" d="M126 94 C142 82, 160 84, 172 96" stroke-width="1.7"/>
+        <path class="tol-bough" d="M148 88 C144 108, 150 128, 144 146" stroke-width="1.5"/>
+        <path class="tol-bough" d="M212 146 C224 122, 232 102, 224 82" stroke-width="1.6"/>
+        <path class="tol-bough" d="M312 146 C306 124, 314 104, 328 88" stroke-width="1.6"/>
+        <path class="tol-bough" d="M388 144 C404 138, 420 126, 432 106" stroke-width="1.55"/>
+        <path class="tol-bough" d="M460 86 C470 106, 472 126, 464 146" stroke-width="1.6"/>
+        <path class="tol-bough" d="M554 94 C538 82, 520 84, 508 96" stroke-width="1.7"/>
       </g>
 
-      <g class="fern-frond" fill="#81c995" fill-opacity="0.92">
-        <path d="M126 78 C112 70, 110 56, 122 52 C130 60, 130 70, 126 78 Z"/>
-        <path d="M208 82 C196 74, 196 60, 206 58 C212 66, 212 74, 208 82 Z"/>
-        <path d="M258 130 C246 142, 232 140, 230 130 C240 124, 250 126, 258 130 Z"/>
-        <path d="M306 82 C300 68, 310 58, 320 62 C318 72, 312 78, 306 82 Z"/>
-        <path d="M382 130 C394 142, 408 140, 410 130 C400 124, 390 126, 382 130 Z"/>
-        <path d="M434 82 C446 74, 446 60, 436 58 C430 66, 430 74, 434 82 Z"/>
-        <path d="M514 78 C528 70, 530 56, 518 52 C510 60, 510 70, 514 78 Z"/>
+      <g class="tol-leaf-cluster" fill="#81c995" fill-opacity="0.92">
+        <path d="M134 90 C118 80, 116 64, 130 60 C138 68, 138 80, 134 90 Z"/>
+        <path d="M224 94 C210 84, 210 68, 222 66 C228 76, 228 84, 224 94 Z"/>
+        <path d="M276 148 C262 162, 246 160, 244 148 C256 142, 266 144, 276 148 Z"/>
+        <path d="M326 94 C318 78, 330 66, 342 72 C340 82, 332 88, 326 94 Z"/>
+        <path d="M404 148 C418 162, 434 160, 436 148 C424 142, 414 144, 404 148 Z"/>
+        <path d="M462 94 C476 84, 476 68, 464 66 C458 76, 458 84, 462 94 Z"/>
+        <path d="M546 90 C562 80, 564 64, 550 60 C542 68, 542 80, 546 90 Z"/>
       </g>
 
-      <!-- LAYER 5: Full Multi-Petal Eden Roses & Golden Lilies (outer translate isolated from inner scale/rotate!) -->
-      <!-- Rose 1: Left T Crown -->
-      <g class="flower-anchor" data-x="114" data-y="74" transform="translate(114, 74)">
-        <g class="garden-rose" style="animation-delay: 0.25s;">
+      <!-- LAYER 5: THE TWELVE FRUITS & BLOSSOMS OF THE TREE OF LIFE -->
+      <!-- #1: Rose on Left T Crown -->
+      <g class="flower-anchor" data-x="120" data-y="86" transform="translate(120, 86)">
+        <g class="tol-item" style="animation-delay: 0.2s;">
           <circle cx="0" cy="-8.5" r="6.2" fill="url(#roseOuter)"/>
           <circle cx="8.1" cy="-2.6" r="6.2" fill="url(#roseOuter)"/>
           <circle cx="5.0" cy="6.9" r="6.2" fill="url(#roseOuter)"/>
           <circle cx="-5.0" cy="6.9" r="6.2" fill="url(#roseOuter)"/>
           <circle cx="-8.1" cy="-2.6" r="6.2" fill="url(#roseOuter)"/>
-          <circle cx="0" cy="-4.2" r="4.0" fill="url(#roseInner)"/>
-          <circle cx="3.8" cy="2.1" r="4.0" fill="url(#roseInner)"/>
-          <circle cx="-3.8" cy="2.1" r="4.0" fill="url(#roseInner)"/>
-          <circle cx="0" cy="0" r="2.8" fill="#d4af37"/>
+          <circle cx="0" cy="-4.0" r="3.9" fill="url(#roseInner)"/>
+          <circle cx="3.6" cy="2.0" r="3.9" fill="url(#roseInner)"/>
+          <circle cx="-3.6" cy="2.0" r="3.9" fill="url(#roseInner)"/>
+          <circle cx="0" cy="0" r="2.7" fill="#d4af37"/>
         </g>
       </g>
 
-      <!-- Golden Lily 2: Above T/W -->
-      <g class="flower-anchor" data-x="166" data-y="54" transform="translate(166, 54)">
-        <g class="garden-rose" style="animation-delay: 0.45s;">
-          <ellipse cx="0" cy="-8" rx="3.2" ry="7.6" fill="url(#lilyGrad)"/>
-          <ellipse cx="7.6" cy="-2.5" rx="3.2" ry="7.6" transform="rotate(72 7.6 -2.5)" fill="url(#lilyGrad)"/>
-          <ellipse cx="4.7" cy="6.5" rx="3.2" ry="7.6" transform="rotate(144 4.7 6.5)" fill="url(#lilyGrad)"/>
-          <ellipse cx="-4.7" cy="6.5" rx="3.2" ry="7.6" transform="rotate(216 -4.7 6.5)" fill="url(#lilyGrad)"/>
-          <ellipse cx="-7.6" cy="-2.5" rx="3.2" ry="7.6" transform="rotate(288 -7.6 -2.5)" fill="url(#lilyGrad)"/>
-          <circle cx="0" cy="0" r="2.8" fill="#eb9cb4"/>
+      <!-- #2: Golden Fruit hanging beneath Left Bough (T/W) -->
+      <g class="flower-anchor" data-x="108" data-y="142" transform="translate(108, 142)">
+        <g class="tol-fruit" style="animation-delay: 0.3s;">
+          <path d="M0 -10 L0 -4" stroke="#81c995" stroke-width="1.5"/>
+          <ellipse cx="0" cy="2" rx="6.2" ry="7.4" fill="url(#goldenFruit)"/>
+          <path d="M-2.2 9.4 L0 11.6 L2.2 9.4" fill="#d4af37"/>
         </g>
       </g>
 
-      <!-- Rose 3: Center Peak of W -->
-      <g class="flower-anchor" data-x="216" data-y="72" transform="translate(216, 72)">
-        <g class="garden-rose" style="animation-delay: 0.65s;">
+      <!-- #3: Golden Lily above T/W -->
+      <g class="flower-anchor" data-x="176" data-y="60" transform="translate(176, 60)">
+        <g class="tol-item" style="animation-delay: 0.4s;">
+          <ellipse cx="0" cy="-8.2" rx="3.3" ry="7.8" fill="url(#lilyGrad)"/>
+          <ellipse cx="7.8" cy="-2.5" rx="3.3" ry="7.8" transform="rotate(72 7.8 -2.5)" fill="url(#lilyGrad)"/>
+          <ellipse cx="4.8" cy="6.6" rx="3.3" ry="7.8" transform="rotate(144 4.8 6.6)" fill="url(#lilyGrad)"/>
+          <ellipse cx="-4.8" cy="6.6" rx="3.3" ry="7.8" transform="rotate(216 -4.8 6.6)" fill="url(#lilyGrad)"/>
+          <ellipse cx="-7.8" cy="-2.5" rx="3.3" ry="7.8" transform="rotate(288 -7.8 -2.5)" fill="url(#lilyGrad)"/>
+          <circle cx="0" cy="0" r="2.9" fill="#eb9cb4"/>
+        </g>
+      </g>
+
+      <!-- #4: Rose on Center Peak of W -->
+      <g class="flower-anchor" data-x="230" data-y="84" transform="translate(230, 84)">
+        <g class="tol-item" style="animation-delay: 0.55s;">
           <circle cx="0" cy="-7.8" r="5.8" fill="url(#roseOuter)"/>
           <circle cx="7.4" cy="-2.4" r="5.8" fill="url(#roseOuter)"/>
           <circle cx="4.6" cy="6.3" r="5.8" fill="url(#roseOuter)"/>
@@ -1223,24 +1293,48 @@
         </g>
       </g>
 
-      <!-- Rose 4: Crown of First E -->
-      <g class="flower-anchor" data-x="314" data-y="68" transform="translate(314, 68)">
-        <g class="garden-rose" style="animation-delay: 0.85s;">
-          <circle cx="0" cy="-8.2" r="6.0" fill="url(#roseOuter)"/>
-          <circle cx="7.8" cy="-2.5" r="6.0" fill="url(#roseOuter)"/>
-          <circle cx="4.8" cy="6.6" r="6.0" fill="url(#roseOuter)"/>
-          <circle cx="-4.8" cy="6.6" r="6.0" fill="url(#roseOuter)"/>
-          <circle cx="-7.8" cy="-2.5" r="6.0" fill="url(#roseOuter)"/>
-          <circle cx="0" cy="-4.0" r="3.8" fill="url(#roseInner)"/>
+      <!-- #5: Golden Fruit hanging under W/E -->
+      <g class="flower-anchor" data-x="212" data-y="162" transform="translate(212, 162)">
+        <g class="tol-fruit" style="animation-delay: 0.7s;">
+          <path d="M0 -11 L0 -4" stroke="#81c995" stroke-width="1.5"/>
+          <ellipse cx="0" cy="2" rx="6.0" ry="7.2" fill="url(#goldenFruit)"/>
+          <path d="M-2.0 9.2 L0 11.4 L2.0 9.2" fill="#d4af37"/>
+        </g>
+      </g>
+
+      <!-- #6: Crown Rose at Apex of Tree (above E/L) -->
+      <g class="flower-anchor" data-x="340" data-y="26" transform="translate(340, 26)">
+        <g class="tol-item" style="animation-delay: 0.85s;">
+          <circle cx="0" cy="-9.2" r="6.8" fill="url(#roseOuter)"/>
+          <circle cx="8.8" cy="-2.8" r="6.8" fill="url(#roseOuter)"/>
+          <circle cx="5.4" cy="7.5" r="6.8" fill="url(#roseOuter)"/>
+          <circle cx="-5.4" cy="7.5" r="6.8" fill="url(#roseOuter)"/>
+          <circle cx="-8.8" cy="-2.8" r="6.8" fill="url(#roseOuter)"/>
+          <circle cx="0" cy="-4.4" r="4.3" fill="url(#roseInner)"/>
+          <circle cx="3.9" cy="2.2" r="4.3" fill="url(#roseInner)"/>
+          <circle cx="-3.9" cy="2.2" r="4.3" fill="url(#roseInner)"/>
+          <circle cx="0" cy="0" r="3.0" fill="#d4af37"/>
+        </g>
+      </g>
+
+      <!-- #7: Rose on Crown of First E -->
+      <g class="flower-anchor" data-x="332" data-y="80" transform="translate(332, 80)">
+        <g class="tol-item" style="animation-delay: 1.0s;">
+          <circle cx="0" cy="-8.0" r="5.9" fill="url(#roseOuter)"/>
+          <circle cx="7.6" cy="-2.5" r="5.9" fill="url(#roseOuter)"/>
+          <circle cx="4.7" cy="6.5" r="5.9" fill="url(#roseOuter)"/>
+          <circle cx="-4.7" cy="6.5" r="5.9" fill="url(#roseOuter)"/>
+          <circle cx="-7.6" cy="-2.5" r="5.9" fill="url(#roseOuter)"/>
+          <circle cx="0" cy="-3.9" r="3.8" fill="url(#roseInner)"/>
           <circle cx="3.6" cy="2.0" r="3.8" fill="url(#roseInner)"/>
           <circle cx="-3.6" cy="2.0" r="3.8" fill="url(#roseInner)"/>
           <circle cx="0" cy="0" r="2.7" fill="#d4af37"/>
         </g>
       </g>
 
-      <!-- Rose 5: Base Foot of L -->
-      <g class="flower-anchor" data-x="388" data-y="128" transform="translate(388, 128)">
-        <g class="garden-rose" style="animation-delay: 1.05s;">
+      <!-- #8: Rose on Base Foot of L -->
+      <g class="flower-anchor" data-x="412" data-y="144" transform="translate(412, 144)">
+        <g class="tol-item" style="animation-delay: 1.15s;">
           <circle cx="0" cy="-7.6" r="5.6" fill="url(#roseOuter)"/>
           <circle cx="7.2" cy="-2.3" r="5.6" fill="url(#roseOuter)"/>
           <circle cx="4.5" cy="6.1" r="5.6" fill="url(#roseOuter)"/>
@@ -1253,38 +1347,57 @@
         </g>
       </g>
 
-      <!-- Golden Lily 6: Above V/E -->
-      <g class="flower-anchor" data-x="474" data-y="54" transform="translate(474, 54)">
-        <g class="garden-rose" style="animation-delay: 1.25s;">
-          <ellipse cx="0" cy="-8" rx="3.2" ry="7.6" fill="url(#lilyGrad)"/>
-          <ellipse cx="7.6" cy="-2.5" rx="3.2" ry="7.6" transform="rotate(72 7.6 -2.5)" fill="url(#lilyGrad)"/>
-          <ellipse cx="4.7" cy="6.5" rx="3.2" ry="7.6" transform="rotate(144 4.7 6.5)" fill="url(#lilyGrad)"/>
-          <ellipse cx="-4.7" cy="6.5" rx="3.2" ry="7.6" transform="rotate(216 -4.7 6.5)" fill="url(#lilyGrad)"/>
-          <ellipse cx="-7.6" cy="-2.5" rx="3.2" ry="7.6" transform="rotate(288 -7.6 -2.5)" fill="url(#lilyGrad)"/>
-          <circle cx="0" cy="0" r="2.8" fill="#eb9cb4"/>
+      <!-- #9: Golden Fruit hanging under L/V -->
+      <g class="flower-anchor" data-x="468" data-y="162" transform="translate(468, 162)">
+        <g class="tol-fruit" style="animation-delay: 1.3s;">
+          <path d="M0 -11 L0 -4" stroke="#81c995" stroke-width="1.5"/>
+          <ellipse cx="0" cy="2" rx="6.0" ry="7.2" fill="url(#goldenFruit)"/>
+          <path d="M-2.0 9.2 L0 11.4 L2.0 9.2" fill="#d4af37"/>
         </g>
       </g>
 
-      <!-- Rose 7: Right E Crown -->
-      <g class="flower-anchor" data-x="526" data-y="74" transform="translate(526, 74)">
-        <g class="garden-rose" style="animation-delay: 1.45s;">
+      <!-- #10: Golden Lily above V/E -->
+      <g class="flower-anchor" data-x="504" data-y="60" transform="translate(504, 60)">
+        <g class="tol-item" style="animation-delay: 1.45s;">
+          <ellipse cx="0" cy="-8.2" rx="3.3" ry="7.8" fill="url(#lilyGrad)"/>
+          <ellipse cx="7.8" cy="-2.5" rx="3.3" ry="7.8" transform="rotate(72 7.8 -2.5)" fill="url(#lilyGrad)"/>
+          <ellipse cx="4.8" cy="6.6" rx="3.3" ry="7.8" transform="rotate(144 4.8 6.6)" fill="url(#lilyGrad)"/>
+          <ellipse cx="-4.8" cy="6.6" rx="3.3" ry="7.8" transform="rotate(216 -4.8 6.6)" fill="url(#lilyGrad)"/>
+          <ellipse cx="-7.8" cy="-2.5" rx="3.3" ry="7.8" transform="rotate(288 -7.8 -2.5)" fill="url(#lilyGrad)"/>
+          <circle cx="0" cy="0" r="2.9" fill="#eb9cb4"/>
+        </g>
+      </g>
+
+      <!-- #11: Golden Fruit hanging beneath Right Bough -->
+      <g class="flower-anchor" data-x="572" data-y="142" transform="translate(572, 142)">
+        <g class="tol-fruit" style="animation-delay: 1.6s;">
+          <path d="M0 -10 L0 -4" stroke="#81c995" stroke-width="1.5"/>
+          <ellipse cx="0" cy="2" rx="6.2" ry="7.4" fill="url(#goldenFruit)"/>
+          <path d="M-2.2 9.4 L0 11.6 L2.2 9.4" fill="#d4af37"/>
+        </g>
+      </g>
+
+      <!-- #12: Rose on Right E Crown -->
+      <g class="flower-anchor" data-x="560" data-y="86" transform="translate(560, 86)">
+        <g class="tol-item" style="animation-delay: 1.75s;">
           <circle cx="0" cy="-8.5" r="6.2" fill="url(#roseOuter)"/>
           <circle cx="8.1" cy="-2.6" r="6.2" fill="url(#roseOuter)"/>
           <circle cx="5.0" cy="6.9" r="6.2" fill="url(#roseOuter)"/>
           <circle cx="-5.0" cy="6.9" r="6.2" fill="url(#roseOuter)"/>
           <circle cx="-8.1" cy="-2.6" r="6.2" fill="url(#roseOuter)"/>
-          <circle cx="0" cy="-4.2" r="4.0" fill="url(#roseInner)"/>
-          <circle cx="3.8" cy="2.1" r="4.0" fill="url(#roseInner)"/>
-          <circle cx="-3.8" cy="2.1" r="4.0" fill="url(#roseInner)"/>
-          <circle cx="0" cy="0" r="2.8" fill="#d4af37"/>
+          <circle cx="0" cy="-4.0" r="3.9" fill="url(#roseInner)"/>
+          <circle cx="3.6" cy="2.0" r="3.9" fill="url(#roseInner)"/>
+          <circle cx="-3.6" cy="2.0" r="3.9" fill="url(#roseInner)"/>
+          <circle cx="0" cy="0" r="2.7" fill="#d4af37"/>
         </g>
       </g>
 
-      <!-- Drifting Petals on Hover -->
-      <ellipse class="falling-petal" cx="155" cy="70" rx="4.5" ry="2.6" fill="#f7c8d6" style="animation-delay:0.2s;"/>
-      <ellipse class="falling-petal" cx="245" cy="66" rx="4.2" ry="2.4" fill="#fae5b8" style="animation-delay:1.1s;"/>
-      <ellipse class="falling-petal" cx="355" cy="64" rx="4.5" ry="2.6" fill="#f7c8d6" style="animation-delay:0.7s;"/>
-      <ellipse class="falling-petal" cx="465" cy="68" rx="4.2" ry="2.4" fill="#fae5b8" style="animation-delay:1.6s;"/>
+      <!-- Drifting Golden & Rose Petals -->
+      <ellipse class="falling-petal" cx="165" cy="78" rx="4.6" ry="2.6" fill="#f7c8d6" style="animation-delay:0.2s;"/>
+      <ellipse class="falling-petal" cx="265" cy="68" rx="4.2" ry="2.4" fill="#fae5b8" style="animation-delay:1.0s;"/>
+      <ellipse class="falling-petal" cx="340" cy="48" rx="4.8" ry="2.7" fill="#f5c85c" style="animation-delay:0.5s;"/>
+      <ellipse class="falling-petal" cx="425" cy="70" rx="4.2" ry="2.4" fill="#f7c8d6" style="animation-delay:1.4s;"/>
+      <ellipse class="falling-petal" cx="515" cy="78" rx="4.6" ry="2.6" fill="#fae5b8" style="animation-delay:0.8s;"/>
     </svg>
   </h1>
   <div class="subtitle">Book of Remembrance &bull; Digital Codex &amp; Full-Text Archive</div>

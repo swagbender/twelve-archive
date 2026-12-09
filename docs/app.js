@@ -4135,33 +4135,41 @@ document.addEventListener("keydown", (e) => {
   })();
 
 
-  // --- S. Eden Wordmark Interactive Proximity Bloom ---
+  // --- S. Tree of Life Interactive Proximity Bloom & Root Pulse ---
   (function initEdenBloom() {
     const svg = document.getElementById("twelve-eden-svg");
     if (!svg) return;
     const anchors = Array.from(svg.querySelectorAll(".flower-anchor"));
     svg.addEventListener("mousemove", (e) => {
       const rect = svg.getBoundingClientRect();
-      const mx = ((e.clientX - rect.left) / rect.width) * 640;
-      const my = ((e.clientY - rect.top) / rect.height) * 245;
+      const mx = ((e.clientX - rect.left) / rect.width) * 680;
+      const my = ((e.clientY - rect.top) / rect.height) * 275;
       anchors.forEach((a) => {
-        const r = a.querySelector(".garden-rose");
-        if (!r) return;
+        const target = a.querySelector(".tol-item, .tol-fruit");
+        if (!target) return;
         const dx = mx - parseFloat(a.dataset.x || "0");
         const dy = my - parseFloat(a.dataset.y || "0");
         const dist = Math.hypot(dx, dy);
-        if (dist < 110) {
-          const boost = 1 + (1 - dist / 110) * 0.34;
-          const rot = ((dx / 110) * 16).toFixed(1);
-          r.style.transform = `scale(${boost.toFixed(2)}) rotate(${rot}deg)`;
+        if (dist < 120) {
+          const boost = 1 + (1 - dist / 120) * 0.36;
+          const rot = ((dx / 120) * 16).toFixed(1);
+          target.style.transform = `scale(${boost.toFixed(2)}) rotate(${rot}deg)`;
         } else {
-          r.style.transform = "";
+          target.style.transform = "";
         }
       });
     });
     svg.addEventListener("mouseleave", () => {
-      roses.forEach((r) => { r.style.transform = ""; });
+      anchors.forEach((a) => {
+        const target = a.querySelector(".tol-item, .tol-fruit");
+        if (target) target.style.transform = "";
+      });
+    });
+    svg.addEventListener("click", () => {
+      svg.classList.remove("is-pulsing");
+      void svg.offsetWidth;
+      svg.classList.add("is-pulsing");
+      setTimeout(() => svg.classList.remove("is-pulsing"), 2400);
     });
   })();
-
 })();
