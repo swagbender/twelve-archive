@@ -639,9 +639,10 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const p = PAGE_BY_G.get(Number(g));
     if (!p || !drawer || !backdrop) return;
     currentPeekG = p.g;
-    if (isScrollMode) {
-      applyViewModeLayout();
-      renderScrollStreamWindow(p.g, true);
+    if (window.__twelveIsScrollMode && window.__twelveIsScrollMode()) {
+      if (typeof window.__twelveSyncScrollForPage === "function") {
+        window.__twelveSyncScrollForPage(p.g);
+      }
     }
     peekTitle.textContent = `Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (p. ${p.l})`;
     const splitHref = `${PREFIX}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}`;
@@ -1803,7 +1804,7 @@ document.addEventListener("keydown", (e) => {
       </div>
       <div class="scroll-card-grid" style="display:grid;grid-template-columns:${viewMode === "split" ? "1fr 1fr" : "1fr"};gap:14px;align-items:start;">
         ${showPdf ? `<div class="scroll-pdf-slot" data-pdf-g="${p.g}" style="min-height:260px;background:#0b0d13;border:1px solid rgba(255,255,255,0.07);border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:auto;padding:6px;"><span style="color:#a8a29e;font-size:0.76rem;">Loading scan p. ${p.g}...</span></div>` : ""}
-        ${showOcr ? `<pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:'JetBrains Mono',monospace;font-size:0.84rem;line-height:1.65;color:#f3efe6;">${esc(p.tx || "")}</pre>` : ""}
+        ${showOcr ? `<pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:'JetBrains Mono',monospace;font-size:0.84rem;line-height:1.65;color:#f3efe6;">${esc(p.x || p.tx || "")}</pre>` : ""}
       </div>
     `;
     if (showPdf && typeof renderPdfToTargetCanvas === "function") {
@@ -1867,6 +1868,11 @@ document.addEventListener("keydown", (e) => {
     }
   }
 
+  window.__twelveIsScrollMode = function() { return Boolean(isScrollMode); };
+  window.__twelveSyncScrollForPage = function(g) {
+    applyViewModeLayout();
+    renderScrollStreamWindow(g, true);
+  };
   window.toggleTwelveScrollMode = function(forceState) {
     isScrollMode = typeof forceState === "boolean" ? forceState : !isScrollMode;
     try { localStorage.setItem(SCROLL_KEY, isScrollMode ? "1" : "0"); } catch (_e) {}
