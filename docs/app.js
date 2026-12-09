@@ -1807,16 +1807,29 @@ document.addEventListener("keydown", (e) => {
         ${showOcr ? `<pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:'JetBrains Mono',monospace;font-size:0.84rem;line-height:1.65;color:#f3efe6;">${esc(p.x || p.tx || "")}</pre>` : ""}
       </div>
     `;
-    if (showPdf && typeof renderPdfToTargetCanvas === "function") {
+    if (showPdf) {
       const slot = card.querySelector(".scroll-pdf-slot");
-      const c = document.createElement("canvas");
-      c.style.maxWidth = "100%";
-      c.style.height = "auto";
-      renderPdfToTargetCanvas(p, c).then(() => {
-        if (slot) { slot.innerHTML = ""; slot.appendChild(c); }
-      }).catch(() => {
-        if (slot) slot.innerHTML = `<span style="color:#a8a29e;font-size:0.76rem;">Scan unavailable (open PDF link above)</span>`;
-      });
+      (async () => {
+        try {
+          const pdfjs = typeof ensurePdfJs === "function" ? await ensurePdfJs() : (window.pdfjsLib || null);
+          if (!pdfjs) throw new Error("PDF.js not loaded");
+          const scaleVal = (typeof pdfScale === "number" && pdfScale > 0) ? pdfScale : 1.15;
+          const entry = await renderPdfPageToCache(pdfjs, p, scaleVal);
+          if (!entry || !entry.canvas || !slot) return;
+          const c = document.createElement("canvas");
+          c.width = entry.canvas.width;
+          c.height = entry.canvas.height;
+          c.style.maxWidth = "100%";
+          c.style.height = "auto";
+          c.style.display = "block";
+          const ctx = c.getContext("2d");
+          ctx.drawImage(entry.canvas, 0, 0);
+          slot.innerHTML = "";
+          slot.appendChild(c);
+        } catch (_err) {
+          if (slot) slot.innerHTML = `<span style="color:#a8a29e;font-size:0.76rem;">Scan unavailable (open PDF link above)</span>`;
+        }
+      })();
     }
     return card;
   }
@@ -1824,6 +1837,7 @@ document.addEventListener("keydown", (e) => {
   function renderScrollStreamWindow(focusG, resetWindow = true) {
     const stream = ensureScrollStream();
     if (!stream) return;
+    stream.dataset.renderedViewMode = viewMode;
     const targetG = Number(focusG || currentPeekG || 1);
     if (resetWindow) {
       scrollWindowStart = Math.max(1, targetG - 4);
@@ -1992,6 +2006,10 @@ document.addEventListener("keydown", (e) => {
         if (ocrSpreadWrap) ocrSpreadWrap.style.display = "none";
         peekPreEl.style.display = "none";
         if (peekPre2El) peekPre2El.style.display = "none";
+        if (streamEl.dataset.renderedViewMode !== viewMode) {
+          streamEl.dataset.renderedViewMode = viewMode;
+          renderScrollStreamWindow(currentPeekG || 1, false);
+        }
         return;
       } else {
         if (pdfPaneEl) pdfPaneEl.style.display = "";
