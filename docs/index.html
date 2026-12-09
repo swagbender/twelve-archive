@@ -1003,11 +1003,139 @@
     width: 68px;
     text-align: center;
   }
+  .hero-botanical {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 0.15rem;
+  }
+  .crest-bloom {
+    width: 240px;
+    height: 112px;
+    overflow: visible;
+    filter: drop-shadow(0 6px 22px rgba(212, 175, 55, 0.22));
+  }
+  .crest-bloom .vine-draw {
+    stroke-dasharray: 260;
+    stroke-dashoffset: 0;
+    animation: vineGrow 1.8s ease-out both;
+  }
+  .crest-bloom .leaf-sprout {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: leafSway 6.5s ease-in-out infinite alternate;
+  }
+  .crest-bloom .leaf-sprout.delay-1 { animation-delay: 0.7s; }
+  .crest-bloom .leaf-sprout.delay-2 { animation-delay: 1.4s; }
+  .crest-bloom .blossom-glow {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blossomPulse 4.8s ease-in-out infinite alternate;
+  }
+  @keyframes vineGrow {
+    from { stroke-dashoffset: 260; opacity: 0.25; }
+    to   { stroke-dashoffset: 0; opacity: 1; }
+  }
+  @keyframes leafSway {
+    from { transform: rotate(-2.5deg) scale(0.98); }
+    to   { transform: rotate(2.8deg) scale(1.02); }
+  }
+  @keyframes blossomPulse {
+    from { transform: scale(0.94); opacity: 0.86; }
+    to   { transform: scale(1.06); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .crest-bloom .vine-draw,
+    .crest-bloom .leaf-sprout,
+    .crest-bloom .blossom-glow { animation: none !important; }
+  }
 </style>
 </head>
 <body data-base-url="https://pub-bbf0b6a42c384108985ef98f23a1d3a5.r2.dev/">
 <header class="hero">
-  <div class="crest">XII</div>
+  <div class="hero-botanical">
+    <svg class="crest-bloom" viewBox="0 0 260 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="XII — Twelve">
+      <defs>
+        <linearGradient id="xiiGold" x1="65" y1="22" x2="195" y2="98" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f7e3a1"/>
+          <stop offset="50%" stop-color="#d4af37"/>
+          <stop offset="100%" stop-color="#9e7b22"/>
+        </linearGradient>
+        <linearGradient id="vineSage" x1="20" y1="95" x2="240" y2="25" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#5d9c72"/>
+          <stop offset="55%" stop-color="#81c995"/>
+          <stop offset="100%" stop-color="#d4af37"/>
+        </linearGradient>
+        <radialGradient id="flowerCore" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff6d6"/>
+          <stop offset="65%" stop-color="#f3d98b"/>
+          <stop offset="100%" stop-color="#d4af37"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Left climbing vine growing from bottom of X -->
+      <path class="vine-draw" d="M88 92 C66 96, 44 84, 38 64 C32 45, 48 28, 68 28 C82 28, 90 38, 86 48"
+            stroke="url(#vineSage)" stroke-width="1.65" stroke-linecap="round"/>
+      <!-- Right climbing vine growing from second I -->
+      <path class="vine-draw" d="M174 88 C196 92, 218 80, 224 58 C229 38, 212 22, 192 24 C178 26, 172 36, 176 46"
+            stroke="url(#vineSage)" stroke-width="1.65" stroke-linecap="round"/>
+      <!-- Upper tendril sprouting from top of first I -->
+      <path class="vine-draw" d="M142 32 C136 16, 118 10, 104 18 C95 23, 96 33, 104 35"
+            stroke="url(#vineSage)" stroke-width="1.35" stroke-linecap="round"/>
+      <path class="vine-draw" d="M145 32 C152 15, 170 11, 182 20"
+            stroke="url(#vineSage)" stroke-width="1.3" stroke-linecap="round"/>
+
+      <!-- Sage Leaves -->
+      <g class="leaf-sprout">
+        <path d="M54 88 C42 93, 30 87, 29 77 C39 76, 49 80, 54 88 Z" fill="#6fb383" fill-opacity="0.82"/>
+        <path d="M39 67 C26 65, 20 54, 25 45 C34 50, 39 58, 39 67 Z" fill="#81c995" fill-opacity="0.88"/>
+        <path d="M50 38 C42 27, 47 16, 57 16 C59 25, 56 33, 50 38 Z" fill="#81c995" fill-opacity="0.78"/>
+      </g>
+      <g class="leaf-sprout delay-1">
+        <path d="M206 86 C218 91, 230 85, 231 75 C221 74, 211 78, 206 86 Z" fill="#6fb383" fill-opacity="0.82"/>
+        <path d="M222 63 C235 61, 241 50, 236 41 C227 46, 222 54, 222 63 Z" fill="#81c995" fill-opacity="0.88"/>
+        <path d="M209 34 C216 23, 211 13, 201 13 C199 22, 203 29, 209 34 Z" fill="#81c995" fill-opacity="0.78"/>
+      </g>
+      <g class="leaf-sprout delay-2">
+        <path d="M126 16 C121 7, 110 5, 104 11 C111 16, 119 17, 126 16 Z" fill="#81c995" fill-opacity="0.85"/>
+        <path d="M159 17 C165 8, 175 7, 181 13 C174 18, 166 18, 159 17 Z" fill="#81c995" fill-opacity="0.85"/>
+      </g>
+
+      <!-- Small Blossoms -->
+      <g class="blossom-glow" transform="translate(68, 28)">
+        <circle cx="0" cy="-4.5" r="2.6" fill="url(#flowerCore)" fill-opacity="0.9"/>
+        <circle cx="4.3" cy="-1.4" r="2.6" fill="url(#flowerCore)" fill-opacity="0.9"/>
+        <circle cx="2.6" cy="3.7" r="2.6" fill="url(#flowerCore)" fill-opacity="0.9"/>
+        <circle cx="-2.6" cy="3.7" r="2.6" fill="url(#flowerCore)" fill-opacity="0.9"/>
+        <circle cx="-4.3" cy="-1.4" r="2.6" fill="url(#flowerCore)" fill-opacity="0.9"/>
+        <circle cx="0" cy="0" r="2.1" fill="#d4af37"/>
+      </g>
+      <g class="blossom-glow" transform="translate(192, 24)">
+        <circle cx="0" cy="-4.2" r="2.4" fill="url(#flowerCore)" fill-opacity="0.9"/>
+        <circle cx="4.0" cy="-1.3" r="2.4" fill="url(#flowerCore)" fill-opacity="0.9"/>
+        <circle cx="2.5" cy="3.4" r="2.4" fill="url(#flowerCore)" fill-opacity="0.9"/>
+        <circle cx="-2.5" cy="3.4" r="2.4" fill="url(#flowerCore)" fill-opacity="0.9"/>
+        <circle cx="-4.0" cy="-1.3" r="2.4" fill="url(#flowerCore)" fill-opacity="0.9"/>
+        <circle cx="0" cy="0" r="1.9" fill="#d4af37"/>
+      </g>
+      <g class="blossom-glow" transform="translate(104, 18)">
+        <circle cx="0" cy="-3.2" r="1.9" fill="#f3d98b"/>
+        <circle cx="3.0" cy="1.0" r="1.9" fill="#f3d98b"/>
+        <circle cx="-3.0" cy="1.0" r="1.9" fill="#f3d98b"/>
+        <circle cx="0" cy="0" r="1.5" fill="#81c995"/>
+      </g>
+      <circle cx="182" cy="20" r="2.4" fill="#f3d98b"/>
+      <circle cx="38" cy="64" r="2.1" fill="#f3d98b"/>
+      <circle cx="224" cy="58" r="2.1" fill="#f3d98b"/>
+
+      <!-- Central Roman Numeral XII -->
+      <text x="130" y="84" text-anchor="middle"
+            font-family="'Cormorant Garamond', Georgia, serif"
+            font-size="64" font-weight="600" letter-spacing="6"
+            fill="url(#xiiGold)">XII</text>
+    </svg>
+  </div>
   <h1>Twelve</h1>
   <div class="subtitle">Book of Remembrance &bull; Digital Codex &amp; Full-Text Archive</div>
   <div class="pill-row">
