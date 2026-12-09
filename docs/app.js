@@ -4740,11 +4740,14 @@ document.addEventListener("keydown", (e) => {
     scheduleFade(1200);
   });
 
-  // Hide immediately on body click (outside toolbar & interactive controls) so it matches the top bar
+  // Hide on desktop body click (outside toolbar & interactive controls); on touch devices let the 3.5s timer hide it
+  let lastTouchRevealAt = 0;
+  drawer.addEventListener("touchstart", () => { lastTouchRevealAt = Date.now(); }, { passive: true });
   [peekBody, pdfPane].forEach((el) => {
     if (!el) return;
     el.addEventListener("click", (e) => {
       if (!drawer.classList.contains("open")) return;
+      if (Date.now() - lastTouchRevealAt < 600) return;
       if (toolbar.contains(e.target)) return;
       if (e.target.closest("button, a, input, select, textarea, summary, [role='button']")) return;
       if (hideTimer) clearTimeout(hideTimer);
@@ -4779,8 +4782,12 @@ document.addEventListener("keydown", (e) => {
   drawer.addEventListener("touchstart", (e) => {
     if (!drawer.classList.contains("open")) return;
     if (e.target && e.target.closest(".peek-foot, button, input, select, a")) return;
-    if (e.touches && e.touches[0] && window.innerHeight - e.touches[0].clientY <= 130) {
-      revealBriefly(2600);
+    if (e.touches && e.touches[0]) {
+      const nearBottom = (window.innerHeight - e.touches[0].clientY) <= 190;
+      const onScan = !!(e.target && e.target.closest("#peek-pdf-pane, #peek-pdf-canvas, #peek-pdf-canvas-2"));
+      if (nearBottom || onScan) {
+        revealBriefly(3500);
+      }
     }
   }, { passive: true });
 
