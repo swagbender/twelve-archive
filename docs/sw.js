@@ -27,6 +27,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
+  if (self.location.hostname === "127.0.0.1" || self.location.hostname === "localhost") return;
 
   // Let browser HTTP range cache handle PDFs natively
   if (url.pathname.endsWith(".pdf")) return;
