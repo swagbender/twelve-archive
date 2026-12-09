@@ -2492,6 +2492,8 @@ document.addEventListener("keydown", (e) => {
         <span class="shortcut-kbd">h</span><span>Clear / restore search highlights on page</span>
         <span class="shortcut-kbd">?</span><span>Toggle this shortcut guide</span>
         <span class="shortcut-kbd">Esc</span><span>Close modal / exit Zen / close Fix OCR / close reader</span>
+        <span class="shortcut-kbd">v</span><span>Peek metadata &amp; scripture verses in Zen Mode</span>
+        <span class="shortcut-kbd">b</span><span>Open Bible &amp; Quran Reader / Verse Lookup</span>
       </div>
     </div>
   `;
@@ -3603,6 +3605,16 @@ document.addEventListener("keydown", (e) => {
   });
   scReaderBackdrop.addEventListener("click", (e) => {
     if (e.target === scReaderBackdrop || e.target.id === "scr-close") scReaderBackdrop.classList.remove("open");
+  });
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest("#peek-scripture-reader-btn, #main-scripture-reader-btn") : null;
+    if (btn) {
+      e.preventDefault();
+      if (typeof window.openScriptureReader === "function") {
+        window.openScriptureReader();
+      }
+    }
   });
 
   // Press 'b' anywhere (not typing in an input) to open the Bible & Quran Reader
