@@ -1899,7 +1899,7 @@ document.addEventListener("keydown", (e) => {
     if (!entry || !entry.canvas) return false;
     canvasEl.width = entry.canvas.width;
     canvasEl.height = entry.canvas.height;
-    canvasEl.style.maxWidth = "100%";
+    canvasEl.style.maxWidth = (typeof fitWidthMode !== "undefined" && fitWidthMode) ? "100%" : "none";
     canvasEl.style.height = "auto";
     canvasEl.style.display = "block";
     const ctx = canvasEl.getContext("2d");
@@ -1908,6 +1908,39 @@ document.addEventListener("keydown", (e) => {
   };
   window.__twelveGetViewMode = function() { return typeof viewMode === "string" ? viewMode : "ocr"; };
   window.__twelveIsSpread = function() { return Boolean(typeof isSpread !== "undefined" && isSpread); };
+  window.__twelveGetPdfScale = function() { return typeof pdfScale === "number" ? pdfScale : 1.35; };
+  window.__twelveAdjustScrollZoom = async function(action, p, slotWidthPx) {
+    if (typeof pdfScale !== "number") return;
+    if (action === "in") {
+      fitWidthMode = false;
+      try { localStorage.setItem("twelve_pdf_fit_width_v1", "0"); } catch (_e) {}
+      if (typeof updateFitWidthBtn === "function") updateFitWidthBtn();
+      pdfScale = Math.min(3.0, +(pdfScale + 0.2).toFixed(2));
+    } else if (action === "out") {
+      fitWidthMode = false;
+      try { localStorage.setItem("twelve_pdf_fit_width_v1", "0"); } catch (_e) {}
+      if (typeof updateFitWidthBtn === "function") updateFitWidthBtn();
+      pdfScale = Math.max(0.5, +(pdfScale - 0.2).toFixed(2));
+    } else if (action === "reset") {
+      fitWidthMode = false;
+      try { localStorage.setItem("twelve_pdf_fit_width_v1", "0"); } catch (_e) {}
+      if (typeof updateFitWidthBtn === "function") updateFitWidthBtn();
+      pdfScale = 1.35;
+    } else if (action === "fit") {
+      fitWidthMode = true;
+      try { localStorage.setItem("twelve_pdf_fit_width_v1", "1"); } catch (_e) {}
+      if (typeof updateFitWidthBtn === "function") updateFitWidthBtn();
+      if (p && typeof computeFitWidthScale === "function") {
+        try {
+          const s = await computeFitWidthScale(p, false);
+          if (s && s > 0) pdfScale = s;
+        } catch (_e) {}
+      }
+    }
+    try { localStorage.setItem(PDF_SCALE_KEY, String(pdfScale)); } catch (_e) {}
+    if (zoomResetBtn) zoomResetBtn.textContent = `${Math.round((pdfScale / 1.35) * 100)}%`;
+    return pdfScale;
+  };
 
   function prefetchNeighborPdfPages(pdfjs, g, scaleVal, effectiveSpread) {
     if (typeof PAGE_BY_G === "undefined") return;
@@ -4232,6 +4265,7 @@ document.addEventListener("keydown", (e) => {
   }
 
   function applyScrollVisibility() {
+    syncFloatingToolbarVisibility();
     const s = ensureStreamEl();
     if (!s) return;
     if (isScrollMode) {
@@ -4341,12 +4375,41 @@ document.addEventListener("keydown", (e) => {
     }, 20);
   }
 
-  if (viewModeBtn) viewModeBtn.addEventListener("click", refreshScrollIfActive);
-  if (spreadBtn) spreadBtn.addEventListener("click", refreshScrollIfActive);
-  ["pdf-zoom-out", "pdf-zoom-in", "pdf-zoom-reset", "pdf-fit-width"].forEach((id) => {
-    const btn = document.getElementById(id);
-    if (btn) btn.addEventListener("click", refreshScrollIfActive);
+  const floatingToolbar = document.querySelector(".pdf-toolbar");
+  if (floatingToolbar && drawer && floatingToolbar.parentElement !== drawer) {
+    drawer.appendChild(floatingToolbar);
+  }
+
+  function syncFloatingToolbarVisibility() {
+    if (!floatingToolbar) return;
+    const mode = getActiveViewMode();
+    const showBar = drawer.classList.contains("open") && (mode === "pdf" || mode === "split");
+    floatingToolbar.style.display = showBar ? "flex" : "none";
+  }
+
+  async function applyScrollZoomAction(action) {
+    if (!isScrollMode) return;
+    const p = PAGE_BY_G.get(Number(currentScrollG || 1));
+    if (typeof window.__twelveAdjustScrollZoom === "function") {
+      await window.__twelveAdjustScrollZoom(action, p);
+    }
+    renderStreamWindow(currentScrollG || 1, false);
+  }
+
+  if (viewModeBtn) viewModeBtn.addEventListener("click", () => {
+    setTimeout(syncFloatingToolbarVisibility, 20);
+    refreshScrollIfActive();
   });
+  if (spreadBtn) spreadBtn.addEventListener("click", refreshScrollIfActive);
+
+  const zOutBtn = document.getElementById("pdf-zoom-out");
+  const zInBtn = document.getElementById("pdf-zoom-in");
+  const zResetBtn = document.getElementById("pdf-zoom-reset");
+  const fWidthBtn = document.getElementById("pdf-fit-width");
+  if (zOutBtn) zOutBtn.addEventListener("click", () => applyScrollZoomAction("out"));
+  if (zInBtn) zInBtn.addEventListener("click", () => applyScrollZoomAction("in"));
+  if (zResetBtn) zResetBtn.addEventListener("click", () => applyScrollZoomAction("reset"));
+  if (fWidthBtn) fWidthBtn.addEventListener("click", () => applyScrollZoomAction("fit"));
 
   document.addEventListener("keydown", (e) => {
     const tag = document.activeElement?.tagName;
