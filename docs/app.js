@@ -3867,9 +3867,15 @@ document.addEventListener("keydown", (e) => {
     return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  function closeTwelveDictionary() {
+    dictBackdrop.classList.remove("open");
+    dictBackdrop.style.display = "";
+  }
+
   window.openTwelveDictionary = function(rawWord) {
     const cleanWord = String(rawWord || "").replace(/^[^\p{L}\p{N}'-]+|[^\p{L}\p{N}'-]+$/gu, "").trim();
-    dictBackdrop.style.display = "flex";
+    dictBackdrop.style.display = "";
+    dictBackdrop.classList.add("open");
     const inp = document.getElementById("twelve-dict-input");
     if (inp) {
       inp.value = cleanWord;
@@ -3877,6 +3883,21 @@ document.addEventListener("keydown", (e) => {
     }
     if (cleanWord) lookupDictionaryWord(cleanWord);
   };
+
+  document.getElementById("twelve-dict-close")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    closeTwelveDictionary();
+  });
+  dictBackdrop.addEventListener("click", (e) => {
+    if (e.target === dictBackdrop) closeTwelveDictionary();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && dictBackdrop.classList.contains("open")) {
+      e.stopImmediatePropagation();
+      closeTwelveDictionary();
+    }
+  }, true);
 
   async function lookupDictionaryWord(rawWord) {
     const body = document.getElementById("twelve-dict-body");
