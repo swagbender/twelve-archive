@@ -4134,4 +4134,35 @@ document.addEventListener("keydown", (e) => {
     });
   })();
 
+
+  // --- S. Eden Wordmark Interactive Proximity Bloom ---
+  (function initEdenBloom() {
+    const svg = document.getElementById("twelve-eden-svg");
+    if (!svg) return;
+    const roses = Array.from(svg.querySelectorAll(".garden-rose"));
+    svg.addEventListener("mousemove", (e) => {
+      const rect = svg.getBoundingClientRect();
+      const mx = ((e.clientX - rect.left) / rect.width) * 640;
+      const my = ((e.clientY - rect.top) / rect.height) * 245;
+      roses.forEach((r) => {
+        const tf = r.getAttribute("transform") || "";
+        const m = tf.match(/translate\(([-0-9.]+),\s*([-0-9.]+)\)/);
+        if (!m) return;
+        const dx = mx - parseFloat(m[1]);
+        const dy = my - parseFloat(m[2]);
+        const dist = Math.hypot(dx, dy);
+        if (dist < 110) {
+          const boost = 1 + (1 - dist / 110) * 0.34;
+          const rot = ((dx / 110) * 16).toFixed(1);
+          r.style.transform = `scale(${boost.toFixed(2)}) rotate(${rot}deg)`;
+        } else {
+          r.style.transform = "";
+        }
+      });
+    });
+    svg.addEventListener("mouseleave", () => {
+      roses.forEach((r) => { r.style.transform = ""; });
+    });
+  })();
+
 })();
