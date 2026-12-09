@@ -1910,7 +1910,8 @@ document.addEventListener("keydown", (e) => {
     }
     canvasEl.style.height = "auto";
     canvasEl.style.display = "block";
-    canvasEl.style.margin = "0 auto";
+    canvasEl.style.marginLeft = "auto";
+    canvasEl.style.marginRight = "auto";
     const ctx = canvasEl.getContext("2d");
     ctx.drawImage(entry.canvas, 0, 0);
     return true;
@@ -2029,17 +2030,23 @@ document.addEventListener("keydown", (e) => {
         if (pdfCanvasRow) {
           pdfCanvasRow.style.display = "grid";
           pdfCanvasRow.style.gridTemplateColumns = "minmax(0,1fr) minmax(0,1fr)";
-          pdfCanvasRow.style.gap = "12px";
+          pdfCanvasRow.style.gap = "14px";
           pdfCanvasRow.style.alignItems = "start";
+          pdfCanvasRow.style.justifyContent = "center";
         }
         pdfCanvasEl.style.maxWidth = "100%";
+        pdfCanvasEl.style.justifySelf = "end";
         pdfCanvas2El.style.maxWidth = "100%";
+        pdfCanvas2El.style.justifySelf = "start";
         pdfCanvas2El.style.display = "block";
       } else {
         if (pdfCanvasRow) {
           pdfCanvasRow.style.display = "flex";
           pdfCanvasRow.style.gridTemplateColumns = "";
+          pdfCanvasRow.style.justifyContent = "center";
         }
+        if (pdfCanvasEl) pdfCanvasEl.style.justifySelf = "";
+        if (pdfCanvas2El) pdfCanvas2El.style.justifySelf = "";
         if (pdfCanvas2El) pdfCanvas2El.style.display = "none";
       }
 
