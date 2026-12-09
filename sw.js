@@ -1,7 +1,8 @@
-const CACHE_NAME = "twelve-codex-v6";
+const CACHE_NAME = "twelve-codex-v7";
 const ASSETS = [
   "./",
   "./app.js",
+  "./pages_data.js",
   "./manifest.webmanifest",
   "./icon.svg",
   "./vendor/pdfjs/pdf.min.js",
@@ -27,10 +28,26 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
 
-  // Never intercept search data or PDFs (preserves native browser HTTP 206 range caching)
-  if (url.pathname.endsWith("/pages_data.js") || url.pathname.endsWith(".pdf")) return;
+  // Let browser HTTP range cache handle PDFs natively
+  if (url.pathname.endsWith(".pdf")) return;
 
-  // Cache-first for immutable vendored PDF.js runtime
+  // Stale-while-revalidate for pages_data.js (8.7 MB): instant reload from cache + background refresh
+  if (url.pathname.endsWith("/pages_data.js")) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          const networkFetch = fetch(event.request).then((res) => {
+            if (res && res.status === 200) cache.put(event.request, res.clone());
+            return res;
+          }).catch(() => cached);
+          return cached || networkFetch;
+        })
+      )
+    );
+    return;
+  }
+
+  // Cache-first for vendored PDF.js runtime
   if (url.pathname.includes("/vendor/pdfjs/")) {
     event.respondWith(
       caches.match(event.request).then((cached) => cached || fetch(event.request).then((res) => {
