@@ -1050,10 +1050,10 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   .peek-drawer.is-zen .ocr-fix-panel {{
     display: none !important;
   }}
-  .peek-sub.is-collapsed {
+  .peek-sub.is-collapsed {{
     display: none !important;
-  }
-  .peek-more-menu {
+  }}
+  .peek-more-menu {{
     display: none;
     position: absolute;
     right: 0;
@@ -1067,21 +1067,21 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     flex-direction: column;
     gap: 4px;
-  }
-  .peek-more-menu.open {
+  }}
+  .peek-more-menu.open {{
     display: flex;
-  }
-  .peek-more-menu .btn-card-act {
+  }}
+  .peek-more-menu .btn-card-act {{
     width: 100%;
     text-align: left;
     justify-content: flex-start;
     border-color: transparent;
     background: transparent;
-  }
-  .peek-more-menu .btn-card-act:hover {
+  }}
+  .peek-more-menu .btn-card-act:hover {{
     background: rgba(255, 255, 255, 0.07);
     border-color: rgba(255, 255, 255, 0.12);
-  }
+  }}
   .peek-drawer.is-zen .peek-body {{
     padding-top: 22px;
     padding-bottom: 28px;
@@ -1277,6 +1277,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
 <section class="search-shell">
   <div class="search-input-wrap">
     <input id="q" type="search" placeholder="Search handwritten entries, dates (e.g. 5/2/21), names, or phrases...">
+      <button type="button" id="main-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d) — or click any word">Dictionary (d)</button>
     <span class="kbd-hint">/</span>
   </div>
   <div class="controls-row">
@@ -1351,6 +1352,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
           <button type="button" id="peek-reflow-btn" class="btn-card-act" title="Reflow ragged OCR line breaks into smooth paragraphs (shortcut: r)">Reflow</button>
           <button type="button" id="peek-zen-btn" class="btn-card-act" title="Hide toolbars for distraction-free reading (shortcut: z)">Zen</button>
           <button type="button" id="peek-scripture-reader-btn" class="btn-card-act" title="Bible & Quran Reader (b)">Scripture (b)</button>
+          <button type="button" id="peek-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d)">Dictionary (d)</button>
           <button type="button" id="peek-notes-toggle-btn" class="btn-card-act" title="Toggle margin notes for this page (shortcut: n)">Notes (n)</button>
           <button type="button" id="peek-set-place-btn" class="btn-card-act" title="Set your saved reading position to this page">Set Place</button>
           <button type="button" id="peek-copy-link-btn" class="btn-card-act" title="Copy deep link to this page">Copy Link</button>
