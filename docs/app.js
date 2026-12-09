@@ -2339,40 +2339,66 @@ document.addEventListener("keydown", (e) => {
     notesTextarea.style.setProperty("line-height", "1.5");
   }
 
-  if (notesPanel && !document.getElementById("page-notes-close")) {
-    const closeNotesBtn = document.createElement("button");
-    closeNotesBtn.type = "button";
-    closeNotesBtn.id = "page-notes-close";
-    closeNotesBtn.className = "btn-card-act";
-    closeNotesBtn.textContent = "Close ×";
-    closeNotesBtn.style.cssText = "padding:3px 9px;font-size:0.75rem;margin-left:auto;";
-    closeNotesBtn.addEventListener("click", () => {
-      if (notesTextarea) notesTextarea.blur();
-      notesPanel.classList.remove("open");
-      if (activePeekPage) syncNotesUiForPage(activePeekPage);
-    });
-    const firstRow = notesPanel.querySelector("div");
-    if (firstRow) {
-      firstRow.style.display = "flex";
-      firstRow.style.alignItems = "center";
-      firstRow.style.gap = "8px";
-      firstRow.style.flexWrap = "wrap";
-      firstRow.appendChild(closeNotesBtn);
-    } else {
-      notesPanel.insertBefore(closeNotesBtn, notesPanel.firstChild);
+  function resetMobileViewportZoom() {
+    const vp = document.querySelector('meta[name="viewport"]');
+    if (!vp) return;
+    const orig = vp.getAttribute("content") || "width=device-width, initial-scale=1";
+    if (!orig.includes("maximum-scale")) {
+      vp.setAttribute("content", orig + ", maximum-scale=1.0");
+      setTimeout(() => vp.setAttribute("content", orig), 60);
     }
+  }
+
+  function closeNotesPanel() {
+    if (!notesPanel || !notesPanel.classList.contains("open")) return;
+    if (notesTextarea) notesTextarea.blur();
+    notesPanel.classList.remove("open");
+    if (activePeekPage) syncNotesUiForPage(activePeekPage);
+    resetMobileViewportZoom();
+  }
+
+  const closeNotesBtn = document.getElementById("page-notes-close");
+  if (closeNotesBtn) {
+    let closeHandled = false;
+    const handleCloseNotes = (e) => {
+      if (e.type === "touchend") {
+        closeHandled = true;
+        e.preventDefault();
+      } else if (e.type === "click" && closeHandled) {
+        closeHandled = false;
+        return;
+      }
+      e.stopPropagation();
+      closeNotesPanel();
+    };
+    closeNotesBtn.addEventListener("touchend", handleCloseNotes, { passive: false });
+    closeNotesBtn.addEventListener("click", handleCloseNotes);
   }
 
   if (notesToggleBtn && notesPanel) {
     notesToggleBtn.addEventListener("click", () => {
       const opening = !notesPanel.classList.contains("open");
-      notesPanel.classList.toggle("open", opening);
-      if (!opening && notesTextarea) notesTextarea.blur();
-      if (activePeekPage) syncNotesUiForPage(activePeekPage);
-      const isTouchMobile = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || window.innerWidth <= 900;
-      if (opening && notesTextarea && !isTouchMobile) notesTextarea.focus();
+      if (opening) {
+        notesPanel.classList.add("open");
+        if (activePeekPage) syncNotesUiForPage(activePeekPage);
+        const isTouchMobile = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || window.innerWidth <= 900;
+        if (notesTextarea && !isTouchMobile) notesTextarea.focus();
+      } else {
+        closeNotesPanel();
+      }
     });
   }
+
+  // Tap anywhere outside #page-notes-panel (and outside Tools toggle) to close on mobile/desktop
+  document.addEventListener("pointerdown", (e) => {
+    if (!notesPanel || !notesPanel.classList.contains("open")) return;
+    if (notesPanel.contains(e.target)) return;
+    if (notesToggleBtn && notesToggleBtn.contains(e.target)) return;
+    const moreBtn = document.getElementById("peek-more-btn");
+    const moreMenu = document.getElementById("peek-more-menu");
+    if ((moreBtn && moreBtn.contains(e.target)) || (moreMenu && moreMenu.contains(e.target))) return;
+    closeNotesPanel();
+  }, true);
 
   if (notesTextarea) {
     let noteSaveTimer = null;
