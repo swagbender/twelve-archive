@@ -3895,8 +3895,9 @@ document.addEventListener("keydown", (e) => {
   const dictBackdrop = document.createElement("div");
   dictBackdrop.id = "twelve-dict-modal";
   dictBackdrop.className = "shortcut-modal-backdrop";
+  dictBackdrop.style.cursor = "pointer";
   dictBackdrop.innerHTML = `
-    <div class="shortcut-modal" role="dialog" aria-modal="true" aria-label="Dictionary & Etymology" style="max-width:680px;width:92vw;max-height:84vh;display:flex;flex-direction:column;padding:14px 16px;">
+    <div class="shortcut-modal" role="dialog" aria-modal="true" aria-label="Dictionary & Etymology" style="cursor:default;max-width:680px;width:92vw;max-height:84vh;display:flex;flex-direction:column;padding:14px 16px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);">
         <strong style="font-size:0.96rem;color:#f5d77f;">Twelve Dictionary &amp; Etymology</strong>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -4008,8 +4009,8 @@ document.addEventListener("keydown", (e) => {
   }
 
   window.openDictionaryModal = function(initialWord = "") {
-    dictBackdrop.style.display = "flex";
-    dictBackdrop.style.pointerEvents = "auto";
+    dictBackdrop.style.display = "";
+    dictBackdrop.style.pointerEvents = "";
     dictBackdrop.classList.add("open");
     const input = document.getElementById("twelve-dict-input");
     const isTouchMobile = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || window.innerWidth <= 900;
@@ -4024,17 +4025,19 @@ document.addEventListener("keydown", (e) => {
     const inp = document.getElementById("twelve-dict-input");
     if (inp) inp.blur();
     dictBackdrop.classList.remove("open");
-    dictBackdrop.style.display = "none";
-    dictBackdrop.style.pointerEvents = "none";
   }
 
   dictBackdrop.addEventListener("click", (e) => {
     if (e.target === dictBackdrop || (e.target && e.target.closest && e.target.closest("#twelve-dict-close"))) {
-      e.preventDefault();
-      e.stopPropagation();
       closeDictionaryModal();
     }
   });
+  dictBackdrop.addEventListener("touchend", (e) => {
+    if (e.target === dictBackdrop || (e.target && e.target.closest && e.target.closest("#twelve-dict-close"))) {
+      e.preventDefault();
+      closeDictionaryModal();
+    }
+  }, { passive: false });
   document.getElementById("twelve-dict-go")?.addEventListener("click", () => {
     const val = document.getElementById("twelve-dict-input")?.value || "";
     lookupDictionaryWord(val);
@@ -4050,11 +4053,6 @@ document.addEventListener("keydown", (e) => {
     const btn = e.target && e.target.closest ? e.target.closest("#peek-dict-btn, #main-dict-btn") : null;
     if (btn) {
       e.preventDefault();
-      const moreMenu = document.getElementById("peek-more-menu");
-      if (moreMenu) {
-        moreMenu.classList.remove("open");
-        moreMenu.style.display = "";
-      }
       window.openDictionaryModal("");
     }
   });
