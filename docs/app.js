@@ -1498,6 +1498,7 @@ document.addEventListener("keydown", (e) => {
     }
   }
 
+  window.__twelveSaveReaderPage = function(g, scrollTop, immediate) { return saveReaderPage(g, scrollTop, immediate); };
   function saveReaderPage(g, scrollTop = 0, force = false) {
     if (typeof PAGE_BY_G === "undefined") return;
     const p = PAGE_BY_G.get(Number(g));
@@ -2700,6 +2701,10 @@ document.addEventListener("keydown", (e) => {
     ["peek-pdf-canvas", "peek-pdf-canvas-2"].forEach(cid => {
       const c = document.getElementById(cid);
       if (c) c.style.filter = mode.css;
+    });
+    window.__twelveCurrentScanFilterCss = mode.css;
+    document.querySelectorAll("#twelve-scroll-stream .scroll-pdf-slot canvas").forEach((c) => {
+      c.style.filter = mode.css;
     });
     if (scanFilterBtn) {
       scanFilterBtn.textContent = mode.label;
@@ -4190,6 +4195,9 @@ document.addEventListener("keydown", (e) => {
             }
             const jumpInp = document.getElementById("peek-jump-input");
             if (jumpInp && document.activeElement !== jumpInp) jumpInp.value = String(p.g);
+            if (typeof window.__twelveSaveReaderPage === "function") {
+              window.__twelveSaveReaderPage(p.g, peekBodyEl.scrollTop || 0, false);
+            }
             try {
               const u = new URL(window.location.href);
               u.searchParams.set("p", String(p.g));
@@ -4223,6 +4231,13 @@ document.addEventListener("keydown", (e) => {
     const basePrefix = document.body.dataset.baseUrl || "";
     const splitHref = `${basePrefix}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}`;
     const rawTxt = typeof window.formatOcrForDisplay === "function" ? window.formatOcrForDisplay(p.x || "") : (p.x || "");
+    const qInp = document.getElementById("q");
+    const term = (!window.__twelveSuppressHighlight && qInp) ? (qInp.value || "").trim() : "";
+    let renderedOcrHtml = escHtml(rawTxt);
+    if (term.length >= 2) {
+      const safeRe = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      renderedOcrHtml = renderedOcrHtml.replace(new RegExp("(" + safeRe + ")", "gi"), "<mark>$1</mark>");
+    }
 
     card.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px;margin-bottom:10px;">
@@ -4236,7 +4251,7 @@ document.addEventListener("keydown", (e) => {
       </div>
       <div style="display:grid;grid-template-columns:${mode === "split" ? "1fr 1fr" : "1fr"};gap:14px;align-items:start;">
         ${showPdf ? `<div class="scroll-pdf-slot" style="min-height:280px;background:#0b0d13;border:1px solid rgba(255,255,255,0.07);border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:auto;padding:6px;"><span style="color:#a8a29e;font-size:0.76rem;">Loading scan p. ${p.g}...</span></div>` : ""}
-        ${showOcr ? `<pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:'JetBrains Mono',monospace;font-size:0.84rem;line-height:1.65;color:#f3efe6;">${escHtml(rawTxt)}</pre>` : ""}
+        ${showOcr ? `<pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:'JetBrains Mono',monospace;font-size:0.84rem;line-height:1.65;color:#f3efe6;">${renderedOcrHtml}</pre>` : ""}
       </div>
     `;
 
@@ -4247,6 +4262,9 @@ document.addEventListener("keydown", (e) => {
         window.__twelveRenderPdfScanToCanvas(p, canvas).then((ok) => {
           if (!slot) return;
           if (ok) {
+            if (window.__twelveCurrentScanFilterCss) {
+              canvas.style.filter = window.__twelveCurrentScanFilterCss;
+            }
             slot.innerHTML = "";
             slot.appendChild(canvas);
           } else {
@@ -4452,7 +4470,7 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "c") {
       e.preventDefault();
       window.toggleTwelveScrollMode();
-    } else if ((e.key === "v" || e.key === "s") && isScrollMode) {
+    } else if ((e.key === "v" || e.key === "s" || e.key === "h") && isScrollMode) {
       refreshScrollIfActive();
     }
   });
