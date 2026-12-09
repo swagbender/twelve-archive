@@ -829,6 +829,20 @@
     bottom: 0 !important;
     left: auto !important;
   }
+  .peek-drawer.is-quick-peek .peek-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 0.75rem 1rem;
+  }
+  .peek-drawer.is-quick-peek .peek-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .peek-drawer.is-quick-peek .peek-body.is-split {
+    grid-template-columns: 1fr !important;
+  }
   body.has-quick-peek .peek-backdrop {
     background: transparent !important;
     backdrop-filter: none !important;
