@@ -909,6 +909,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   selPill.style.cssText = "position:fixed;z-index:2147483647;display:none;gap:5px;align-items:center;padding:4px 6px;border-radius:7px;background:#161b22;border:1px solid #d4af37;box-shadow:0 8px 24px rgba(0,0,0,0.72);";
   selPill.innerHTML = `
     <button type="button" data-sel-act="fix" class="btn-card-act is-starred" style="font-size:0.72rem;padding:3px 8px;">Fix OCR (f)</button>
+    <button type="button" data-sel-act="define" class="btn-card-act" style="font-size:0.72rem;padding:3px 8px;">Define</button>
     <button type="button" data-sel-act="search" class="btn-card-act" style="font-size:0.72rem;padding:3px 8px;">Search</button>
     <button type="button" data-sel-act="cite" class="btn-card-act" style="font-size:0.72rem;padding:3px 8px;">Cite</button>
   `;
@@ -935,6 +936,10 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
         window.toggleZenMode(false);
       }
       openFixPanelWithSelection();
+    } else if (act === "define") {
+      if (typeof window.openTwelveDictionary === "function") {
+        window.openTwelveDictionary(sel);
+      }
     } else if (act === "search") {
       if (qEl) {
         qEl.value = sel.length > 80 ? sel.slice(0, 80) : sel;
@@ -3861,6 +3866,17 @@ document.addEventListener("keydown", (e) => {
   function escDict(s) {
     return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+
+  window.openTwelveDictionary = function(rawWord) {
+    const cleanWord = String(rawWord || "").replace(/^[^\p{L}\p{N}'-]+|[^\p{L}\p{N}'-]+$/gu, "").trim();
+    dictBackdrop.style.display = "flex";
+    const inp = document.getElementById("twelve-dict-input");
+    if (inp) {
+      inp.value = cleanWord;
+      inp.focus();
+    }
+    if (cleanWord) lookupDictionaryWord(cleanWord);
+  };
 
   async function lookupDictionaryWord(rawWord) {
     const body = document.getElementById("twelve-dict-body");
