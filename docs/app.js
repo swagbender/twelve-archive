@@ -4743,7 +4743,7 @@ document.addEventListener("keydown", (e) => {
   // Hide on desktop body click (outside toolbar & interactive controls); on touch devices let the 3.5s timer hide it
   let lastTouchRevealAt = 0;
   drawer.addEventListener("touchstart", () => { lastTouchRevealAt = Date.now(); }, { passive: true });
-  [peekBody, pdfPane].forEach((el) => {
+  [peekBody, pdfPane, document.getElementById("twelve-scroll-stream")].forEach((el) => {
     if (!el) return;
     el.addEventListener("click", (e) => {
       if (!drawer.classList.contains("open")) return;
@@ -4782,7 +4782,7 @@ document.addEventListener("keydown", (e) => {
   drawer.addEventListener("touchstart", (e) => {
     if (!drawer.classList.contains("open")) return;
     if (e.target && e.target.closest(".peek-foot, .peek-head, .peek-sub, button, input, select, a")) return;
-    if (e.target && e.target.closest("#peek-body, .pdf-toolbar")) {
+    if (e.target && e.target.closest("#peek-body, #twelve-scroll-stream, .pdf-toolbar")) {
       if (toolbar.style.display === "none") toolbar.style.display = "flex";
       revealBriefly(3500);
     }
