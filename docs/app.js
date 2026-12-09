@@ -4781,13 +4781,10 @@ document.addEventListener("keydown", (e) => {
 
   drawer.addEventListener("touchstart", (e) => {
     if (!drawer.classList.contains("open")) return;
-    if (e.target && e.target.closest(".peek-foot, button, input, select, a")) return;
-    if (e.touches && e.touches[0]) {
-      const nearBottom = (window.innerHeight - e.touches[0].clientY) <= 190;
-      const onScan = !!(e.target && e.target.closest("#peek-pdf-pane, #peek-pdf-canvas, #peek-pdf-canvas-2"));
-      if (nearBottom || onScan) {
-        revealBriefly(3500);
-      }
+    if (e.target && e.target.closest(".peek-foot, .peek-head, .peek-sub, button, input, select, a")) return;
+    if (e.target && e.target.closest("#peek-body, .pdf-toolbar")) {
+      if (toolbar.style.display === "none") toolbar.style.display = "flex";
+      revealBriefly(3500);
     }
   }, { passive: true });
 

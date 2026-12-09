@@ -1092,6 +1092,18 @@
   .peek-drawer.is-reader-mode.is-zen .pdf-toolbar {
     bottom: 18px;
   }
+  @media (max-width: 820px) {
+    .peek-drawer.is-reader-mode .pdf-toolbar {
+      width: calc(100vw - 20px) !important;
+      max-width: calc(100vw - 20px) !important;
+      padding: 6px 10px !important;
+      justify-content: center !important;
+      bottom: 62px !important;
+    }
+    .peek-drawer.is-reader-mode.is-zen .pdf-toolbar {
+      bottom: 16px !important;
+    }
+  }
   .pdf-toolbar {
     position: fixed;
     bottom: 66px;
