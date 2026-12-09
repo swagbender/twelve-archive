@@ -1899,9 +1899,17 @@ document.addEventListener("keydown", (e) => {
     if (!entry || !entry.canvas) return false;
     canvasEl.width = entry.canvas.width;
     canvasEl.height = entry.canvas.height;
-    canvasEl.style.maxWidth = (typeof fitWidthMode !== "undefined" && fitWidthMode) ? "100%" : "none";
+    const zoomPct = Math.round((scaleVal / 1.35) * 100);
+    if ((typeof fitWidthMode !== "undefined" && fitWidthMode) || zoomPct <= 100) {
+      canvasEl.style.width = (zoomPct < 100 && !(typeof fitWidthMode !== "undefined" && fitWidthMode)) ? `${zoomPct}%` : "100%";
+      canvasEl.style.maxWidth = "100%";
+    } else {
+      canvasEl.style.width = `${zoomPct}%`;
+      canvasEl.style.maxWidth = "none";
+    }
     canvasEl.style.height = "auto";
     canvasEl.style.display = "block";
+    canvasEl.style.margin = "0 auto";
     const ctx = canvasEl.getContext("2d");
     ctx.drawImage(entry.canvas, 0, 0);
     return true;
@@ -4148,6 +4156,7 @@ document.addEventListener("keydown", (e) => {
 
     peekBodyEl.addEventListener("scroll", () => {
       if (!isScrollMode || !streamEl || streamEl.style.display === "none") return;
+      if (Date.now() < suppressScrollSyncUntil) return;
       if (scrollSyncTimer) clearTimeout(scrollSyncTimer);
       scrollSyncTimer = setTimeout(() => {
         const bodyRect = peekBodyEl.getBoundingClientRect();
@@ -4387,13 +4396,36 @@ document.addEventListener("keydown", (e) => {
     floatingToolbar.style.display = showBar ? "flex" : "none";
   }
 
+  let suppressScrollSyncUntil = 0;
+
   async function applyScrollZoomAction(action) {
     if (!isScrollMode) return;
-    const p = PAGE_BY_G.get(Number(currentScrollG || 1));
+    const anchorG = Number(currentScrollG || 1);
+    const p = PAGE_BY_G.get(anchorG);
+    suppressScrollSyncUntil = Date.now() + 450;
     if (typeof window.__twelveAdjustScrollZoom === "function") {
       await window.__twelveAdjustScrollZoom(action, p);
     }
-    renderStreamWindow(currentScrollG || 1, false);
+    // Re-render canvases in place on existing cards so page position never jumps or advances
+    const s = ensureStreamEl();
+    if (s) {
+      const cards = s.querySelectorAll("[data-scroll-g]");
+      cards.forEach((row) => {
+        const g1 = Number(row.getAttribute("data-scroll-g"));
+        const slots = row.querySelectorAll(".scroll-pdf-slot");
+        slots.forEach((slot, idx) => {
+          const pageObj = PAGE_BY_G.get(g1 + idx);
+          const canvas = slot.querySelector("canvas");
+          if (pageObj && canvas && typeof window.__twelveRenderPdfScanToCanvas === "function") {
+            window.__twelveRenderPdfScanToCanvas(pageObj, canvas);
+          }
+        });
+      });
+      requestAnimationFrame(() => {
+        const target = s.querySelector(`[data-scroll-g="${anchorG}"]`) || s.querySelector(`[data-scroll-g="${anchorG - 1}"]`);
+        if (target) target.scrollIntoView({ block: "start", behavior: "auto" });
+      });
+    }
   }
 
   if (viewModeBtn) viewModeBtn.addEventListener("click", () => {
