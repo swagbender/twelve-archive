@@ -100,7 +100,10 @@ fi
 
 if [[ "$PUBLISH" -eq 1 ]]; then
   echo "6/6 Publishing updated index to GitHub Pages..."
-  git -C "$ROOT" add docs/index.html docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js
+  if [ -d "$ROOT/ref" ]; then
+    mkdir -p "$ROOT/docs/ref" && cp -R "$ROOT/ref/." "$ROOT/docs/ref/"
+  fi
+  git -C "$ROOT" add docs/index.html docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js docs/ref
   if ! git -C "$ROOT" diff --cached --quiet; then
     git -C "$ROOT" commit -m "Update Twelve searchable archive index"
     git -C "$ROOT" push
