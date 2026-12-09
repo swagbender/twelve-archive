@@ -4616,9 +4616,10 @@ document.addEventListener("keydown", (e) => {
   function syncFloatingToolbarVisibility() {
     if (!floatingToolbar) return;
     const mode = getActiveViewMode();
-    const showBar = drawer.classList.contains("open") && (mode === "pdf" || mode === "split");
+    const showBar = (mode === "pdf" || mode === "split");
     floatingToolbar.style.display = showBar ? "flex" : "none";
   }
+  window.__twelveSyncFloatingToolbarVisibility = syncFloatingToolbarVisibility;
 
   let suppressScrollSyncUntil = 0;
 
@@ -4783,7 +4784,11 @@ document.addEventListener("keydown", (e) => {
     if (!drawer.classList.contains("open")) return;
     if (e.target && e.target.closest(".peek-foot, .peek-head, .peek-sub, button, input, select, a")) return;
     if (e.target && e.target.closest("#peek-body, #twelve-scroll-stream, .pdf-toolbar")) {
-      if (toolbar.style.display === "none") toolbar.style.display = "flex";
+      if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
+        window.__twelveSyncFloatingToolbarVisibility();
+      } else {
+        toolbar.style.display = "flex";
+      }
       revealBriefly(3500);
     }
   }, { passive: true });
