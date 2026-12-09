@@ -859,12 +859,17 @@
     height: auto !important;
     max-height: none !important;
     min-height: 0 !important;
-    overflow: visible !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+  }
+  .peek-drawer.is-quick-peek .pdf-canvas-row {
+    justify-content: flex-start !important;
+    min-width: min-content !important;
   }
   .peek-drawer.is-quick-peek #peek-pdf-canvas {
-    width: 100% !important;
+    max-width: none !important;
     height: auto !important;
-    max-height: none !important;
+    margin: 0 auto !important;
   }
   .peek-drawer.is-quick-peek .pdf-toolbar {
     position: static !important;
@@ -873,13 +878,18 @@
     transform: none !important;
     width: 100% !important;
     max-width: 100% !important;
-    border-radius: 10px !important;
-    margin-bottom: 8px !important;
-    padding: 5px 10px !important;
+    flex-shrink: 0 !important;
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    border-top: 1px solid rgba(212, 175, 55, 0.2) !important;
+    background: rgba(14, 17, 24, 0.98) !important;
+    padding: 6px 12px !important;
     opacity: 1 !important;
     pointer-events: auto !important;
     box-shadow: none !important;
-    justify-content: center !important;
+    justify-content: space-between !important;
   }
   .peek-drawer.is-quick-peek #peek-jump-vol,
   .peek-drawer.is-quick-peek #peek-jump-num,
@@ -1110,11 +1120,15 @@
     max-width: calc(50% - 6px);
   }
   #peek-pdf-canvas, #peek-pdf-canvas-2 {
-    max-width: 100%;
+    max-width: none;
     height: auto;
     border-radius: 4px;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
     background: #fff;
+  }
+  .pdf-canvas-row.is-spread #peek-pdf-canvas,
+  .pdf-canvas-row.is-spread #peek-pdf-canvas-2 {
+    max-width: calc(50% - 6px);
   }
   .ocr-spread-wrap {
     display: grid;
