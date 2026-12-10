@@ -2751,21 +2751,24 @@ document.addEventListener("keydown", (e) => {
     }, 2500);
   }
 
-  function handleZenEdgeReveal(clientY) {
+  function handleZenEdgeReveal(clientY, target) {
     if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
+    const scBar = document.getElementById("peek-scripture-bar");
+    const scCard = document.getElementById("peek-scripture-card");
+    const overScripture = (scBar && target && scBar.contains(target)) || (scCard && target && scCard.contains(target));
     if (clientY <= 64 || clientY >= (window.innerHeight - 64)) {
       nudgeZenExitPill();
-      if (clientY <= 64 && typeof setZenMetaPeek === "function") {
+      if (clientY <= 64 && !overScripture && !(scCard && scCard.style.display !== "none") && typeof setZenMetaPeek === "function") {
         setZenMetaPeek(true, false);
         clearTimeout(zenMetaHideTimer);
-        zenMetaHideTimer = setTimeout(() => setZenMetaPeek(false, false), 3200);
+        zenMetaHideTimer = setTimeout(() => setZenMetaPeek(false, false), 2200);
       }
     }
   }
-  document.addEventListener("mousemove", (e) => handleZenEdgeReveal(e.clientY), { passive: true });
+  document.addEventListener("mousemove", (e) => handleZenEdgeReveal(e.clientY, e.target), { passive: true });
   document.addEventListener("touchstart", (e) => {
     const t = e.touches && e.touches[0];
-    if (t) handleZenEdgeReveal(t.clientY);
+    if (t) handleZenEdgeReveal(t.clientY, e.target);
   }, { passive: true });
   zenExitPill.addEventListener("mouseenter", () => clearTimeout(zenPillFadeTimer));
   zenExitPill.addEventListener("mouseleave", () => nudgeZenExitPill());
@@ -3073,11 +3076,21 @@ document.addEventListener("keydown", (e) => {
     const scCard = document.getElementById("peek-scripture-card");
     const cardOpen = scCard && scCard.style.display !== "none";
 
-    if (show || zenMetaPinned || cardOpen) {
+    if (cardOpen) {
+      clearTimeout(zenMetaHideTimer);
+      subEl.style.cssText = "";
+      return;
+    }
+    if (show || zenMetaPinned) {
       clearTimeout(zenMetaHideTimer);
       subEl.style.setProperty("display", "flex", "important");
       subEl.style.position = "fixed";
-      subEl.style.top = "12px";
+      const scBar = document.getElementById("peek-scripture-bar");
+      const scRect = scBar ? scBar.getBoundingClientRect() : null;
+      const topOffset = (scRect && scRect.height > 0 && scRect.bottom > 0)
+        ? Math.min(Math.round(scRect.bottom + 8), Math.max(12, window.innerHeight - 140))
+        : 12;
+      subEl.style.top = `${topOffset}px`;
       subEl.style.left = "50%";
       subEl.style.transform = "translateX(-50%)";
       subEl.style.width = "min(92vw, 860px)";
@@ -3123,6 +3136,17 @@ document.addEventListener("keydown", (e) => {
     if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
     const subEl = document.getElementById("peek-sub");
     if (!subEl) return;
+    const scCard = document.getElementById("peek-scripture-card");
+    const scBar = document.getElementById("peek-scripture-bar");
+    const cardOpen = scCard && scCard.style.display !== "none";
+    const overScripture = (scBar && scBar.contains(e.target)) || (scCard && scCard.contains(e.target));
+    if (cardOpen || overScripture) {
+      if (!zenMetaPinned) {
+        clearTimeout(zenMetaHideTimer);
+        subEl.style.cssText = "";
+      }
+      return;
+    }
     const overSub = subEl.contains(e.target);
     if (e.clientY <= 36 || overSub) {
       setZenMetaPeek(true, false);
@@ -4206,9 +4230,15 @@ document.addEventListener("keydown", (e) => {
     if (existingBar) existingBar.remove();
     const existingCard = document.getElementById("peek-scripture-card");
     if (existingCard) existingCard.remove();
+    const repositionZenMeta = () => {
+      const subEl = document.getElementById("peek-sub");
+      if (subEl && subEl.style.position === "fixed" && window.Twelve && typeof window.Twelve.setZenMetaPeek === "function") {
+        window.Twelve.setZenMetaPeek(true, false);
+      }
+    };
 
     const citations = detectScriptureCitations(combinedText);
-    if (!citations.length) return;
+    if (!citations.length) { repositionZenMeta(); return; }
 
     const bar = document.createElement("div");
     bar.id = "peek-scripture-bar";
@@ -4335,7 +4365,6 @@ document.addEventListener("keydown", (e) => {
   window.addEventListener("twelve:pagechange", (e) => {
     const g = e.detail && e.detail.g;
     renderScriptureBarForPage(g);
-    if (window.Twelve && typeof window.Twelve.setZenMetaPeek === "function") window.Twelve.setZenMetaPeek(Boolean(window.zenMetaPinned), Boolean(window.zenMetaPinned));
   });
 
 

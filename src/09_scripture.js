@@ -363,9 +363,15 @@
     if (existingBar) existingBar.remove();
     const existingCard = document.getElementById("peek-scripture-card");
     if (existingCard) existingCard.remove();
+    const repositionZenMeta = () => {
+      const subEl = document.getElementById("peek-sub");
+      if (subEl && subEl.style.position === "fixed" && window.Twelve && typeof window.Twelve.setZenMetaPeek === "function") {
+        window.Twelve.setZenMetaPeek(true, false);
+      }
+    };
 
     const citations = detectScriptureCitations(combinedText);
-    if (!citations.length) return;
+    if (!citations.length) { repositionZenMeta(); return; }
 
     const bar = document.createElement("div");
     bar.id = "peek-scripture-bar";
@@ -492,7 +498,6 @@
   window.addEventListener("twelve:pagechange", (e) => {
     const g = e.detail && e.detail.g;
     renderScriptureBarForPage(g);
-    if (window.Twelve && typeof window.Twelve.setZenMetaPeek === "function") window.Twelve.setZenMetaPeek(Boolean(window.zenMetaPinned), Boolean(window.zenMetaPinned));
   });
 
 
