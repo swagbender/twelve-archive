@@ -74,10 +74,8 @@ def main():
             entries[w] = clean_definition(raw)
 
     OUT_PATH.write_text(json.dumps(entries, ensure_ascii=False, separators=(",", ":")))
-    if DOCS_OUT_PATH.parent.exists():
-        shutil.copy2(OUT_PATH, DOCS_OUT_PATH)
     size_mb = OUT_PATH.stat().st_size / (1024 * 1024)
-    print(f"Saved {len(entries)} definitions to {OUT_PATH} ({size_mb:.2f} MB) and synced to docs/ref/dict.json")
+    print(f"Saved {len(entries)} definitions to {OUT_PATH} ({size_mb:.2f} MB, local-only)")
 
 if __name__ == "__main__":
     main()

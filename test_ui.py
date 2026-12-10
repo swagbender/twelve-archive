@@ -373,9 +373,55 @@ def test_quick_peek_pdf_fit_width():
     print("test_quick_peek_pdf_fit_width passed.")
 
 
+def test_zen_info_pill_and_scripture_clearance():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        errors = []
+        # Desktop + Mobile viewport check for Zen Mode Info (v) pill & scripture clearance
+        for vw, vh in [(1280, 860), (390, 844)]:
+            page = browser.new_page(viewport={"width": vw, "height": vh})
+            page.on("pageerror", lambda err: errors.append(f"{vw}x{vh}: {err}"))
+            page.goto("http://127.0.0.1:8712/search.html?p=1", timeout=10000)
+            page.wait_for_selector("#peek-drawer.open", timeout=4000)
+            page.keyboard.press("z")
+            page.wait_for_selector("#zen-info-pill", state="visible", timeout=3000)
+            page.click("#zen-info-pill")
+            page.wait_for_function(
+                "() => { const el = document.getElementById('peek-sub'); return el && el.dataset.zenActive === '1'; }",
+                timeout=3000,
+            )
+            geo = page.evaluate("""() => {
+                const sub = document.getElementById("peek-sub").getBoundingClientRect();
+                const infoPill = document.getElementById("zen-info-pill").getBoundingClientRect();
+                const bar = document.getElementById("peek-scripture-bar");
+                const barRect = bar ? bar.getBoundingClientRect() : null;
+                return {
+                    subTop: sub.top,
+                    infoPillBottom: infoPill.bottom,
+                    barBottom: (barRect && barRect.height > 0) ? barRect.bottom : 0,
+                };
+            }""")
+            if geo["barBottom"] > 0:
+                assert geo["subTop"] >= geo["barBottom"] - 1, f"Info overlay overlapped scripture bar ({vw}x{vh}): {geo}"
+            if vw <= 820:
+                assert geo["subTop"] >= geo["infoPillBottom"] - 1, f"Mobile Info overlay overlapped top pills ({vw}x{vh}): {geo}"
+            # Toggle off via 'v' shortcut
+            page.keyboard.press("v")
+            page.wait_for_function(
+                "() => { const el = document.getElementById('peek-sub'); return !el || el.dataset.zenActive !== '1'; }",
+                timeout=3000,
+            )
+            page.close()
+        assert not errors, f"Runtime page errors in Zen Info pill test: {errors}"
+        browser.close()
+    print("test_zen_info_pill_and_scripture_clearance passed.")
+
+
 if __name__ == "__main__":
     test_scripture_bar_modes()
     test_reader_core_features()
     test_dictionary_and_bookmarks()
     test_quick_peek_pdf_fit_width()
+    test_zen_info_pill_and_scripture_clearance()
     sys.exit(main())

@@ -294,7 +294,7 @@ PY_VERIFY
   echo "6/6 Publishing updated index to GitHub Pages..."
   cp -f "$ROOT/app.js" "$ROOT/docs/app.js"
   if [ -d "$ROOT/ref" ]; then
-    mkdir -p "$ROOT/docs/ref" && cp -R "$ROOT/ref/." "$ROOT/docs/ref/"
+    mkdir -p "$ROOT/docs/ref" && rsync -a --exclude="dict.json" "$ROOT/ref/" "$ROOT/docs/ref/" && rm -f "$ROOT/docs/ref/dict.json"
   fi
   git -C "$ROOT" add docs/index.html docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js docs/ref
   if ! git -C "$ROOT" diff --cached --quiet; then
