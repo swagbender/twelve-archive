@@ -98,7 +98,7 @@
     };
   }
 
-  function mergeAndApply(remoteSnap) {
+  function mergeAndApply(remoteSnap, forceOverwrite = false) {
     if (!remoteSnap || typeof remoteSnap !== "object" || !remoteSnap.data) return false;
     const rData = remoteSnap.data;
     const remoteTs = Number(remoteSnap.updatedAt) || 0;
@@ -119,7 +119,7 @@
           if (rProg.vols && typeof rProg.vols === "object") {
             for (const [vKey, rEntry] of Object.entries(rProg.vols)) {
               const lEntry = mergedVols[vKey];
-              if (!lEntry || (Number(rEntry.ts) || 0) > (Number(lEntry.ts) || 0)) {
+              if (forceOverwrite || !lEntry || (Number(rEntry.ts) || 0) >= (Number(lEntry.ts) || 0)) {
                 mergedVols[vKey] = rEntry;
                 progChanged = true;
               }
@@ -127,7 +127,7 @@
           }
 
           let mergedLast = lProg.last || null;
-          if (rProg.last && (!mergedLast || (Number(rProg.last.ts) || 0) > (Number(mergedLast.ts) || 0))) {
+          if (rProg.last && (forceOverwrite || !mergedLast || (Number(rProg.last.ts) || 0) >= (Number(mergedLast.ts) || 0))) {
             mergedLast = rProg.last;
             progChanged = true;
           }
@@ -256,7 +256,7 @@
           return false;
         }
 
-        const changed = mergeAndApply(parsed);
+        const changed = mergeAndApply(parsed, Boolean(options.forceOverwrite));
         const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         setStatus(`Synced at ${nowStr}`);
 
@@ -385,6 +385,7 @@
         <div id="twelve-sync-status" style="font-size:12px;opacity:0.85;min-height:18px;margin-bottom:12px;">${lastStatusText || (cfg.gistId ? "Configured" : "Not configured")}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
           <button type="button" id="twelve-sync-disconnect" style="padding:7px 11px;border-radius:8px;border:1px solid var(--border,#30363d);background:transparent;color:inherit;cursor:pointer;font-size:12.5px;">Disconnect</button>
+          <button type="button" id="twelve-sync-pull" style="padding:7px 11px;border-radius:8px;border:1px solid var(--border,#30363d);background:transparent;color:inherit;cursor:pointer;font-size:12.5px;">Force Pull</button>
           <button type="button" id="twelve-sync-now" style="padding:7px 11px;border-radius:8px;border:1px solid var(--border,#30363d);background:transparent;color:inherit;cursor:pointer;font-size:12.5px;">Sync Now</button>
           <button type="button" id="twelve-sync-save" style="padding:7px 13px;border-radius:8px;border:none;background:#2f81f7;color:#fff;font-weight:600;cursor:pointer;font-size:12.5px;">Save & Sync</button>
         </div>
@@ -415,6 +416,19 @@
       await pushNow(true);
       if (changed) {
         window.location.reload();
+      }
+    });
+    modal.querySelector("#twelve-sync-pull").addEventListener("click", async () => {
+      if (!getCfg()) {
+        setStatus("Save Gist ID and token first.");
+        return;
+      }
+      setStatus("Pulling cloud state...");
+      const changed = await pullNow({ reloadOnChange: false, forceOverwrite: true });
+      if (changed) {
+        window.location.reload();
+      } else {
+        setStatus("Already matches cloud");
       }
     });
     modal.querySelector("#twelve-sync-now").addEventListener("click", async () => {
