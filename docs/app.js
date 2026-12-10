@@ -1201,7 +1201,6 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-
 (function initDeepLinksShortcutsAndInsights() {
   const qEl = document.getElementById("q");
   const volEl = document.getElementById("volFilter");
@@ -2226,6 +2225,48 @@ document.addEventListener("keydown", (e) => {
   const peekPrevBtn = document.getElementById("peek-prev-btn");
   const peekNextBtn = document.getElementById("peek-next-btn");
 
+
+  // --- H. Scan Dark-Mode Inversion & High-Contrast Filter ('i') ---
+  const SCAN_FILTER_KEY = "twelve_scan_filter_v1";
+  const scanFilterBtn = document.getElementById("peek-scan-filter-btn");
+  const SCAN_MODES = [
+    { id: "normal", label: "Scan: Normal", css: "none" },
+    { id: "dark", label: "Scan: Dark", css: "invert(0.92) hue-rotate(180deg) contrast(1.18) brightness(0.96)" },
+    { id: "contrast", label: "Scan: Crisp", css: "contrast(1.32) brightness(0.98)" }
+  ];
+  let scanModeIdx = 0;
+  try {
+    const savedId = localStorage.getItem(SCAN_FILTER_KEY);
+    const foundIdx = SCAN_MODES.findIndex(m => m.id === savedId);
+    if (foundIdx >= 0) scanModeIdx = foundIdx;
+  } catch (_e) {}
+
+  function applyScanFilter() {
+    const mode = SCAN_MODES[scanModeIdx] || SCAN_MODES[0];
+    ["peek-pdf-canvas", "peek-pdf-canvas-2"].forEach(cid => {
+      const c = document.getElementById(cid);
+      if (c) c.style.filter = mode.css;
+    });
+    window.__twelveCurrentScanFilterCss = mode.css;
+    document.querySelectorAll("#twelve-scroll-stream .scroll-pdf-slot canvas").forEach((c) => {
+      c.style.filter = mode.css;
+    });
+    if (scanFilterBtn) {
+      scanFilterBtn.textContent = mode.label;
+      scanFilterBtn.classList.toggle("is-starred", mode.id !== "normal");
+    }
+  }
+  applyScanFilter();
+
+  if (scanFilterBtn) {
+    scanFilterBtn.addEventListener("click", () => {
+      scanModeIdx = (scanModeIdx + 1) % SCAN_MODES.length;
+      try { localStorage.setItem(SCAN_FILTER_KEY, SCAN_MODES[scanModeIdx].id); } catch (_e) {}
+      applyScanFilter();
+    });
+  }
+
+
   function stepPeekPage(direction) {
     if (!activePeekPage || typeof PAGES === "undefined" || !PAGES.length) return false;
     const step = (isSpread && viewMode !== "split") ? 2 : 1;
@@ -2839,46 +2880,6 @@ document.addEventListener("keydown", (e) => {
       prevOpenForHl.apply(this, arguments);
       syncClearHlBtn();
     };
-  }
-
-  // --- H. Scan Dark-Mode Inversion & High-Contrast Filter ('i') ---
-  const SCAN_FILTER_KEY = "twelve_scan_filter_v1";
-  const scanFilterBtn = document.getElementById("peek-scan-filter-btn");
-  const SCAN_MODES = [
-    { id: "normal", label: "Scan: Normal", css: "none" },
-    { id: "dark", label: "Scan: Dark", css: "invert(0.92) hue-rotate(180deg) contrast(1.18) brightness(0.96)" },
-    { id: "contrast", label: "Scan: Crisp", css: "contrast(1.32) brightness(0.98)" }
-  ];
-  let scanModeIdx = 0;
-  try {
-    const savedId = localStorage.getItem(SCAN_FILTER_KEY);
-    const foundIdx = SCAN_MODES.findIndex(m => m.id === savedId);
-    if (foundIdx >= 0) scanModeIdx = foundIdx;
-  } catch (_e) {}
-
-  function applyScanFilter() {
-    const mode = SCAN_MODES[scanModeIdx] || SCAN_MODES[0];
-    ["peek-pdf-canvas", "peek-pdf-canvas-2"].forEach(cid => {
-      const c = document.getElementById(cid);
-      if (c) c.style.filter = mode.css;
-    });
-    window.__twelveCurrentScanFilterCss = mode.css;
-    document.querySelectorAll("#twelve-scroll-stream .scroll-pdf-slot canvas").forEach((c) => {
-      c.style.filter = mode.css;
-    });
-    if (scanFilterBtn) {
-      scanFilterBtn.textContent = mode.label;
-      scanFilterBtn.classList.toggle("is-starred", mode.id !== "normal");
-    }
-  }
-  applyScanFilter();
-
-  if (scanFilterBtn) {
-    scanFilterBtn.addEventListener("click", () => {
-      scanModeIdx = (scanModeIdx + 1) % SCAN_MODES.length;
-      try { localStorage.setItem(SCAN_FILTER_KEY, SCAN_MODES[scanModeIdx].id); } catch (_e) {}
-      applyScanFilter();
-    });
   }
 
 
