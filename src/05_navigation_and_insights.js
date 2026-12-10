@@ -1,0 +1,494 @@
+(function initDeepLinksShortcutsAndInsights() {
+  const qEl = document.getElementById("q");
+  const volEl = document.getElementById("volFilter");
+  const fromEl = document.getElementById("dateFrom");
+  const toEl = document.getElementById("dateTo");
+  const fuzzyEl = document.getElementById("fuzzy");
+  const clearBtn = document.getElementById("clearFilters");
+  const resEl = document.getElementById("results");
+  const drawer = document.getElementById("peek-drawer");
+  const closePeekBtn = document.getElementById("peek-close-btn");
+  const copyLinkBtn = document.getElementById("peek-copy-link-btn");
+  const fixToggleBtn = document.getElementById("peek-fix-toggle-btn");
+  const sparkBox = document.getElementById("sparkline-box");
+  const insightsStrip = document.getElementById("insights-strip");
+  const volDistGroup = document.getElementById("vol-dist-group");
+  const conceptChips = document.getElementById("concept-chips");
+  if (!qEl) return;
+
+  let activeCardIdx = -1;
+  let activePeekPage = null;
+  let suppressUrlWrite = false;
+
+  // --- A. Deep-Link Query Parameters (?q=...&p=...&v=...&from=...&to=...) ---
+  function readUrlParams() {
+    const raw = location.search && location.search.length > 1
+      ? location.search.slice(1)
+      : (location.hash.startsWith("#") ? location.hash.slice(1) : "");
+    return new URLSearchParams(raw);
+  }
+
+  function writeUrlState(pushHistory = false) {
+    if (suppressUrlWrite) return;
+    const params = new URLSearchParams();
+    if (qEl.value.trim()) params.set("q", qEl.value.trim());
+    if (volEl && volEl.value) params.set("v", volEl.value);
+    if (fromEl && fromEl.value) params.set("from", fromEl.value);
+    if (toEl && toEl.value) params.set("to", toEl.value);
+    if (fuzzyEl && !fuzzyEl.checked) params.set("fuzzy", "0");
+    if (drawer && drawer.classList.contains("open") && activePeekPage) {
+      params.set("p", String(activePeekPage));
+      if (window.__twelveDrawerMode === "reader") {
+        params.set("mode", "reader");
+      }
+    }
+    const qs = params.toString();
+    const target = qs ? `${location.pathname}?${qs}` : location.pathname;
+    if (target === `${location.pathname}${location.search}`) return;
+    if (pushHistory) history.pushState(null, "", target);
+    else history.replaceState(null, "", target);
+  }
+
+  function applyUrlState() {
+    const params = readUrlParams();
+    suppressUrlWrite = true;
+    try {
+      qEl.value = params.get("q") || "";
+      if (volEl) volEl.value = params.get("v") || "";
+      if (fromEl) fromEl.value = params.get("from") || "";
+      if (toEl) toEl.value = params.get("to") || "";
+      if (fuzzyEl) fuzzyEl.checked = params.get("fuzzy") !== "0";
+      qEl.dispatchEvent(new Event("input"));
+
+      const pParam = Number(params.get("p") || 0);
+      const modeParam = params.get("mode") || "";
+      if (pParam > 0 && modeParam === "reader" && typeof window.openCodexReader === "function") {
+        window.openCodexReader(pParam, 0);
+      } else if (pParam > 0 && typeof window.openPeekDrawer === "function") {
+        window.__twelveDrawerMode = "peek";
+        window.openPeekDrawer(pParam);
+      } else if (drawer && drawer.classList.contains("open") && closePeekBtn) {
+        closePeekBtn.click();
+      }
+    } finally {
+      suppressUrlWrite = false;
+    }
+  }
+
+  // Wrap window.openPeekDrawer to track activePeekPage + sync ?p=
+  if (typeof window.openPeekDrawer === "function") {
+    const origOpen = window.openPeekDrawer;
+    window.openPeekDrawer = function(g) {
+      activePeekPage = Number(g) || null;
+      origOpen.apply(this, arguments);
+      highlightCardByPage(activePeekPage);
+      writeUrlState(false);
+    };
+  }
+
+  if (closePeekBtn) {
+    closePeekBtn.addEventListener("click", () => {
+      activePeekPage = null;
+      writeUrlState(false);
+    });
+  }
+
+  if (copyLinkBtn) {
+    copyLinkBtn.addEventListener("click", () => {
+      writeUrlState(false);
+      navigator.clipboard.writeText(location.href).then(() => {
+        const prev = copyLinkBtn.textContent;
+        copyLinkBtn.textContent = "Link Copied!";
+        setTimeout(() => { copyLinkBtn.textContent = prev; }, 1800);
+      });
+    });
+  }
+
+  [qEl, volEl, fromEl, toEl, fuzzyEl].forEach((el) => {
+    if (!el) return;
+    el.addEventListener("input", () => writeUrlState(false));
+    el.addEventListener("change", () => writeUrlState(false));
+  });
+  if (clearBtn) clearBtn.addEventListener("click", () => setTimeout(() => writeUrlState(false), 0));
+  window.addEventListener("popstate", applyUrlState);
+  window.addEventListener("hashchange", applyUrlState);
+
+  // --- B. Vim-Style Result Navigation (j / k / f) ---
+  function getResultCards() {
+    return resEl ? Array.from(resEl.querySelectorAll(".card")) : [];
+  }
+
+  function extractCardPage(card) {
+    if (!card) return null;
+    if (card.dataset && card.dataset.g) return Number(card.dataset.g);
+    const btn = card.querySelector("[data-peek-g], [onclick*='openPeekDrawer']");
+    if (btn && btn.dataset && btn.dataset.peekG) return Number(btn.dataset.peekG);
+    const m = (btn?.getAttribute("onclick") || card.innerHTML).match(/openPeekDrawer\((\d+)\)/);
+    return m ? Number(m[1]) : null;
+  }
+
+  function highlightCardByPage(g) {
+    const cards = getResultCards();
+    cards.forEach((c, i) => {
+      const cg = extractCardPage(c);
+      if (g && cg === g) {
+        c.classList.add("is-active-card");
+        activeCardIdx = i;
+      } else {
+        c.classList.remove("is-active-card");
+      }
+    });
+  }
+
+  function stepResultCard(delta) {
+    const cards = getResultCards();
+    if (!cards.length) return;
+    activeCardIdx = Math.max(0, Math.min(cards.length - 1, activeCardIdx + delta));
+    cards.forEach((c, i) => c.classList.toggle("is-active-card", i === activeCardIdx));
+    const card = cards[activeCardIdx];
+    card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const g = extractCardPage(card);
+    if (g && typeof window.openPeekDrawer === "function") {
+      window.openPeekDrawer(g);
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const tag = document.activeElement?.tagName;
+    const isTyping = ["INPUT", "TEXTAREA", "SELECT"].includes(tag);
+    if (isTyping) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if (e.key === "j") {
+      e.preventDefault();
+      stepResultCard(1);
+    } else if (e.key === "k") {
+      e.preventDefault();
+      stepResultCard(-1);
+    } else if (e.key === "f") {
+      if (drawer && drawer.classList.contains("open") && fixToggleBtn) {
+        e.preventDefault();
+        fixToggleBtn.click();
+      }
+    } else if (e.key === "m") {
+      if (drawer && drawer.classList.contains("open") && fullPageBtn) {
+        e.preventDefault();
+        fullPageBtn.click();
+      }
+    } else if (e.key === "s") {
+      if (drawer && drawer.classList.contains("open") && spreadBtn) {
+        e.preventDefault();
+        spreadBtn.click();
+      }
+    } else if (e.key === "n") {
+      const notesBtn = document.getElementById("peek-notes-toggle-btn");
+      if (drawer && drawer.classList.contains("open") && notesBtn) {
+        e.preventDefault();
+        notesBtn.click();
+      }
+    } else if (e.key === "p") {
+      const filterBtn = document.getElementById("peek-scan-filter-btn");
+      if (drawer && drawer.classList.contains("open") && filterBtn) {
+        e.preventDefault();
+        filterBtn.click();
+      }
+    } else if (e.key === "w") {
+      const fitBtn = document.getElementById("pdf-fit-width");
+      if (drawer && drawer.classList.contains("open") && fitBtn) {
+        e.preventDefault();
+        fitBtn.click();
+      }
+    } else if (e.key === "-" || e.key === "_") {
+      const zOut = document.getElementById("pdf-zoom-out");
+      if (drawer && drawer.classList.contains("open") && zOut) {
+        e.preventDefault();
+        zOut.click();
+      }
+    } else if (e.key === "+" || e.key === "=") {
+      const zIn = document.getElementById("pdf-zoom-in");
+      if (drawer && drawer.classList.contains("open") && zIn) {
+        e.preventDefault();
+        zIn.click();
+      }
+    } else if (e.key === "r") {
+      const reflowBtn = document.getElementById("peek-reflow-btn");
+      if (drawer && drawer.classList.contains("open") && reflowBtn) {
+        e.preventDefault();
+        reflowBtn.click();
+      }
+    } else if (e.key && e.key.toLowerCase() === "z") {
+      if (drawer && drawer.classList.contains("open") && window.toggleZenMode) {
+        e.preventDefault();
+        window.toggleZenMode();
+      }
+    } else if (e.key === "?" || (e.code === "Slash" && e.shiftKey)) {
+      if (window.toggleShortcutModal) {
+        e.preventDefault();
+        window.toggleShortcutModal();
+      }
+    } else if (e.key === "h") {
+      const hlBtn = document.getElementById("peek-clear-hl-btn");
+      if (drawer && drawer.classList.contains("open") && hlBtn && hlBtn.style.display !== "none") {
+        e.preventDefault();
+        hlBtn.click();
+      }
+    } else if (e.key && e.key.toLowerCase() === "g") {
+      if (window.openGotoModal) {
+        e.preventDefault();
+        window.openGotoModal();
+      }
+    } else if (e.key === "Escape") {
+      const scModal = document.getElementById("twelve-shortcut-modal");
+      if (scModal && scModal.classList.contains("open")) {
+        e.preventDefault();
+        scModal.classList.remove("open");
+        return;
+      }
+      if (drawer && drawer.classList.contains("open") && drawer.classList.contains("is-zen") && window.toggleZenMode) {
+        e.preventDefault();
+        window.toggleZenMode(false);
+        return;
+      }
+      if (drawer && drawer.classList.contains("open") && closePeekBtn) {
+        e.preventDefault();
+        closePeekBtn.click();
+      }
+    }
+  });
+
+  // --- C. Volume Distribution & Co-Occurring Concept Insights ---
+  const STOPWORDS = new Set([
+    "the","and","that","have","for","not","with","you","this","but","his","from","they",
+    "say","her","she","will","one","all","would","there","their","what","out","about",
+    "who","get","which","when","make","can","like","time","just","him","know","take",
+    "into","year","your","some","could","them","see","other","than","then","now","look",
+    "only","come","its","over","think","also","back","after","use","two","how","our",
+    "work","first","well","way","even","new","want","because","any","these","give","most",
+    "page","volume","notes","more","very","much","been","were","was","are","has","had","does"
+  ]);
+
+  function updateInsights() {
+    if (!insightsStrip || !volDistGroup || !conceptChips || typeof PAGES === "undefined") return;
+    const rawTerm = qEl.value.trim();
+    const curVol = volEl ? volEl.value : "";
+    if (!rawTerm && !curVol) {
+      insightsStrip.style.display = "none";
+      return;
+    }
+
+    // Match active query tokens across PAGES to compute Volume breakdown + co-occurring terms
+    const cleanTokens = rawTerm
+      .toLowerCase()
+      .replace(/["()]/g, " ")
+      .split(new RegExp("\\s+"))
+      .filter(t => t && t !== "or" && t !== "and" && !t.startsWith("-") && t.length >= 2);
+
+    const volCounts = { I: 0, II: 0, III: 0 };
+    const freq = new Map();
+    let matchedDocs = 0;
+
+    for (let i = 0; i < PAGES.length; i++) {
+      const p = PAGES[i];
+      const txt = p.x.toLowerCase();
+      let hit = true;
+      for (let j = 0; j < cleanTokens.length; j++) {
+        if (!txt.includes(cleanTokens[j])) { hit = false; break; }
+      }
+      if (!hit) continue;
+      if (volCounts[p.v] !== undefined) volCounts[p.v]++;
+      if (curVol && p.v !== curVol) continue;
+      matchedDocs++;
+
+      if (matchedDocs <= 400) {
+        const words = txt.match(/[a-z]{4,}/g) || [];
+        const seen = new Set();
+        for (let w = 0; w < words.length; w++) {
+          const tok = words[w];
+          if (STOPWORDS.has(tok) || cleanTokens.includes(tok) || seen.has(tok)) continue;
+          seen.add(tok);
+          freq.set(tok, (freq.get(tok) || 0) + 1);
+        }
+      }
+    }
+
+    const totalHits = volCounts.I + volCounts.II + volCounts.III;
+    if (!totalHits) {
+      insightsStrip.style.display = "none";
+      return;
+    }
+
+    if (sparkBox) sparkBox.style.display = "block";
+    insightsStrip.style.display = "flex";
+
+    volDistGroup.innerHTML = ["I", "II", "III"].map(v => {
+      const c = volCounts[v];
+      const pct = Math.round((c / totalHits) * 100);
+      const isAct = curVol === v ? " active" : "";
+      return `<button type="button" class="vol-pill${isAct}" data-insight-vol="${v}">Vol ${v}: ${c} (${pct}%)</button>`;
+    }).join("");
+
+    volDistGroup.querySelectorAll("[data-insight-vol]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!volEl) return;
+        const v = btn.dataset.insightVol;
+        volEl.value = volEl.value === v ? "" : v;
+        volEl.dispatchEvent(new Event("change"));
+      });
+    });
+
+    const topTerms = Array.from(freq.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6);
+
+    if (topTerms.length) {
+      conceptChips.innerHTML = `<span style="color:var(--muted);">Related:</span>` + topTerms.map(([w, cnt]) =>
+        `<button type="button" class="concept-chip" data-insight-term="${w}">+ ${w} (${cnt})</button>`
+      ).join("");
+      conceptChips.querySelectorAll("[data-insight-term]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const w = btn.dataset.insightTerm;
+          qEl.value = qEl.value.trim() ? `${qEl.value.trim()} ${w}` : w;
+          qEl.dispatchEvent(new Event("input"));
+        });
+      });
+    } else {
+      conceptChips.innerHTML = "";
+    }
+  }
+
+  [qEl, volEl, fromEl, toEl].forEach(el => {
+    if (!el) return;
+    el.addEventListener("input", () => setTimeout(updateInsights, 0));
+    el.addEventListener("change", () => setTimeout(updateInsights, 0));
+  });
+  if (clearBtn) clearBtn.addEventListener("click", () => setTimeout(updateInsights, 0));
+
+  // --- D. Persistent Per-Volume Reader Mode (localStorage) ---
+  const READER_KEY = "twelve_reader_progress_v1";
+  const resumeBar = document.getElementById("reader-resume-bar");
+  const peekBody = document.querySelector("#peek-drawer .peek-body") || document.getElementById("peek-text");
+
+  function loadReaderState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(READER_KEY) || "{}");
+      return (raw && typeof raw === "object") ? raw : {};
+    } catch (_e) {
+      return {};
+    }
+  }
+
+  window.__twelveSaveReaderPage = function(g, scrollTop, immediate) { return saveReaderPage(g, scrollTop, immediate); };
+  function saveReaderPage(g, scrollTop = 0, force = false) {
+    if (!force && window.__twelveDrawerMode !== "reader") return;
+    if (typeof PAGE_BY_G === "undefined") return;
+    const p = PAGE_BY_G.get(Number(g));
+    if (!p) return;
+    const st = loadReaderState();
+    st.vols = st.vols || {};
+    const prevVolPos = st.vols[p.v];
+    // Only advance volume place when reading forward or stepping nearby (<= 2 pages), unless forced
+    const isSequentialOrAhead = !prevVolPos || p.g >= prevVolPos.g || Math.abs(p.g - prevVolPos.g) <= 2;
+    if (force || isSequentialOrAhead) {
+      const entry = { g: p.g, v: p.v, l: p.l, d: p.d, scroll: scrollTop, ts: Date.now() };
+      st.vols[p.v] = entry;
+      st.last = entry;
+      try {
+        localStorage.setItem(READER_KEY, JSON.stringify(st));
+      } catch (_e) {}
+      renderResumeBar();
+    }
+  }
+
+  const setPlaceBtn = document.getElementById("peek-set-place-btn");
+  if (setPlaceBtn) {
+    setPlaceBtn.addEventListener("click", () => {
+      if (!activePeekPage) return;
+      saveReaderPage(activePeekPage, peekBody ? (peekBody.scrollTop || 0) : 0, true);
+      const orig = setPlaceBtn.textContent;
+      setPlaceBtn.textContent = "Place Set!";
+      setPlaceBtn.classList.add("is-starred");
+      setTimeout(() => {
+        setPlaceBtn.textContent = orig;
+        setPlaceBtn.classList.remove("is-starred");
+      }, 1600);
+    });
+  }
+
+  function firstPageOfVolume(vol) {
+    if (typeof PAGES === "undefined") return 1;
+    const found = PAGES.find(p => p.v === vol);
+    return found ? found.g : 1;
+  }
+
+  function renderResumeBar() {
+    if (!resumeBar || typeof PAGES === "undefined" || !PAGES.length) return;
+    const st = loadReaderState();
+    const vols = st.vols || {};
+    const volOrder = ["I", "II", "III"];
+
+    const buttonsHtml = volOrder.map(v => {
+      const saved = vols[v];
+      if (saved && saved.g) {
+        const pct = Math.min(100, Math.max(1, Math.round((saved.l / (PAGES.filter(x => x.v === v).length || 1)) * 100)));
+        return `<button type="button" class="btn-card-act is-starred" data-resume-g="${saved.g}" data-resume-scroll="${saved.scroll || 0}">Resume Vol ${v} &mdash; p. ${saved.l} (${pct}%)</button>`;
+      }
+      const startG = firstPageOfVolume(v);
+      return `<button type="button" class="btn-card-act" data-resume-g="${startG}" data-resume-scroll="0">Start Vol ${v} (p. 1)</button>`;
+    }).join("");
+
+    const primaryLabel = st.last && st.last.g
+      ? `Continue Reading (Vol ${st.last.v} p. ${st.last.l})`
+      : `Open Codex Reader (Vol I p. 1)`;
+    const primaryG = (st.last && st.last.g) ? st.last.g : firstPageOfVolume("I");
+    const primaryScroll = (st.last && st.last.scroll) ? st.last.scroll : 0;
+
+    const lastLabel = st.last && st.last.g
+      ? `Codex Reader &bull; Last read: <strong style="color:var(--gold-soft);">Vol ${st.last.v} p. ${st.last.l}</strong> (#${st.last.g.toLocaleString()})`
+      : `Codex Reader &bull; Full-screen reading with notes &amp; progress`;
+
+    resumeBar.style.display = "flex";
+    resumeBar.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn-card-act is-starred" data-resume-g="${primaryG}" data-resume-scroll="${primaryScroll}" style="font-weight:600;padding:5px 12px;">${primaryLabel}</button>
+        <span>${lastLabel}</span>
+      </div>
+      <div class="reader-vol-btns">${buttonsHtml}</div>
+    `;
+
+    resumeBar.querySelectorAll("[data-resume-g]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const g = Number(btn.dataset.resumeG);
+        const sc = Number(btn.dataset.resumeScroll || 0);
+        if (typeof window.openCodexReader === "function") {
+          window.openCodexReader(g, sc);
+        }
+      });
+    });
+  }
+
+  if (typeof window.openPeekDrawer === "function") {
+    const prevOpen = window.openPeekDrawer;
+    window.openPeekDrawer = function(g) {
+      const fromG = Number(activePeekPage || 0);
+      const toG = Number(g || 0);
+      if (!window.__twelveSuppressPush && fromG && toG && Math.abs(toG - fromG) > 2) {
+        const stack = window.__twelveJumpBackStack || (window.__twelveJumpBackStack = []);
+        if (stack[stack.length - 1] !== fromG) stack.push(fromG);
+        if (stack.length > 20) stack.shift();
+      }
+      prevOpen.apply(this, arguments);
+      saveReaderPage(g, 0, false);
+    };
+  }
+
+  if (peekBody) {
+    let scrollTimer = null;
+    peekBody.addEventListener("scroll", () => {
+      if (!activePeekPage) return;
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        saveReaderPage(activePeekPage, peekBody.scrollTop || 0);
+      }, 250);
+    });
+  }
+

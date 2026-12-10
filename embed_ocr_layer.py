@@ -3,7 +3,7 @@ import argparse, glob, json, os, re, sqlite3
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, NameObject
 
-ROOT = "/Users/cooleyo/Desktop/Twelve"
+ROOT = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.expanduser("~/.cache/twelve/twelve_search.db")
 VOL_OUT_DIR = os.path.join(ROOT, "web_ready", "searchable_volumes")
 SPLIT_SRC_DIR = os.path.join(ROOT, "web_ready", "numbered_pdfs")
@@ -108,8 +108,10 @@ def embed_pdf(src_path, dst_path, page_map, start_local_page=1):
             inject_stream(writer, out_page, stream)
 
     os.makedirs(os.path.dirname(dst_path), exist_ok=True)
-    with open(dst_path, "wb") as f:
+    tmp_path = dst_path + ".tmp"
+    with open(tmp_path, "wb") as f:
         writer.write(f)
+    os.replace(tmp_path, dst_path)
     return len(reader.pages), boxed_pages
 
 def process_volume(vol, conn):
@@ -120,6 +122,9 @@ def process_volume(vol, conn):
     src_path = matches[0]
     dst_path = os.path.join(VOL_OUT_DIR, os.path.basename(src_path))
     page_map = load_volume_map(conn, vol)
+    expected_pages = len(PdfReader(src_path).pages)
+    if len(page_map) != expected_pages:
+        raise RuntimeError(f"DB/PDF page mismatch for Volume {vol}: DB has {len(page_map)}, PDF has {expected_pages}")
     total, boxed = embed_pdf(src_path, dst_path, page_map, start_local_page=1)
     src_mb = os.path.getsize(src_path) / (1024 * 1024)
     dst_mb = os.path.getsize(dst_path) / (1024 * 1024)

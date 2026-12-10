@@ -3,7 +3,7 @@ import glob, io, os, re
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-ROOT = "/Users/cooleyo/Desktop/Twelve"
+ROOT = os.path.dirname(os.path.abspath(__file__))
 ORIG_DIR = os.path.join(ROOT, "Originals")
 NUM_ORIG_DIR = os.path.join(ROOT, "numbered_originals")
 SPLIT_DIR = os.path.join(ROOT, "web_ready", "numbered_pdfs")
@@ -70,9 +70,42 @@ for _, vol, _, _, start_d, end_d, _ in parts:
     else:
         vol_dates[vol][1] = end_d
 
-# 2. Count grand total pages from Originals
+# 2. Count grand total pages from Originals and extend final Vol III split if needed
 orig_paths = {vol: os.path.join(ORIG_DIR, fname) for vol, fname in VOLUMES}
-grand_total = sum(len(PdfReader(p).pages) for p in orig_paths.values())
+vol_page_counts = {vol: len(PdfReader(p).pages) for vol, p in orig_paths.items()}
+grand_total = sum(vol_page_counts.values())
+
+vol3_parts = [p for p in parts if p[1] == "III"]
+if vol3_parts:
+    last_part = vol3_parts[-1]
+    _, vol, start_p, old_end_p, start_d, old_end_d, old_path = last_part
+    actual_vol3_pages = vol_page_counts["III"]
+    if actual_vol3_pages != old_end_p:
+        diff = actual_vol3_pages - old_end_p
+        sign = "+" if diff > 0 else ""
+        print(f"Volume III page count changed ({old_end_p:,} -> {actual_vol3_pages:,}, {sign}{diff} pages).")
+        while True:
+            new_end_d = input(f"Enter final entry date for Volume III (YYYY-MM-DD) [current: {old_end_d}]: ").strip()
+            if not new_end_d:
+                new_end_d = old_end_d
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", new_end_d):
+                break
+            print("Invalid format. Please enter YYYY-MM-DD (e.g. 2026-12-07).")
+
+        old_name = os.path.basename(old_path)
+        new_name = f"Twelve - Book of Remembrance Volume III - Part {start_p:04d}-{actual_vol3_pages:04d} ({start_d} to {new_end_d}).pdf"
+        new_path = os.path.join(os.path.dirname(old_path), new_name)
+
+        if os.path.exists(old_path) and old_path != new_path:
+            os.remove(old_path)
+        old_search_pdf = os.path.join(ROOT, "web_ready", "searchable_pdfs", "Vol 3", old_name)
+        if os.path.exists(old_search_pdf) and old_name != new_name:
+            os.remove(old_search_pdf)
+
+        parts[-1] = (last_part[0], vol, start_p, actual_vol3_pages, start_d, new_end_d, new_path)
+        vol_dates["III"][1] = new_end_d
+        print(f"Updated final split part -> {new_name}\n")
+
 print(f"Grand total across Originals: {grand_total:,} pages\n")
 
 # 3. Clone each Original, merge stamp page, and re-compress content streams

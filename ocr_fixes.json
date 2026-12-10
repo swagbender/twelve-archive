@@ -1,29 +1,48 @@
 {
   "custom_words": [
     "a new",
+    "above",
+    "acquired",
     "afraid",
     "although",
     "always",
     "beautiful",
     "behavior",
+    "being",
+    "better",
     "century",
     "circle",
     "confidence",
     "conflict",
+    "counterpart",
     "definite",
     "Deity",
     "desire",
     "difference",
+    "different",
     "difficult",
     "earth",
     "energy",
     "evolution",
     "flesh",
+    "functions",
     "further",
+    "himself",
+    "however",
+    "infantile",
+    "information",
+    "justify",
+    "kabalistic",
+    "Osiris",
+    "power",
+    "powerful",
     "REMEMBRANCE",
+    "successful",
+    "suffers",
     "Things to Live For",
     "TTLE",
-    "TWELVE"
+    "TWELVE",
+    "world"
   ],
   "replacements": [
     [
@@ -177,6 +196,82 @@
     [
       "hat\\s+anointed",
       "hath anointed"
+    ],
+    [
+      "\\bacquined\\b",
+      "acquired"
+    ],
+    [
+      "\\bcounterpant\\b",
+      "counterpart"
+    ],
+    [
+      "\\bOsinis\\b",
+      "Osiris"
+    ],
+    [
+      "\\bditterent\\b",
+      "different"
+    ],
+    [
+      "\\bhinself\\b",
+      "himself"
+    ],
+    [
+      "\\bintormation\\b",
+      "information"
+    ],
+    [
+      "\\bjustity\\b",
+      "justify"
+    ],
+    [
+      "\\bsuccesstul\\b",
+      "successful"
+    ],
+    [
+      "\\bbette\\b",
+      "better"
+    ],
+    [
+      "\\bcarth\\b",
+      "earth"
+    ],
+    [
+      "\\bpowen\\b",
+      "power"
+    ],
+    [
+      "\\bpowertul\\b",
+      "powerful"
+    ],
+    [
+      "\\bsufters\\b",
+      "suffers"
+    ],
+    [
+      "\\btunctions\\b",
+      "functions"
+    ],
+    [
+      "\\bvorld\\b",
+      "world"
+    ],
+    [
+      "\\babore\\b",
+      "above"
+    ],
+    [
+      "\\bbeins\\b",
+      "being"
+    ],
+    [
+      "\\bhoweve\\b",
+      "however"
+    ],
+    [
+      "\\bintantile\\b",
+      "infantile"
     ]
   ]
 }

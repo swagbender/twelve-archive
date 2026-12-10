@@ -1,7 +1,7 @@
-const CACHE_NAME = "twelve-codex-v31";
+const CACHE_NAME = "twelve-codex-9d1577ed";
 const ASSETS = [
   "./",
-  "./app.js",
+  "./app.js?v=9d1577ed",
   "./pages_data.js",
   "./manifest.webmanifest",
   "./icon.svg",
@@ -27,6 +27,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
+  if (self.location.hostname === "127.0.0.1" || self.location.hostname === "localhost") return;
 
   // Let browser HTTP range cache handle PDFs natively
   if (url.pathname.endsWith(".pdf")) return;
@@ -44,6 +45,11 @@ self.addEventListener("fetch", (event) => {
         })
       )
     );
+    return;
+  }
+
+  // Skip non-HTTP(S) schemes (e.g. chrome-extension://) and non-GET requests
+  if (event.request.method !== "GET" || (url.protocol !== "http:" && url.protocol !== "https:")) {
     return;
   }
 

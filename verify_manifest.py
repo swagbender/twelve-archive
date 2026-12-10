@@ -2,7 +2,7 @@
 import argparse, datetime, glob, hashlib, json, os, re
 from pypdf import PdfReader
 
-ROOT = "/Users/cooleyo/Desktop/Twelve"
+ROOT = os.path.dirname(os.path.abspath(__file__))
 MANIFEST_PATH = os.path.join(ROOT, "manifest.json")
 
 VOLUMES = [

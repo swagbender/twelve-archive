@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import json, os
 
-ROOT = "/Users/cooleyo/Desktop/Twelve"
+ROOT = os.path.dirname(os.path.abspath(__file__))
 MANIFEST_PATH = os.path.join(ROOT, "manifest.json")
 INDEX_PATH = os.path.join(ROOT, "INDEX.md")
 

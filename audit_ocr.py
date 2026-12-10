@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import argparse, collections, json, os, re, sqlite3
 
-ROOT = "/Users/cooleyo/Desktop/Twelve"
+ROOT = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.expanduser("~/.cache/twelve/twelve_search.db")
 FIXES_PATH = os.path.join(ROOT, "ocr_fixes.json")
 
@@ -19,7 +19,7 @@ def edit_dist_le2(a, b):
             prev = tmp
     return dp[-1] <= 2
 
-def load_dict_words():
+def load_dict_words(extra_words=()):
     words = set()
     dict_path = "/usr/share/dict/words"
     if os.path.exists(dict_path):
@@ -28,11 +28,31 @@ def load_dict_words():
                 w = line.strip().lower()
                 if w:
                     words.add(w)
+    ref_dict = os.path.join(ROOT, "ref", "dict.json")
+    if os.path.exists(ref_dict):
+        try:
+            with open(ref_dict, "r", encoding="utf-8") as f:
+                words.update(k.strip().lower() for k in json.load(f).keys() if k.strip())
+        except Exception:
+            pass
+    for w in extra_words:
+        if w and isinstance(w, str):
+            words.add(w.strip().lower())
     return words
 
 def is_known_word(lw, dict_words):
-    if lw in dict_words:
+    if lw in dict_words or lw in {"won't", "won’t", "can't", "can’t", "shan't", "shan’t", "ain't", "ain’t"}:
         return True
+    for apos in ("'s", "’s", "n't", "n’t", "'re", "'ve", "'ll", "'d"):
+        if lw.endswith(apos) and len(lw) > len(apos) + 2:
+            base = lw[:-len(apos)]
+            if base in dict_words or (base + "e") in dict_words:
+                return True
+    for apos in ("'s", "’s", "n't", "n’t", "'re", "'ve", "'ll", "'d"):
+        if lw.endswith(apos) and len(lw) > len(apos) + 2:
+            base = lw[:-len(apos)]
+            if base in dict_words or (base + "e") in dict_words:
+                return True
     if lw.endswith("ies") and len(lw) > 5 and (lw[:-3] + "y") in dict_words:
         return True
     for suf in ("s", "es", "ed", "ing", "ly", "er", "est", "eth", "ness", "ment", "tion", "ions"):
@@ -78,6 +98,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=30, help="Max candidates to review")
     ap.add_argument("--list-only", action="store_true", help="Print candidates without prompting")
+    ap.add_argument("--max-freq", type=int, default=15, help="Max token frequency to flag as OCR error (default 15)")
     args = ap.parse_args()
 
     conn = sqlite3.connect(DB_PATH)
@@ -100,13 +121,13 @@ def main():
             if lw not in common_lower or c > common_lower[lw][1]:
                 common_lower[lw] = (w, c)
 
-    dict_words = load_dict_words()
     fixes = load_fixes()
+    dict_words = load_dict_words(fixes.get("custom_words", []))
     existing_reps = fixes["replacements"]
 
     candidates = []
     for w, c in counts.items():
-        if w in existing_reps or c > 5:
+        if w in existing_reps or c > args.max_freq:
             continue
         # Skip valid hyphenated/ordinal codes like mid-20th, pg-26, 19th
         if re.fullmatch(r"(?:mid-)?\d+(?:st|nd|rd|th)|pg-\d+|[A-Z]-\d+", w, re.I):

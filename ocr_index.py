@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
+import hashlib
 import argparse, glob, hashlib, json, os, re, shutil, sqlite3, time
 import Quartz, Vision
 from Foundation import NSURL
 from pypdf import PdfReader
 
-ROOT = "/Users/cooleyo/Desktop/Twelve"
+ROOT = os.path.dirname(os.path.abspath(__file__))
 ORIG_DIR = os.path.join(ROOT, "Originals")
 SPLIT_DIR = os.path.join(ROOT, "web_ready", "searchable_pdfs")
 LOCAL_CACHE_DIR = os.path.expanduser("~/.cache/twelve")
@@ -23,6 +24,13 @@ PATTERN = re.compile(
     r"Volume\s+([IVXLCDM]+)\s*-\s*Part\s+(\d+)-(\d+)\s*\((\d{4}-\d{2}-\d{2})\s+to\s+(\d{4}-\d{2}-\d{2})\)\.pdf$"
 )
 
+
+def _app_js_version_tag():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app.js")
+    try:
+        return hashlib.sha256(open(p, "rb").read()).hexdigest()[:8]
+    except OSError:
+        return "1"
 
 def extract_word_boxes(candidate, clean_fn):
     """Return list of [x, y, w, h, word] in Vision normalized coords (origin bottom-left)."""
@@ -165,11 +173,24 @@ def ocr_quartz_page(q_page, custom_words, rules=None, scale=2.8):
     return "\n".join(lines), boxes
 
 def reclean_all(conn, rules):
-    rows = conn.execute("SELECT global_page, raw_ocr_text FROM pages").fetchall()
+    rows = conn.execute("SELECT global_page, raw_ocr_text, boxes_json FROM pages").fetchall()
     conn.execute("DELETE FROM pages_fts")
-    for gp, raw in rows:
+    for gp, raw, boxes_raw in rows:
         cleaned = clean_text(raw, rules)
-        conn.execute("UPDATE pages SET ocr_text = ? WHERE global_page = ?", (cleaned, gp))
+        new_boxes_str = boxes_raw
+        if boxes_raw:
+            try:
+                boxes = json.loads(boxes_raw)
+                for b in boxes:
+                    if isinstance(b, list) and len(b) == 5 and b[4]:
+                        b[4] = clean_text(b[4], rules)
+                new_boxes_str = json.dumps(boxes, separators=(",", ":"))
+            except Exception:
+                pass
+        conn.execute(
+            "UPDATE pages SET ocr_text = ?, boxes_json = ? WHERE global_page = ?",
+            (cleaned, new_boxes_str, gp),
+        )
         conn.execute("INSERT INTO pages_fts (global_page, ocr_text) VALUES (?, ?)", (gp, cleaned))
     conn.commit()
     return len(rows)
@@ -291,6 +312,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08090d">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
@@ -887,6 +909,10 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     gap: 8px;
     flex-direction: column;
   }}
+  body:not(.is-admin) #peek-fix-toggle-btn,
+  body:not(.is-admin) #ocr-fix-panel {{
+    display: none !important;
+  }}
   .ocr-fix-panel.open {{
     display: flex;
   }}
@@ -909,6 +935,22 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     font-size: 0.78rem;
     padding: 7px 9px;
     resize: vertical;
+  }}
+  #page-notes-panel textarea {{
+    font-size: 16px !important;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }}
+  #page-notes-close {{
+    margin-left: auto;
+    min-height: 34px;
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    position: relative;
+    z-index: 5;
   }}
   .bm-toolbar {{
     display: flex;
@@ -1053,6 +1095,183 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   .peek-sub.is-collapsed {{
     display: none !important;
   }}
+  .peek-mode-badge {{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(138, 180, 248, 0.14);
+    border: 1px solid rgba(138, 180, 248, 0.35);
+    color: #9ec5fe;
+    white-space: nowrap;
+  }}
+  .peek-drawer.is-reader-mode .peek-mode-badge {{
+    background: rgba(212, 175, 55, 0.16);
+    border-color: rgba(212, 175, 55, 0.42);
+    color: #f3d98b;
+  }}
+  .peek-drawer.is-scroll-mode .peek-body {{
+    display: flex !important;
+    flex-direction: column !important;
+  }}
+  .peek-drawer.is-scroll-mode #peek-pdf-pane,
+  .peek-drawer.is-scroll-mode #peek-ocr-spread,
+  .peek-drawer.is-scroll-mode #peek-pre,
+  .peek-drawer.is-scroll-mode #peek-pre-2 {{
+    display: none !important;
+  }}
+  .peek-drawer.is-scroll-mode #twelve-scroll-stream {{
+    display: flex !important;
+  }}
+  .peek-drawer.is-quick-peek #peek-spread-btn,
+  .peek-drawer.is-quick-peek #peek-scroll-btn,
+  .peek-drawer.is-quick-peek #peek-fullpage-btn,
+  .peek-drawer.is-quick-peek #peek-reflow-btn,
+  .peek-drawer.is-quick-peek #peek-zen-btn,
+  .peek-drawer.is-quick-peek #peek-notes-toggle-btn,
+  .peek-drawer.is-quick-peek #peek-set-place-btn,
+  .peek-drawer.is-quick-peek #peek-fix-toggle-btn,
+  .peek-drawer.is-quick-peek #peek-star-btn,
+  .peek-drawer.is-quick-peek #page-notes-panel,
+  .peek-drawer.is-quick-peek #ocr-fix-panel {{
+    display: none !important;
+  }}
+  .peek-drawer.is-reader-mode #peek-open-reader-btn {{
+    display: none !important;
+  }}
+  /* Quick-Peek: non-fullscreen drawer so the search page stays visible */
+  .peek-drawer.is-quick-peek {{
+    width: min(560px, 46vw) !important;
+    max-width: 46vw !important;
+    height: 100vh !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+  }}
+  .peek-drawer.is-quick-peek .peek-head {{
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 0.75rem 1rem;
+  }}
+  .peek-drawer.is-quick-peek .peek-title {{
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }}
+  .peek-drawer.is-quick-peek .peek-body.is-split {{
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }}
+  .peek-drawer.is-quick-peek .peek-body.is-split > * {{
+    position: static !important;
+    grid-area: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    flex: 0 0 auto !important;
+  }}
+  .peek-drawer.is-quick-peek #peek-pdf-pane {{
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+  }}
+  .peek-drawer.is-quick-peek .pdf-canvas-row {{
+    justify-content: flex-start !important;
+    min-width: min-content !important;
+  }}
+  .peek-drawer.is-quick-peek #peek-pdf-canvas {{
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 auto !important;
+  }}
+  .peek-drawer.is-quick-peek .peek-head {{
+    order: 0;
+  }}
+  .peek-drawer.is-quick-peek .peek-sub {{
+    order: 1;
+  }}
+  .peek-drawer.is-quick-peek .peek-body {{
+    order: 2;
+  }}
+  .peek-drawer.is-quick-peek .pdf-toolbar {{
+    order: 3;
+    position: static !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    flex-shrink: 0 !important;
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    border-top: 1px solid rgba(212, 175, 55, 0.2) !important;
+    background: rgba(14, 17, 24, 0.98) !important;
+    padding: 6px 12px !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    box-shadow: none !important;
+    justify-content: space-between !important;
+  }}
+  .peek-drawer.is-quick-peek .peek-foot {{
+    order: 4;
+  }}
+  .peek-drawer.is-quick-peek #peek-jump-vol,
+  .peek-drawer.is-quick-peek #peek-jump-num,
+  .peek-drawer.is-quick-peek #peek-jump-go {{
+    display: none !important;
+  }}
+  body.has-quick-peek .peek-backdrop {{
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    pointer-events: none !important;
+  }}
+  @media (max-width: 900px) {{
+    .peek-drawer.is-quick-peek {{
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 66vh !important;
+      max-height: 66vh !important;
+      top: auto !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      border-left: none !important;
+      border-top: 1px solid rgba(212, 175, 55, 0.42) !important;
+      border-radius: 16px 16px 0 0 !important;
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.75) !important;
+      transform: translateY(100%);
+    }}
+    .peek-drawer.is-quick-peek.open {{
+      transform: translateY(0);
+    }}
+    body.has-quick-peek .peek-backdrop {{
+      background: rgba(4, 5, 8, 0.35) !important;
+      pointer-events: auto !important;
+    }}
+  }}
+  @media (max-width: 640px) {{
+    .peek-head {{
+      padding: 0.65rem 0.85rem;
+      flex-wrap: wrap;
+      gap: 6px;
+    }}
+    .peek-title {{
+      font-size: 0.78rem;
+      width: 100%;
+    }}
+  }}
   .peek-more-menu {{
     display: none;
     position: absolute;
@@ -1187,16 +1406,81 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   .pdf-pane.open {{
     display: flex;
   }}
+  .peek-drawer.is-reader-mode .pdf-toolbar {{
+    position: fixed;
+    bottom: 66px;
+    left: 50%;
+  }}
+  .peek-drawer.is-reader-mode.is-zen .pdf-toolbar {{
+    bottom: 18px;
+  }}
+  @media (max-width: 820px) {{
+    .peek-drawer.is-reader-mode .pdf-toolbar {{
+      left: 10px !important;
+      right: 10px !important;
+      width: auto !important;
+      max-width: none !important;
+      transform: translateY(0) !important;
+      padding: 6px 10px !important;
+      justify-content: center !important;
+      bottom: 64px !important;
+      z-index: 10020 !important;
+    }}
+    .peek-drawer.is-reader-mode .pdf-toolbar.is-autohide {{
+      transform: translateY(14px) !important;
+    }}
+    .peek-drawer.is-reader-mode .pdf-toolbar.is-hud-visible {{
+      transform: translateY(0) !important;
+    }}
+    .peek-drawer.is-reader-mode.is-zen .pdf-toolbar {{
+      bottom: 16px !important;
+    }}
+  }}
   .pdf-toolbar {{
-    width: 100%;
+    position: fixed;
+    bottom: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(0);
+    z-index: 10020 !important;
+    width: auto;
+    max-width: min(94vw, 820px);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(18, 21, 28, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(212, 175, 55, 0.32);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.69rem;
     color: var(--muted);
+    opacity: 1;
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }}
+  .pdf-toolbar.is-autohide {{
+    opacity: 0 !important;
+    transform: translateX(-50%) translateY(14px);
+    pointer-events: none !important;
+  }}
+  .pdf-toolbar:hover,
+  .pdf-toolbar.is-hud-visible {{
+    opacity: 1 !important;
+    transform: translateX(-50%) translateY(0) !important;
+    pointer-events: auto !important;
+  }}
+  @media (max-width: 820px) {{
+    .peek-drawer.is-reader-mode .pdf-toolbar:hover,
+    .peek-drawer.is-reader-mode .pdf-toolbar.is-hud-visible {{
+      transform: translateY(0) !important;
+    }}
+    .peek-drawer.is-reader-mode .pdf-toolbar.is-autohide {{
+      transform: translateY(14px) !important;
+    }}
   }}
   .pdf-canvas-row {{
     display: flex;
@@ -1210,11 +1494,15 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     max-width: calc(50% - 6px);
   }}
   #peek-pdf-canvas, #peek-pdf-canvas-2 {{
-    max-width: 100%;
+    max-width: none;
     height: auto;
     border-radius: 4px;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
     background: #fff;
+  }}
+  .pdf-canvas-row.is-spread #peek-pdf-canvas,
+  .pdf-canvas-row.is-spread #peek-pdf-canvas-2 {{
+    max-width: calc(50% - 6px);
   }}
   .ocr-spread-wrap {{
     display: grid;
@@ -1260,25 +1548,492 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     width: 68px;
     text-align: center;
   }}
+  .title-tree-wrap {{
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0.05rem 0 0.25rem;
+  }}
+  .twelve-wordmark-svg {{
+    width: min(640px, 97vw);
+    height: auto;
+    overflow: visible;
+    cursor: pointer;
+    filter: drop-shadow(0 14px 38px rgba(0, 0, 0, 0.65));
+    transition: filter 0.65s ease;
+  }}
+  .twelve-wordmark-svg:hover {{
+    filter: drop-shadow(0 16px 46px rgba(212, 175, 55, 0.36)) drop-shadow(0 0 32px rgba(129, 201, 149, 0.24));
+  }}
+  .twelve-wordmark-svg .tol-root,
+  .twelve-wordmark-svg .tol-bough {{
+    stroke-dasharray: 540;
+    stroke-dashoffset: 0;
+    animation: tolGrow 2.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }}
+  .twelve-wordmark-svg .tol-canopy {{
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: canopyBreathe 8.5s ease-in-out infinite alternate;
+  }}
+  .twelve-wordmark-svg .tol-leaf-cluster {{
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: frondSway 6.8s ease-in-out infinite alternate;
+    transition: fill 0.45s ease;
+  }}
+  .twelve-wordmark-svg:hover .tol-leaf-cluster {{
+    fill: #98dba9;
+  }}
+  .twelve-wordmark-svg .tol-item {{
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: roseUnfurl 2.0s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s ease;
+  }}
+  .twelve-wordmark-svg .tol-fruit {{
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: fruitPendulum 5.4s ease-in-out infinite alternate;
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s ease;
+  }}
+  .twelve-wordmark-svg.is-pulsing .tol-item,
+  .twelve-wordmark-svg.is-pulsing .tol-fruit {{
+    filter: drop-shadow(0 0 14px rgba(255, 224, 130, 0.95)) drop-shadow(0 0 22px rgba(244, 184, 200, 0.65));
+  }}
+  .twelve-wordmark-svg .tol-word {{
+    transition: filter 0.5s ease;
+  }}
+  .twelve-wordmark-svg:hover .tol-word {{
+    filter: drop-shadow(0 2px 18px rgba(243, 217, 139, 0.48));
+  }}
+  .twelve-wordmark-svg .falling-petal {{
+    opacity: 0;
+    pointer-events: none;
+  }}
+  .twelve-wordmark-svg:hover .falling-petal,
+  .twelve-wordmark-svg.is-pulsing .falling-petal {{
+    animation: petalDrift 4.6s ease-in-out infinite;
+  }}
+  @keyframes tolGrow {{
+    from {{ stroke-dashoffset: 540; opacity: 0.15; }}
+    to   {{ stroke-dashoffset: 0; opacity: 1; }}
+  }}
+  @keyframes canopyBreathe {{
+    from {{ transform: scale(0.992); }}
+    to   {{ transform: scale(1.014); }}
+  }}
+  @keyframes fruitPendulum {{
+    from {{ transform: rotate(-3.2deg); }}
+    to   {{ transform: rotate(3.2deg); }}
+  }}
+  @keyframes roseUnfurl {{
+    0%   {{ transform: scale(0.15) rotate(-45deg); opacity: 0; }}
+    70%  {{ transform: scale(1.06) rotate(5deg); opacity: 1; }}
+    100% {{ transform: scale(1) rotate(0deg); opacity: 1; }}
+  }}
+  @keyframes frondSway {{
+    from {{ transform: rotate(-2deg); }}
+    to   {{ transform: rotate(2.4deg); }}
+  }}
+  @keyframes petalDrift {{
+    0%   {{ transform: translate(0, 0) rotate(0deg) scale(0.8); opacity: 0; }}
+    18%  {{ opacity: 0.92; }}
+    82%  {{ opacity: 0.78; }}
+    100% {{ transform: translate(16px, 52px) rotate(155deg) scale(1.05); opacity: 0; }}
+  }}
+  @media (prefers-reduced-motion: reduce) {{
+    .twelve-wordmark-svg .tol-root,
+    .twelve-wordmark-svg .tol-bough,
+    .twelve-wordmark-svg .tol-canopy,
+    .twelve-wordmark-svg .tol-leaf-cluster,
+    .twelve-wordmark-svg .tol-item,
+    .twelve-wordmark-svg .tol-fruit,
+    .twelve-wordmark-svg .falling-petal {{ animation: none !important; }}
+  }}
+  .twelve-wordmark-svg .tol-river-water {{
+    transition: opacity 0.5s ease;
+  }}
+  .twelve-wordmark-svg .tol-caustic-wave {{
+    stroke-dasharray: 44 24;
+    animation: riverFlowPerspective 4.8s linear infinite;
+  }}
+  .twelve-wordmark-svg .tol-caustic-wave.c2 {{
+    stroke-dasharray: 28 36;
+    animation-duration: 6.8s;
+    animation-delay: -1.8s;
+  }}
+  .twelve-wordmark-svg .tol-caustic-wave.c3 {{
+    stroke-dasharray: 20 30;
+    animation-duration: 4.1s;
+    animation-delay: -0.9s;
+  }}
+  .twelve-wordmark-svg .tol-water-ripple {{
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rippleExpand 3.8s ease-out infinite;
+  }}
+  .twelve-wordmark-svg.is-pulsing .tol-river-bed {{
+    filter: drop-shadow(0 0 18px rgba(155, 215, 255, 0.95)) drop-shadow(0 0 28px rgba(243, 217, 139, 0.7));
+  }}
+  @keyframes riverFlowPerspective {{
+    from {{ stroke-dashoffset: 168; }}
+    to   {{ stroke-dashoffset: 0; }}
+  }}
+  @keyframes rippleExpand {{
+    0%   {{ transform: scale(0.55); opacity: 0.85; }}
+    100% {{ transform: scale(1.5); opacity: 0; }}
+  }}
+    100% {{ transform: scale(1.45); opacity: 0; }}
+  }}
+    to   {{ transform: scale(1.25); opacity: 0.95; }}
+  }}
+    to   {{ stroke-dashoffset: 0; }}
+  }}
+  @media (max-width: 600px) {{
+    .hero {{ overflow-x: clip; }}
+    .title-tree-wrap {{ margin: 0 0 0.1rem; }}
+    .twelve-wordmark-svg {{ width: 100%; max-width: 420px; }}
+  }}
 </style>
 </head>
 <body data-base-url="{prefix}">
 <header class="hero">
   <div class="crest">XII</div>
-  <h1>Twelve</h1>
+  <h1 class="title-tree-wrap" aria-label="Twelve">
+    <svg id="twelve-eden-svg" class="twelve-wordmark-svg" viewBox="0 0 680 275" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TWELVE — Tree of Life">
+      <defs>
+        <linearGradient id="tolBark" x1="340" y1="268" x2="340" y2="55" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#3d2e22" stop-opacity="0.1"/>
+          <stop offset="22%" stop-color="#7c6042"/>
+          <stop offset="58%" stop-color="#a88754"/>
+          <stop offset="100%" stop-color="#79b88b"/>
+        </linearGradient>
+        <linearGradient id="tolSap" x1="340" y1="255" x2="340" y2="45" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#d4af37" stop-opacity="0.15"/>
+          <stop offset="50%" stop-color="#f3d98b" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#81c995" stop-opacity="0.9"/>
+        </linearGradient>
+        <linearGradient id="edenGoldText" x1="120" y1="95" x2="560" y2="162" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#fcf0ca"/>
+          <stop offset="32%" stop-color="#d4af37"/>
+          <stop offset="68%" stop-color="#f5dc93"/>
+          <stop offset="100%" stop-color="#b58924"/>
+        </linearGradient>
+        <radialGradient id="roseOuter" cx="42%" cy="38%" r="58%">
+          <stop offset="0%" stop-color="#fff2f6"/>
+          <stop offset="52%" stop-color="#f096b2"/>
+          <stop offset="100%" stop-color="#b84a6e"/>
+        </radialGradient>
+        <radialGradient id="roseInner" cx="50%" cy="45%" r="50%">
+          <stop offset="0%" stop-color="#fffaf0"/>
+          <stop offset="58%" stop-color="#fbd2df"/>
+          <stop offset="100%" stop-color="#dc7594"/>
+        </radialGradient>
+        <radialGradient id="lilyGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fffef9"/>
+          <stop offset="62%" stop-color="#fae49e"/>
+          <stop offset="100%" stop-color="#cfa530"/>
+        </radialGradient>
+        <radialGradient id="goldenFruit" cx="38%" cy="32%" r="65%">
+          <stop offset="0%" stop-color="#fff8dc"/>
+          <stop offset="42%" stop-color="#f5c85c"/>
+          <stop offset="82%" stop-color="#d4882a"/>
+          <stop offset="100%" stop-color="#8f4a18"/>
+        </radialGradient>
+        <radialGradient id="edenCanopyGlow" cx="50%" cy="48%" r="50%">
+          <stop offset="0%" stop-color="#d4af37" stop-opacity="0.28"/>
+          <stop offset="48%" stop-color="#5d9c72" stop-opacity="0.14"/>
+          <stop offset="100%" stop-color="#08090d" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="riverSourceGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+          <stop offset="32%" stop-color="#d8eeff" stop-opacity="0.82"/>
+          <stop offset="68%" stop-color="#8ab4f8" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#8ab4f8" stop-opacity="0"/>
+        </radialGradient>
+        <!-- Luminous crystal-blue water body visible against dark background on mobile & desktop -->
+        <linearGradient id="riverDepthGrad" x1="340" y1="202" x2="340" y2="275" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#e3f3ff" stop-opacity="0.92"/>
+          <stop offset="30%" stop-color="#7cb8ff" stop-opacity="0.72"/>
+          <stop offset="72%" stop-color="#4888db" stop-opacity="0.52"/>
+          <stop offset="100%" stop-color="#2a5ca8" stop-opacity="0.08"/>
+        </linearGradient>
+        <!-- Reflected golden canopy light on the water surface -->
+        <linearGradient id="riverCanopyReflection" x1="340" y1="202" x2="340" y2="272" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#fff8dc" stop-opacity="0.96"/>
+          <stop offset="38%" stop-color="#f3d98b" stop-opacity="0.68"/>
+          <stop offset="75%" stop-color="#9ad8ab" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#8ab4f8" stop-opacity="0"/>
+        </linearGradient>
+        <!-- Specular silver-white wave crest highlights -->
+        <linearGradient id="riverCrestSpec" x1="340" y1="204" x2="340" y2="274" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+          <stop offset="55%" stop-color="#cce8ff" stop-opacity="0.82"/>
+          <stop offset="100%" stop-color="#8ab4f8" stop-opacity="0.1"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Luminous Tree of Life Halo -->
+      <ellipse cx="340" cy="134" rx="285" ry="104" fill="url(#edenCanopyGlow)"/>
+      <!-- LAYER 0.5: Luminous Springhead Pool beneath the Roots -->
+      <g class="tol-river-bed">
+        <ellipse cx="340" cy="252" rx="145" ry="18" fill="#6cb2ff" fill-opacity="0.16"/>
+        <ellipse cx="340" cy="252" rx="85" ry="10" fill="#dff2ff" fill-opacity="0.24"/>
+        <ellipse cx="340" cy="252" rx="36" ry="4.5" fill="#fff8dc" fill-opacity="0.55"/>
+      </g>
+
+      <!-- LAYER 1: Deep Anchored Roots & Sculpted Intertwined Trunk -->
+      <g stroke="url(#tolBark)" stroke-linecap="round" fill="none">
+        <!-- Wide outer roots -->
+        <path class="tol-root" d="M205 264 C262 252, 304 236, 331 202" stroke-width="2.8"/>
+        <path class="tol-root" d="M475 264 C418 252, 376 236, 349 202" stroke-width="2.8"/>
+        <!-- Mid roots -->
+        <path class="tol-root" d="M252 268 C290 253, 316 236, 335 202" stroke-width="2.1"/>
+        <path class="tol-root" d="M428 268 C390 253, 364 236, 345 202" stroke-width="2.1"/>
+        <!-- Taproots -->
+        <path class="tol-root" d="M298 270 C318 254, 330 236, 338 202" stroke-width="1.5"/>
+        <path class="tol-root" d="M382 270 C362 254, 350 236, 342 202" stroke-width="1.5"/>
+
+        <!-- Braided ancient trunk -->
+        <path class="tol-bough" d="M331 208 C312 182, 358 164, 336 138" stroke-width="6.5"/>
+        <path class="tol-bough" d="M349 208 C368 180, 322 164, 344 138" stroke-width="5.6"/>
+        <path class="tol-bough" d="M340 206 C336 184, 346 164, 340 138" stroke="url(#tolSap)" stroke-width="1.6"/>
+
+        <!-- Sweeping Primary Boughs forming the Crown of Life -->
+        <!-- Left lower & upper boughs -->
+        <path class="tol-bough" d="M336 148 C272 148, 188 144, 118 132 C84 126, 66 102, 74 74 C82 48, 112 34, 144 40" stroke-width="2.9"/>
+        <path class="tol-bough" d="M332 142 C292 104, 246 62, 192 40 C164 28, 134 32, 118 46" stroke-width="2.2"/>
+        <!-- Right lower & upper boughs -->
+        <path class="tol-bough" d="M344 148 C408 148, 492 144, 562 132 C596 126, 614 102, 606 74 C598 48, 568 34, 536 40" stroke-width="2.9"/>
+        <path class="tol-bough" d="M348 142 C388 104, 434 62, 488 40 C516 28, 546 32, 562 46" stroke-width="2.2"/>
+        <!-- High Crown Arch uniting both halves of the canopy -->
+        <path class="tol-bough" d="M236 58 C272 24, 408 24, 444 58" stroke-width="1.9"/>
+        <path class="tol-bough" d="M340 138 C334 96, 336 58, 340 26" stroke-width="2.0"/>
+      </g>
+
+      <!-- LAYER 2: Full Botanical Canopy Silhouette & Layered Foliage -->
+      <g class="tol-canopy">
+        <g class="tol-leaf-cluster" fill="#4f8c64" fill-opacity="0.62">
+          <!-- Outer canopy crown clusters -->
+          <path d="M96 104 C68 96, 58 72, 74 58 C90 68, 96 84, 96 104 Z"/>
+          <path d="M136 50 C122 28, 140 10, 160 18 C154 34, 146 44, 136 50 Z"/>
+          <path d="M204 44 C192 22, 208 6, 228 14 C222 30, 214 38, 204 44 Z"/>
+          <path d="M282 32 C276 12, 294 2, 310 12 C300 22, 290 28, 282 32 Z"/>
+          <path d="M398 32 C404 12, 386 2, 370 12 C380 22, 390 28, 398 32 Z"/>
+          <path d="M476 44 C488 22, 472 6, 452 14 C458 30, 466 38, 476 44 Z"/>
+          <path d="M544 50 C558 28, 540 10, 520 18 C526 34, 534 44, 544 50 Z"/>
+          <path d="M584 104 C612 96, 622 72, 606 58 C590 68, 584 84, 584 104 Z"/>
+          <!-- Lower bough foliage -->
+          <path d="M184 146 C166 166, 142 168, 136 154 C154 146, 170 144, 184 146 Z"/>
+          <path d="M496 146 C514 166, 538 168, 544 154 C526 146, 510 144, 496 146 Z"/>
+        </g>
+      </g>
+
+      <!-- LAYER 3: Sculpted Gold Serif Wordmark: TWELVE -->
+      <text class="tol-word" x="340" y="148" text-anchor="middle"
+            font-family="'Cormorant Garamond', Georgia, serif"
+            font-size="96" font-weight="600" letter-spacing="8"
+            fill="url(#edenGoldText)"
+            stroke="rgba(10, 12, 18, 0.78)" stroke-width="1.2">TWELVE</text>
+
+      <!-- LAYER 4: Foreground Tendrils & Emerald Leaves Weaving Around Letters -->
+      <g stroke="#92d4a5" stroke-linecap="round" fill="none">
+        <path class="tol-bough" d="M126 94 C142 82, 160 84, 172 96" stroke-width="1.7"/>
+        <path class="tol-bough" d="M148 88 C144 108, 150 128, 144 146" stroke-width="1.5"/>
+        <path class="tol-bough" d="M212 146 C224 122, 232 102, 224 82" stroke-width="1.6"/>
+        <path class="tol-bough" d="M312 146 C306 124, 314 104, 328 88" stroke-width="1.6"/>
+        <path class="tol-bough" d="M388 144 C404 138, 420 126, 432 106" stroke-width="1.55"/>
+        <path class="tol-bough" d="M460 86 C470 106, 472 126, 464 146" stroke-width="1.6"/>
+        <path class="tol-bough" d="M554 94 C538 82, 520 84, 508 96" stroke-width="1.7"/>
+      </g>
+
+      <g class="tol-leaf-cluster" fill="#81c995" fill-opacity="0.92">
+        <path d="M134 90 C118 80, 116 64, 130 60 C138 68, 138 80, 134 90 Z"/>
+        <path d="M224 94 C210 84, 210 68, 222 66 C228 76, 228 84, 224 94 Z"/>
+        <path d="M276 148 C262 162, 246 160, 244 148 C256 142, 266 144, 276 148 Z"/>
+        <path d="M326 94 C318 78, 330 66, 342 72 C340 82, 332 88, 326 94 Z"/>
+        <path d="M404 148 C418 162, 434 160, 436 148 C424 142, 414 144, 404 148 Z"/>
+        <path d="M462 94 C476 84, 476 68, 464 66 C458 76, 458 84, 462 94 Z"/>
+        <path d="M546 90 C562 80, 564 64, 550 60 C542 68, 542 80, 546 90 Z"/>
+      </g>
+
+      <!-- LAYER 5: THE TWELVE FRUITS & BLOSSOMS OF THE TREE OF LIFE -->
+      <!-- #1: Rose on Left T Crown -->
+      <g class="flower-anchor" data-x="120" data-y="86" transform="translate(120, 86)">
+        <g class="tol-item" style="animation-delay: 0.2s;">
+          <circle cx="0" cy="-8.5" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="8.1" cy="-2.6" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="5.0" cy="6.9" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="-5.0" cy="6.9" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="-8.1" cy="-2.6" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="0" cy="-4.0" r="3.9" fill="url(#roseInner)"/>
+          <circle cx="3.6" cy="2.0" r="3.9" fill="url(#roseInner)"/>
+          <circle cx="-3.6" cy="2.0" r="3.9" fill="url(#roseInner)"/>
+          <circle cx="0" cy="0" r="2.7" fill="#d4af37"/>
+        </g>
+      </g>
+
+      <!-- #2: Golden Fruit hanging beneath Left Bough (T/W) -->
+      <g class="flower-anchor" data-x="108" data-y="142" transform="translate(108, 142)">
+        <g class="tol-fruit" style="animation-delay: 0.3s;">
+          <path d="M0 -10 L0 -4" stroke="#81c995" stroke-width="1.5"/>
+          <ellipse cx="0" cy="2" rx="6.2" ry="7.4" fill="url(#goldenFruit)"/>
+          <path d="M-2.2 9.4 L0 11.6 L2.2 9.4" fill="#d4af37"/>
+        </g>
+      </g>
+
+      <!-- #3: Golden Lily above T/W -->
+      <g class="flower-anchor" data-x="176" data-y="60" transform="translate(176, 60)">
+        <g class="tol-item" style="animation-delay: 0.4s;">
+          <ellipse cx="0" cy="-8.2" rx="3.3" ry="7.8" fill="url(#lilyGrad)"/>
+          <ellipse cx="7.8" cy="-2.5" rx="3.3" ry="7.8" transform="rotate(72 7.8 -2.5)" fill="url(#lilyGrad)"/>
+          <ellipse cx="4.8" cy="6.6" rx="3.3" ry="7.8" transform="rotate(144 4.8 6.6)" fill="url(#lilyGrad)"/>
+          <ellipse cx="-4.8" cy="6.6" rx="3.3" ry="7.8" transform="rotate(216 -4.8 6.6)" fill="url(#lilyGrad)"/>
+          <ellipse cx="-7.8" cy="-2.5" rx="3.3" ry="7.8" transform="rotate(288 -7.8 -2.5)" fill="url(#lilyGrad)"/>
+          <circle cx="0" cy="0" r="2.9" fill="#eb9cb4"/>
+        </g>
+      </g>
+
+      <!-- #4: Rose on Center Peak of W -->
+      <g class="flower-anchor" data-x="230" data-y="84" transform="translate(230, 84)">
+        <g class="tol-item" style="animation-delay: 0.55s;">
+          <circle cx="0" cy="-7.8" r="5.8" fill="url(#roseOuter)"/>
+          <circle cx="7.4" cy="-2.4" r="5.8" fill="url(#roseOuter)"/>
+          <circle cx="4.6" cy="6.3" r="5.8" fill="url(#roseOuter)"/>
+          <circle cx="-4.6" cy="6.3" r="5.8" fill="url(#roseOuter)"/>
+          <circle cx="-7.4" cy="-2.4" r="5.8" fill="url(#roseOuter)"/>
+          <circle cx="0" cy="-3.8" r="3.7" fill="url(#roseInner)"/>
+          <circle cx="3.5" cy="1.9" r="3.7" fill="url(#roseInner)"/>
+          <circle cx="-3.5" cy="1.9" r="3.7" fill="url(#roseInner)"/>
+          <circle cx="0" cy="0" r="2.6" fill="#d4af37"/>
+        </g>
+      </g>
+
+      <!-- #5: Golden Fruit hanging under W/E -->
+      <g class="flower-anchor" data-x="212" data-y="162" transform="translate(212, 162)">
+        <g class="tol-fruit" style="animation-delay: 0.7s;">
+          <path d="M0 -11 L0 -4" stroke="#81c995" stroke-width="1.5"/>
+          <ellipse cx="0" cy="2" rx="6.0" ry="7.2" fill="url(#goldenFruit)"/>
+          <path d="M-2.0 9.2 L0 11.4 L2.0 9.2" fill="#d4af37"/>
+        </g>
+      </g>
+
+      <!-- #6: Crown Rose at Apex of Tree (above E/L) -->
+      <g class="flower-anchor" data-x="340" data-y="26" transform="translate(340, 26)">
+        <g class="tol-item" style="animation-delay: 0.85s;">
+          <circle cx="0" cy="-9.2" r="6.8" fill="url(#roseOuter)"/>
+          <circle cx="8.8" cy="-2.8" r="6.8" fill="url(#roseOuter)"/>
+          <circle cx="5.4" cy="7.5" r="6.8" fill="url(#roseOuter)"/>
+          <circle cx="-5.4" cy="7.5" r="6.8" fill="url(#roseOuter)"/>
+          <circle cx="-8.8" cy="-2.8" r="6.8" fill="url(#roseOuter)"/>
+          <circle cx="0" cy="-4.4" r="4.3" fill="url(#roseInner)"/>
+          <circle cx="3.9" cy="2.2" r="4.3" fill="url(#roseInner)"/>
+          <circle cx="-3.9" cy="2.2" r="4.3" fill="url(#roseInner)"/>
+          <circle cx="0" cy="0" r="3.0" fill="#d4af37"/>
+        </g>
+      </g>
+
+      <!-- #7: Rose on Crown of First E -->
+      <g class="flower-anchor" data-x="332" data-y="80" transform="translate(332, 80)">
+        <g class="tol-item" style="animation-delay: 1.0s;">
+          <circle cx="0" cy="-8.0" r="5.9" fill="url(#roseOuter)"/>
+          <circle cx="7.6" cy="-2.5" r="5.9" fill="url(#roseOuter)"/>
+          <circle cx="4.7" cy="6.5" r="5.9" fill="url(#roseOuter)"/>
+          <circle cx="-4.7" cy="6.5" r="5.9" fill="url(#roseOuter)"/>
+          <circle cx="-7.6" cy="-2.5" r="5.9" fill="url(#roseOuter)"/>
+          <circle cx="0" cy="-3.9" r="3.8" fill="url(#roseInner)"/>
+          <circle cx="3.6" cy="2.0" r="3.8" fill="url(#roseInner)"/>
+          <circle cx="-3.6" cy="2.0" r="3.8" fill="url(#roseInner)"/>
+          <circle cx="0" cy="0" r="2.7" fill="#d4af37"/>
+        </g>
+      </g>
+
+      <!-- #8: Rose on Base Foot of L -->
+      <g class="flower-anchor" data-x="412" data-y="144" transform="translate(412, 144)">
+        <g class="tol-item" style="animation-delay: 1.15s;">
+          <circle cx="0" cy="-7.6" r="5.6" fill="url(#roseOuter)"/>
+          <circle cx="7.2" cy="-2.3" r="5.6" fill="url(#roseOuter)"/>
+          <circle cx="4.5" cy="6.1" r="5.6" fill="url(#roseOuter)"/>
+          <circle cx="-4.5" cy="6.1" r="5.6" fill="url(#roseOuter)"/>
+          <circle cx="-7.2" cy="-2.3" r="5.6" fill="url(#roseOuter)"/>
+          <circle cx="0" cy="-3.6" r="3.6" fill="url(#roseInner)"/>
+          <circle cx="3.4" cy="1.8" r="3.6" fill="url(#roseInner)"/>
+          <circle cx="-3.4" cy="1.8" r="3.6" fill="url(#roseInner)"/>
+          <circle cx="0" cy="0" r="2.5" fill="#d4af37"/>
+        </g>
+      </g>
+
+      <!-- #9: Golden Fruit hanging under L/V -->
+      <g class="flower-anchor" data-x="468" data-y="162" transform="translate(468, 162)">
+        <g class="tol-fruit" style="animation-delay: 1.3s;">
+          <path d="M0 -11 L0 -4" stroke="#81c995" stroke-width="1.5"/>
+          <ellipse cx="0" cy="2" rx="6.0" ry="7.2" fill="url(#goldenFruit)"/>
+          <path d="M-2.0 9.2 L0 11.4 L2.0 9.2" fill="#d4af37"/>
+        </g>
+      </g>
+
+      <!-- #10: Golden Lily above V/E -->
+      <g class="flower-anchor" data-x="504" data-y="60" transform="translate(504, 60)">
+        <g class="tol-item" style="animation-delay: 1.45s;">
+          <ellipse cx="0" cy="-8.2" rx="3.3" ry="7.8" fill="url(#lilyGrad)"/>
+          <ellipse cx="7.8" cy="-2.5" rx="3.3" ry="7.8" transform="rotate(72 7.8 -2.5)" fill="url(#lilyGrad)"/>
+          <ellipse cx="4.8" cy="6.6" rx="3.3" ry="7.8" transform="rotate(144 4.8 6.6)" fill="url(#lilyGrad)"/>
+          <ellipse cx="-4.8" cy="6.6" rx="3.3" ry="7.8" transform="rotate(216 -4.8 6.6)" fill="url(#lilyGrad)"/>
+          <ellipse cx="-7.8" cy="-2.5" rx="3.3" ry="7.8" transform="rotate(288 -7.8 -2.5)" fill="url(#lilyGrad)"/>
+          <circle cx="0" cy="0" r="2.9" fill="#eb9cb4"/>
+        </g>
+      </g>
+
+      <!-- #11: Golden Fruit hanging beneath Right Bough -->
+      <g class="flower-anchor" data-x="572" data-y="142" transform="translate(572, 142)">
+        <g class="tol-fruit" style="animation-delay: 1.6s;">
+          <path d="M0 -10 L0 -4" stroke="#81c995" stroke-width="1.5"/>
+          <ellipse cx="0" cy="2" rx="6.2" ry="7.4" fill="url(#goldenFruit)"/>
+          <path d="M-2.2 9.4 L0 11.6 L2.2 9.4" fill="#d4af37"/>
+        </g>
+      </g>
+
+      <!-- #12: Rose on Right E Crown -->
+      <g class="flower-anchor" data-x="560" data-y="86" transform="translate(560, 86)">
+        <g class="tol-item" style="animation-delay: 1.75s;">
+          <circle cx="0" cy="-8.5" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="8.1" cy="-2.6" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="5.0" cy="6.9" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="-5.0" cy="6.9" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="-8.1" cy="-2.6" r="6.2" fill="url(#roseOuter)"/>
+          <circle cx="0" cy="-4.0" r="3.9" fill="url(#roseInner)"/>
+          <circle cx="3.6" cy="2.0" r="3.9" fill="url(#roseInner)"/>
+          <circle cx="-3.6" cy="2.0" r="3.9" fill="url(#roseInner)"/>
+          <circle cx="0" cy="0" r="2.7" fill="#d4af37"/>
+        </g>
+      </g>
+
+      <!-- Drifting Golden & Rose Petals -->
+      <ellipse class="falling-petal" cx="165" cy="78" rx="4.6" ry="2.6" fill="#f7c8d6" style="animation-delay:0.2s;"/>
+      <ellipse class="falling-petal" cx="265" cy="68" rx="4.2" ry="2.4" fill="#fae5b8" style="animation-delay:1.0s;"/>
+      <ellipse class="falling-petal" cx="340" cy="48" rx="4.8" ry="2.7" fill="#f5c85c" style="animation-delay:0.5s;"/>
+      <ellipse class="falling-petal" cx="425" cy="70" rx="4.2" ry="2.4" fill="#f7c8d6" style="animation-delay:1.4s;"/>
+      <ellipse class="falling-petal" cx="515" cy="78" rx="4.6" ry="2.6" fill="#fae5b8" style="animation-delay:0.8s;"/>
+    </svg>
+  </h1>
   <div class="subtitle">Book of Remembrance &bull; Digital Codex &amp; Full-Text Archive</div>
   <div class="pill-row">
     <span class="pill">Volumes I &ndash; III</span>
     <span class="pill">{page_count:,} Indexed Pages</span>
     <span class="pill">2021 &ndash; 2026</span>
+    <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){{m.style.display='flex';m.setAttribute('aria-hidden','false');}}" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About &amp; Colophon</button>
   </div>
 </header>
 
 <section class="search-shell">
   <div class="search-input-wrap">
-    <input id="q" type="search" placeholder="Search handwritten entries, dates (e.g. 5/2/21), names, or phrases...">
-      <button type="button" id="main-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d) — or click any word">Dictionary (d)</button>
-    <span class="kbd-hint">/</span>
+    <div class="search-input-wrap" style="position:relative;flex:1;min-width:0;display:flex;align-items:center;">
+        <input id="q" type="search" placeholder="Search handwritten entries, dates (e.g. 5/2/21), names, or phrases..." style="width:100%;padding-right:2.35rem;">
+        <span class="kbd-hint">/</span>
+      </div>
+      <button type="button" id="main-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d) — or click any word">Dictionary (d)</button style="white-space:nowrap;flex-shrink:0;">
   </div>
   <div class="controls-row">
     <div id="filters">
@@ -1340,14 +2095,19 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
 <div id="peek-backdrop" class="peek-backdrop"></div>
 <aside id="peek-drawer" class="peek-drawer" aria-hidden="true">
   <div class="peek-head">
-    <span id="peek-title" class="peek-title">Page Preview</span>
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+      <span id="peek-mode-badge" class="peek-mode-badge">Quick Peek</span>
+      <span id="peek-title" class="peek-title">Page Preview</span>
+    </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:relative;">
+      <button type="button" id="peek-open-reader-btn" class="btn-card-act is-starred" title="Open this page in the full Codex Reader">Open in Reader &rarr;</button>
       <button type="button" id="peek-view-mode-btn" class="btn-card-act" title="Toggle OCR Text, PDF Scan, or Side-by-Side Split View">View: OCR</button>
       <button type="button" id="peek-meta-toggle-btn" class="btn-card-act" title="Show/hide page dates, volume links, and scripture refs (shortcut: i)">Info</button>
       <div class="peek-more-wrap" style="position:relative;display:inline-block;">
         <button type="button" id="peek-more-btn" class="btn-card-act" aria-expanded="false" title="Reader layout, tools, and shortcuts">&#8943; Tools</button>
         <div id="peek-more-menu" class="peek-more-menu" role="menu">
           <button type="button" id="peek-spread-btn" class="btn-card-act" title="Toggle 1-page or 2-page notebook spread (shortcut: s)">1-Page</button>
+          <button type="button" id="peek-scroll-btn" class="btn-card-act" title="Switch between left/right Page Flip and continuous Vertical Scroll (shortcut: c)">Mode: Flip</button>
           <button type="button" id="peek-fullpage-btn" class="btn-card-act" title="Expand reader to full page (shortcut: m)">Full Page</button>
           <button type="button" id="peek-reflow-btn" class="btn-card-act" title="Reflow ragged OCR line breaks into smooth paragraphs (shortcut: r)">Reflow</button>
           <button type="button" id="peek-zen-btn" class="btn-card-act" title="Hide toolbars for distraction-free reading (shortcut: z)">Zen</button>
@@ -1398,6 +2158,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
       <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--gold-soft);">Margin Notes for <strong id="page-notes-label">this page</strong></span>
       <span id="page-notes-status" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#81c995;"></span>
+      <button type="button" id="page-notes-close" class="btn-card-act" aria-label="Close Margin Notes">&times; Close</button>
     </div>
     <textarea id="page-notes-textarea" rows="3" placeholder="Jot transcription notes, date estimates, symbols, or cross-references for this page..."></textarea>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -1447,7 +2208,33 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   </div>
 </aside>
 <script src="pages_data.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v={_app_js_version_tag()}"></script>
+
+<div id="twelve-about-modal" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(4,5,8,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1.25rem;">
+  <div role="dialog" aria-modal="true" aria-labelledby="twelve-about-title" style="max-width:540px;width:100%;background:#12151e;border:1px solid rgba(212,175,55,0.32);border-radius:14px;padding:1.5rem 1.6rem;box-shadow:0 24px 64px rgba(0,0,0,0.65);color:#eceef4;font-family:'Inter',-apple-system,sans-serif;line-height:1.6;">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:0.85rem;">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:#d4af37;">About &amp; Colophon</div>
+        <h2 id="twelve-about-title" style="margin:0.2rem 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.65rem;font-weight:600;color:#f3d98b;letter-spacing:0.02em;">Twelve &mdash; Book of Remembrance</h2>
+      </div>
+      <button type="button" id="twelve-about-close" class="btn-card-act" onclick="var m=document.getElementById('twelve-about-modal');if(m){{m.style.display='none';m.setAttribute('aria-hidden','true');}}" style="flex-shrink:0;">&times; Close</button>
+    </div>
+    <p style="margin:0 0 0.75rem;font-size:0.9rem;color:#d8dce8;">
+      <em>Twelve</em> is a continuous handwritten codex and searchable digital archive spanning <strong>Volumes I &ndash; III</strong> (2021&ndash;2026) across more than 9,600 indexed pages.
+    </p>
+    <p style="margin:0 0 0.75rem;font-size:0.86rem;color:#a8b0c4;">
+      Each entry pairs the original handwritten manuscript scan alongside an aligned OCR transcription, enabling full-text search, direct page permalinks (<code>?p=</code>), split-screen reading, and integrated scripture and dictionary lookup.
+    </p>
+    <p style="margin:0 0 0.75rem;font-size:0.83rem;color:#a8b0c4;background:rgba(212,175,55,0.06);border-left:2px solid rgba(212,175,55,0.45);padding:0.55rem 0.75rem;border-radius:0 6px 6px 0;">
+      <strong style="color:#f3d98b;">Source &amp; Transcription Note:</strong> The handwritten manuscript scans are the primary source of record. The accompanying OCR text is an ongoing work in progress—where transcription errors occur, please defer to the handwritten page image.
+    </p>
+    <div style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;font-size:0.78rem;color:#8e96aa;">
+      <span>&copy; 2021&ndash;2026 Omar A. Cooley. All rights reserved.</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#d4af37;">Digital Codex Edition</span>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>"""
     target_path = out_path or HTML_PATH
@@ -1459,6 +2246,18 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     app_dst = os.path.join(os.path.abspath(out_dir), "app.js")
     if os.path.exists(app_src) and app_dst != app_src:
         shutil.copy2(app_src, app_dst)
+    tag = _app_js_version_tag()
+    for sw_candidate in {
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "sw.js"),
+        os.path.join(os.path.abspath(out_dir), "sw.js"),
+    }:
+        if os.path.exists(sw_candidate):
+            sw_txt = open(sw_candidate, "r", encoding="utf-8").read()
+            sw_updated = re.sub(r'const CACHE_NAME = "[^"]+";', f'const CACHE_NAME = "twelve-codex-{tag}";', sw_txt)
+            sw_updated = re.sub(r'"\./app\.js(?:\?v=[^"]*)?"', f'"./app.js?v={tag}"', sw_updated)
+            if sw_updated != sw_txt:
+                with open(sw_candidate, "w", encoding="utf-8") as swf:
+                    swf.write(sw_updated)
     if write_data:
         with open(os.path.join(out_dir, "pages_data.js"), "w", encoding="utf-8") as df:
             df.write(f"const PAGES = {json.dumps(records)};\n")

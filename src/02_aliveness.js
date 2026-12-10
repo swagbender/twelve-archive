@@ -1,0 +1,116 @@
+(function initCodexAliveness() {
+  if (typeof PAGES === "undefined" || !PAGES.length) return;
+
+  // --- A. Chronological Activity Sparkline (YYYY-MM buckets) ---
+  const sparkBox = document.getElementById("sparkline-box");
+  const sparkBars = document.getElementById("sparkline-bars");
+  const sparkHover = document.getElementById("sparkline-hover");
+  const monthCounts = new Map();
+  for (const p of PAGES) {
+    const ym = ((p.d || "").split(" to ")[0] || "").slice(0, 7);
+    if (/^\d{4}-\d{2}$/.test(ym)) {
+      monthCounts.set(ym, (monthCounts.get(ym) || 0) + 1);
+    }
+  }
+  const months = Array.from(monthCounts.keys()).sort();
+  const maxTotal = Math.max(1, ...Array.from(monthCounts.values()));
+
+  function buildSparkBars(hitCounts) {
+    if (!sparkBox || !sparkBars || !months.length) return;
+    sparkBox.style.display = "block";
+    const df = document.getElementById("dateFrom")?.value || "";
+    const dt = document.getElementById("dateTo")?.value || "";
+    const maxVal = hitCounts ? Math.max(1, ...Array.from(hitCounts.values())) : maxTotal;
+
+    sparkBars.innerHTML = months.map(ym => {
+      const total = monthCounts.get(ym) || 0;
+      const hit = hitCounts ? (hitCounts.get(ym) || 0) : 0;
+      const val = hitCounts ? hit : total;
+      const hPct = val > 0 ? Math.max(12, Math.round((val / maxVal) * 100)) : 6;
+      const isSel = df === `${ym}-01` && dt.startsWith(ym);
+      const cls = isSel ? "spark-bar is-selected" : (hitCounts && hit > 0 ? "spark-bar has-hits" : "spark-bar");
+      const tip = hitCounts ? `${ym}: ${hit} match(es) (${total} pages)` : `${ym}: ${total} pages`;
+      return `<div class="${cls}" data-ym="${ym}" data-tip="${tip}" style="height:${hPct}%"></div>`;
+    }).join("");
+
+    sparkBars.querySelectorAll(".spark-bar").forEach(bar => {
+      bar.addEventListener("mouseenter", () => {
+        if (sparkHover) sparkHover.textContent = bar.dataset.tip;
+      });
+      bar.addEventListener("mouseleave", () => {
+        if (sparkHover) sparkHover.textContent = "Click any month bar to filter";
+      });
+      bar.addEventListener("click", () => {
+        const ym = bar.dataset.ym;
+        const dFromEl = document.getElementById("dateFrom");
+        const dToEl = document.getElementById("dateTo");
+        if (!dFromEl || !dToEl) return;
+        if (dFromEl.value === `${ym}-01` && dToEl.value.startsWith(ym)) {
+          dFromEl.value = "";
+          dToEl.value = "";
+        } else {
+          const [y, m] = ym.split("-").map(Number);
+          const lastDay = new Date(y, m, 0).getDate();
+          dFromEl.value = `${ym}-01`;
+          dToEl.value = `${ym}-${String(lastDay).padStart(2, "0")}`;
+        }
+        runSearch();
+      });
+    });
+  }
+
+  window.updateSparkline = function(hits) {
+    if (!hits) {
+      buildSparkBars(null);
+      return;
+    }
+    const hc = new Map();
+    for (const item of hits) {
+      const ym = ((item.p.d || "").split(" to ")[0] || "").slice(0, 7);
+      if (ym) hc.set(ym, (hc.get(ym) || 0) + 1);
+    }
+    buildSparkBars(hc);
+  };
+  buildSparkBars(null);
+
+  // --- B. "On This Day" & Random Passage ("Serendipity") Card ---
+  const serenBox = document.getElementById("serendipity-box");
+  if (serenBox) {
+    const now = new Date();
+    const mmdd = `-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const monthLabel = now.toLocaleDateString(undefined, { month: "long", day: "numeric" });
+    const onThisDay = PAGES.filter(p => (p.d || "").includes(mmdd) && (p.x || "").trim().length > 40);
+
+    function pickRandomPage() {
+      const rich = PAGES.filter(p => (p.x || "").trim().length > 80);
+      const pool = rich.length ? rich : PAGES;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function renderSerendipity(mode = "auto") {
+      let p = null;
+      let label = "";
+      if (mode === "auto" && onThisDay.length > 0) {
+        p = onThisDay[Math.floor(Math.random() * onThisDay.length)];
+        label = `On This Day (${monthLabel}) &bull; ${onThisDay.length} entry page(s) across the archive`;
+      } else {
+        p = pickRandomPage();
+        label = `Codex Serendipity &bull; Random Passage`;
+      }
+      if (!p) return;
+      serenBox.style.display = "block";
+      serenBox.innerHTML = `
+        <div class="serendipity-top">
+          <span class="serendipity-title">${label}</span>
+          <button type="button" id="dice-btn" class="btn-dice">&#127922; Random Passage</button>
+        </div>
+        ${renderPageCard(p, null, 0)}
+      `;
+      const diceBtn = document.getElementById("dice-btn");
+      if (diceBtn) diceBtn.addEventListener("click", () => renderSerendipity("random"));
+    }
+
+    renderSerendipity("auto");
+  }
+})();
+

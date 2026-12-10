@@ -22,7 +22,7 @@ for arg in "$@"; do
   esac
 done
 
-if [[ "$FAST" -eq 0 ]]; then
+if [[ "$FAST" -eq 0 && "$UI_ONLY" -eq 0 ]]; then
   echo "1/4 Building numbered volumes & split PDFs..."
   ./build_global_archive.py
 
@@ -32,8 +32,13 @@ if [[ "$FAST" -eq 0 ]]; then
   echo "3/4 Rebuilding Master Archive Index (INDEX.md)..."
   ./build_index.py
 
+  python3 "$ROOT/build_app.py"
+  node --check "$ROOT/app.js"
   echo "4/4 Updating incremental Vision OCR & search.html..."
   ./ocr_index.py
+
+  echo "4.2/5 Rebuilding offline lexicon (ref/dict.json)..."
+  ./build_dictionary.py
 
   echo "All 4 stages complete."
 
@@ -83,13 +88,16 @@ PY_LIN
   echo "Google Drive one-way push complete."
 elif [[ "$UI_ONLY" -eq 1 ]]; then
   echo "[--ui] Rebuilding lightweight UI shells (search.html + app.js + docs/)..."
+  python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   "$ROOT/ocr_index.py" --ui-only
   if [ -n "${TWELVE_R2_BASE_URL:-}" ]; then
     "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
   fi
 else
-  echo "[--fast] Re-cleaning cached OCR text & rebuilding pages_data.js + UI..."
+  echo "[--fast] Verifying archive manifest, re-cleaning OCR & rebuilding UI..."
+  python3 "$ROOT/verify_manifest.py" --verify
+  python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   "$ROOT/ocr_index.py" --reclean
   if [ -n "${TWELVE_R2_BASE_URL:-}" ]; then
@@ -99,7 +107,27 @@ else
 fi
 
 if [[ "$PUBLISH" -eq 1 ]]; then
+  echo "5.9/6 Running pre-publish integrity & browser UI checks..."
+  python3 "$ROOT/test_ui.py"
+  cp -f "$ROOT/app.js" "$ROOT/docs/app.js"
+  [ -f "$ROOT/sw.js" ] && cp -f "$ROOT/sw.js" "$ROOT/docs/sw.js"
+  [ -f "$ROOT/manifest.webmanifest" ] && cp -f "$ROOT/manifest.webmanifest" "$ROOT/docs/manifest.webmanifest"
+  [ -f "$ROOT/icon.svg" ] && cp -f "$ROOT/icon.svg" "$ROOT/docs/icon.svg"
+  for req_file in docs/index.html docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js; do
+    if [ ! -s "$ROOT/$req_file" ]; then
+      echo "ERROR: Missing or empty required publish artifact: $req_file" >&2
+      exit 1
+    fi
+  done
+  cmp -s "$ROOT/app.js" "$ROOT/docs/app.js" || { echo "ERROR: docs/app.js out of sync with app.js" >&2; exit 1; }
+  python3 - <<'PY_VERIFY'
+from pathlib import Path
+pd = (Path("/Users/cooleyo/Desktop/Twelve/docs/pages_data.js")).read_text()
+assert "PAGES =" in pd and len(pd) > 1_000_000, "docs/pages_data.js failed sanity check"
+print(f"Pre-publish check passed (docs/pages_data.js = {len(pd):,} bytes).")
+PY_VERIFY
   echo "6/6 Publishing updated index to GitHub Pages..."
+  cp -f "$ROOT/app.js" "$ROOT/docs/app.js"
   if [ -d "$ROOT/ref" ]; then
     mkdir -p "$ROOT/docs/ref" && cp -R "$ROOT/ref/." "$ROOT/docs/ref/"
   fi

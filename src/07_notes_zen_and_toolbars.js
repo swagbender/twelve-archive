@@ -1,0 +1,1085 @@
+  function stepPeekPage(direction) {
+    if (!activePeekPage || typeof PAGES === "undefined" || !PAGES.length) return false;
+    const step = (isSpread && viewMode !== "split") ? 2 : 1;
+    if (direction < 0) {
+      if (activePeekPage <= 1) return true;
+      const target = Math.max(1, activePeekPage - step);
+      window.openPeekDrawer(target);
+      return true;
+    } else {
+      if (activePeekPage >= PAGES.length) return true;
+      const target = Math.min(PAGES.length, activePeekPage + step);
+      window.openPeekDrawer(target);
+      return true;
+    }
+  }
+
+  if (peekPrevBtn) {
+    peekPrevBtn.addEventListener("click", (e) => {
+      if (isSpread && viewMode !== "split" && activePeekPage) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        stepPeekPage(-1);
+      }
+    }, true);
+  }
+  if (peekNextBtn) {
+    peekNextBtn.addEventListener("click", (e) => {
+      if (isSpread && viewMode !== "split" && activePeekPage) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        stepPeekPage(1);
+      }
+    }, true);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const tag = document.activeElement?.tagName;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!drawer || !drawer.classList.contains("open")) return;
+    if (isSpread && viewMode !== "split") {
+      if (e.key === "ArrowLeft") {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        stepPeekPage(-1);
+      } else if (e.key === "ArrowRight") {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        stepPeekPage(1);
+      }
+    }
+  }, true);
+
+  // --- F. Direct Jump-to-Page & Mobile Touch Swipe Navigation ---
+  const jumpVolEl = document.getElementById("peek-jump-vol");
+  const jumpNumEl = document.getElementById("peek-jump-num");
+  const jumpGoBtn = document.getElementById("peek-jump-go");
+
+  function syncJumpControls(g) {
+    if (!jumpVolEl || !jumpNumEl || typeof PAGE_BY_G === "undefined") return;
+    const p = PAGE_BY_G.get(Number(g));
+    if (!p) return;
+    jumpVolEl.value = p.v || "I";
+    jumpNumEl.value = String(p.l || p.g);
+  }
+
+  function executeJumpToPage() {
+    if (!jumpVolEl || !jumpNumEl || typeof PAGES === "undefined" || !PAGES.length) return;
+    const rawNum = Number(jumpNumEl.value);
+    if (!rawNum || rawNum < 1) return;
+    const targetVol = jumpVolEl.value;
+
+    let targetPage = null;
+    if (targetVol === "G") {
+      targetPage = PAGE_BY_G.get(Math.min(Math.max(1, Math.floor(rawNum)), PAGES.length));
+    } else {
+      const volPages = PAGES.filter(p => p.v === targetVol);
+      if (volPages.length) {
+        const clampedLocal = Math.min(Math.max(1, Math.floor(rawNum)), volPages.length);
+        targetPage = volPages.find(p => p.l === clampedLocal) || volPages[clampedLocal - 1];
+      }
+    }
+    if (targetPage && typeof window.openPeekDrawer === "function") {
+      window.openPeekDrawer(targetPage.g);
+      jumpNumEl.blur();
+    }
+  }
+
+  if (jumpGoBtn) jumpGoBtn.addEventListener("click", executeJumpToPage);
+  if (jumpNumEl) {
+    jumpNumEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        executeJumpToPage();
+      }
+    });
+  }
+  if (jumpVolEl) {
+    jumpVolEl.addEventListener("change", () => {
+      if (!jumpNumEl || typeof PAGES === "undefined") return;
+      if (jumpVolEl.value === "G" && activePeekPage) {
+        jumpNumEl.value = String(activePeekPage);
+      } else {
+        jumpNumEl.value = "1";
+      }
+    });
+  }
+
+  if (typeof window.openPeekDrawer === "function") {
+    const prevOpenForJump = window.openPeekDrawer;
+    window.openPeekDrawer = function(g) {
+      prevOpenForJump.apply(this, arguments);
+      syncJumpControls(g);
+    };
+  }
+
+  // Touch swipe left/right on #peek-body to turn pages
+  if (peekBodyEl) {
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartTime = 0;
+
+    peekBodyEl.addEventListener("touchstart", (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartTime = Date.now();
+    }, { passive: true });
+
+    peekBodyEl.addEventListener("touchend", (e) => {
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      if (!drawer || !drawer.classList.contains("open")) return;
+      const sel = window.getSelection && window.getSelection().toString();
+      if (sel && sel.trim().length > 0) return;
+
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      const dt = Date.now() - touchStartTime;
+
+      if (dt < 650 && Math.abs(dx) >= 65 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+        if (dx < 0 && peekNextBtn && !peekNextBtn.disabled) {
+          peekNextBtn.click();
+        } else if (dx > 0 && peekPrevBtn && !peekPrevBtn.disabled) {
+          peekPrevBtn.click();
+        }
+      }
+    }, { passive: true });
+  }
+
+  applyViewModeLayout();
+  renderResumeBar();
+  applyUrlState();
+  updateInsights();
+
+  // --- G. Per-Page Margin Notes (localStorage + Markdown/JSON Export) ---
+  const NOTES_KEY = "twelve_page_notes_v1";
+  const notesToggleBtn = document.getElementById("peek-notes-toggle-btn");
+  const notesPanel = document.getElementById("page-notes-panel");
+  const notesLabel = document.getElementById("page-notes-label");
+  const notesTextarea = document.getElementById("page-notes-textarea");
+  const notesStatus = document.getElementById("page-notes-status");
+  const notesCount = document.getElementById("page-notes-count");
+  const notesExportMdBtn = document.getElementById("page-notes-export-md");
+  const notesExportJsonBtn = document.getElementById("page-notes-export-json");
+  const notesClearBtn = document.getElementById("page-notes-clear");
+
+  function loadAllPageNotes() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+      return (raw && typeof raw === "object") ? raw : {};
+    } catch (_e) {
+      return {};
+    }
+  }
+
+  function saveAllPageNotes(map) {
+    try {
+      localStorage.setItem(NOTES_KEY, JSON.stringify(map));
+    } catch (_e) {}
+  }
+
+  function syncNotesUiForPage(g) {
+    if (typeof PAGE_BY_G === "undefined") return;
+    const p = PAGE_BY_G.get(Number(g));
+    const all = loadAllPageNotes();
+    const totalCount = Object.keys(all).length;
+    if (notesCount) notesCount.textContent = `${totalCount} noted page${totalCount === 1 ? "" : "s"}`;
+    if (!p) return;
+
+    const entry = all[String(p.g)];
+    const hasNote = Boolean(entry && entry.text && entry.text.trim());
+    if (notesToggleBtn) {
+      notesToggleBtn.textContent = hasNote ? "Notes •" : "Notes";
+      notesToggleBtn.classList.toggle("is-starred", hasNote || (notesPanel && notesPanel.classList.contains("open")));
+    }
+    if (notesLabel) notesLabel.textContent = `Vol ${p.v} p. ${p.l} (Global #${p.g})`;
+    if (notesTextarea) notesTextarea.value = entry ? (entry.text || "") : "";
+  }
+
+  if (notesTextarea) {
+    notesTextarea.style.setProperty("font-size", "16px", "important");
+    notesTextarea.style.setProperty("line-height", "1.5");
+  }
+
+  function resetMobileViewportZoom() {
+    const vp = document.querySelector('meta[name="viewport"]');
+    if (!vp) return;
+    const orig = vp.getAttribute("content") || "width=device-width, initial-scale=1";
+    if (!orig.includes("maximum-scale")) {
+      vp.setAttribute("content", orig + ", maximum-scale=1.0");
+      setTimeout(() => vp.setAttribute("content", orig), 60);
+    }
+  }
+
+  function closeNotesPanel() {
+    if (!notesPanel || !notesPanel.classList.contains("open")) return;
+    if (notesTextarea) notesTextarea.blur();
+    notesPanel.classList.remove("open");
+    if (activePeekPage) syncNotesUiForPage(activePeekPage);
+    resetMobileViewportZoom();
+  }
+
+  const closeNotesBtn = document.getElementById("page-notes-close");
+  if (closeNotesBtn) {
+    let closeHandled = false;
+    const handleCloseNotes = (e) => {
+      if (e.type === "touchend") {
+        closeHandled = true;
+        e.preventDefault();
+      } else if (e.type === "click" && closeHandled) {
+        closeHandled = false;
+        return;
+      }
+      e.stopPropagation();
+      closeNotesPanel();
+    };
+    closeNotesBtn.addEventListener("touchend", handleCloseNotes, { passive: false });
+    closeNotesBtn.addEventListener("click", handleCloseNotes);
+  }
+
+  if (notesToggleBtn && notesPanel) {
+    notesToggleBtn.addEventListener("click", () => {
+      const opening = !notesPanel.classList.contains("open");
+      if (opening) {
+        notesPanel.classList.add("open");
+        if (activePeekPage) syncNotesUiForPage(activePeekPage);
+        const isTouchMobile = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || window.innerWidth <= 900;
+        if (notesTextarea && !isTouchMobile) notesTextarea.focus();
+      } else {
+        closeNotesPanel();
+      }
+    });
+  }
+
+  // Tap anywhere outside #page-notes-panel (and outside Tools toggle) to close on mobile/desktop
+  document.addEventListener("pointerdown", (e) => {
+    if (!notesPanel || !notesPanel.classList.contains("open")) return;
+    if (notesPanel.contains(e.target)) return;
+    if (notesToggleBtn && notesToggleBtn.contains(e.target)) return;
+    const moreBtn = document.getElementById("peek-more-btn");
+    const moreMenu = document.getElementById("peek-more-menu");
+    if ((moreBtn && moreBtn.contains(e.target)) || (moreMenu && moreMenu.contains(e.target))) return;
+    closeNotesPanel();
+  }, true);
+
+  if (notesTextarea) {
+    let noteSaveTimer = null;
+    notesTextarea.addEventListener("input", () => {
+      if (!activePeekPage || typeof PAGE_BY_G === "undefined") return;
+      const p = PAGE_BY_G.get(Number(activePeekPage));
+      if (!p) return;
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(() => {
+        const all = loadAllPageNotes();
+        const val = notesTextarea.value;
+        if (val.trim()) {
+          all[String(p.g)] = { g: p.g, v: p.v, l: p.l, d: p.d, text: val, ts: Date.now() };
+        } else {
+          delete all[String(p.g)];
+        }
+        saveAllPageNotes(all);
+        syncNotesUiForPage(p.g);
+        if (notesStatus) {
+          notesStatus.textContent = "Saved";
+          setTimeout(() => { if (notesStatus.textContent === "Saved") notesStatus.textContent = ""; }, 1400);
+        }
+      }, 200);
+    });
+  }
+
+  if (notesClearBtn) {
+    notesClearBtn.addEventListener("click", () => {
+      if (!activePeekPage) return;
+      const all = loadAllPageNotes();
+      delete all[String(activePeekPage)];
+      saveAllPageNotes(all);
+      syncNotesUiForPage(activePeekPage);
+      if (notesStatus) {
+        notesStatus.textContent = "Cleared";
+        setTimeout(() => { if (notesStatus.textContent === "Cleared") notesStatus.textContent = ""; }, 1400);
+      }
+    });
+  }
+
+  function downloadTextFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  if (notesExportMdBtn) {
+    notesExportMdBtn.addEventListener("click", () => {
+      const all = loadAllPageNotes();
+      const items = Object.values(all).sort((a, b) => Number(a.g) - Number(b.g));
+      if (!items.length) {
+        if (notesStatus) notesStatus.textContent = "No notes to export yet.";
+        return;
+      }
+      const md = [
+        "# Twelve Archive — Margin Notes",
+        "",
+        ...items.map(it =>
+          `## Vol ${it.v} p. ${it.l} (Global #${it.g})${it.d ? ` — ${it.d}` : ""}\\n\\n${it.text.trim()}\\n`
+        )
+      ].join("\\n---\\n\\n");
+      downloadTextFile("twelve-margin-notes.md", md, "text/markdown;charset=utf-8");
+    });
+  }
+
+  if (notesExportJsonBtn) {
+    notesExportJsonBtn.addEventListener("click", () => {
+      const all = loadAllPageNotes();
+      downloadTextFile("twelve-margin-notes.json", JSON.stringify(all, null, 2), "application/json;charset=utf-8");
+    });
+  }
+
+  if (typeof window.openPeekDrawer === "function") {
+    const prevOpenForNotes = window.openPeekDrawer;
+    window.openPeekDrawer = function(g) {
+      prevOpenForNotes.apply(this, arguments);
+      syncNotesUiForPage(g);
+    };
+  }
+
+
+  // --- I. Smart OCR Paragraph Reflow Toggle ('r') ---
+  const REFLOW_KEY = "twelve_ocr_reflow_v1";
+  const reflowBtn = document.getElementById("peek-reflow-btn");
+  let isReflow = false;
+  try { isReflow = localStorage.getItem(REFLOW_KEY) === "1"; } catch (_e) {}
+
+  function reflowOcrText(raw) {
+    if (!raw) return "";
+    const blocks = String(raw).replace(/\r\n?/g, "\n").split(/\n{2,}/);
+    return blocks.map(block => {
+      const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+      if (lines.length <= 1) return lines.join("");
+      let out = lines[0];
+      for (let i = 1; i < lines.length; i++) {
+        const prev = lines[i - 1];
+        const cur = lines[i];
+        const startsNewItem = /^([•\-*\u2022\u2023\u25E6]|\d+[.)]|\(?[a-zA-Z]\)|[IVXLCDM]+\.|—|–)/.test(cur);
+        const prevIsShortCitation = prev.length < 42 && /[.!?:”"']$/.test(prev) && /^[A-Z0-9•\-—–"'(]/.test(cur);
+        const curIsAttribution = /^[-–—]\s*[A-Z0-9]/.test(cur);
+        if (startsNewItem || prevIsShortCitation || curIsAttribution) {
+          out += "\n" + cur;
+        } else if (/[a-zA-Z]-$/.test(out) && /^[a-z]/.test(cur)) {
+          out = out.slice(0, -1) + cur;
+        } else {
+          out += " " + cur;
+        }
+      }
+      return out;
+    }).join("\n\n");
+  }
+
+  window.formatOcrForDisplay = function(raw) {
+    return isReflow ? reflowOcrText(raw) : raw;
+  };
+
+  function updateReflowBtn() {
+    if (!reflowBtn) return;
+    reflowBtn.textContent = isReflow ? "Reflow: On" : "Reflow";
+    reflowBtn.classList.toggle("is-starred", isReflow);
+  }
+  updateReflowBtn();
+
+  if (reflowBtn) {
+    reflowBtn.addEventListener("click", () => {
+      isReflow = !isReflow;
+      try { localStorage.setItem(REFLOW_KEY, isReflow ? "1" : "0"); } catch (_e) {}
+      updateReflowBtn();
+      if (activePeekPage && typeof window.openPeekDrawer === "function") {
+        window.__twelveSuppressPush = true;
+        try { window.openPeekDrawer(activePeekPage); } finally { window.__twelveSuppressPush = false; }
+      }
+    });
+  }
+
+
+  // --- J. Explicit Zen Mode ('z') & Keyboard Shortcut Cheatsheet ('?') ---
+  const ZEN_KEY = "twelve_peek_zen_v1";
+  const zenBtn = document.getElementById("peek-zen-btn");
+  let isZenMode = false;
+  try { isZenMode = localStorage.getItem(ZEN_KEY) === "1"; } catch (_e) {}
+
+  const zenExitPill = document.createElement("button");
+  zenExitPill.type = "button";
+  zenExitPill.className = "zen-exit-pill";
+  zenExitPill.textContent = "Exit Zen (z)";
+  zenExitPill.style.transition = "opacity 0.45s ease";
+  document.body.appendChild(zenExitPill);
+
+  let zenPillFadeTimer = null;
+  window.__twelveClearZenPillTimer = () => clearTimeout(zenPillFadeTimer);
+  function nudgeZenExitPill() {
+    const drawerOpen = drawer && drawer.classList.contains("open");
+    if (!isZenMode || !drawerOpen) {
+      clearTimeout(zenPillFadeTimer);
+      zenExitPill.style.display = "none";
+      zenExitPill.style.opacity = "0";
+      zenExitPill.style.pointerEvents = "none";
+      return;
+    }
+    zenExitPill.style.display = "inline-block";
+    zenExitPill.style.opacity = "1";
+    zenExitPill.style.pointerEvents = "auto";
+    clearTimeout(zenPillFadeTimer);
+    zenPillFadeTimer = setTimeout(() => {
+      zenExitPill.style.opacity = "0";
+      zenExitPill.style.pointerEvents = "none";
+    }, 2500);
+  }
+
+  function handleZenEdgeReveal(clientY) {
+    if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
+    if (clientY <= 64 || clientY >= (window.innerHeight - 64)) {
+      nudgeZenExitPill();
+      if (clientY <= 64 && typeof setZenMetaPeek === "function") {
+        setZenMetaPeek(true, false);
+        clearTimeout(zenMetaHideTimer);
+        zenMetaHideTimer = setTimeout(() => setZenMetaPeek(false, false), 3200);
+      }
+    }
+  }
+  document.addEventListener("mousemove", (e) => handleZenEdgeReveal(e.clientY), { passive: true });
+  document.addEventListener("touchstart", (e) => {
+    const t = e.touches && e.touches[0];
+    if (t) handleZenEdgeReveal(t.clientY);
+  }, { passive: true });
+  zenExitPill.addEventListener("mouseenter", () => clearTimeout(zenPillFadeTimer));
+  zenExitPill.addEventListener("mouseleave", () => nudgeZenExitPill());
+
+  function syncZenUi(showHud) {
+    const drawerOpen = drawer && drawer.classList.contains("open");
+    if (drawer) drawer.classList.toggle("is-zen", isZenMode);
+    if (zenBtn) {
+      zenBtn.textContent = isZenMode ? "Zen: On" : "Zen";
+      zenBtn.classList.toggle("is-starred", isZenMode);
+    }
+    if (!isZenMode || !drawerOpen) {
+      nudgeZenExitPill();
+    } else if (showHud) {
+      nudgeZenExitPill();
+    }
+    if (typeof setZenMetaPeek === "function") setZenMetaPeek(false, false);
+    if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
+      window.__twelveSyncFloatingToolbarVisibility();
+    }
+  }
+
+  window.toggleZenMode = function(forceVal) {
+    isZenMode = typeof forceVal === "boolean" ? forceVal : !isZenMode;
+    try { localStorage.setItem(ZEN_KEY, isZenMode ? "1" : "0"); } catch (_e) {}
+    syncZenUi(true);
+    if (activePeekPage && typeof renderPdfScanForPage === "function") {
+      renderPdfScanForPage(activePeekPage);
+    }
+  };
+
+  if (zenBtn) {
+    zenBtn.addEventListener("click", () => window.toggleZenMode());
+  }
+  zenExitPill.addEventListener("click", () => window.toggleZenMode(false));
+
+  if (typeof window.openPeekDrawer === "function") {
+    const prevOpenForZen = window.openPeekDrawer;
+    window.openPeekDrawer = function() {
+      if (typeof qEl !== "undefined" && qEl && document.activeElement === qEl) {
+        qEl.blur();
+      }
+      prevOpenForZen.apply(this, arguments);
+      syncZenUi();
+    };
+  }
+  if (typeof closePeekBtn !== "undefined" && closePeekBtn) {
+    closePeekBtn.addEventListener("click", () => { zenExitPill.style.display = "none"; });
+  }
+  const peekBackdropEl = document.getElementById("peek-backdrop");
+  if (peekBackdropEl) {
+    peekBackdropEl.addEventListener("click", () => { zenExitPill.style.display = "none"; });
+  }
+
+  const scBackdrop = document.createElement("div");
+  scBackdrop.id = "twelve-shortcut-modal";
+  scBackdrop.className = "shortcut-modal-backdrop";
+  scBackdrop.innerHTML = `
+    <div class="shortcut-modal" role="dialog" aria-modal="true" aria-label="Keyboard Shortcuts">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:0.92rem;color:#f5d77f;">Twelve Reader Shortcuts</strong>
+        <button type="button" id="twelve-sc-close" class="btn-card-act">&times; Close</button>
+      </div>
+      <div class="shortcut-grid">
+        <span class="shortcut-kbd">/</span><span>Focus search box</span>
+        <span class="shortcut-kbd">g</span><span>Go to page number (jump input)</span>
+        <span class="shortcut-kbd">&larr; / &rarr;</span><span>Previous / next page (steps by 2 in Spread)</span>
+        <span class="shortcut-kbd">z</span><span>Toggle Zen reading mode (hide toolbars)</span>
+        <span class="shortcut-kbd">m</span><span>Toggle Full Page width/height</span>
+        <span class="shortcut-kbd">s</span><span>Toggle 1-Page / 2-Page Spread</span>
+        <span class="shortcut-kbd">c</span><span>Switch Page Flip vs. Continuous Scroll</span>
+        <span class="shortcut-kbd">r</span><span>Reflow ragged OCR line breaks</span>
+        <span class="shortcut-kbd">w</span><span>Fit PDF scan width to pane</span>
+        <span class="shortcut-kbd">+ / -</span><span>Zoom PDF scan in / out (adjust %)</span>
+        <span class="shortcut-kbd">i</span><span>Toggle page Info / metadata bar</span>
+        <span class="shortcut-kbd">p</span><span>Cycle scan filter (Normal / Dark / Crisp)</span>
+        <span class="shortcut-kbd">f</span><span>Fix highlighted OCR text</span>
+        <span class="shortcut-kbd">n</span><span>Toggle margin notes for page</span>
+        <span class="shortcut-kbd">h</span><span>Clear / restore search highlights on page</span>
+        <span class="shortcut-kbd">?</span><span>Toggle this shortcut guide</span>
+        <span class="shortcut-kbd">Esc</span><span>Close modal / exit Zen / close Fix OCR / close reader</span>
+        <span class="shortcut-kbd">v</span><span>Peek metadata &amp; scripture verses in Zen Mode</span>
+        <span class="shortcut-kbd">b</span><span>Open Bible &amp; Quran Reader / Verse Lookup</span>
+        <span class="shortcut-kbd">d</span><span>Open Dictionary / Double-click any word to define</span>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(scBackdrop);
+
+  window.toggleShortcutModal = function(forceVal) {
+    const next = typeof forceVal === "boolean" ? forceVal : !scBackdrop.classList.contains("open");
+    scBackdrop.classList.toggle("open", next);
+  };
+  scBackdrop.addEventListener("click", (e) => {
+    if (e.target === scBackdrop || e.target.id === "twelve-sc-close") {
+      scBackdrop.classList.remove("open");
+    }
+  });
+
+
+  // --- K. Highlight Toggle ('h') & Reliable '?' Shortcut Button ---
+  window.__twelveSuppressHighlight = false;
+  const clearHlBtn = document.getElementById("peek-clear-hl-btn");
+  const shortcutsBtn = document.getElementById("peek-shortcuts-btn");
+
+  if (typeof qEl !== "undefined" && qEl) {
+    qEl.addEventListener("input", () => { window.__twelveSuppressHighlight = false; });
+    qEl.addEventListener("change", () => { window.__twelveSuppressHighlight = false; });
+  }
+
+  function syncClearHlBtn() {
+    if (!clearHlBtn) return;
+    const urlQ = new URLSearchParams(window.location.search).get("q") || "";
+    const activeQ = ((qEl && qEl.value) || urlQ).trim();
+    const hasMarks = Boolean(document.querySelector(".peek-body mark"));
+    const hasQuery = activeQ.length >= 2 || hasMarks;
+    clearHlBtn.style.display = hasQuery ? "inline-block" : "none";
+    clearHlBtn.textContent = window.__twelveSuppressHighlight ? "Show Highlights" : "Clear Highlights";
+    clearHlBtn.classList.toggle("is-starred", !window.__twelveSuppressHighlight);
+  }
+  syncClearHlBtn();
+
+  if (clearHlBtn) {
+    clearHlBtn.addEventListener("click", () => {
+      window.__twelveSuppressHighlight = !window.__twelveSuppressHighlight;
+      syncClearHlBtn();
+      if (activePeekPage && typeof window.openPeekDrawer === "function") {
+        window.__twelveSuppressPush = true;
+        try { window.openPeekDrawer(activePeekPage); } finally { window.__twelveSuppressPush = false; }
+      }
+    });
+  }
+
+  if (shortcutsBtn) {
+    shortcutsBtn.addEventListener("click", () => {
+      if (window.toggleShortcutModal) window.toggleShortcutModal();
+    });
+  }
+
+  // Capture-phase listener so '?' works even if an earlier handler checks shiftKey
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName || "").toUpperCase();
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
+    if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.key === "?" || (e.code === "Slash" && e.shiftKey))) {
+      if (window.toggleShortcutModal) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.toggleShortcutModal();
+      }
+    }
+  }, true);
+
+  if (typeof window.openPeekDrawer === "function") {
+    const prevOpenForHl = window.openPeekDrawer;
+    window.openPeekDrawer = function() {
+      prevOpenForHl.apply(this, arguments);
+      syncClearHlBtn();
+    };
+  }
+
+
+  // --- L. Floating Go-to-Page Modal ('g') ---
+  const gotoBackdrop = document.createElement("div");
+  gotoBackdrop.id = "twelve-goto-modal";
+  gotoBackdrop.className = "shortcut-modal-backdrop";
+  gotoBackdrop.innerHTML = `
+    <div class="shortcut-modal" role="dialog" aria-modal="true" aria-label="Go to Page" style="max-width:340px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:0.92rem;color:#f5d77f;">Go to Page</strong>
+        <button type="button" id="twelve-goto-close" class="btn-card-act">&times;</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="twelve-goto-vol" style="background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:6px 8px;font-family:'JetBrains Mono',monospace;font-size:0.82rem;">
+          <option value="I">Vol I</option>
+          <option value="II">Vol II</option>
+          <option value="III">Vol III</option>
+          <option value="G">Global</option>
+        </select>
+        <input type="number" id="twelve-goto-num" min="1" inputmode="numeric" placeholder="Page #" style="flex:1;min-width:0;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:0.88rem;" />
+        <button type="button" id="twelve-goto-submit" class="btn-card-act is-starred" style="padding:6px 12px;">Go</button>
+      </div>
+      <div style="margin-top:8px;font-size:0.72rem;color:#a8a29e;">Press Enter to jump &bull; Esc to cancel</div>
+    </div>
+  `;
+  document.body.appendChild(gotoBackdrop);
+
+  const gotoVolInput = document.getElementById("twelve-goto-vol");
+  const gotoNumInput = document.getElementById("twelve-goto-num");
+  const gotoSubmitBtn = document.getElementById("twelve-goto-submit");
+
+  function closeGotoModal() {
+    gotoBackdrop.classList.remove("open");
+  }
+
+  function submitGotoModal() {
+    if (!gotoVolInput || !gotoNumInput || typeof PAGES === "undefined" || !PAGES.length) return;
+    const rawNum = Number(gotoNumInput.value);
+    if (!rawNum || rawNum < 1) return;
+    const targetVol = gotoVolInput.value;
+    let targetPage = null;
+    if (targetVol === "G") {
+      targetPage = PAGE_BY_G.get(Math.min(Math.max(1, Math.floor(rawNum)), PAGES.length));
+    } else {
+      const volPages = PAGES.filter(p => (p.v || "I") === targetVol);
+      if (volPages.length) {
+        const clampedLocal = Math.min(Math.max(1, Math.floor(rawNum)), volPages.length);
+        targetPage = volPages.find(p => p.l === clampedLocal) || volPages[clampedLocal - 1];
+      }
+    }
+    closeGotoModal();
+    if (targetPage && typeof window.openPeekDrawer === "function") {
+      window.openPeekDrawer(targetPage.g);
+    }
+  }
+
+  window.openGotoModal = function() {
+    if (typeof PAGE_BY_G !== "undefined" && activePeekPage) {
+      const cur = PAGE_BY_G.get(Number(activePeekPage));
+      if (cur && gotoVolInput && gotoNumInput) {
+        gotoVolInput.value = cur.v || "I";
+        gotoNumInput.value = String(cur.l || cur.g);
+      }
+    }
+    gotoBackdrop.classList.add("open");
+    if (gotoNumInput) {
+      gotoNumInput.focus();
+      gotoNumInput.select();
+    }
+  };
+
+  gotoBackdrop.addEventListener("click", (e) => {
+    if (e.target === gotoBackdrop || e.target.id === "twelve-goto-close") closeGotoModal();
+  });
+  if (gotoSubmitBtn) gotoSubmitBtn.addEventListener("click", submitGotoModal);
+  if (gotoNumInput) {
+    gotoNumInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitGotoModal();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        closeGotoModal();
+      }
+    });
+  }
+
+
+
+
+  // Capture Escape so Zen metadata bar or Scripture Reader modal closes first without closing the reader drawer
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const scReader = document.getElementById("twelve-scripture-reader");
+    if (scReader && scReader.classList.contains("open")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      scReader.classList.remove("open");
+      return;
+    }
+    const subEl = document.getElementById("peek-sub");
+    if (typeof isZenMode !== "undefined" && isZenMode && subEl && subEl.style.position === "fixed") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const scCard = document.getElementById("peek-scripture-card");
+      if (scCard) scCard.style.display = "none";
+      zenMetaPinned = false;
+      clearTimeout(zenMetaHideTimer);
+      subEl.style.cssText = "";
+      return;
+    }
+    if (typeof isZenMode !== "undefined" && isZenMode && drawer && drawer.classList.contains("open") && typeof window.toggleZenMode === "function") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.toggleZenMode(false);
+    }
+  }, true);
+
+  // --- N. Zen Mode Metadata & Scripture Peek Overlay ('v' or top-edge hover) ---
+  let zenMetaPinned = false;
+  let zenMetaHideTimer = null;
+
+  function dismissZenMetaOverlay() {
+    const subEl = document.getElementById("peek-sub");
+    const scCard = document.getElementById("peek-scripture-card");
+    if (scCard) scCard.style.display = "none";
+    zenMetaPinned = false;
+    clearTimeout(zenMetaHideTimer);
+    if (subEl) subEl.style.cssText = "";
+  }
+
+  function setZenMetaPeek(show, pin = false) {
+    const subEl = document.getElementById("peek-sub");
+    if (!subEl) return;
+    if (!isZenMode || !drawer || !drawer.classList.contains("open")) {
+      dismissZenMetaOverlay();
+      return;
+    }
+    if (pin) zenMetaPinned = show;
+    const scCard = document.getElementById("peek-scripture-card");
+    const cardOpen = scCard && scCard.style.display !== "none";
+
+    if (show || zenMetaPinned || cardOpen) {
+      clearTimeout(zenMetaHideTimer);
+      subEl.style.setProperty("display", "flex", "important");
+      subEl.style.position = "fixed";
+      subEl.style.top = "12px";
+      subEl.style.left = "50%";
+      subEl.style.transform = "translateX(-50%)";
+      subEl.style.width = "min(92vw, 860px)";
+      subEl.style.zIndex = "10020";
+      subEl.style.background = "rgba(15, 23, 42, 0.94)";
+      subEl.style.backdropFilter = "blur(10px)";
+      subEl.style.border = "1px solid rgba(212, 175, 55, 0.38)";
+      subEl.style.borderRadius = "10px";
+      subEl.style.padding = "8px 36px 8px 14px";
+      subEl.style.boxShadow = "0 12px 32px rgba(0, 0, 0, 0.55)";
+
+      let closeX = document.getElementById("zen-meta-close-btn");
+      if (!closeX) {
+        closeX = document.createElement("button");
+        closeX.id = "zen-meta-close-btn";
+        closeX.type = "button";
+        closeX.className = "btn-card-act";
+        closeX.title = "Close metadata overlay (Esc)";
+        closeX.textContent = "×";
+        closeX.style.cssText = "position:absolute;top:6px;right:8px;padding:1px 7px;font-size:0.78rem;line-height:1.3;";
+        closeX.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          dismissZenMetaOverlay();
+        });
+      }
+      if (closeX.parentNode !== subEl) subEl.appendChild(closeX);
+    } else {
+      subEl.style.cssText = "";
+    }
+  }
+
+  ["mousedown", "touchstart"].forEach((evtName) => {
+    document.addEventListener(evtName, (e) => {
+      if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
+      const subEl = document.getElementById("peek-sub");
+      if (subEl && subEl.style.position === "fixed" && !subEl.contains(e.target)) {
+        dismissZenMetaOverlay();
+      }
+    }, { capture: true, passive: true });
+  });
+
+  document.addEventListener("mousemove", (e) => {
+    if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
+    const subEl = document.getElementById("peek-sub");
+    if (!subEl) return;
+    const overSub = subEl.contains(e.target);
+    if (e.clientY <= 36 || overSub) {
+      setZenMetaPeek(true, false);
+    } else if (!zenMetaPinned) {
+      clearTimeout(zenMetaHideTimer);
+      zenMetaHideTimer = setTimeout(() => setZenMetaPeek(false, false), 450);
+    }
+  }, { passive: true });
+
+// --- Auto-fade floating PDF zoom / Fit Width toolbar (mirrors setZenMetaPeek / dismissZenMetaOverlay) ---
+(function initPdfToolbarAutoFade() {
+  const toolbar = document.querySelector(".pdf-toolbar");
+  const drawer = document.getElementById("peek-drawer");
+  if (!toolbar || !drawer) return;
+
+  let pdfBarHideTimer = null;
+  let barDismissedUntilReenter = false;
+  let barVisible = false;
+
+  function isTouchPhone() {
+    return Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches && window.innerWidth <= 900);
+  }
+
+  function isReaderModeActive() {
+    return window.__twelveDrawerMode === "reader"
+      || drawer.classList.contains("is-reader-mode")
+      || drawer.classList.contains("is-fullpage");
+  }
+
+  function isPdfOrSplitView() {
+    const mode = typeof window.__twelveGetViewMode === "function" ? window.__twelveGetViewMode() : "ocr";
+    return mode === "pdf" || mode === "split";
+  }
+
+  function applyBarStyles(show) {
+    const drawerOpen = drawer.classList.contains("open") || Boolean(document.getElementById("peek-backdrop")?.classList.contains("open"));
+    if (!drawerOpen || !isPdfOrSplitView()) {
+      barVisible = false;
+      clearTimeout(pdfBarHideTimer);
+      toolbar.classList.remove("is-hud-visible");
+      toolbar.style.cssText = "display:none !important;opacity:0 !important;visibility:hidden !important;pointer-events:none !important;";
+      return;
+    }
+
+    if (!isReaderModeActive()) {
+      barVisible = true;
+      const pdfPane = document.getElementById("peek-pdf-pane");
+      if (pdfPane && toolbar.parentElement !== pdfPane) pdfPane.insertBefore(toolbar, pdfPane.firstChild);
+      toolbar.classList.remove("is-autohide", "is-hud-visible");
+      toolbar.style.cssText = "display:flex;";
+      return;
+    }
+
+    if (toolbar.parentElement !== document.body) {
+      document.body.appendChild(toolbar);
+    }
+
+    const touchMob = isTouchPhone();
+    const isZen = drawer.classList.contains("is-zen");
+    barVisible = touchMob ? true : Boolean(show);
+
+    if (!barVisible) {
+      toolbar.classList.remove("is-hud-visible");
+      toolbar.classList.add("is-autohide");
+      toolbar.style.cssText = "display:none !important;opacity:0 !important;visibility:hidden !important;pointer-events:none !important;";
+      return;
+    }
+
+    toolbar.classList.remove("is-autohide");
+    toolbar.classList.add("is-hud-visible");
+    if (touchMob) {
+      toolbar.style.cssText = [
+        "display:flex !important",
+        "position:fixed !important",
+        "left:10px !important",
+        "right:10px !important",
+        `bottom:${isZen ? "16px" : "64px"} !important`,
+        "width:auto !important",
+        "max-width:none !important",
+        "transform:none !important",
+        "justify-content:center !important",
+        "flex-wrap:wrap !important",
+        "z-index:10040 !important",
+        "opacity:1 !important",
+        "visibility:visible !important",
+        "pointer-events:auto !important"
+      ].join(";");
+    } else {
+      toolbar.style.cssText = [
+        "display:flex !important",
+        "position:fixed !important",
+        "left:50% !important",
+        "right:auto !important",
+        `bottom:${isZen ? "16px" : "66px"} !important`,
+        "width:auto !important",
+        "max-width:min(92vw, 820px) !important",
+        "transform:translateX(-50%) !important",
+        "justify-content:center !important",
+        "flex-wrap:wrap !important",
+        "z-index:10040 !important",
+        "opacity:1 !important",
+        "visibility:visible !important",
+        "pointer-events:auto !important"
+      ].join(";");
+    }
+  }
+
+  function dismissPdfToolbar(lockUntilReenter = false) {
+    clearTimeout(pdfBarHideTimer);
+    if (lockUntilReenter) barDismissedUntilReenter = true;
+    applyBarStyles(false);
+  }
+
+  window.__twelveSyncFloatingToolbarVisibility = () => applyBarStyles(isTouchPhone() || barVisible);
+  window.__twelveApplyReaderToolbarLayout = (vis) => applyBarStyles(vis);
+  window.__twelveRevealPdfToolbar = (ms = 2200) => {
+    barDismissedUntilReenter = false;
+    applyBarStyles(true);
+    if (!isTouchPhone()) {
+      clearTimeout(pdfBarHideTimer);
+      pdfBarHideTimer = setTimeout(() => dismissPdfToolbar(false), ms);
+    }
+  };
+  window.__twelveSchedulePdfToolbarFade = (ms = 2200) => {
+    if (isTouchPhone() || !isReaderModeActive()) return;
+    clearTimeout(pdfBarHideTimer);
+    pdfBarHideTimer = setTimeout(() => dismissPdfToolbar(false), ms);
+  };
+
+  // Click anywhere outside .pdf-toolbar dismisses immediately (matching dismissZenMetaOverlay)
+  ["pointerdown", "mousedown", "touchstart"].forEach((evtName) => {
+    document.addEventListener(evtName, (e) => {
+      if (!drawer.classList.contains("open") || !isReaderModeActive()) return;
+      if (isTouchPhone()) return;
+      if (!toolbar.contains(e.target)) {
+        dismissPdfToolbar(true);
+      }
+    }, { capture: true, passive: true });
+  });
+
+  // Hover bottom 36px edge to reveal; leave bar -> fade after 450ms (matching setZenMetaPeek)
+  document.addEventListener("mousemove", (e) => {
+    if (!drawer.classList.contains("open") || !isReaderModeActive()) return;
+    if (isTouchPhone()) return;
+    const inBottomEdge = (window.innerHeight - e.clientY) <= 36;
+    const overBar = toolbar.contains(e.target);
+    if (!inBottomEdge && !overBar) {
+      barDismissedUntilReenter = false;
+    }
+    if ((inBottomEdge && !barDismissedUntilReenter) || overBar) {
+      clearTimeout(pdfBarHideTimer);
+      applyBarStyles(true);
+    } else if (barVisible) {
+      clearTimeout(pdfBarHideTimer);
+      pdfBarHideTimer = setTimeout(() => dismissPdfToolbar(false), 450);
+    }
+  }, { passive: true });
+
+  window.addEventListener("resize", () => {
+    if (drawer.classList.contains("open")) {
+      applyBarStyles(isTouchPhone() || barVisible);
+    }
+  }, { passive: true });
+
+  ["pdf-zoom-out", "pdf-zoom-in", "pdf-zoom-reset", "pdf-fit-width", "peek-view-mode-btn"].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener("click", () => window.__twelveRevealPdfToolbar(2200));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!drawer.classList.contains("open")) return;
+    if (["+", "=", "-", "_", "w"].includes(e.key)) {
+      window.__twelveRevealPdfToolbar(2200);
+    }
+  });
+
+  applyBarStyles(false);
+})();
+
+  // Press 'v' in Zen Mode (or reader) to toggle metadata + scripture bar
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key && e.key.toLowerCase() === "v" && drawer && drawer.classList.contains("open")) {
+      e.preventDefault();
+      if (!isZenMode) {
+        // Scroll top metadata/scripture bar into view in normal mode
+        const subEl = document.getElementById("peek-sub");
+        if (subEl) subEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+      const subEl = document.getElementById("peek-sub");
+      const currentlyShown = subEl && subEl.style.position === "fixed";
+      setZenMetaPeek(!currentlyShown, !currentlyShown);
+    }
+  });
+
+
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  // --- K. Compact Tools Menu & Meta Bar Toggle ('i') ---
+  (function initCompactPeekControls() {
+    const META_OPEN_KEY = "twelve_peek_meta_open_v1";
+    const metaBtn = document.getElementById("peek-meta-toggle-btn");
+    const subEl = document.getElementById("peek-sub");
+    const moreBtn = document.getElementById("peek-more-btn");
+    const moreMenu = document.getElementById("peek-more-menu");
+
+    let isMetaOpen = false;
+    try { isMetaOpen = localStorage.getItem(META_OPEN_KEY) === "1"; } catch (_e) {}
+
+    function applyMetaVisibility() {
+      if (subEl) subEl.classList.toggle("is-collapsed", !isMetaOpen);
+      if (metaBtn) {
+        metaBtn.textContent = isMetaOpen ? "Info: On" : "Info";
+        metaBtn.classList.toggle("is-starred", isMetaOpen);
+      }
+    }
+    applyMetaVisibility();
+
+    window.togglePeekMeta = function(forceVal) {
+      isMetaOpen = typeof forceVal === "boolean" ? forceVal : !isMetaOpen;
+      try { localStorage.setItem(META_OPEN_KEY, isMetaOpen ? "1" : "0"); } catch (_e) {}
+      applyMetaVisibility();
+    };
+
+    if (metaBtn) {
+      metaBtn.addEventListener("click", () => window.togglePeekMeta());
+    }
+
+    function closeMoreMenu() {
+      if (!moreMenu || !moreBtn) return;
+      moreMenu.classList.remove("open");
+      moreMenu.style.display = "";
+      moreBtn.setAttribute("aria-expanded", "false");
+    }
+
+    if (moreBtn && moreMenu) {
+      moreBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const next = !moreMenu.classList.contains("open");
+        moreMenu.style.display = "";
+        moreMenu.classList.toggle("open", next);
+        moreBtn.setAttribute("aria-expanded", next ? "true" : "false");
+      });
+      moreMenu.addEventListener("click", (e) => {
+        if (e.target.closest("button")) {
+          setTimeout(closeMoreMenu, 40);
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".peek-more-wrap")) closeMoreMenu();
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key && e.key.toLowerCase() === "i") {
+        const d = document.getElementById("peek-drawer");
+        if (d && d.classList.contains("open")) {
+          e.preventDefault();
+          window.togglePeekMeta();
+        }
+      } else if (e.key === "Escape" && moreMenu && moreMenu.classList.contains("open")) {
+        e.stopImmediatePropagation();
+        closeMoreMenu();
+      }
+    }, true);
+  })();
+
+
+})();
