@@ -3025,7 +3025,7 @@ document.addEventListener("keydown", (e) => {
       return;
     }
     const subEl = document.getElementById("peek-sub");
-    if (typeof isZenMode !== "undefined" && isZenMode && subEl && subEl.style.position === "fixed") {
+    if (typeof isZenMode !== "undefined" && isZenMode && subEl && subEl.dataset.zenActive === "1") {
       e.preventDefault();
       e.stopImmediatePropagation();
       const scCard = document.getElementById("peek-scripture-card");
@@ -3146,6 +3146,7 @@ document.addEventListener("keydown", (e) => {
         subEl.style.opacity = "0";
         subEl.style.transform = "translate(-50%, -6px)";
         subEl.style.pointerEvents = "none";
+        void subEl.offsetWidth;
         requestAnimationFrame(() => {
           if (subEl.dataset.zenActive !== "1") return;
           subEl.style.opacity = "1";
@@ -3197,7 +3198,7 @@ document.addEventListener("keydown", (e) => {
       clearTimeout(zenMetaShowIntentTimer);
       clearTimeout(zenMetaHideTimer);
       setZenMetaPeek(true, false);
-    } else if (e.clientY <= 24) {
+    } else if (e.clientY <= 44) {
       clearTimeout(zenMetaHideTimer);
       if (subEl.dataset.zenActive !== "1" && !zenMetaShowIntentTimer) {
         zenMetaShowIntentTimer = setTimeout(() => {
@@ -3399,7 +3400,7 @@ document.addEventListener("keydown", (e) => {
         return;
       }
       const subEl = document.getElementById("peek-sub");
-      const currentlyShown = subEl && subEl.style.position === "fixed";
+      const currentlyShown = subEl && subEl.dataset.zenActive === "1";
       setZenMetaPeek(!currentlyShown, !currentlyShown);
     }
   });
