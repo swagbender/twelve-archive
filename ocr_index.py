@@ -1214,13 +1214,19 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     overflow-y: visible !important;
   }}
   .peek-drawer.is-quick-peek .pdf-canvas-row {{
-    justify-content: flex-start !important;
-    min-width: min-content !important;
+    justify-content: center !important;
+    width: 100% !important;
   }}
   .peek-drawer.is-quick-peek #peek-pdf-canvas {{
-    max-width: none !important;
+    max-width: 100% !important;
     height: auto !important;
     margin: 0 auto !important;
+  }}
+  .peek-drawer.is-quick-peek #peek-pdf-canvas.is-manual-zoom {{
+    max-width: none !important;
+  }}
+  .peek-drawer.is-quick-peek #peek-pdf-canvas-2 {{
+    display: none !important;
   }}
   .peek-drawer.is-quick-peek .peek-head {{
     order: 0;
