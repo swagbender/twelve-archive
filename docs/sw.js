@@ -1,7 +1,7 @@
-const CACHE_NAME = "twelve-codex-6de1e9ea";
+const CACHE_NAME = "twelve-codex-151a357d";
 const ASSETS = [
   "./",
-  "./app.js?v=6de1e9ea",
+  "./app.js?v=151a357d",
   "./manifest.webmanifest",
   "./icon.svg",
   "./vendor/pdfjs/pdf.min.js",
@@ -28,6 +28,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
   if (self.location.hostname === "127.0.0.1" || self.location.hostname === "localhost") return;
+  if (url.origin !== self.location.origin) return;
 
   // Let browser HTTP cache handle large data/lexicon/PDF assets natively (never clone 9+ MB in SW)
   if (
