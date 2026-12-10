@@ -36,6 +36,8 @@ CLASS_B_ACTIONS = {
     "GetBucketLocation",
     "GetBucketCors",
     "GetBucketLifecycleConfiguration",
+    "GetBucketNotificationConfiguration",
+    "GetBucketSippyConfiguration",
 }
 
 FREE_STORAGE = 10 * 1000**3   # 10 GB Cloudflare R2 free tier
