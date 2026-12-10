@@ -458,6 +458,8 @@
   zenExitPill.addEventListener("mouseenter", () => clearTimeout(zenPillFadeTimer));
   zenExitPill.addEventListener("mouseleave", () => nudgeZenExitPill());
 
+  window.Twelve = window.Twelve || {};
+  window.Twelve.syncZenUi = syncZenUi;
   function syncZenUi(showHud) {
     const drawerOpen = drawer && drawer.classList.contains("open");
     if (drawer) drawer.classList.toggle("is-zen", isZenMode);
@@ -746,6 +748,8 @@
     if (subEl) subEl.style.cssText = "";
   }
 
+  window.Twelve = window.Twelve || {};
+  window.Twelve.setZenMetaPeek = setZenMetaPeek;
   function setZenMetaPeek(show, pin = false) {
     const subEl = document.getElementById("peek-sub");
     if (!subEl) return;

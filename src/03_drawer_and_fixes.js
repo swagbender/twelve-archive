@@ -177,7 +177,7 @@
   }
 
   window.openCodexReader = function(g, scrollTop = 0) {
-    const st = typeof loadReaderState === "function" ? loadReaderState() : {};
+    const st = (window.Twelve && typeof window.Twelve.loadReaderState === "function") ? window.Twelve.loadReaderState() : {};
     const targetG = Number(g) || (st.last && st.last.g) || 1;
     window.__twelveDrawerMode = "reader";
     if (typeof window.openPeekDrawer === "function") {
@@ -300,7 +300,7 @@
   const openReaderFromPeekBtn = document.getElementById("peek-open-reader-btn");
   if (openReaderFromPeekBtn) {
     openReaderFromPeekBtn.addEventListener("click", () => {
-      const targetG = currentPeekG || activePeekPage || 1;
+      const targetG = currentPeekG || (window.Twelve && window.Twelve.activePeekPage) || 1;
       window.openCodexReader(targetG, 0);
     });
   }

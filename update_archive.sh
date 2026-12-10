@@ -124,10 +124,10 @@ if src_files:
         for m in re.finditer(r"^  (?:let|const|var|function)\s+([A-Za-z_$][\w$]*)", txt, re.M):
             declared.setdefault(m.group(1), set()).add(f.name)
 
-    # Ignore common DOM/loop/helper names that may also appear as local vars inside inner functions
+    # Ignore intentional globals and common loop/parameter/DOM helper names
     common_locals = {
-        "el", "btn", "box", "row", "div", "span", "item", "val", "res", "data",
-        "err", "msg", "url", "key", "idx", "len", "out", "txt", "html", "css",
+        "PAGE_BY_G", "PAGES", "el", "btn", "box", "row", "div", "span", "item", "val", "res", "data",
+        "err", "msg", "url", "key", "idx", "len", "out", "txt", "html", "css", "hits", "term", "t",
         "cfg", "opt", "opts", "map", "set", "arr", "list", "node", "rect", "p", "g"
     }
 
@@ -135,12 +135,17 @@ if src_files:
     for f in src_files:
         txt = f.read_text(encoding="utf-8")
         local_decls = set(re.findall(r"\b(?:let|const|var|function)\s+([A-Za-z_$][\w$]*)", txt))
+        # Also include function parameter names so `(term) =>` or `function(t)` aren't flagged
+        for params in re.findall(r"\(([^()]{1,120})\)\s*(?:=>|\{)", txt):
+            for param in re.findall(r"\b([A-Za-z_$][\w$]*)\b", params):
+                local_decls.add(param)
         for idx, line in enumerate(txt.splitlines(), 1):
             stripped = line.strip()
             if stripped.startswith("//") or stripped.startswith("/*") or stripped.startswith("*"):
                 continue
-            # Strip string literals & regex literals to avoid false positives on text/selectors
+            # Strip string literals & typeof safety checks (e.g. typeof fn === "function")
             cleaned = re.sub(r'(["\x27`])(?:\\.|(?!\1).)*\1', '""', line)
+            cleaned = re.sub(r'\btypeof\s+[A-Za-z_$][\w$]*\b', '""', cleaned)
             for var, owners in declared.items():
                 if var in common_locals or f.name in owners or var in local_decls:
                     continue
@@ -155,7 +160,7 @@ if src_files:
         if f.name == "03_drawer_and_fixes.js":
             continue
         for idx, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-            if re.search(r"\bwindow\.openPeekDrawer\s*=", line):
+            if re.search(r"\bwindow\.openPeekDrawer\s*=(?!=)", line):
                 errors.append(f"{f.name}:{idx}: monkey-patches window.openPeekDrawer (use twelve:pagechange event instead)")
 
     if errors:
@@ -175,9 +180,10 @@ LINT_PY
     fi
   done
   cmp -s "$ROOT/app.js" "$ROOT/docs/app.js" || { echo "ERROR: docs/app.js out of sync with app.js" >&2; exit 1; }
-  python3 - <<'PY_VERIFY'
+  ROOT_DIR="$ROOT" python3 - <<'PY_VERIFY'
+import os
 from pathlib import Path
-pd = (Path("$ROOT/docs/pages_data.js")).read_text()
+pd = (Path(os.environ["ROOT_DIR"]) / "docs/pages_data.js").read_text()
 assert "PAGES =" in pd and len(pd) > 1_000_000, "docs/pages_data.js failed sanity check"
 print(f"Pre-publish check passed (docs/pages_data.js = {len(pd):,} bytes).")
 PY_VERIFY

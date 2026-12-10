@@ -76,17 +76,14 @@
     }
   }
 
-  // Wrap window.openPeekDrawer to track activePeekPage + sync ?p=
-  if (typeof window.openPeekDrawer === "function") {
-    const origOpen = window.openPeekDrawer;
-    window.openPeekDrawer = function(g) {
-      activePeekPage = Number(g) || null;
-      if (window.Twelve) window.Twelve.activePeekPage = activePeekPage;
-      origOpen.apply(this, arguments);
-      highlightCardByPage(activePeekPage);
-      writeUrlState(false);
-    };
-  }
+  // Subscribe to twelve:pagechange to track activePeekPage + sync ?p= without wrapping openPeekDrawer
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = e && e.detail && e.detail.g;
+    activePeekPage = Number(g) || null;
+    if (window.Twelve) window.Twelve.activePeekPage = activePeekPage;
+    highlightCardByPage(activePeekPage);
+    writeUrlState(false);
+  });
 
   if (closePeekBtn) {
     closePeekBtn.addEventListener("click", () => {
@@ -379,6 +376,8 @@
   const resumeBar = document.getElementById("reader-resume-bar");
   const peekBody = document.querySelector("#peek-drawer .peek-body") || document.getElementById("peek-text");
 
+  window.Twelve = window.Twelve || {};
+  window.Twelve.loadReaderState = loadReaderState;
   function loadReaderState() {
     try {
       const raw = JSON.parse(localStorage.getItem(READER_KEY) || "{}");

@@ -278,7 +278,7 @@
       if (bodyEl) bodyEl.style.display = "";
     } else {
       applyScrollVisibility();
-      if (typeof syncZenUi === "function") syncZenUi(false);
+      if (window.Twelve && typeof window.Twelve.syncZenUi === "function") window.Twelve.syncZenUi(false);
       const isTouchMobile = window.matchMedia && window.matchMedia("(pointer: coarse)").matches && window.innerWidth <= 900;
       const tbReader = document.querySelector(".pdf-toolbar");
       if (tbReader && !isTouchMobile) {

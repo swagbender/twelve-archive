@@ -492,7 +492,7 @@
   window.addEventListener("twelve:pagechange", (e) => {
     const g = e.detail && e.detail.g;
     renderScriptureBarForPage(g);
-    if (typeof setZenMetaPeek === "function") setZenMetaPeek(zenMetaPinned, zenMetaPinned);
+    if (window.Twelve && typeof window.Twelve.setZenMetaPeek === "function") window.Twelve.setZenMetaPeek(Boolean(window.zenMetaPinned), Boolean(window.zenMetaPinned));
   });
 
 
