@@ -1116,6 +1116,12 @@
     try { isMetaOpen = localStorage.getItem(META_OPEN_KEY) === "1"; } catch (_e) {}
 
     function applyMetaVisibility() {
+      if (isMetaOpen) {
+        const scCard = document.getElementById("peek-scripture-card");
+        if (scCard && scCard.style.display !== "none") {
+          scCard.style.display = "none";
+        }
+      }
       if (subEl) subEl.classList.toggle("is-collapsed", !isMetaOpen);
       if (metaBtn) {
         metaBtn.textContent = isMetaOpen ? "Info: On" : "Info";

@@ -393,6 +393,16 @@
         b.classList.toggle("is-starred", b.dataset.scKey === cite.key);
       });
       card.style.display = "block";
+        const subEl = document.getElementById("peek-sub");
+        const metaBtn = document.getElementById("peek-meta-toggle-btn");
+        if (subEl && !subEl.classList.contains("is-collapsed")) {
+          subEl.classList.add("is-collapsed");
+          if (metaBtn) {
+            metaBtn.textContent = "Info";
+            metaBtn.classList.remove("is-starred");
+          }
+          try { localStorage.setItem("twelve_peek_meta_open_v1", "0"); } catch (_e) {}
+        }
       card.innerHTML = `<div style="color:#a8a29e;">Verifying <strong>${cite.label}</strong>...</div>`;
 
       try {
