@@ -294,7 +294,6 @@
       Accept: "application/vnd.github+json",
       "Content-Type": "application/json",
     };
-    if (lastEtag) headers["If-Match"] = lastEtag;
 
     try {
       const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
