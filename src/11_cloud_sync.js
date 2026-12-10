@@ -17,6 +17,8 @@
   let pushTimer = null;
   let isApplyingRemote = false;
   let inFlightPull = null;
+  let initialPullDone = false;
+  let lastEtag = null;
   let lastStatusText = "";
 
   function getCfg() {
@@ -51,9 +53,33 @@
     if (el) el.textContent = msg;
     const btn = document.getElementById("peek-cloud-sync-btn");
     if (btn) {
-      const cfg = getCfg();
-      btn.textContent = cfg ? "Cloud Sync ●" : "Cloud Sync";
+      btn.textContent = getCfg() ? "Cloud Sync ●" : "Cloud Sync";
     }
+  }
+
+  function syncBookmarkLedger() {
+    const meta = getMeta();
+    const ledger = Object.assign({}, meta.bookmarkLedger || {});
+    let current = [];
+    try {
+      current = JSON.parse(localStorage.getItem("twelve_codex_bookmarks_v1") || "[]");
+    } catch (_e) {}
+    const currentSet = new Set(Array.isArray(current) ? current.map(Number) : []);
+    const now = Date.now();
+
+    for (const g of currentSet) {
+      if (!ledger[g] || !ledger[g].starred) {
+        ledger[g] = { starred: true, ts: now };
+      }
+    }
+    for (const [gStr, entry] of Object.entries(ledger)) {
+      const g = Number(gStr);
+      if (entry && entry.starred && !currentSet.has(g)) {
+        ledger[gStr] = { starred: false, ts: now };
+      }
+    }
+    setMeta({ bookmarkLedger: ledger });
+    return ledger;
   }
 
   function collectSnapshot() {
@@ -62,10 +88,12 @@
       const v = localStorage.getItem(k);
       if (v !== null) data[k] = v;
     }
+    const ledger = syncBookmarkLedger();
     const meta = getMeta();
     return {
-      version: 1,
+      version: 2,
       updatedAt: meta.localUpdatedAt || Date.now(),
+      bookmarkLedger: ledger,
       data,
     };
   }
@@ -80,7 +108,7 @@
 
     isApplyingRemote = true;
     try {
-      // 1. Reader progress: keep newest timestamp globally and per volume
+      // 1. Reader progress: newest timestamp wins globally and per volume
       if (rData.twelve_reader_progress_v1) {
         try {
           const rProg = JSON.parse(rData.twelve_reader_progress_v1);
@@ -112,19 +140,37 @@
         } catch (_e) {}
       }
 
-      // 2. Bookmarks: union local and remote starred pages
-      if (rData.twelve_codex_bookmarks_v1) {
+      // 2. Bookmarks: per-page tombstone ledger so un-starring syncs cleanly
+      const lLedger = syncBookmarkLedger();
+      const rLedger = (remoteSnap.bookmarkLedger && typeof remoteSnap.bookmarkLedger === "object")
+        ? remoteSnap.bookmarkLedger
+        : {};
+      // Back-compat if remote only has v1 array
+      if (!remoteSnap.bookmarkLedger && rData.twelve_codex_bookmarks_v1) {
         try {
-          const rStars = JSON.parse(rData.twelve_codex_bookmarks_v1);
-          const lStars = JSON.parse(localStorage.getItem("twelve_codex_bookmarks_v1") || "[]");
-          if (Array.isArray(rStars) && Array.isArray(lStars)) {
-            const union = Array.from(new Set([...lStars, ...rStars])).sort((a, b) => a - b);
-            if (union.length !== lStars.length) {
-              Storage.prototype.setItem.call(localStorage, "twelve_codex_bookmarks_v1", JSON.stringify(union));
-              changed = true;
-            }
+          const rArr = JSON.parse(rData.twelve_codex_bookmarks_v1);
+          if (Array.isArray(rArr)) {
+            for (const g of rArr) rLedger[String(g)] = { starred: true, ts: remoteTs || 1 };
           }
         } catch (_e) {}
+      }
+
+      let ledgerChanged = false;
+      for (const [gStr, rEntry] of Object.entries(rLedger)) {
+        const lEntry = lLedger[gStr];
+        if (!lEntry || (Number(rEntry.ts) || 0) > (Number(lEntry.ts) || 0)) {
+          lLedger[gStr] = rEntry;
+          ledgerChanged = true;
+        }
+      }
+      if (ledgerChanged) {
+        const nextStars = Object.entries(lLedger)
+          .filter(([, ent]) => ent && ent.starred)
+          .map(([gStr]) => Number(gStr))
+          .sort((a, b) => a - b);
+        Storage.prototype.setItem.call(localStorage, "twelve_codex_bookmarks_v1", JSON.stringify(nextStars));
+        setMeta({ bookmarkLedger: lLedger });
+        changed = true;
       }
 
       // 3. Per-page margin notes: per-page last-write-wins via note.ts
@@ -193,17 +239,20 @@
           setStatus(`Sync error (${res.status})`);
           return false;
         }
+        const etag = res.headers.get("ETag");
+        if (etag) lastEtag = etag;
+
         const gist = await res.json();
         const file = gist.files && gist.files[GIST_FILE];
-        if (!file || !file.content) {
-          // Empty Gist: seed it from local state
-          await pushNow();
-          return false;
-        }
         let parsed = null;
-        try { parsed = JSON.parse(file.content); } catch (_e) {}
+        if (file && file.content) {
+          try { parsed = JSON.parse(file.content); } catch (_e) {}
+        }
+
+        initialPullDone = true;
+
         if (!parsed || !parsed.data) {
-          await pushNow();
+          await pushNow(true);
           return false;
         }
 
@@ -211,8 +260,12 @@
         const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         setStatus(`Synced at ${nowStr}`);
 
+        // If local had unsynced offline edits, flush merged state back up
+        if (getMeta().dirty) {
+          await pushNow(true);
+        }
+
         if (changed && options.reloadOnChange !== false) {
-          // Refresh visible resume bar or reload if major state arrived
           window.dispatchEvent(new Event("storage"));
         }
         return changed;
@@ -227,18 +280,26 @@
     return inFlightPull;
   }
 
-  async function pushNow() {
+  async function pushNow(bypassPullGate = false, retryCount = 0) {
     const cfg = getCfg();
     if (!cfg) return false;
+    if (!initialPullDone && !bypassPullGate) {
+      await pullNow({ reloadOnChange: false });
+      return true;
+    }
+
     const snap = collectSnapshot();
+    const headers = {
+      Authorization: `Bearer ${cfg.token}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+    };
+    if (lastEtag) headers["If-Match"] = lastEtag;
+
     try {
       const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
         method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${cfg.token}`,
-          Accept: "application/vnd.github+json",
-          "Content-Type": "application/json",
-        },
+        headers,
         body: JSON.stringify({
           files: {
             [GIST_FILE]: {
@@ -247,14 +308,28 @@
           },
         }),
       });
+
+      // Concurrent write on another device: pull, merge, and retry once
+      if (res.status === 412 && retryCount < 1) {
+        lastEtag = null;
+        await pullNow({ reloadOnChange: false });
+        return pushNow(true, retryCount + 1);
+      }
+
       if (!res.ok) {
         setStatus(`Push error (${res.status})`);
         return false;
       }
+
+      const nextEtag = res.headers.get("ETag");
+      if (nextEtag) lastEtag = nextEtag;
+      setMeta({ dirty: false });
+
       const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       setStatus(`Synced at ${nowStr}`);
       return true;
     } catch (_e) {
+      setMeta({ dirty: true });
       setStatus("Offline (queued locally)");
       return false;
     }
@@ -264,16 +339,18 @@
     if (!getCfg()) return;
     clearTimeout(pushTimer);
     pushTimer = setTimeout(() => {
-      pushNow();
+      pushNow(false);
     }, 2500);
   }
 
-  // Intercept writes to synced localStorage keys without touching other modules
   const origSetItem = Storage.prototype.setItem;
   Storage.prototype.setItem = function (key, value) {
     origSetItem.apply(this, arguments);
     if (this === localStorage && !isApplyingRemote && SYNC_KEYS.has(String(key))) {
-      setMeta({ localUpdatedAt: Date.now() });
+      setMeta({ localUpdatedAt: Date.now(), dirty: true });
+      if (String(key) === "twelve_codex_bookmarks_v1") {
+        syncBookmarkLedger();
+      }
       schedulePush();
     }
   };
@@ -332,9 +409,11 @@
         return;
       }
       origSetItem.call(localStorage, CFG_KEY, JSON.stringify({ gistId, token }));
+      lastEtag = null;
+      initialPullDone = false;
       setStatus("Connecting...");
       const changed = await pullNow({ reloadOnChange: false });
-      await pushNow();
+      await pushNow(true);
       if (changed) {
         window.location.reload();
       }
@@ -346,7 +425,7 @@
       }
       setStatus("Syncing...");
       const changed = await pullNow({ reloadOnChange: false });
-      await pushNow();
+      await pushNow(true);
       if (changed) {
         window.location.reload();
       }
@@ -354,6 +433,8 @@
     modal.querySelector("#twelve-sync-disconnect").addEventListener("click", () => {
       localStorage.removeItem(CFG_KEY);
       localStorage.removeItem(META_KEY);
+      lastEtag = null;
+      initialPullDone = false;
       modal.querySelector("#twelve-sync-gist-input").value = "";
       modal.querySelector("#twelve-sync-token-input").value = "";
       setStatus("Disconnected");
@@ -393,7 +474,6 @@
     if (getCfg()) {
       pullNow({ reloadOnChange: false }).then((changed) => {
         if (changed) {
-          // If user is on the landing view, reload so resume bar & bookmarks reflect remote immediately
           const drawer = document.getElementById("peek-drawer");
           if (!drawer || !drawer.classList.contains("open")) {
             window.location.reload();
@@ -403,6 +483,11 @@
     }
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && getCfg()) {
+        pullNow({ reloadOnChange: false });
+      }
+    });
+    window.addEventListener("online", () => {
+      if (getCfg()) {
         pullNow({ reloadOnChange: false });
       }
     });
