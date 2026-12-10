@@ -3428,6 +3428,12 @@ document.addEventListener("keydown", (e) => {
     try { isMetaOpen = localStorage.getItem(META_OPEN_KEY) === "1"; } catch (_e) {}
 
     function applyMetaVisibility() {
+      if (isMetaOpen) {
+        const scCard = document.getElementById("peek-scripture-card");
+        if (scCard && scCard.style.display !== "none") {
+          scCard.style.display = "none";
+        }
+      }
       if (subEl) subEl.classList.toggle("is-collapsed", !isMetaOpen);
       if (metaBtn) {
         metaBtn.textContent = isMetaOpen ? "Info: On" : "Info";
@@ -4325,6 +4331,16 @@ document.addEventListener("keydown", (e) => {
         b.classList.toggle("is-starred", b.dataset.scKey === cite.key);
       });
       card.style.display = "block";
+        const subEl = document.getElementById("peek-sub");
+        const metaBtn = document.getElementById("peek-meta-toggle-btn");
+        if (subEl && !subEl.classList.contains("is-collapsed")) {
+          subEl.classList.add("is-collapsed");
+          if (metaBtn) {
+            metaBtn.textContent = "Info";
+            metaBtn.classList.remove("is-starred");
+          }
+          try { localStorage.setItem("twelve_peek_meta_open_v1", "0"); } catch (_e) {}
+        }
       card.innerHTML = `<div style="color:#a8a29e;">Verifying <strong>${cite.label}</strong>...</div>`;
 
       try {
