@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fast (~3s) Playwright UI smoke & regression suite for Twelve Reader."""
+"""Fast (~4s) Playwright UI smoke & regression suite for Twelve Reader."""
 import functools
 import http.server
 import os
@@ -41,7 +41,11 @@ def open_tools(page, touch=False):
 
 
 def close_modal(page, modal_sel):
-    close_btn = page.locator(f'{modal_sel} button[id*="close" i], {modal_sel} button[aria-label*="close" i], {modal_sel} .modal-close, {modal_sel} button:has-text("Close"), {modal_sel} button:has-text("×"), {modal_sel} button:has-text("✕")').first
+    close_btn = page.locator(
+        f'{modal_sel} button[id*="close" i], {modal_sel} button[aria-label*="close" i], '
+        f'{modal_sel} .modal-close, {modal_sel} button:has-text("Close"), '
+        f'{modal_sel} button:has-text("×"), {modal_sel} button:has-text("✕")'
+    ).first
     if close_btn.count() and close_btn.is_visible():
         close_btn.click(timeout=3000)
     else:
@@ -75,7 +79,7 @@ def run_desktop(browser, base_url, errors):
     close_modal(page, "#twelve-dict-modal")
     open_tools(page)
 
-    # 3. Scripture ('b'), Shortcuts ('?'), Zen ('z')
+    # 3. Scripture ('b') & Shortcuts ('?')
     page.keyboard.press("b")
     page.wait_for_selector("#twelve-scripture-reader.open", timeout=3000)
     close_modal(page, "#twelve-scripture-reader")
@@ -84,11 +88,28 @@ def run_desktop(browser, base_url, errors):
     page.wait_for_selector("#twelve-shortcut-modal.open", timeout=3000)
     close_modal(page, "#twelve-shortcut-modal")
 
+    # 4. Go-to-page ('g') navigates cleanly
+    page.keyboard.press("g")
+    page.wait_for_selector("#twelve-goto-num", state="visible", timeout=3000)
+    page.fill("#twelve-goto-num", "100")
+    page.click("#twelve-goto-submit", timeout=3000)
+    page.wait_for_timeout(120)
+    title_after_goto = page.locator("#peek-title").inner_text()
+    assert "100" in title_after_goto, f"Go-to navigation failed (title: {title_after_goto!r})"
+
+    # 5. Zen mode ('z'), Go-to inside Zen ('g'), and Escape exit
     page.keyboard.press("z")
     page.wait_for_timeout(80)
     assert page.locator("#peek-drawer.is-zen").count() == 1, "Zen mode did not activate"
+
+    page.keyboard.press("g")
+    page.wait_for_selector("#twelve-goto-num", state="visible", timeout=3000)
     page.keyboard.press("Escape")
     page.wait_for_timeout(80)
+
+    if page.locator("#peek-drawer.is-zen").count() == 1:
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(80)
     assert page.locator("#peek-drawer.is-zen").count() == 0, "Zen mode did not exit on Escape"
     ctx.close()
 
@@ -102,11 +123,24 @@ def run_mobile(browser, base_url, errors):
     page.goto(f"{base_url}/search.html?p=3230&mode=reader", wait_until="domcontentloaded", timeout=6000)
     page.wait_for_selector("#peek-drawer.open", timeout=4000)
 
+    # 1. Dictionary open/close leaves Tools responsive
     open_tools(page, touch=True)
     page.tap("#peek-dict-btn", timeout=3000)
     page.wait_for_selector("#twelve-dict-modal.open", timeout=3000)
     close_modal(page, "#twelve-dict-modal")
     open_tools(page, touch=True)
+
+    # 2. Notes toggle open/close leaves Tools responsive and keeps viewport scale at 1
+    if page.locator("#peek-notes-toggle-btn").is_visible():
+        page.tap("#peek-notes-toggle-btn", timeout=3000)
+        page.wait_for_timeout(100)
+        open_tools(page, touch=True)
+        if page.locator("#peek-notes-toggle-btn").is_visible():
+            page.tap("#peek-notes-toggle-btn", timeout=3000)
+            page.wait_for_timeout(100)
+        scale = page.evaluate("window.visualViewport ? window.visualViewport.scale : 1")
+        assert abs(scale - 1.0) < 0.05, f"Mobile viewport zoomed unexpectedly (scale={scale})"
+        open_tools(page, touch=True)
     ctx.close()
 
 
