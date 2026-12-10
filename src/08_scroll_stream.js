@@ -290,18 +290,7 @@
       }
     }
   }
-  if (typeof syncDrawerModeUi === "function") {
-    const prevSyncDrawerModeUi = syncDrawerModeUi;
-    syncDrawerModeUi = function() {
-      prevSyncDrawerModeUi();
-      handleDrawerModeChangeForScroll();
-    };
-  } else if (drawer && typeof MutationObserver !== "undefined") {
-    new MutationObserver(() => handleDrawerModeChangeForScroll()).observe(drawer, {
-      attributes: true,
-      attributeFilter: ["class"]
-    });
-  }
+  window.__twelveOnDrawerModeChange = handleDrawerModeChangeForScroll;
 
   window.toggleTwelveScrollMode = function(forceState) {
     isScrollMode = typeof forceState === "boolean" ? forceState : !isScrollMode;

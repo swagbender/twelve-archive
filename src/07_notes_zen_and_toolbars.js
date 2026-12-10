@@ -686,6 +686,13 @@
   gotoBackdrop.addEventListener("click", (e) => {
     if (e.target === gotoBackdrop || e.target.id === "twelve-goto-close") closeGotoModal();
   });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && gotoBackdrop.classList.contains("open")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeGotoModal();
+    }
+  }, true);
   if (gotoSubmitBtn) gotoSubmitBtn.addEventListener("click", submitGotoModal);
   if (gotoNumInput) {
     gotoNumInput.addEventListener("keydown", (e) => {

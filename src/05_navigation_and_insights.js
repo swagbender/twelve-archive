@@ -244,6 +244,12 @@
         scModal.classList.remove("open");
         return;
       }
+      const gotoModalEl = document.getElementById("twelve-goto-modal");
+      if (gotoModalEl && gotoModalEl.classList.contains("open")) {
+        e.preventDefault();
+        gotoModalEl.classList.remove("open");
+        return;
+      }
       if (drawer && drawer.classList.contains("open") && drawer.classList.contains("is-zen") && window.toggleZenMode) {
         e.preventDefault();
         window.toggleZenMode(false);

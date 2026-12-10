@@ -103,14 +103,18 @@ def run_desktop(browser, base_url, errors):
     assert page.locator("#peek-drawer.is-zen").count() == 1, "Zen mode did not activate"
 
     page.keyboard.press("g")
-    page.wait_for_selector("#twelve-goto-num", state="visible", timeout=3000)
+    page.wait_for_selector("#twelve-goto-modal.open", timeout=3000)
     page.keyboard.press("Escape")
-    page.wait_for_timeout(80)
+    page.wait_for_selector("#twelve-goto-modal.open", state="detached", timeout=3000)
 
     if page.locator("#peek-drawer.is-zen").count() == 1:
         page.keyboard.press("Escape")
         page.wait_for_timeout(80)
     assert page.locator("#peek-drawer.is-zen").count() == 0, "Zen mode did not exit on Escape"
+
+    # 6. Back to Search closes Reader Mode cleanly without freezing
+    page.click("#peek-close-btn", timeout=3000)
+    page.wait_for_selector("#peek-drawer.open", state="detached", timeout=3000)
     ctx.close()
 
 

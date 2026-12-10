@@ -643,6 +643,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     }
     const notesPanelEl = document.getElementById("page-notes-panel");
     if (!isReader && notesPanelEl) notesPanelEl.classList.remove("open");
+    if (typeof window.__twelveOnDrawerModeChange === "function") {
+      window.__twelveOnDrawerModeChange();
+    }
   }
 
   window.openCodexReader = function(g, scrollTop = 0) {
@@ -753,6 +756,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     drawer.setAttribute("aria-hidden", "true");
     currentPeekG = null;
     window.__twelveDrawerMode = "peek";
+    if (typeof window.__twelveOnDrawerModeChange === "function") {
+      window.__twelveOnDrawerModeChange();
+    }
   }
 
   const openReaderFromPeekBtn = document.getElementById("peek-open-reader-btn");
@@ -1445,6 +1451,12 @@ document.addEventListener("keydown", (e) => {
       if (scModal && scModal.classList.contains("open")) {
         e.preventDefault();
         scModal.classList.remove("open");
+        return;
+      }
+      const gotoModalEl = document.getElementById("twelve-goto-modal");
+      if (gotoModalEl && gotoModalEl.classList.contains("open")) {
+        e.preventDefault();
+        gotoModalEl.classList.remove("open");
         return;
       }
       if (drawer && drawer.classList.contains("open") && drawer.classList.contains("is-zen") && window.toggleZenMode) {
@@ -2955,6 +2967,13 @@ document.addEventListener("keydown", (e) => {
   gotoBackdrop.addEventListener("click", (e) => {
     if (e.target === gotoBackdrop || e.target.id === "twelve-goto-close") closeGotoModal();
   });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && gotoBackdrop.classList.contains("open")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeGotoModal();
+    }
+  }, true);
   if (gotoSubmitBtn) gotoSubmitBtn.addEventListener("click", submitGotoModal);
   if (gotoNumInput) {
     gotoNumInput.addEventListener("keydown", (e) => {
@@ -3644,18 +3663,7 @@ document.addEventListener("keydown", (e) => {
       }
     }
   }
-  if (typeof syncDrawerModeUi === "function") {
-    const prevSyncDrawerModeUi = syncDrawerModeUi;
-    syncDrawerModeUi = function() {
-      prevSyncDrawerModeUi();
-      handleDrawerModeChangeForScroll();
-    };
-  } else if (drawer && typeof MutationObserver !== "undefined") {
-    new MutationObserver(() => handleDrawerModeChangeForScroll()).observe(drawer, {
-      attributes: true,
-      attributeFilter: ["class"]
-    });
-  }
+  window.__twelveOnDrawerModeChange = handleDrawerModeChangeForScroll;
 
   window.toggleTwelveScrollMode = function(forceState) {
     isScrollMode = typeof forceState === "boolean" ? forceState : !isScrollMode;

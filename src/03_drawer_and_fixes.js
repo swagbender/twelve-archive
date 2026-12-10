@@ -171,6 +171,9 @@
     }
     const notesPanelEl = document.getElementById("page-notes-panel");
     if (!isReader && notesPanelEl) notesPanelEl.classList.remove("open");
+    if (typeof window.__twelveOnDrawerModeChange === "function") {
+      window.__twelveOnDrawerModeChange();
+    }
   }
 
   window.openCodexReader = function(g, scrollTop = 0) {
@@ -281,6 +284,9 @@
     drawer.setAttribute("aria-hidden", "true");
     currentPeekG = null;
     window.__twelveDrawerMode = "peek";
+    if (typeof window.__twelveOnDrawerModeChange === "function") {
+      window.__twelveOnDrawerModeChange();
+    }
   }
 
   const openReaderFromPeekBtn = document.getElementById("peek-open-reader-btn");
