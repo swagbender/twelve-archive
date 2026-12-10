@@ -2274,7 +2274,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       <strong style="color:#f3d98b;">Source &amp; Transcription Note:</strong> The handwritten manuscript scans are the primary source of record. The accompanying OCR text is an ongoing work in progress—where transcription errors occur, please defer to the handwritten page image.
     </p>
     <p style="margin:0 0 0.75rem;font-size:0.8rem;color:#9aa3b8;">
-      <strong style="color:#d8dce8;">Scripture Texts:</strong> Offline Bible passages use the Authorized King James Version (KJV); offline Qur&rsquo;an passages use the <em>Sahih International</em> English translation.
+      <strong style="color:#d8dce8;">Reference &amp; Scripture Texts:</strong> Offline Bible passages use the Authorized King James Version (KJV); offline Qur&rsquo;an passages use the <em>Sahih International</em> English translation; online dictionary lookups draw on <a href="https://en.wiktionary.org/" target="_blank" rel="noopener" style="color:#e7cf86;">Wiktionary</a> (CC BY-SA 4.0) via the Free Dictionary API.
     </p>
     <div style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;font-size:0.78rem;color:#8e96aa;">
       <span>&copy; 2021&ndash;2026 Omar A. Cooley. All rights reserved.</span>
