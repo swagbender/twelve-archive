@@ -2136,8 +2136,8 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       <span id="peek-title" class="peek-title">Page Preview</span>
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:relative;">
-      <button type="button" id="peek-open-reader-btn" class="btn-card-act is-starred" title="Open this page in the full Codex Reader">Open in Reader &rarr;</button>
-      <button type="button" id="peek-view-mode-btn" class="btn-card-act" title="Toggle OCR Text, PDF Scan, or Side-by-Side Split View">View: OCR</button>
+      <button type="button" id="peek-open-reader-btn" class="btn-card-act is-starred" title="Open this page in the full Codex Reader (shortcut: m)">Open in Reader &rarr;</button>
+      <button type="button" id="peek-view-mode-btn" class="btn-card-act" title="Cycle OCR Text, PDF Scan, or Split View (shortcut: v)">View: OCR</button>
       <button type="button" id="peek-meta-toggle-btn" class="btn-card-act" title="Show/hide page dates, volume links, and scripture refs (shortcut: i)">Info</button>
       <div class="peek-more-wrap" style="position:relative;display:inline-block;">
         <button type="button" id="peek-more-btn" class="btn-card-act" aria-expanded="false" title="Reader layout, tools, and shortcuts">&#8943; Tools</button>
@@ -2147,19 +2147,19 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
           <button type="button" id="peek-fullpage-btn" class="btn-card-act" title="Expand reader to full page (shortcut: m)">Full Page</button>
           <button type="button" id="peek-reflow-btn" class="btn-card-act" title="Reflow ragged OCR line breaks into smooth paragraphs (shortcut: r)">Reflow</button>
           <button type="button" id="peek-zen-btn" class="btn-card-act" title="Hide toolbars for distraction-free reading (shortcut: z)">Zen</button>
-          <button type="button" id="peek-scripture-reader-btn" class="btn-card-act" title="Bible & Quran Reader (b)">Scripture (b)</button>
-          <button type="button" id="peek-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d)">Dictionary (d)</button>
+          <button type="button" id="peek-scripture-reader-btn" class="btn-card-act" title="Open Bible & Quran Reader (shortcut: b)">Scripture (b)</button>
+          <button type="button" id="peek-dict-btn" class="btn-card-act" title="Open Dictionary & Etymology Lookup (shortcut: d)">Dictionary (d)</button>
           <button type="button" id="peek-notes-toggle-btn" class="btn-card-act" title="Toggle margin notes for this page (shortcut: n)">Notes (n)</button>
           <button type="button" id="peek-set-place-btn" class="btn-card-act" title="Set your saved reading position to this page">Set Place</button>
           <button type="button" id="peek-copy-link-btn" class="btn-card-act" title="Copy deep link to this page">Copy Link</button>
-          <button type="button" id="peek-cite-btn" class="btn-card-act">Cite</button>
-          <button type="button" id="peek-fix-toggle-btn" class="btn-card-act">Fix OCR</button>
+          <button type="button" id="peek-cite-btn" class="btn-card-act" title="Copy formatted archival citation (shortcut: q)">Cite</button>
+          <button type="button" id="peek-fix-toggle-btn" class="btn-card-act" title="Queue an OCR text correction (shortcut: e)">Fix OCR</button>
           <button type="button" id="peek-clear-hl-btn" class="btn-card-act" style="display:none;" title="Clear search highlights on page (shortcut: h)">Clear Highlights</button>
           <button type="button" id="peek-shortcuts-btn" class="btn-card-act" title="Keyboard shortcuts (shortcut: ?)">Shortcuts (?)</button>
         </div>
       </div>
       <button type="button" id="peek-star-btn" class="btn-card-act">&#9734; Save</button>
-      <button type="button" id="peek-close-btn" class="btn-card-act">&times; Close</button>
+      <button type="button" id="peek-close-btn" class="btn-card-act" title="Close drawer (shortcut: Esc)">&times; Close</button>
     </div>
   </div>
   <div id="peek-sub" class="peek-sub"></div>

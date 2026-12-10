@@ -331,8 +331,50 @@ def test_dictionary_and_bookmarks():
     print("test_dictionary_and_bookmarks passed.")
 
 
+
+
+def test_quick_peek_pdf_fit_width():
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        errors = []
+        page = browser.new_page(viewport={"width": 1280, "height": 860})
+        page.on("pageerror", lambda err: errors.append(str(err)))
+
+        page.goto("http://127.0.0.1:8712/search.html", timeout=10000)
+        page.evaluate("""() => {
+            localStorage.setItem("twelve_peek_view_mode_v1", "pdf");
+            localStorage.setItem("twelve_peek_spread_v1", "1");
+            localStorage.removeItem("twelve_pdf_fit_width_v1");
+        }""")
+        page.goto("http://127.0.0.1:8712/search.html?p=8192", timeout=10000)
+        page.wait_for_selector("#peek-drawer.open", timeout=4000)
+        page.wait_for_function(
+            "() => { const c = document.getElementById('peek-pdf-canvas'); return c && c.width > 0 && c.getBoundingClientRect().width > 0; }",
+            timeout=6000,
+        )
+
+        metrics = page.evaluate("""() => {
+            const drawer = document.getElementById("peek-drawer").getBoundingClientRect();
+            const c1 = document.getElementById("peek-pdf-canvas").getBoundingClientRect();
+            const c2 = document.getElementById("peek-pdf-canvas-2");
+            const c2Style = c2 ? window.getComputedStyle(c2).display : "none";
+            return {
+                drawerWidth: drawer.width,
+                c1Width: c1.width,
+                c1RightOverflow: c1.right - drawer.right,
+                c2Display: c2Style,
+            };
+        }""")
+        assert metrics["c1RightOverflow"] <= 2, f"Quick-Peek PDF canvas overflowed drawer right edge: {metrics}"
+        assert metrics["c2Display"] == "none", f"2-page spread canvas should stay hidden in Quick-Peek: {metrics}"
+        assert not errors, f"Runtime page errors in Quick-Peek PDF test: {errors}"
+        browser.close()
+    print("test_quick_peek_pdf_fit_width passed.")
+
+
 if __name__ == "__main__":
     test_scripture_bar_modes()
     test_reader_core_features()
     test_dictionary_and_bookmarks()
+    test_quick_peek_pdf_fit_width()
     sys.exit(main())
