@@ -32,6 +32,29 @@ def _app_js_version_tag():
     except OSError:
         return "1"
 
+
+def _build_version_info():
+    """Return (short_label, full_detail) derived from git commit count/hash and app.js SHA."""
+    import subprocess
+    from datetime import datetime
+    root = os.path.dirname(os.path.abspath(__file__))
+    bundle_sha = _app_js_version_tag()
+    date_str = datetime.now().strftime("%Y-%m-%d")
+    try:
+        count = subprocess.check_output(
+            ["git", "-C", root, "rev-list", "--count", "HEAD"],
+            stderr=subprocess.DEVNULL, text=True
+        ).strip()
+        sha = subprocess.check_output(
+            ["git", "-C", root, "rev-parse", "--short", "HEAD"],
+            stderr=subprocess.DEVNULL, text=True
+        ).strip()
+        short_label = f"v2.{count} &middot; {sha}"
+        full_detail = f"Build v2.{count} &bull; Commit {sha} &bull; Bundle {bundle_sha} &bull; {date_str}"
+        return short_label, full_detail
+    except Exception:
+        return f"v2 &middot; {bundle_sha}", f"Bundle {bundle_sha} &bull; {date_str}"
+
 def extract_word_boxes(candidate, clean_fn):
     """Return list of [x, y, w, h, word] in Vision normalized coords (origin bottom-left)."""
     full_str = str(candidate.string())
@@ -2023,6 +2046,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     <span class="pill">Volumes I &ndash; III</span>
     <span class="pill">{page_count:,} Indexed Pages</span>
     <span class="pill">2021 &ndash; 2026</span>
+    <span id="site-version-pill" class="pill" title="{_build_version_info()[1]}">{_build_version_info()[0]}</span>
     <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){{m.style.display='flex';m.setAttribute('aria-hidden','false');}}" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About &amp; Colophon</button>
   </div>
 </header>
@@ -2222,6 +2246,9 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     <p style="margin:0 0 0.75rem;font-size:0.9rem;color:#d8dce8;">
       <em>Twelve</em> is a continuous handwritten codex and searchable digital archive spanning <strong>Volumes I &ndash; III</strong> (2021&ndash;2026) across more than 9,600 indexed pages.
     </p>
+    <div id="twelve-about-version" style="margin:0 0 0.85rem;padding:0.45rem 0.7rem;border-radius:8px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.22);font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#e7cf86;">
+      {_build_version_info()[1]}
+    </div>
     <p style="margin:0 0 0.75rem;font-size:0.86rem;color:#a8b0c4;">
       Each entry pairs the original handwritten manuscript scan alongside an aligned OCR transcription, enabling full-text search, direct page permalinks (<code>?p=</code>), split-screen reading, and integrated scripture and dictionary lookup.
     </p>
