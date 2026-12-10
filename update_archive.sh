@@ -74,14 +74,16 @@ PY_LIN
     export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-secret-access-key" -w)"
     export RCLONE_CONFIG_R2_ENDPOINT="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-endpoint" -w)"
     export RCLONE_CONFIG_R2_NO_CHECK_BUCKET="true"
-    rclone sync "$ROOT/web_ready/searchable_volumes" "$TWELVE_R2_BUCKET/web_ready/searchable_volumes" --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000" --progress
-    rclone sync "$ROOT/web_ready/searchable_pdfs" "$TWELVE_R2_BUCKET/web_ready/searchable_pdfs" --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000" --progress
+    rclone sync "$ROOT/web_ready/searchable_volumes" "$TWELVE_R2_BUCKET/web_ready/searchable_volumes" --checksum --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000" --progress
+    rclone sync "$ROOT/web_ready/searchable_pdfs" "$TWELVE_R2_BUCKET/web_ready/searchable_pdfs" --checksum --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000" --progress
   fi
 
-  rsync -avh --progress \
+  rsync -avh --delete --progress \
     --exclude='.git/' \
     --exclude='.gitignore' \
     --exclude='.DS_Store' \
+    --exclude='.env' \
+    --exclude='__pycache__/' \
     "$ROOT/" \
     "$TWELVE_GDRIVE_TARGET"
 
