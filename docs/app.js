@@ -2753,16 +2753,8 @@ document.addEventListener("keydown", (e) => {
 
   function handleZenEdgeReveal(clientY, target) {
     if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
-    const scBar = document.getElementById("peek-scripture-bar");
-    const scCard = document.getElementById("peek-scripture-card");
-    const overScripture = (scBar && target && scBar.contains(target)) || (scCard && target && scCard.contains(target));
     if (clientY <= 64 || clientY >= (window.innerHeight - 64)) {
       nudgeZenExitPill();
-      if (clientY <= 64 && !overScripture && !(scCard && scCard.style.display !== "none") && typeof setZenMetaPeek === "function") {
-        setZenMetaPeek(true, false);
-        clearTimeout(zenMetaHideTimer);
-        zenMetaHideTimer = setTimeout(() => setZenMetaPeek(false, false), 2200);
-      }
     }
   }
   document.addEventListener("mousemove", (e) => handleZenEdgeReveal(e.clientY, e.target), { passive: true });
@@ -3054,13 +3046,31 @@ document.addEventListener("keydown", (e) => {
   let zenMetaPinned = false;
   let zenMetaHideTimer = null;
 
+  let zenMetaShowIntentTimer = null;
+  let zenMetaCleanupTimer = null;
+
+  function clearZenMetaStyles(subEl) {
+    if (!subEl) return;
+    subEl.style.cssText = "";
+    delete subEl.dataset.zenActive;
+  }
+
   function dismissZenMetaOverlay() {
     const subEl = document.getElementById("peek-sub");
     const scCard = document.getElementById("peek-scripture-card");
     if (scCard) scCard.style.display = "none";
     zenMetaPinned = false;
     clearTimeout(zenMetaHideTimer);
-    if (subEl) subEl.style.cssText = "";
+    clearTimeout(zenMetaShowIntentTimer);
+    if (subEl && subEl.dataset.zenActive === "1") {
+      subEl.style.opacity = "0";
+      subEl.style.transform = "translate(-50%, -6px)";
+      subEl.style.pointerEvents = "none";
+      clearTimeout(zenMetaCleanupTimer);
+      zenMetaCleanupTimer = setTimeout(() => clearZenMetaStyles(subEl), 190);
+    } else {
+      clearZenMetaStyles(subEl);
+    }
   }
 
   window.Twelve = window.Twelve || {};
@@ -3077,12 +3087,26 @@ document.addEventListener("keydown", (e) => {
     const cardOpen = scCard && scCard.style.display !== "none";
 
     if (cardOpen) {
+      zenMetaPinned = false;
       clearTimeout(zenMetaHideTimer);
-      subEl.style.cssText = "";
+      clearTimeout(zenMetaShowIntentTimer);
+      if (subEl.dataset.zenActive === "1") {
+        subEl.style.opacity = "0";
+        subEl.style.transform = "translate(-50%, -6px)";
+        subEl.style.pointerEvents = "none";
+        clearTimeout(zenMetaCleanupTimer);
+        zenMetaCleanupTimer = setTimeout(() => clearZenMetaStyles(subEl), 190);
+      } else {
+        clearZenMetaStyles(subEl);
+      }
       return;
     }
+
     if (show || zenMetaPinned) {
       clearTimeout(zenMetaHideTimer);
+      clearTimeout(zenMetaCleanupTimer);
+      const wasActive = subEl.dataset.zenActive === "1";
+      subEl.dataset.zenActive = "1";
       subEl.style.setProperty("display", "flex", "important");
       subEl.style.position = "fixed";
       const scBar = document.getElementById("peek-scripture-bar");
@@ -3092,7 +3116,6 @@ document.addEventListener("keydown", (e) => {
         : 12;
       subEl.style.top = `${topOffset}px`;
       subEl.style.left = "50%";
-      subEl.style.transform = "translateX(-50%)";
       subEl.style.width = "min(92vw, 860px)";
       subEl.style.zIndex = "10020";
       subEl.style.background = "rgba(15, 23, 42, 0.94)";
@@ -3101,6 +3124,7 @@ document.addEventListener("keydown", (e) => {
       subEl.style.borderRadius = "10px";
       subEl.style.padding = "8px 36px 8px 14px";
       subEl.style.boxShadow = "0 12px 32px rgba(0, 0, 0, 0.55)";
+      subEl.style.transition = "opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1), top 160ms ease";
 
       let closeX = document.getElementById("zen-meta-close-btn");
       if (!closeX) {
@@ -3117,8 +3141,28 @@ document.addEventListener("keydown", (e) => {
         });
       }
       if (closeX.parentNode !== subEl) subEl.appendChild(closeX);
-    } else {
-      subEl.style.cssText = "";
+
+      if (!wasActive) {
+        subEl.style.opacity = "0";
+        subEl.style.transform = "translate(-50%, -6px)";
+        subEl.style.pointerEvents = "none";
+        requestAnimationFrame(() => {
+          if (subEl.dataset.zenActive !== "1") return;
+          subEl.style.opacity = "1";
+          subEl.style.transform = "translate(-50%, 0)";
+          subEl.style.pointerEvents = "auto";
+        });
+      } else {
+        subEl.style.opacity = "1";
+        subEl.style.transform = "translate(-50%, 0)";
+        subEl.style.pointerEvents = "auto";
+      }
+    } else if (subEl.dataset.zenActive === "1") {
+      subEl.style.opacity = "0";
+      subEl.style.transform = "translate(-50%, -6px)";
+      subEl.style.pointerEvents = "none";
+      clearTimeout(zenMetaCleanupTimer);
+      zenMetaCleanupTimer = setTimeout(() => clearZenMetaStyles(subEl), 190);
     }
   }
 
@@ -3126,7 +3170,7 @@ document.addEventListener("keydown", (e) => {
     document.addEventListener(evtName, (e) => {
       if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
       const subEl = document.getElementById("peek-sub");
-      if (subEl && subEl.style.position === "fixed" && !subEl.contains(e.target)) {
+      if (subEl && subEl.dataset.zenActive === "1" && !subEl.contains(e.target)) {
         dismissZenMetaOverlay();
       }
     }, { capture: true, passive: true });
@@ -3141,18 +3185,33 @@ document.addEventListener("keydown", (e) => {
     const cardOpen = scCard && scCard.style.display !== "none";
     const overScripture = (scBar && scBar.contains(e.target)) || (scCard && scCard.contains(e.target));
     if (cardOpen || overScripture) {
-      if (!zenMetaPinned) {
+      clearTimeout(zenMetaShowIntentTimer);
+      if (!zenMetaPinned && subEl.dataset.zenActive === "1") {
         clearTimeout(zenMetaHideTimer);
-        subEl.style.cssText = "";
+        setZenMetaPeek(false, false);
       }
       return;
     }
     const overSub = subEl.contains(e.target);
-    if (e.clientY <= 36 || overSub) {
-      setZenMetaPeek(true, false);
-    } else if (!zenMetaPinned) {
+    if (overSub) {
+      clearTimeout(zenMetaShowIntentTimer);
       clearTimeout(zenMetaHideTimer);
-      zenMetaHideTimer = setTimeout(() => setZenMetaPeek(false, false), 450);
+      setZenMetaPeek(true, false);
+    } else if (e.clientY <= 24) {
+      clearTimeout(zenMetaHideTimer);
+      if (subEl.dataset.zenActive !== "1" && !zenMetaShowIntentTimer) {
+        zenMetaShowIntentTimer = setTimeout(() => {
+          zenMetaShowIntentTimer = null;
+          setZenMetaPeek(true, false);
+        }, 160);
+      }
+    } else {
+      clearTimeout(zenMetaShowIntentTimer);
+      zenMetaShowIntentTimer = null;
+      if (!zenMetaPinned && subEl.dataset.zenActive === "1") {
+        clearTimeout(zenMetaHideTimer);
+        zenMetaHideTimer = setTimeout(() => setZenMetaPeek(false, false), 850);
+      }
     }
   }, { passive: true });
 
