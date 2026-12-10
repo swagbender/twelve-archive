@@ -88,7 +88,7 @@
   }
   ALL_ALIASES.sort((a, b) => b.length - a.length);
   const BIBLE_REGEX = new RegExp(
-    `\\b(${ALL_ALIASES.join("|")})\\.?\\s+(\\d{1,3})\\s*:\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?\\b`,
+    `(?:^|[^A-Za-z0-9_])(${ALL_ALIASES.join("|")})(?:\\.|\\b)\\s*(\\d{1,3})\\s*[:;.]\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?\\b`,
     "gi"
   );
 
@@ -353,7 +353,8 @@
     if (typeof PAGE_BY_G === "undefined" || !peekBodyEl) return;
     const p = PAGE_BY_G.get(Number(g));
     if (!p) return;
-    const pNext = (typeof isSpread !== "undefined" && isSpread) ? PAGE_BY_G.get(Number(g) + 1) : null;
+    const spreadActive = typeof window.__twelveIsSpread === "function" ? window.__twelveIsSpread() : Boolean(drawer && drawer.classList.contains("is-wide"));
+    const pNext = spreadActive ? PAGE_BY_G.get(Number(g) + 1) : null;
     const t1 = getPageOcrText(p);
     const t2 = getPageOcrText(pNext);
     const combinedText = t2 ? `${t1}\n${t2}` : t1;
@@ -480,15 +481,11 @@
       bar.appendChild(btn);
     }
 
-    const subHost = (typeof peekSub !== "undefined" && peekSub) ? peekSub : document.getElementById("peek-sub");
-    if (subHost) {
-      bar.style.cssText = "width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;padding-top:5px;border-top:1px solid rgba(255,255,255,0.07);font-size:0.72rem;";
-      card.style.cssText = "display:none;width:100%;margin-top:6px;padding:10px 12px;background:rgba(15,23,42,0.95);border:1px solid rgba(212,175,55,0.38);border-radius:8px;font-size:0.82rem;line-height:1.5;color:#f3efe6;";
-      subHost.appendChild(bar);
-      subHost.appendChild(card);
-    } else {
-      peekBodyEl.insertBefore(card, peekBodyEl.firstChild);
-      peekBodyEl.insertBefore(bar, card);
+    bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 14px;margin:0;background:rgba(212,175,55,0.10);border-bottom:1px solid rgba(212,175,55,0.28);font-size:0.75rem;flex-shrink:0;";
+    card.style.cssText = "display:none;margin:0;padding:10px 14px;background:rgba(15,23,42,0.96);border-bottom:1px solid rgba(212,175,55,0.40);font-size:0.82rem;line-height:1.5;color:#f3efe6;flex-shrink:0;max-height:36vh;overflow-y:auto;";
+    if (peekBodyEl && peekBodyEl.parentNode) {
+      peekBodyEl.parentNode.insertBefore(bar, peekBodyEl);
+      peekBodyEl.parentNode.insertBefore(card, peekBodyEl);
     }
   }
 
@@ -847,5 +844,15 @@
       window.openScriptureReader();
     }
   });
+
+  window.__twelveRenderScriptureForPage = renderScriptureBarForPage;
+
+  // Render immediately if #peek-drawer was already opened during initial URL state hydration
+  if (drawer && drawer.classList.contains("open")) {
+    const starBtnEl = document.getElementById("peek-star-btn");
+    const urlP = new URLSearchParams(location.search.slice(1)).get("p");
+    const initialG = Number((starBtnEl && starBtnEl.dataset && starBtnEl.dataset.g) || urlP || 0);
+    if (initialG > 0) renderScriptureBarForPage(initialG);
+  }
 
 })();

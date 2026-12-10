@@ -21,6 +21,9 @@
     spreadBtn.addEventListener("click", () => {
       isSpread = !isSpread;
       try { localStorage.setItem(SPREAD_KEY, isSpread ? "1" : "0"); } catch (_e) {}
+      if (typeof window.__twelveRenderScriptureForPage === "function" && typeof activePeekPage !== "undefined" && activePeekPage) {
+        window.__twelveRenderScriptureForPage(activePeekPage);
+      }
       applyViewModeLayout();
       if (activePeekPage) {
         renderCompanionOcrPage(activePeekPage);
@@ -309,7 +312,7 @@
     return true;
   };
   window.__twelveGetViewMode = function() { return typeof viewMode === "string" ? viewMode : "ocr"; };
-  window.__twelveIsSpread = function() { return Boolean(typeof isSpread !== "undefined" && isSpread); };
+  window.__twelveIsSpread = function() { return Boolean(typeof isSpread !== "undefined" && isSpread && (typeof viewMode === "undefined" || viewMode !== "split")); };
   window.__twelveGetPdfScale = function() { return typeof pdfScale === "number" ? pdfScale : 1.35; };
   window.__twelveAdjustScrollZoom = async function(action, p, slotWidthPx) {
     if (typeof pdfScale !== "number") return;

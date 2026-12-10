@@ -112,6 +112,13 @@ def run_desktop(browser, base_url, errors):
         page.wait_for_timeout(80)
     assert page.locator("#peek-drawer.is-zen").count() == 0, "Zen mode did not exit on Escape"
 
+    # 5b. Scripture bar detects citations on pages 3206 (Acts 5:29) & 3208 (Luke 17:21)
+    for g_num, cite_lbl in [(3206, "Acts 5:29"), (3208, "Luke 17:21")]:
+        page.goto(f"{base_url}/search.html?p={g_num}&mode=reader", timeout=8000)
+        page.wait_for_selector("#peek-scripture-bar", state="visible", timeout=4000)
+        bar_text = page.locator("#peek-scripture-bar").inner_text()
+        assert cite_lbl in bar_text, f"Expected {cite_lbl} in Scripture bar on page {g_num}, got {bar_text!r}"
+
     # 6. Back to Search closes Reader Mode cleanly without freezing
     page.click("#peek-close-btn", timeout=3000)
     page.wait_for_selector("#peek-drawer.open", state="detached", timeout=3000)

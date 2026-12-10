@@ -665,6 +665,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const p = PAGE_BY_G.get(Number(g));
     if (!p || !drawer || !backdrop) return;
     currentPeekG = p.g;
+    if (typeof window.__twelveRenderScriptureForPage === "function") {
+      window.__twelveRenderScriptureForPage(currentPeekG);
+    }
     peekTitle.textContent = `Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (p. ${p.l})`;
     const splitHref = `${PREFIX}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}`;
     const fullHref = p.vf ? `${PREFIX}${encodeURI(p.vf)}#page=${p.l}` : "";
@@ -1730,6 +1733,9 @@ document.addEventListener("keydown", (e) => {
     spreadBtn.addEventListener("click", () => {
       isSpread = !isSpread;
       try { localStorage.setItem(SPREAD_KEY, isSpread ? "1" : "0"); } catch (_e) {}
+      if (typeof window.__twelveRenderScriptureForPage === "function" && typeof activePeekPage !== "undefined" && activePeekPage) {
+        window.__twelveRenderScriptureForPage(activePeekPage);
+      }
       applyViewModeLayout();
       if (activePeekPage) {
         renderCompanionOcrPage(activePeekPage);
@@ -2018,7 +2024,7 @@ document.addEventListener("keydown", (e) => {
     return true;
   };
   window.__twelveGetViewMode = function() { return typeof viewMode === "string" ? viewMode : "ocr"; };
-  window.__twelveIsSpread = function() { return Boolean(typeof isSpread !== "undefined" && isSpread); };
+  window.__twelveIsSpread = function() { return Boolean(typeof isSpread !== "undefined" && isSpread && (typeof viewMode === "undefined" || viewMode !== "split")); };
   window.__twelveGetPdfScale = function() { return typeof pdfScale === "number" ? pdfScale : 1.35; };
   window.__twelveAdjustScrollZoom = async function(action, p, slotWidthPx) {
     if (typeof pdfScale !== "number") return;
@@ -2281,7 +2287,7 @@ document.addEventListener("keydown", (e) => {
 
   function stepPeekPage(direction) {
     if (!activePeekPage || typeof PAGES === "undefined" || !PAGES.length) return false;
-    const step = (isSpread && viewMode !== "split") ? 2 : 1;
+    const step = (typeof window.__twelveIsSpread === "function" && window.__twelveIsSpread()) ? 2 : 1;
     if (direction < 0) {
       if (activePeekPage <= 1) return true;
       const target = Math.max(1, activePeekPage - step);
@@ -2297,7 +2303,7 @@ document.addEventListener("keydown", (e) => {
 
   if (peekPrevBtn) {
     peekPrevBtn.addEventListener("click", (e) => {
-      if (isSpread && viewMode !== "split" && activePeekPage) {
+      if (typeof window.__twelveIsSpread === "function" && window.__twelveIsSpread() && activePeekPage) {
         e.stopImmediatePropagation();
         e.preventDefault();
         stepPeekPage(-1);
@@ -2306,7 +2312,7 @@ document.addEventListener("keydown", (e) => {
   }
   if (peekNextBtn) {
     peekNextBtn.addEventListener("click", (e) => {
-      if (isSpread && viewMode !== "split" && activePeekPage) {
+      if (typeof window.__twelveIsSpread === "function" && window.__twelveIsSpread() && activePeekPage) {
         e.stopImmediatePropagation();
         e.preventDefault();
         stepPeekPage(1);
@@ -2319,7 +2325,7 @@ document.addEventListener("keydown", (e) => {
     if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (!drawer || !drawer.classList.contains("open")) return;
-    if (isSpread && viewMode !== "split") {
+    if (typeof window.__twelveIsSpread === "function" && window.__twelveIsSpread()) {
       if (e.key === "ArrowLeft") {
         e.stopImmediatePropagation();
         e.preventDefault();
@@ -3803,6 +3809,7 @@ document.addEventListener("keydown", (e) => {
     window.openPeekDrawer = function(g) {
       prevOpen.apply(this, arguments);
       currentScrollG = Number(g) || currentScrollG || 1;
+      if (typeof window.__twelveRenderScriptureForPage === "function") window.__twelveRenderScriptureForPage(currentScrollG);
       updateScrollBtnUi();
       applyScrollVisibility();
       if (isScrollMode && window.__twelveDrawerMode === "reader") {
@@ -3903,7 +3910,7 @@ document.addEventListener("keydown", (e) => {
   }
   ALL_ALIASES.sort((a, b) => b.length - a.length);
   const BIBLE_REGEX = new RegExp(
-    `\\b(${ALL_ALIASES.join("|")})\\.?\\s+(\\d{1,3})\\s*:\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?\\b`,
+    `(?:^|[^A-Za-z0-9_])(${ALL_ALIASES.join("|")})(?:\\.|\\b)\\s*(\\d{1,3})\\s*[:;.]\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?\\b`,
     "gi"
   );
 
@@ -4168,7 +4175,8 @@ document.addEventListener("keydown", (e) => {
     if (typeof PAGE_BY_G === "undefined" || !peekBodyEl) return;
     const p = PAGE_BY_G.get(Number(g));
     if (!p) return;
-    const pNext = (typeof isSpread !== "undefined" && isSpread) ? PAGE_BY_G.get(Number(g) + 1) : null;
+    const spreadActive = typeof window.__twelveIsSpread === "function" ? window.__twelveIsSpread() : Boolean(drawer && drawer.classList.contains("is-wide"));
+    const pNext = spreadActive ? PAGE_BY_G.get(Number(g) + 1) : null;
     const t1 = getPageOcrText(p);
     const t2 = getPageOcrText(pNext);
     const combinedText = t2 ? `${t1}\n${t2}` : t1;
@@ -4295,15 +4303,11 @@ document.addEventListener("keydown", (e) => {
       bar.appendChild(btn);
     }
 
-    const subHost = (typeof peekSub !== "undefined" && peekSub) ? peekSub : document.getElementById("peek-sub");
-    if (subHost) {
-      bar.style.cssText = "width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;padding-top:5px;border-top:1px solid rgba(255,255,255,0.07);font-size:0.72rem;";
-      card.style.cssText = "display:none;width:100%;margin-top:6px;padding:10px 12px;background:rgba(15,23,42,0.95);border:1px solid rgba(212,175,55,0.38);border-radius:8px;font-size:0.82rem;line-height:1.5;color:#f3efe6;";
-      subHost.appendChild(bar);
-      subHost.appendChild(card);
-    } else {
-      peekBodyEl.insertBefore(card, peekBodyEl.firstChild);
-      peekBodyEl.insertBefore(bar, card);
+    bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 14px;margin:0;background:rgba(212,175,55,0.10);border-bottom:1px solid rgba(212,175,55,0.28);font-size:0.75rem;flex-shrink:0;";
+    card.style.cssText = "display:none;margin:0;padding:10px 14px;background:rgba(15,23,42,0.96);border-bottom:1px solid rgba(212,175,55,0.40);font-size:0.82rem;line-height:1.5;color:#f3efe6;flex-shrink:0;max-height:36vh;overflow-y:auto;";
+    if (peekBodyEl && peekBodyEl.parentNode) {
+      peekBodyEl.parentNode.insertBefore(bar, peekBodyEl);
+      peekBodyEl.parentNode.insertBefore(card, peekBodyEl);
     }
   }
 
@@ -4662,6 +4666,16 @@ document.addEventListener("keydown", (e) => {
       window.openScriptureReader();
     }
   });
+
+  window.__twelveRenderScriptureForPage = renderScriptureBarForPage;
+
+  // Render immediately if #peek-drawer was already opened during initial URL state hydration
+  if (drawer && drawer.classList.contains("open")) {
+    const starBtnEl = document.getElementById("peek-star-btn");
+    const urlP = new URLSearchParams(location.search.slice(1)).get("p");
+    const initialG = Number((starBtnEl && starBtnEl.dataset && starBtnEl.dataset.g) || urlP || 0);
+    if (initialG > 0) renderScriptureBarForPage(initialG);
+  }
 
 })();
 // Offline + Online Dictionary & Etymology Modal

@@ -1,6 +1,6 @@
   function stepPeekPage(direction) {
     if (!activePeekPage || typeof PAGES === "undefined" || !PAGES.length) return false;
-    const step = (isSpread && viewMode !== "split") ? 2 : 1;
+    const step = (typeof window.__twelveIsSpread === "function" && window.__twelveIsSpread()) ? 2 : 1;
     if (direction < 0) {
       if (activePeekPage <= 1) return true;
       const target = Math.max(1, activePeekPage - step);
@@ -16,7 +16,7 @@
 
   if (peekPrevBtn) {
     peekPrevBtn.addEventListener("click", (e) => {
-      if (isSpread && viewMode !== "split" && activePeekPage) {
+      if (typeof window.__twelveIsSpread === "function" && window.__twelveIsSpread() && activePeekPage) {
         e.stopImmediatePropagation();
         e.preventDefault();
         stepPeekPage(-1);
@@ -25,7 +25,7 @@
   }
   if (peekNextBtn) {
     peekNextBtn.addEventListener("click", (e) => {
-      if (isSpread && viewMode !== "split" && activePeekPage) {
+      if (typeof window.__twelveIsSpread === "function" && window.__twelveIsSpread() && activePeekPage) {
         e.stopImmediatePropagation();
         e.preventDefault();
         stepPeekPage(1);
@@ -38,7 +38,7 @@
     if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (!drawer || !drawer.classList.contains("open")) return;
-    if (isSpread && viewMode !== "split") {
+    if (typeof window.__twelveIsSpread === "function" && window.__twelveIsSpread()) {
       if (e.key === "ArrowLeft") {
         e.stopImmediatePropagation();
         e.preventDefault();

@@ -430,6 +430,7 @@
     window.openPeekDrawer = function(g) {
       prevOpen.apply(this, arguments);
       currentScrollG = Number(g) || currentScrollG || 1;
+      if (typeof window.__twelveRenderScriptureForPage === "function") window.__twelveRenderScriptureForPage(currentScrollG);
       updateScrollBtnUi();
       applyScrollVisibility();
       if (isScrollMode && window.__twelveDrawerMode === "reader") {
