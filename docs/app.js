@@ -3077,7 +3077,12 @@ document.addEventListener("keydown", (e) => {
       clearTimeout(zenMetaHideTimer);
       subEl.style.setProperty("display", "flex", "important");
       subEl.style.position = "fixed";
-      subEl.style.top = "12px";
+      const scBar = document.getElementById("peek-scripture-bar");
+      const scRect = scBar ? scBar.getBoundingClientRect() : null;
+      const topOffset = (scRect && scRect.height > 0 && scRect.bottom > 0)
+        ? Math.min(Math.round(scRect.bottom + 8), Math.max(12, window.innerHeight - 140))
+        : 12;
+      subEl.style.top = `${topOffset}px`;
       subEl.style.left = "50%";
       subEl.style.transform = "translateX(-50%)";
       subEl.style.width = "min(92vw, 860px)";
@@ -4206,9 +4211,15 @@ document.addEventListener("keydown", (e) => {
     if (existingBar) existingBar.remove();
     const existingCard = document.getElementById("peek-scripture-card");
     if (existingCard) existingCard.remove();
+    const repositionZenMeta = () => {
+      const subEl = document.getElementById("peek-sub");
+      if (subEl && subEl.style.position === "fixed" && window.Twelve && typeof window.Twelve.setZenMetaPeek === "function") {
+        window.Twelve.setZenMetaPeek(true, false);
+      }
+    };
 
     const citations = detectScriptureCitations(combinedText);
-    if (!citations.length) return;
+    if (!citations.length) { repositionZenMeta(); return; }
 
     const bar = document.createElement("div");
     bar.id = "peek-scripture-bar";
