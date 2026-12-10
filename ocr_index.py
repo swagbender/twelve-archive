@@ -49,8 +49,14 @@ def _build_version_info():
             ["git", "-C", root, "rev-parse", "--short", "HEAD"],
             stderr=subprocess.DEVNULL, text=True
         ).strip()
-        short_label = f"v2.{count} &middot; {sha}"
-        full_detail = f"Build v2.{count} &bull; Commit {sha} &bull; Bundle {bundle_sha} &bull; {date_str}"
+        dirty = bool(subprocess.check_output(
+            ["git", "-C", root, "status", "--porcelain"],
+            stderr=subprocess.DEVNULL, text=True
+        ).strip())
+        num = int(count) + (1 if dirty else 0)
+        suffix = "+" if dirty else ""
+        short_label = f"v2.{num} &middot; {sha}{suffix}"
+        full_detail = f"Build v2.{num} &bull; Commit {sha}{suffix} &bull; Bundle {bundle_sha} &bull; {date_str}"
         return short_label, full_detail
     except Exception:
         return f"v2 &middot; {bundle_sha}", f"Bundle {bundle_sha} &bull; {date_str}"
