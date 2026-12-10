@@ -334,6 +334,7 @@ def test_dictionary_and_bookmarks():
 
 
 def test_quick_peek_pdf_fit_width():
+    from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         browser = p.chromium.launch()
         errors = []
