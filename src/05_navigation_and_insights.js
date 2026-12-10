@@ -32,14 +32,17 @@
   function writeUrlState(pushHistory = false) {
     if (suppressUrlWrite) return;
     const params = new URLSearchParams();
-    if (qEl.value.trim()) params.set("q", qEl.value.trim());
-    if (volEl && volEl.value) params.set("v", volEl.value);
-    if (fromEl && fromEl.value) params.set("from", fromEl.value);
-    if (toEl && toEl.value) params.set("to", toEl.value);
-    if (fuzzyEl && !fuzzyEl.checked) params.set("fuzzy", "0");
+    const isFullReader = Boolean(drawer && drawer.classList.contains("open") && activePeekPage && window.__twelveDrawerMode === "reader");
+    if (!isFullReader) {
+      if (qEl.value.trim()) params.set("q", qEl.value.trim());
+      if (volEl && volEl.value) params.set("v", volEl.value);
+      if (fromEl && fromEl.value) params.set("from", fromEl.value);
+      if (toEl && toEl.value) params.set("to", toEl.value);
+      if (fuzzyEl && !fuzzyEl.checked) params.set("fuzzy", "0");
+    }
     if (drawer && drawer.classList.contains("open") && activePeekPage) {
       params.set("p", String(activePeekPage));
-      if (window.__twelveDrawerMode === "reader") {
+      if (isFullReader) {
         params.set("mode", "reader");
       }
     }
