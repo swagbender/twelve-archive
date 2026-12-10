@@ -1,8 +1,7 @@
-const CACHE_NAME = "twelve-codex-9d1577ed";
+const CACHE_NAME = "twelve-codex-de76c5d9";
 const ASSETS = [
   "./",
-  "./app.js?v=9d1577ed",
-  "./pages_data.js",
+  "./app.js?v=de76c5d9",
   "./manifest.webmanifest",
   "./icon.svg",
   "./vendor/pdfjs/pdf.min.js",
@@ -27,29 +26,15 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
+  if (url.protocol !== "http:" && url.protocol !== "https:") return;
   if (self.location.hostname === "127.0.0.1" || self.location.hostname === "localhost") return;
 
-  // Let browser HTTP range cache handle PDFs natively
-  if (url.pathname.endsWith(".pdf")) return;
-
-  // Stale-while-revalidate for pages_data.js (8.7 MB): instant reload from cache + background refresh
-  if (url.pathname.endsWith("/pages_data.js")) {
-    event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
-        cache.match(event.request).then((cached) => {
-          const networkFetch = fetch(event.request).then((res) => {
-            if (res && res.status === 200) cache.put(event.request, res.clone());
-            return res;
-          }).catch(() => cached);
-          return cached || networkFetch;
-        })
-      )
-    );
-    return;
-  }
-
-  // Skip non-HTTP(S) schemes (e.g. chrome-extension://) and non-GET requests
-  if (event.request.method !== "GET" || (url.protocol !== "http:" && url.protocol !== "https:")) {
+  // Let browser HTTP cache handle large data/lexicon/PDF assets natively (never clone 9+ MB in SW)
+  if (
+    url.pathname.endsWith(".pdf") ||
+    url.pathname.endsWith("/pages_data.js") ||
+    url.pathname.includes("/ref/")
+  ) {
     return;
   }
 
