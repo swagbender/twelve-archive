@@ -106,13 +106,10 @@
     });
   }
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpenForJump = window.openPeekDrawer;
-    window.openPeekDrawer = function(g) {
-      prevOpenForJump.apply(this, arguments);
-      syncJumpControls(g);
-    };
-  }
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = e.detail && e.detail.g;
+    syncJumpControls(e.detail && e.detail.g);
+  });
 
   // Touch swipe left/right on #peek-body to turn pages
   if (peekBodyEl) {
@@ -340,13 +337,10 @@
     });
   }
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpenForNotes = window.openPeekDrawer;
-    window.openPeekDrawer = function(g) {
-      prevOpenForNotes.apply(this, arguments);
-      syncNotesUiForPage(g);
-    };
-  }
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = e.detail && e.detail.g;
+    syncNotesUiForPage(e.detail && e.detail.g);
+  });
 
 
   // --- I. Smart OCR Paragraph Reflow Toggle ('r') ---
@@ -489,16 +483,14 @@
   }
   zenExitPill.addEventListener("click", () => window.toggleZenMode(false));
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpenForZen = window.openPeekDrawer;
-    window.openPeekDrawer = function() {
-      if (document.getElementById("q") && document.activeElement === qEl) {
-        qEl.blur();
-      }
-      prevOpenForZen.apply(this, arguments);
-      syncZenUi();
-    };
-  }
+  window.addEventListener("twelve:beforepagechange", () => {
+    if (document.getElementById("q") && document.activeElement === qEl) {
+      qEl.blur();
+    }
+  });
+  window.addEventListener("twelve:pagechange", () => {
+    syncZenUi();
+  });
   if (document.getElementById("peek-close-btn")) {
     closePeekBtn.addEventListener("click", () => { zenExitPill.style.display = "none"; });
   }
@@ -605,13 +597,9 @@
     }
   }, true);
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpenForHl = window.openPeekDrawer;
-    window.openPeekDrawer = function() {
-      prevOpenForHl.apply(this, arguments);
-      syncClearHlBtn();
-    };
-  }
+  window.addEventListener("twelve:pagechange", () => {
+    syncClearHlBtn();
+  });
 
 
   // --- L. Floating Go-to-Page Modal ('g') ---

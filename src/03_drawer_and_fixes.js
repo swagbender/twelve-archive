@@ -192,6 +192,7 @@
   window.openPeekDrawer = function(g) {
     const p = PAGE_BY_G.get(Number(g));
     if (!p || !drawer || !backdrop) return;
+    window.dispatchEvent(new CustomEvent("twelve:beforepagechange", { detail: { g: p.g, page: p } }));
     currentPeekG = p.g;
     if (typeof window.__twelveRenderScriptureForPage === "function") {
       window.__twelveRenderScriptureForPage(currentPeekG);
@@ -270,6 +271,7 @@
     }
     const bodyEl = document.getElementById("peek-body");
     if (bodyEl) bodyEl.scrollTop = 0;
+    window.dispatchEvent(new CustomEvent("twelve:pagechange", { detail: { g: p.g, page: p } }));
   };
 
   function closePeekDrawer() {

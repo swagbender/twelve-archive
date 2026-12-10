@@ -664,6 +664,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   window.openPeekDrawer = function(g) {
     const p = PAGE_BY_G.get(Number(g));
     if (!p || !drawer || !backdrop) return;
+    window.dispatchEvent(new CustomEvent("twelve:beforepagechange", { detail: { g: p.g, page: p } }));
     currentPeekG = p.g;
     if (typeof window.__twelveRenderScriptureForPage === "function") {
       window.__twelveRenderScriptureForPage(currentPeekG);
@@ -742,6 +743,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     }
     const bodyEl = document.getElementById("peek-body");
     if (bodyEl) bodyEl.scrollTop = 0;
+    window.dispatchEvent(new CustomEvent("twelve:pagechange", { detail: { g: p.g, page: p } }));
   };
 
   function closePeekDrawer() {
@@ -1684,20 +1686,20 @@ document.addEventListener("keydown", (e) => {
     });
   }
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpen = window.openPeekDrawer;
-    window.openPeekDrawer = function(g) {
-      const fromG = Number(activePeekPage || 0);
-      const toG = Number(g || 0);
-      if (!window.__twelveSuppressPush && fromG && toG && Math.abs(toG - fromG) > 2) {
-        const stack = window.__twelveJumpBackStack || (window.__twelveJumpBackStack = []);
-        if (stack[stack.length - 1] !== fromG) stack.push(fromG);
-        if (stack.length > 20) stack.shift();
-      }
-      prevOpen.apply(this, arguments);
+  window.addEventListener("twelve:beforepagechange", (e) => {
+    const g = e.detail && e.detail.g;
+    const fromG = Number(activePeekPage || 0);
+    const toG = Number(g || 0);
+    if (!window.__twelveSuppressPush && fromG && toG && Math.abs(toG - fromG) > 2) {
+      const stack = window.__twelveJumpBackStack || (window.__twelveJumpBackStack = []);
+      if (stack[stack.length - 1] !== fromG) stack.push(fromG);
+      if (stack.length > 20) stack.shift();
+    }
+  });
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = e.detail && e.detail.g;
       saveReaderPage(g, 0, false);
-    };
-  }
+  });
 
   if (peekBody) {
     let scrollTimer = null;
@@ -2230,15 +2232,12 @@ document.addEventListener("keydown", (e) => {
     fitResizeTimer = setTimeout(() => renderPdfScanForPage(activePeekPage), 140);
   });
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpenForPdf = window.openPeekDrawer;
-    window.openPeekDrawer = function(g) {
-      prevOpenForPdf.apply(this, arguments);
-      applyViewModeLayout();
-      renderCompanionOcrPage(g);
-      renderPdfScanForPage(g);
-    };
-  }
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = e.detail && e.detail.g;
+    applyViewModeLayout();
+    renderCompanionOcrPage(g);
+    renderPdfScanForPage(g);
+  });
 
   const peekPrevBtn = document.getElementById("peek-prev-btn");
   const peekNextBtn = document.getElementById("peek-next-btn");
@@ -2393,13 +2392,10 @@ document.addEventListener("keydown", (e) => {
     });
   }
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpenForJump = window.openPeekDrawer;
-    window.openPeekDrawer = function(g) {
-      prevOpenForJump.apply(this, arguments);
-      syncJumpControls(g);
-    };
-  }
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = e.detail && e.detail.g;
+    syncJumpControls(e.detail && e.detail.g);
+  });
 
   // Touch swipe left/right on #peek-body to turn pages
   if (peekBodyEl) {
@@ -2627,13 +2623,10 @@ document.addEventListener("keydown", (e) => {
     });
   }
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpenForNotes = window.openPeekDrawer;
-    window.openPeekDrawer = function(g) {
-      prevOpenForNotes.apply(this, arguments);
-      syncNotesUiForPage(g);
-    };
-  }
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = e.detail && e.detail.g;
+    syncNotesUiForPage(e.detail && e.detail.g);
+  });
 
 
   // --- I. Smart OCR Paragraph Reflow Toggle ('r') ---
@@ -2776,16 +2769,14 @@ document.addEventListener("keydown", (e) => {
   }
   zenExitPill.addEventListener("click", () => window.toggleZenMode(false));
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpenForZen = window.openPeekDrawer;
-    window.openPeekDrawer = function() {
-      if (document.getElementById("q") && document.activeElement === qEl) {
-        qEl.blur();
-      }
-      prevOpenForZen.apply(this, arguments);
-      syncZenUi();
-    };
-  }
+  window.addEventListener("twelve:beforepagechange", () => {
+    if (document.getElementById("q") && document.activeElement === qEl) {
+      qEl.blur();
+    }
+  });
+  window.addEventListener("twelve:pagechange", () => {
+    syncZenUi();
+  });
   if (document.getElementById("peek-close-btn")) {
     closePeekBtn.addEventListener("click", () => { zenExitPill.style.display = "none"; });
   }
@@ -2892,13 +2883,9 @@ document.addEventListener("keydown", (e) => {
     }
   }, true);
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpenForHl = window.openPeekDrawer;
-    window.openPeekDrawer = function() {
-      prevOpenForHl.apply(this, arguments);
-      syncClearHlBtn();
-    };
-  }
+  window.addEventListener("twelve:pagechange", () => {
+    syncClearHlBtn();
+  });
 
 
   // --- L. Floating Go-to-Page Modal ('g') ---
@@ -3804,19 +3791,16 @@ document.addEventListener("keydown", (e) => {
     }
   }, true);
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpen = window.openPeekDrawer;
-    window.openPeekDrawer = function(g) {
-      prevOpen.apply(this, arguments);
-      currentScrollG = Number(g) || currentScrollG || 1;
-      if (typeof window.__twelveRenderScriptureForPage === "function") window.__twelveRenderScriptureForPage(currentScrollG);
-      updateScrollBtnUi();
-      applyScrollVisibility();
-      if (isScrollMode && window.__twelveDrawerMode === "reader") {
-        renderStreamWindow(currentScrollG, true);
-      }
-    };
-  }
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = e.detail && e.detail.g;
+    currentScrollG = Number(g) || currentScrollG || 1;
+    if (typeof window.__twelveRenderScriptureForPage === "function") window.__twelveRenderScriptureForPage(currentScrollG);
+    updateScrollBtnUi();
+    applyScrollVisibility();
+    if (isScrollMode && window.__twelveDrawerMode === "reader") {
+      renderStreamWindow(currentScrollG, true);
+    }
+  });
 
   updateScrollBtnUi();
 })();
@@ -4311,14 +4295,11 @@ document.addEventListener("keydown", (e) => {
     }
   }
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpenForScripture = window.openPeekDrawer;
-    window.openPeekDrawer = function(g) {
-      prevOpenForScripture.apply(this, arguments);
-      renderScriptureBarForPage(g);
-      if (typeof setZenMetaPeek === "function") setZenMetaPeek(zenMetaPinned, zenMetaPinned);
-    };
-  }
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = e.detail && e.detail.g;
+    renderScriptureBarForPage(g);
+    if (typeof setZenMetaPeek === "function") setZenMetaPeek(zenMetaPinned, zenMetaPinned);
+  });
 
 
   // --- O. Full Offline Bible & Quran Reader + Verse Lookup Modal ('b') ---

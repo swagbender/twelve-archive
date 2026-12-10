@@ -472,20 +472,20 @@
     });
   }
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpen = window.openPeekDrawer;
-    window.openPeekDrawer = function(g) {
-      const fromG = Number(activePeekPage || 0);
-      const toG = Number(g || 0);
-      if (!window.__twelveSuppressPush && fromG && toG && Math.abs(toG - fromG) > 2) {
-        const stack = window.__twelveJumpBackStack || (window.__twelveJumpBackStack = []);
-        if (stack[stack.length - 1] !== fromG) stack.push(fromG);
-        if (stack.length > 20) stack.shift();
-      }
-      prevOpen.apply(this, arguments);
+  window.addEventListener("twelve:beforepagechange", (e) => {
+    const g = e.detail && e.detail.g;
+    const fromG = Number(activePeekPage || 0);
+    const toG = Number(g || 0);
+    if (!window.__twelveSuppressPush && fromG && toG && Math.abs(toG - fromG) > 2) {
+      const stack = window.__twelveJumpBackStack || (window.__twelveJumpBackStack = []);
+      if (stack[stack.length - 1] !== fromG) stack.push(fromG);
+      if (stack.length > 20) stack.shift();
+    }
+  });
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = e.detail && e.detail.g;
       saveReaderPage(g, 0, false);
-    };
-  }
+  });
 
   if (peekBody) {
     let scrollTimer = null;

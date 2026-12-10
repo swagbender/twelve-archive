@@ -489,14 +489,11 @@
     }
   }
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpenForScripture = window.openPeekDrawer;
-    window.openPeekDrawer = function(g) {
-      prevOpenForScripture.apply(this, arguments);
-      renderScriptureBarForPage(g);
-      if (typeof setZenMetaPeek === "function") setZenMetaPeek(zenMetaPinned, zenMetaPinned);
-    };
-  }
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = e.detail && e.detail.g;
+    renderScriptureBarForPage(g);
+    if (typeof setZenMetaPeek === "function") setZenMetaPeek(zenMetaPinned, zenMetaPinned);
+  });
 
 
   // --- O. Full Offline Bible & Quran Reader + Verse Lookup Modal ('b') ---

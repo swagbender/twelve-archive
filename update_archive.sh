@@ -151,7 +151,16 @@ if src_files:
 
     if errors:
         raise SystemExit("Cross-module scope lint failed:\n  " + "\n  ".join(errors))
-    print(f"Cross-module scope lint passed across {len(src_files)} modules (0 cross-module leaks).")
+    for f in src_files:
+        if f.name == "03_drawer_and_fixes.js":
+            continue
+        for idx, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if re.search(r"\bwindow\.openPeekDrawer\s*=", line):
+                errors.append(f"{f.name}:{idx}: monkey-patches window.openPeekDrawer (use twelve:pagechange event instead)")
+
+    if errors:
+        raise SystemExit("Cross-module scope lint failed:\n  " + "\n  ".join(errors))
+    print(f"Cross-module scope lint passed across {len(src_files)} modules (0 cross-module leaks, 0 monkey-patches).")
 LINT_PY
 
   python3 "$ROOT/test_ui.py"

@@ -518,15 +518,12 @@
     fitResizeTimer = setTimeout(() => renderPdfScanForPage(activePeekPage), 140);
   });
 
-  if (typeof window.openPeekDrawer === "function") {
-    const prevOpenForPdf = window.openPeekDrawer;
-    window.openPeekDrawer = function(g) {
-      prevOpenForPdf.apply(this, arguments);
-      applyViewModeLayout();
-      renderCompanionOcrPage(g);
-      renderPdfScanForPage(g);
-    };
-  }
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = e.detail && e.detail.g;
+    applyViewModeLayout();
+    renderCompanionOcrPage(g);
+    renderPdfScanForPage(g);
+  });
 
   const peekPrevBtn = document.getElementById("peek-prev-btn");
   const peekNextBtn = document.getElementById("peek-next-btn");
