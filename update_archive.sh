@@ -177,7 +177,7 @@ LINT_PY
   cmp -s "$ROOT/app.js" "$ROOT/docs/app.js" || { echo "ERROR: docs/app.js out of sync with app.js" >&2; exit 1; }
   python3 - <<'PY_VERIFY'
 from pathlib import Path
-pd = (Path("/Users/cooleyo/Desktop/Twelve/docs/pages_data.js")).read_text()
+pd = (Path("$ROOT/docs/pages_data.js")).read_text()
 assert "PAGES =" in pd and len(pd) > 1_000_000, "docs/pages_data.js failed sanity check"
 print(f"Pre-publish check passed (docs/pages_data.js = {len(pd):,} bytes).")
 PY_VERIFY

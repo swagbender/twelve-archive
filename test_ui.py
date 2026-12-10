@@ -264,7 +264,75 @@ def test_reader_core_features():
     print("test_reader_core_features passed.")
 
 
+
+def test_dictionary_and_bookmarks():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        errors = []
+
+        # A. Desktop Dictionary ('d' shortcut, lookup, Escape close) + Star persistence
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        page.goto("http://127.0.0.1:8712/search.html?p=3206&mode=reader", timeout=10000)
+        page.wait_for_selector("#peek-drawer.open", timeout=4000)
+
+        page.keyboard.press("d")
+        page.wait_for_selector("#twelve-dict-modal", state="visible", timeout=3000)
+        dict_input = page.locator("#twelve-dict-input")
+        dict_input.fill("grace")
+        dict_input.press("Enter")
+        page.wait_for_timeout(300)
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#twelve-dict-modal", state="hidden", timeout=3000)
+
+        # Star/Save page and verify persistence across reload
+        star_btn = page.locator("#peek-star-btn")
+        if star_btn.count() > 0:
+            initial_txt = star_btn.inner_text()
+            star_btn.click()
+            page.wait_for_timeout(150)
+            toggled_txt = star_btn.inner_text()
+            assert toggled_txt != initial_txt, f"Star button label did not toggle: {initial_txt!r}"
+            page.reload(timeout=10000)
+            page.wait_for_selector("#peek-drawer.open", timeout=4000)
+            assert page.locator("#peek-star-btn").inner_text() == toggled_txt, "Starred state did not persist across reload"
+            # Restore unstarred state
+            page.locator("#peek-star-btn").click()
+
+        page.close()
+
+        # B. Mobile (390x844) Tools -> Dictionary -> Close -> Tools responsiveness & no zoom lock
+        m_page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        m_page.on("pageerror", lambda err: errors.append(str(err)))
+        m_page.goto("http://127.0.0.1:8712/search.html?p=3206&mode=reader", timeout=10000)
+        m_page.wait_for_selector("#peek-drawer.open", timeout=4000)
+
+        more_btn = m_page.locator("#peek-more-btn")
+        if more_btn.count() > 0 and more_btn.is_visible():
+            more_btn.click()
+            dict_menu_btn = m_page.locator("#peek-more-menu button, #peek-more-menu [role='menuitem']").filter(has_text="Dict").first
+            if dict_menu_btn.count() > 0:
+                dict_menu_btn.click()
+                m_page.wait_for_selector("#twelve-dict-modal", state="visible", timeout=3000)
+                close_btn = m_page.locator("#twelve-dict-modal button").filter(has_text="×").first
+                if close_btn.count() == 0:
+                    close_btn = m_page.locator("#twelve-dict-modal button").last
+                close_btn.click()
+                m_page.wait_for_selector("#twelve-dict-modal", state="hidden", timeout=3000)
+                # Reopen Tools menu after closing Dictionary to verify responsiveness
+                more_btn.click()
+                m_page.wait_for_selector("#peek-more-menu", state="visible", timeout=3000)
+                scale = m_page.evaluate("() => (window.visualViewport && window.visualViewport.scale) || 1")
+                assert scale == 1, f"Unexpected mobile viewport zoom scale after Dictionary: {scale}"
+
+        assert not errors, f"Runtime page errors in dictionary/bookmarks test: {errors}"
+        browser.close()
+    print("test_dictionary_and_bookmarks passed.")
+
+
 if __name__ == "__main__":
     test_scripture_bar_modes()
     test_reader_core_features()
+    test_dictionary_and_bookmarks()
     sys.exit(main())
