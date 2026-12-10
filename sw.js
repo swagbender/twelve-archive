@@ -28,6 +28,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
   if (self.location.hostname === "127.0.0.1" || self.location.hostname === "localhost") return;
+  if (url.origin !== self.location.origin) return;
 
   // Let browser HTTP cache handle large data/lexicon/PDF assets natively (never clone 9+ MB in SW)
   if (
