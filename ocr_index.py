@@ -1454,11 +1454,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   .peek-drawer.is-reader-mode.is-zen .pdf-toolbar {{
     bottom: 18px;
   }}
-  .peek-drawer.is-zen:has(.pdf-pane.open) ~ .zen-exit-pill,
-  body:has(.peek-drawer.is-zen .pdf-pane.open) #zen-exit-pill {{
-    bottom: 68px !important;
-    z-index: 10045 !important;
-  }}
+
   @media (max-width: 820px) {{
     .peek-drawer.is-reader-mode .pdf-toolbar {{
       left: 10px !important;
