@@ -649,7 +649,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   }
 
   window.openCodexReader = function(g, scrollTop = 0) {
-    const st = typeof loadReaderState === "function" ? loadReaderState() : {};
+    const st = (window.Twelve && typeof window.Twelve.loadReaderState === "function") ? window.Twelve.loadReaderState() : {};
     const targetG = Number(g) || (st.last && st.last.g) || 1;
     window.__twelveDrawerMode = "reader";
     if (typeof window.openPeekDrawer === "function") {
@@ -772,7 +772,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   const openReaderFromPeekBtn = document.getElementById("peek-open-reader-btn");
   if (openReaderFromPeekBtn) {
     openReaderFromPeekBtn.addEventListener("click", () => {
-      const targetG = currentPeekG || activePeekPage || 1;
+      const targetG = currentPeekG || (window.Twelve && window.Twelve.activePeekPage) || 1;
       window.openCodexReader(targetG, 0);
     });
   }
@@ -1293,17 +1293,14 @@ document.addEventListener("keydown", (e) => {
     }
   }
 
-  // Wrap window.openPeekDrawer to track activePeekPage + sync ?p=
-  if (typeof window.openPeekDrawer === "function") {
-    const origOpen = window.openPeekDrawer;
-    window.openPeekDrawer = function(g) {
-      activePeekPage = Number(g) || null;
-      if (window.Twelve) window.Twelve.activePeekPage = activePeekPage;
-      origOpen.apply(this, arguments);
-      highlightCardByPage(activePeekPage);
-      writeUrlState(false);
-    };
-  }
+  // Subscribe to twelve:pagechange to track activePeekPage + sync ?p= without wrapping openPeekDrawer
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = e && e.detail && e.detail.g;
+    activePeekPage = Number(g) || null;
+    if (window.Twelve) window.Twelve.activePeekPage = activePeekPage;
+    highlightCardByPage(activePeekPage);
+    writeUrlState(false);
+  });
 
   if (closePeekBtn) {
     closePeekBtn.addEventListener("click", () => {
@@ -1596,6 +1593,8 @@ document.addEventListener("keydown", (e) => {
   const resumeBar = document.getElementById("reader-resume-bar");
   const peekBody = document.querySelector("#peek-drawer .peek-body") || document.getElementById("peek-text");
 
+  window.Twelve = window.Twelve || {};
+  window.Twelve.loadReaderState = loadReaderState;
   function loadReaderState() {
     try {
       const raw = JSON.parse(localStorage.getItem(READER_KEY) || "{}");
@@ -1789,12 +1788,17 @@ document.addEventListener("keydown", (e) => {
   } catch (_e) {}
 
   let pdfScale = 1.35;
-  let fitWidthMode = false;
-  try { fitWidthMode = localStorage.getItem("twelve_pdf_fit_width_v1") === "1"; } catch (_e) {}
+  let fitWidthMode = true;
+  try {
+    const savedFit = localStorage.getItem("twelve_pdf_fit_width_v1");
+    if (savedFit === "0") fitWidthMode = false;
+    else if (savedFit === "1") fitWidthMode = true;
+  } catch (_e) {}
 
   function updateFitWidthBtn() {
     if (!fitWidthBtn) return;
     fitWidthBtn.classList.toggle("is-starred", fitWidthMode);
+    if (pdfCanvasEl) pdfCanvasEl.classList.toggle("is-manual-zoom", !fitWidthMode);
   }
   updateFitWidthBtn();
 
@@ -1861,7 +1865,7 @@ document.addEventListener("keydown", (e) => {
     viewModeBtn.textContent = labels[viewMode] || "View: OCR";
     viewModeBtn.classList.toggle("is-starred", viewMode !== "ocr");
 
-    const effectiveSpread = isSpread && viewMode !== "split";
+    const effectiveSpread = isSpread && viewMode !== "split" && !(drawer && drawer.classList.contains("is-quick-peek"));
     if (drawer) {
       drawer.classList.toggle("is-fullpage", window.__twelveDrawerMode === "reader" ? true : false);
       drawer.classList.toggle("is-wide", !isFullPage && (viewMode === "split" || effectiveSpread));
@@ -2121,7 +2125,7 @@ document.addEventListener("keydown", (e) => {
     const p1 = PAGE_BY_G.get(Number(g));
     if (!p1) return;
 
-    const effectiveSpread = isSpread && viewMode !== "split";
+    const effectiveSpread = isSpread && viewMode !== "split" && !(drawer && drawer.classList.contains("is-quick-peek"));
     const p2 = effectiveSpread ? PAGE_BY_G.get(Number(g) + 1) : null;
     const seq = ++renderSeq;
     let effectiveScale = effectiveSpread ? +(pdfScale * 0.85).toFixed(2) : pdfScale;
@@ -2765,6 +2769,8 @@ document.addEventListener("keydown", (e) => {
   zenExitPill.addEventListener("mouseenter", () => clearTimeout(zenPillFadeTimer));
   zenExitPill.addEventListener("mouseleave", () => nudgeZenExitPill());
 
+  window.Twelve = window.Twelve || {};
+  window.Twelve.syncZenUi = syncZenUi;
   function syncZenUi(showHud) {
     const drawerOpen = drawer && drawer.classList.contains("open");
     if (drawer) drawer.classList.toggle("is-zen", isZenMode);
@@ -3053,6 +3059,8 @@ document.addEventListener("keydown", (e) => {
     if (subEl) subEl.style.cssText = "";
   }
 
+  window.Twelve = window.Twelve || {};
+  window.Twelve.setZenMetaPeek = setZenMetaPeek;
   function setZenMetaPeek(show, pin = false) {
     const subEl = document.getElementById("peek-sub");
     if (!subEl) return;
@@ -3672,7 +3680,7 @@ document.addEventListener("keydown", (e) => {
       if (bodyEl) bodyEl.style.display = "";
     } else {
       applyScrollVisibility();
-      if (typeof syncZenUi === "function") syncZenUi(false);
+      if (window.Twelve && typeof window.Twelve.syncZenUi === "function") window.Twelve.syncZenUi(false);
       const isTouchMobile = window.matchMedia && window.matchMedia("(pointer: coarse)").matches && window.innerWidth <= 900;
       const tbReader = document.querySelector(".pdf-toolbar");
       if (tbReader && !isTouchMobile) {
@@ -4326,7 +4334,7 @@ document.addEventListener("keydown", (e) => {
   window.addEventListener("twelve:pagechange", (e) => {
     const g = e.detail && e.detail.g;
     renderScriptureBarForPage(g);
-    if (typeof setZenMetaPeek === "function") setZenMetaPeek(zenMetaPinned, zenMetaPinned);
+    if (window.Twelve && typeof window.Twelve.setZenMetaPeek === "function") window.Twelve.setZenMetaPeek(Boolean(window.zenMetaPinned), Boolean(window.zenMetaPinned));
   });
 
 
