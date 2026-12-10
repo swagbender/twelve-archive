@@ -213,6 +213,58 @@ def test_scripture_bar_modes():
 
 
 
+
+
+def test_reader_core_features():
+    """Verify Shortcuts (?), Go-to-Page (g), Zen mode (z), and Notes drawer work cleanly."""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+
+        page.goto("http://127.0.0.1:8712/search.html?p=3206&mode=reader", timeout=10000)
+        page.wait_for_selector("#peek-drawer.open", timeout=4000)
+
+        # 1. Shortcuts modal ('?') opens and closes via '?' toggle
+        page.keyboard.press("?")
+        page.wait_for_selector("#twelve-shortcut-modal.open", state="visible", timeout=3000)
+        page.keyboard.press("?")
+        page.wait_for_selector("#twelve-shortcut-modal.open", state="hidden", timeout=3000)
+
+        # 2. Go-to-Page shortcut ('g') focuses the page-jump input, jumps to 3218, and updates Scripture bar
+        page.keyboard.press("g")
+        page.wait_for_function("() => document.activeElement && document.activeElement.tagName === 'INPUT'", timeout=3000)
+        page.keyboard.type("3218")
+        page.keyboard.press("Enter")
+        page.wait_for_function("() => new URLSearchParams(location.search).get('p') === '3218'", timeout=4000)
+        page.wait_for_selector("#peek-scripture-bar", state="visible", timeout=4000)
+        assert "John 8:58" in page.locator("#peek-scripture-bar").inner_text()
+
+        # 3. Zen mode ('z') toggles 'is-zen' and 'z' exits Zen cleanly (blur Go-to-Page input first)
+        page.evaluate("() => document.activeElement && document.activeElement.blur()")
+        page.keyboard.press("z")
+        page.wait_for_function("() => document.body.classList.contains('is-zen') || document.getElementById('peek-drawer').classList.contains('is-zen')", timeout=3000)
+        page.keyboard.press("z")
+        page.wait_for_function("() => !document.body.classList.contains('is-zen') && !document.getElementById('peek-drawer').classList.contains('is-zen')", timeout=3000)
+
+        # 4. Notes panel opens via #peek-notes-btn or Tools menu without errors
+        notes_btn = page.locator("#peek-notes-btn")
+        if notes_btn.count() > 0 and notes_btn.is_visible():
+            notes_btn.click()
+        else:
+            page.locator("#peek-more-btn").click()
+            page.locator("#peek-more-menu button, #peek-more-menu [role='menuitem']").filter(has_text="Notes").first.click()
+        page.wait_for_selector("textarea[placeholder*='note' i]", state="visible", timeout=3000)
+
+        assert not errors, f"Runtime page errors detected: {errors}"
+        browser.close()
+    print("test_reader_core_features passed.")
+
+
 if __name__ == "__main__":
     test_scripture_bar_modes()
+    test_reader_core_features()
     sys.exit(main())

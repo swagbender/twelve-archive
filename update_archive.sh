@@ -120,21 +120,38 @@ if src_files:
     declared = {}
     for f in src_files:
         txt = f.read_text(encoding="utf-8")
-        for m in re.finditer(r"^  (?:let|const|function)\s+([A-Za-z_$][\w$]*)", txt, re.M):
+        # Collect module-top-level private bindings (2-space indented inside IIFE)
+        for m in re.finditer(r"^  (?:let|const|var|function)\s+([A-Za-z_$][\w$]*)", txt, re.M):
             declared.setdefault(m.group(1), set()).add(f.name)
+
+    # Ignore common DOM/loop/helper names that may also appear as local vars inside inner functions
+    common_locals = {
+        "el", "btn", "box", "row", "div", "span", "item", "val", "res", "data",
+        "err", "msg", "url", "key", "idx", "len", "out", "txt", "html", "css",
+        "cfg", "opt", "opts", "map", "set", "arr", "list", "node", "rect", "p", "g"
+    }
 
     errors = []
     for f in src_files:
         txt = f.read_text(encoding="utf-8")
+        local_decls = set(re.findall(r"\b(?:let|const|var|function)\s+([A-Za-z_$][\w$]*)", txt))
         for idx, line in enumerate(txt.splitlines(), 1):
-            for m in re.finditer(r'typeof\s+([A-Za-z_$][\w$]*)\s*!==\s*["\x27]undefined["\x27]', line):
-                var = m.group(1)
-                owners = declared.get(var, set())
-                if owners and f.name not in owners:
-                    errors.append(f"{f.name}:{idx}: typeof {var} checks private var declared in {sorted(owners)}")
+            stripped = line.strip()
+            if stripped.startswith("//") or stripped.startswith("/*") or stripped.startswith("*"):
+                continue
+            # Strip string literals & regex literals to avoid false positives on text/selectors
+            cleaned = re.sub(r'(["\x27`])(?:\\.|(?!\1).)*\1', '""', line)
+            for var, owners in declared.items():
+                if var in common_locals or f.name in owners or var in local_decls:
+                    continue
+                # Match standalone identifier not preceded by '.' or object-key ':'
+                for m in re.finditer(rf"(?<![.\w$]){re.escape(var)}\b(?!\s*:)", cleaned):
+                    errors.append(f"{f.name}:{idx}: references private var '{var}' declared in {sorted(owners)}")
+                    break
+
     if errors:
         raise SystemExit("Cross-module scope lint failed:\n  " + "\n  ".join(errors))
-    print(f"Cross-module scope lint passed across {len(src_files)} modules.")
+    print(f"Cross-module scope lint passed across {len(src_files)} modules (0 cross-module leaks).")
 LINT_PY
 
   python3 "$ROOT/test_ui.py"
