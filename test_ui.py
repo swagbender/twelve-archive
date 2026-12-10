@@ -172,5 +172,47 @@ def main() -> int:
     return 0
 
 
+
+
+def test_scripture_bar_modes():
+    """Verify Scripture bar across Single-page, 2-Page Spread (with OCR '.' separator), and Continuous Scroll."""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+
+        # 1. Single-page Reader (p=3206 -> Acts 5:29)
+        page.goto("http://127.0.0.1:8712/search.html?p=3206&mode=reader", timeout=10000)
+        page.wait_for_selector("#peek-scripture-bar", state="visible", timeout=4000)
+        assert "Acts 5:29" in page.locator("#peek-scripture-bar").inner_text()
+
+        # 2. 2-Page Spread + OCR '.' separator (p=3217-3218 -> 5 citations including John 8:58 from 'John 8.58')
+        page.goto("http://127.0.0.1:8712/search.html?p=3217&mode=reader", timeout=10000)
+        page.wait_for_selector("#peek-drawer.open", timeout=4000)
+        page.keyboard.press("s")
+        page.wait_for_selector("#peek-scripture-bar", state="visible", timeout=4000)
+        spread_txt = page.locator("#peek-scripture-bar").inner_text()
+        for ref in ("John 8:32", "John 8:12", "John 8:23", "John 8:55-56", "John 8:58"):
+            assert ref in spread_txt, f"Missing {ref} in spread Scripture bar: {spread_txt!r}"
+
+        # 3. Continuous Scroll mode (p=3205 -> scroll to 3206 -> Acts 5:29)
+        page.goto("http://127.0.0.1:8712/search.html?p=3205&mode=reader", timeout=10000)
+        page.wait_for_selector("#peek-drawer.open", timeout=4000)
+        page.keyboard.press("c")
+        page.wait_for_timeout(200)
+        page.evaluate("""() => {
+            const card = document.querySelector('[data-scroll-g="3206"]');
+            if (card) card.scrollIntoView({ behavior: "instant", block: "center" });
+        }""")
+        page.wait_for_selector("#peek-scripture-bar", state="visible", timeout=4000)
+        assert "Acts 5:29" in page.locator("#peek-scripture-bar").inner_text()
+
+        browser.close()
+    print("test_scripture_bar_modes passed.")
+
+
+
 if __name__ == "__main__":
+    test_scripture_bar_modes()
     sys.exit(main())

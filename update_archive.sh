@@ -110,6 +110,33 @@ fi
 
 if [[ "$PUBLISH" -eq 1 ]]; then
   echo "5.9/6 Running pre-publish integrity & browser UI checks..."
+# Static cross-module scope lint: catch IIFE private variables referenced across src/*.js
+python3 - <<'LINT_PY'
+import re
+from pathlib import Path
+
+src_files = sorted(Path("src").glob("*.js"))
+if src_files:
+    declared = {}
+    for f in src_files:
+        txt = f.read_text(encoding="utf-8")
+        for m in re.finditer(r"^  (?:let|const|function)\s+([A-Za-z_$][\w$]*)", txt, re.M):
+            declared.setdefault(m.group(1), set()).add(f.name)
+
+    errors = []
+    for f in src_files:
+        txt = f.read_text(encoding="utf-8")
+        for idx, line in enumerate(txt.splitlines(), 1):
+            for m in re.finditer(r'typeof\s+([A-Za-z_$][\w$]*)\s*!==\s*["\x27]undefined["\x27]', line):
+                var = m.group(1)
+                owners = declared.get(var, set())
+                if owners and f.name not in owners:
+                    errors.append(f"{f.name}:{idx}: typeof {var} checks private var declared in {sorted(owners)}")
+    if errors:
+        raise SystemExit("Cross-module scope lint failed:\n  " + "\n  ".join(errors))
+    print(f"Cross-module scope lint passed across {len(src_files)} modules.")
+LINT_PY
+
   python3 "$ROOT/test_ui.py"
   cp -f "$ROOT/app.js" "$ROOT/docs/app.js"
   [ -f "$ROOT/sw.js" ] && cp -f "$ROOT/sw.js" "$ROOT/docs/sw.js"

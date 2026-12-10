@@ -492,14 +492,14 @@
   if (typeof window.openPeekDrawer === "function") {
     const prevOpenForZen = window.openPeekDrawer;
     window.openPeekDrawer = function() {
-      if (typeof qEl !== "undefined" && qEl && document.activeElement === qEl) {
+      if (document.getElementById("q") && document.activeElement === qEl) {
         qEl.blur();
       }
       prevOpenForZen.apply(this, arguments);
       syncZenUi();
     };
   }
-  if (typeof closePeekBtn !== "undefined" && closePeekBtn) {
+  if (document.getElementById("peek-close-btn")) {
     closePeekBtn.addEventListener("click", () => { zenExitPill.style.display = "none"; });
   }
   const peekBackdropEl = document.getElementById("peek-backdrop");
@@ -558,7 +558,7 @@
   const clearHlBtn = document.getElementById("peek-clear-hl-btn");
   const shortcutsBtn = document.getElementById("peek-shortcuts-btn");
 
-  if (typeof qEl !== "undefined" && qEl) {
+  if (document.getElementById("q")) {
     qEl.addEventListener("input", () => { window.__twelveSuppressHighlight = false; });
     qEl.addEventListener("change", () => { window.__twelveSuppressHighlight = false; });
   }
@@ -669,7 +669,7 @@
   }
 
   window.openGotoModal = function() {
-    if (typeof PAGE_BY_G !== "undefined" && activePeekPage) {
+    if ((window.Twelve && window.Twelve.PAGE_BY_G) && activePeekPage) {
       const cur = PAGE_BY_G.get(Number(activePeekPage));
       if (cur && gotoVolInput && gotoNumInput) {
         gotoVolInput.value = cur.v || "I";

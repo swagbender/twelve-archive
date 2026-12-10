@@ -21,7 +21,7 @@
     spreadBtn.addEventListener("click", () => {
       isSpread = !isSpread;
       try { localStorage.setItem(SPREAD_KEY, isSpread ? "1" : "0"); } catch (_e) {}
-      if (typeof window.__twelveRenderScriptureForPage === "function" && typeof activePeekPage !== "undefined" && activePeekPage) {
+      if (typeof window.__twelveRenderScriptureForPage === "function" && Number(new URLSearchParams(location.search).get("p"))) {
         window.__twelveRenderScriptureForPage(activePeekPage);
       }
       applyViewModeLayout();
@@ -186,7 +186,7 @@
 
   async function highlightPdfSearchHits(page, viewport, ctx) {
     if (window.__twelveSuppressHighlight) return { hits: 0, firstY: null };
-    const rawQuery = (typeof qEl !== "undefined" && qEl ? qEl.value : new URLSearchParams(location.search).get("q") || "").trim();
+    const rawQuery = (document.getElementById("q") ? qEl.value : new URLSearchParams(location.search).get("q") || "").trim();
     const terms = rawQuery
       .replace(/["']/g, " ")
       .toLowerCase()
