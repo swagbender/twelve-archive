@@ -1088,8 +1088,13 @@
         return;
       }
       const subEl = document.getElementById("peek-sub");
-      const currentlyShown = subEl && subEl.dataset.zenActive === "1";
-      setZenMetaPeek(!currentlyShown, !currentlyShown);
+      const currentlyShown = Boolean(subEl && (subEl.dataset.zenActive === "1" || zenMetaPinned));
+      if (currentlyShown) {
+        zenMetaPinned = false;
+        setZenMetaPeek(false, false);
+      } else {
+        setZenMetaPeek(true, true);
+      }
     }
   });
 
