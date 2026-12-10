@@ -3177,45 +3177,6 @@ document.addEventListener("keydown", (e) => {
     }, { capture: true, passive: true });
   });
 
-  document.addEventListener("mousemove", (e) => {
-    if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
-    const subEl = document.getElementById("peek-sub");
-    if (!subEl) return;
-    const scCard = document.getElementById("peek-scripture-card");
-    const scBar = document.getElementById("peek-scripture-bar");
-    const cardOpen = scCard && scCard.style.display !== "none";
-    const overScripture = (scBar && scBar.contains(e.target)) || (scCard && scCard.contains(e.target));
-    if (cardOpen || overScripture) {
-      clearTimeout(zenMetaShowIntentTimer);
-      if (!zenMetaPinned && subEl.dataset.zenActive === "1") {
-        clearTimeout(zenMetaHideTimer);
-        setZenMetaPeek(false, false);
-      }
-      return;
-    }
-    const overSub = subEl.contains(e.target);
-    if (overSub) {
-      clearTimeout(zenMetaShowIntentTimer);
-      clearTimeout(zenMetaHideTimer);
-      setZenMetaPeek(true, false);
-    } else if (e.clientY <= 44) {
-      clearTimeout(zenMetaHideTimer);
-      if (subEl.dataset.zenActive !== "1" && !zenMetaShowIntentTimer) {
-        zenMetaShowIntentTimer = setTimeout(() => {
-          zenMetaShowIntentTimer = null;
-          setZenMetaPeek(true, false);
-        }, 160);
-      }
-    } else {
-      clearTimeout(zenMetaShowIntentTimer);
-      zenMetaShowIntentTimer = null;
-      if (!zenMetaPinned && subEl.dataset.zenActive === "1") {
-        clearTimeout(zenMetaHideTimer);
-        zenMetaHideTimer = setTimeout(() => setZenMetaPeek(false, false), 850);
-      }
-    }
-  }, { passive: true });
-
 // --- Auto-fade floating PDF zoom / Fit Width toolbar (mirrors setZenMetaPeek / dismissZenMetaOverlay) ---
 (function initPdfToolbarAutoFade() {
   const toolbar = document.querySelector(".pdf-toolbar");
