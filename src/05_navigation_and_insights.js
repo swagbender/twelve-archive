@@ -1,4 +1,5 @@
 (function initDeepLinksShortcutsAndInsights() {
+  window.Twelve = window.Twelve || {};
   const qEl = document.getElementById("q");
   const volEl = document.getElementById("volFilter");
   const fromEl = document.getElementById("dateFrom");
@@ -80,6 +81,7 @@
     const origOpen = window.openPeekDrawer;
     window.openPeekDrawer = function(g) {
       activePeekPage = Number(g) || null;
+      if (window.Twelve) window.Twelve.activePeekPage = activePeekPage;
       origOpen.apply(this, arguments);
       highlightCardByPage(activePeekPage);
       writeUrlState(false);
@@ -89,6 +91,7 @@
   if (closePeekBtn) {
     closePeekBtn.addEventListener("click", () => {
       activePeekPage = null;
+    if (window.Twelve) window.Twelve.activePeekPage = null;
       writeUrlState(false);
     });
   }
@@ -171,11 +174,13 @@
         fixToggleBtn.click();
       }
     } else if (e.key === "m") {
+      const fullPageBtn = document.getElementById("peek-fullpage-btn");
       if (drawer && drawer.classList.contains("open") && fullPageBtn) {
         e.preventDefault();
         fullPageBtn.click();
       }
     } else if (e.key === "s") {
+      const spreadBtn = document.getElementById("peek-spread-btn");
       if (drawer && drawer.classList.contains("open") && spreadBtn) {
         e.preventDefault();
         spreadBtn.click();
@@ -498,3 +503,10 @@
     });
   }
 
+  if (window.Twelve) {
+    window.Twelve.activePeekPage = activePeekPage;
+    window.Twelve.applyUrlState = applyUrlState;
+    window.Twelve.renderResumeBar = renderResumeBar;
+    window.Twelve.updateInsights = updateInsights;
+  }
+})();

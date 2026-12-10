@@ -1,14 +1,21 @@
+(function initNotesZenAndToolbars() {
+  const qEl = document.getElementById("q");
+  const drawer = document.getElementById("peek-drawer");
+  const closePeekBtn = document.getElementById("peek-close-btn");
+  const peekBodyEl = document.getElementById("peek-body");
+  const peekPrevBtn = document.getElementById("peek-prev-btn");
+  const peekNextBtn = document.getElementById("peek-next-btn");
   function stepPeekPage(direction) {
-    if (!activePeekPage || typeof PAGES === "undefined" || !PAGES.length) return false;
+    if (!(window.Twelve && window.Twelve.activePeekPage) || typeof PAGES === "undefined" || !PAGES.length) return false;
     const step = (typeof window.__twelveIsSpread === "function" && window.__twelveIsSpread()) ? 2 : 1;
     if (direction < 0) {
-      if (activePeekPage <= 1) return true;
-      const target = Math.max(1, activePeekPage - step);
+      if ((window.Twelve && window.Twelve.activePeekPage) <= 1) return true;
+      const target = Math.max(1, (window.Twelve && window.Twelve.activePeekPage) - step);
       window.openPeekDrawer(target);
       return true;
     } else {
-      if (activePeekPage >= PAGES.length) return true;
-      const target = Math.min(PAGES.length, activePeekPage + step);
+      if ((window.Twelve && window.Twelve.activePeekPage) >= PAGES.length) return true;
+      const target = Math.min(PAGES.length, (window.Twelve && window.Twelve.activePeekPage) + step);
       window.openPeekDrawer(target);
       return true;
     }
@@ -16,7 +23,7 @@
 
   if (peekPrevBtn) {
     peekPrevBtn.addEventListener("click", (e) => {
-      if (typeof window.__twelveIsSpread === "function" && window.__twelveIsSpread() && activePeekPage) {
+      if (typeof window.__twelveIsSpread === "function" && window.__twelveIsSpread() && (window.Twelve && window.Twelve.activePeekPage)) {
         e.stopImmediatePropagation();
         e.preventDefault();
         stepPeekPage(-1);
@@ -25,7 +32,7 @@
   }
   if (peekNextBtn) {
     peekNextBtn.addEventListener("click", (e) => {
-      if (typeof window.__twelveIsSpread === "function" && window.__twelveIsSpread() && activePeekPage) {
+      if (typeof window.__twelveIsSpread === "function" && window.__twelveIsSpread() && (window.Twelve && window.Twelve.activePeekPage)) {
         e.stopImmediatePropagation();
         e.preventDefault();
         stepPeekPage(1);
@@ -98,8 +105,8 @@
   if (jumpVolEl) {
     jumpVolEl.addEventListener("change", () => {
       if (!jumpNumEl || typeof PAGES === "undefined") return;
-      if (jumpVolEl.value === "G" && activePeekPage) {
-        jumpNumEl.value = String(activePeekPage);
+      if (jumpVolEl.value === "G" && (window.Twelve && window.Twelve.activePeekPage)) {
+        jumpNumEl.value = String((window.Twelve && window.Twelve.activePeekPage));
       } else {
         jumpNumEl.value = "1";
       }
@@ -144,10 +151,10 @@
     }, { passive: true });
   }
 
-  applyViewModeLayout();
-  renderResumeBar();
-  applyUrlState();
-  updateInsights();
+  window.Twelve?.applyViewModeLayout?.();
+  window.Twelve?.renderResumeBar?.();
+  window.Twelve?.applyUrlState?.();
+  window.Twelve?.updateInsights?.();
 
   // --- G. Per-Page Margin Notes (localStorage + Markdown/JSON Export) ---
   const NOTES_KEY = "twelve_page_notes_v1";
@@ -213,7 +220,7 @@
     if (!notesPanel || !notesPanel.classList.contains("open")) return;
     if (notesTextarea) notesTextarea.blur();
     notesPanel.classList.remove("open");
-    if (activePeekPage) syncNotesUiForPage(activePeekPage);
+    if ((window.Twelve && window.Twelve.activePeekPage)) syncNotesUiForPage((window.Twelve && window.Twelve.activePeekPage));
     resetMobileViewportZoom();
   }
 
@@ -240,7 +247,7 @@
       const opening = !notesPanel.classList.contains("open");
       if (opening) {
         notesPanel.classList.add("open");
-        if (activePeekPage) syncNotesUiForPage(activePeekPage);
+        if ((window.Twelve && window.Twelve.activePeekPage)) syncNotesUiForPage((window.Twelve && window.Twelve.activePeekPage));
         const isTouchMobile = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || window.innerWidth <= 900;
         if (notesTextarea && !isTouchMobile) notesTextarea.focus();
       } else {
@@ -263,8 +270,8 @@
   if (notesTextarea) {
     let noteSaveTimer = null;
     notesTextarea.addEventListener("input", () => {
-      if (!activePeekPage || typeof PAGE_BY_G === "undefined") return;
-      const p = PAGE_BY_G.get(Number(activePeekPage));
+      if (!(window.Twelve && window.Twelve.activePeekPage) || typeof PAGE_BY_G === "undefined") return;
+      const p = PAGE_BY_G.get(Number((window.Twelve && window.Twelve.activePeekPage)));
       if (!p) return;
       clearTimeout(noteSaveTimer);
       noteSaveTimer = setTimeout(() => {
@@ -287,11 +294,11 @@
 
   if (notesClearBtn) {
     notesClearBtn.addEventListener("click", () => {
-      if (!activePeekPage) return;
+      if (!(window.Twelve && window.Twelve.activePeekPage)) return;
       const all = loadAllPageNotes();
-      delete all[String(activePeekPage)];
+      delete all[String((window.Twelve && window.Twelve.activePeekPage))];
       saveAllPageNotes(all);
-      syncNotesUiForPage(activePeekPage);
+      syncNotesUiForPage((window.Twelve && window.Twelve.activePeekPage));
       if (notesStatus) {
         notesStatus.textContent = "Cleared";
         setTimeout(() => { if (notesStatus.textContent === "Cleared") notesStatus.textContent = ""; }, 1400);
@@ -390,9 +397,9 @@
       isReflow = !isReflow;
       try { localStorage.setItem(REFLOW_KEY, isReflow ? "1" : "0"); } catch (_e) {}
       updateReflowBtn();
-      if (activePeekPage && typeof window.openPeekDrawer === "function") {
+      if ((window.Twelve && window.Twelve.activePeekPage) && typeof window.openPeekDrawer === "function") {
         window.__twelveSuppressPush = true;
-        try { window.openPeekDrawer(activePeekPage); } finally { window.__twelveSuppressPush = false; }
+        try { window.openPeekDrawer((window.Twelve && window.Twelve.activePeekPage)); } finally { window.__twelveSuppressPush = false; }
       }
     });
   }
@@ -473,8 +480,8 @@
     isZenMode = typeof forceVal === "boolean" ? forceVal : !isZenMode;
     try { localStorage.setItem(ZEN_KEY, isZenMode ? "1" : "0"); } catch (_e) {}
     syncZenUi(true);
-    if (activePeekPage && typeof renderPdfScanForPage === "function") {
-      renderPdfScanForPage(activePeekPage);
+    if ((window.Twelve && window.Twelve.activePeekPage) && typeof renderPdfScanForPage === "function") {
+      renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
     }
   };
 
@@ -571,9 +578,9 @@
     clearHlBtn.addEventListener("click", () => {
       window.__twelveSuppressHighlight = !window.__twelveSuppressHighlight;
       syncClearHlBtn();
-      if (activePeekPage && typeof window.openPeekDrawer === "function") {
+      if ((window.Twelve && window.Twelve.activePeekPage) && typeof window.openPeekDrawer === "function") {
         window.__twelveSuppressPush = true;
-        try { window.openPeekDrawer(activePeekPage); } finally { window.__twelveSuppressPush = false; }
+        try { window.openPeekDrawer((window.Twelve && window.Twelve.activePeekPage)); } finally { window.__twelveSuppressPush = false; }
       }
     });
   }
@@ -657,8 +664,8 @@
   }
 
   window.openGotoModal = function() {
-    if ((window.Twelve && window.Twelve.PAGE_BY_G) && activePeekPage) {
-      const cur = PAGE_BY_G.get(Number(activePeekPage));
+    if ((window.Twelve && window.Twelve.PAGE_BY_G) && (window.Twelve && window.Twelve.activePeekPage)) {
+      const cur = PAGE_BY_G.get(Number((window.Twelve && window.Twelve.activePeekPage)));
       if (cur && gotoVolInput && gotoNumInput) {
         gotoVolInput.value = cur.v || "I";
         gotoNumInput.value = String(cur.l || cur.g);

@@ -194,6 +194,8 @@
     if (!p || !drawer || !backdrop) return;
     window.dispatchEvent(new CustomEvent("twelve:beforepagechange", { detail: { g: p.g, page: p } }));
     currentPeekG = p.g;
+    window.Twelve = window.Twelve || {};
+    window.Twelve.activePeekPage = p.g;
     if (typeof window.__twelveRenderScriptureForPage === "function") {
       window.__twelveRenderScriptureForPage(currentPeekG);
     }
@@ -288,6 +290,7 @@
     if (document.body) document.body.classList.remove("has-quick-peek");
     drawer.setAttribute("aria-hidden", "true");
     currentPeekG = null;
+    if (window.Twelve) window.Twelve.activePeekPage = null;
     window.__twelveDrawerMode = "peek";
     if (typeof window.__twelveOnDrawerModeChange === "function") {
       window.__twelveOnDrawerModeChange();

@@ -1,3 +1,6 @@
+(function initPdfRenderer() {
+  const qEl = document.getElementById("q");
+  const drawer = document.getElementById("peek-drawer");
   // --- E. Inline PDF.js Scan Reader (with automatic progress tracking) ---
   const VIEW_MODE_KEY = "twelve_peek_view_mode_v1";
   const FULLPAGE_KEY = "twelve_peek_fullpage_v1";
@@ -21,13 +24,13 @@
     spreadBtn.addEventListener("click", () => {
       isSpread = !isSpread;
       try { localStorage.setItem(SPREAD_KEY, isSpread ? "1" : "0"); } catch (_e) {}
-      if (typeof window.__twelveRenderScriptureForPage === "function" && Number(new URLSearchParams(location.search).get("p"))) {
-        window.__twelveRenderScriptureForPage(activePeekPage);
+      if (typeof window.__twelveRenderScriptureForPage === "function" && window.Twelve && window.Twelve.activePeekPage) {
+        window.__twelveRenderScriptureForPage(window.Twelve.activePeekPage);
       }
       applyViewModeLayout();
-      if (activePeekPage) {
-        renderCompanionOcrPage(activePeekPage);
-        renderPdfScanForPage(activePeekPage);
+      if ((window.Twelve && window.Twelve.activePeekPage)) {
+        renderCompanionOcrPage((window.Twelve && window.Twelve.activePeekPage));
+        renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
       }
     });
   }
@@ -37,7 +40,7 @@
       isFullPage = !isFullPage;
       try { localStorage.setItem(FULLPAGE_KEY, isFullPage ? "1" : "0"); } catch (_e) {}
       applyViewModeLayout();
-      if (activePeekPage) renderPdfScanForPage(activePeekPage);
+      if ((window.Twelve && window.Twelve.activePeekPage)) renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
     });
   }
   const peekBodyEl = document.getElementById("peek-body");
@@ -480,7 +483,7 @@
       viewMode = order[(order.indexOf(viewMode) + 1) % order.length];
       try { localStorage.setItem(VIEW_MODE_KEY, viewMode); } catch (_e) {}
       applyViewModeLayout();
-      if (activePeekPage) renderPdfScanForPage(activePeekPage);
+      if ((window.Twelve && window.Twelve.activePeekPage)) renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
     });
   }
 
@@ -489,33 +492,33 @@
     try { localStorage.setItem("twelve_pdf_fit_width_v1", "0"); } catch (_e) {}
     updateFitWidthBtn();
     pdfScale = Math.min(3.0, +(pdfScale + 0.2).toFixed(2));
-    if (activePeekPage) renderPdfScanForPage(activePeekPage);
+    if ((window.Twelve && window.Twelve.activePeekPage)) renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
   });
   if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => {
     fitWidthMode = false;
     try { localStorage.setItem("twelve_pdf_fit_width_v1", "0"); } catch (_e) {}
     updateFitWidthBtn();
     pdfScale = Math.max(0.6, +(pdfScale - 0.2).toFixed(2));
-    if (activePeekPage) renderPdfScanForPage(activePeekPage);
+    if ((window.Twelve && window.Twelve.activePeekPage)) renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
   });
   if (zoomResetBtn) zoomResetBtn.addEventListener("click", () => {
     fitWidthMode = false;
     try { localStorage.setItem("twelve_pdf_fit_width_v1", "0"); } catch (_e) {}
     updateFitWidthBtn();
     pdfScale = 1.35;
-    if (activePeekPage) renderPdfScanForPage(activePeekPage);
+    if ((window.Twelve && window.Twelve.activePeekPage)) renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
   });
   if (fitWidthBtn) fitWidthBtn.addEventListener("click", () => {
     fitWidthMode = !fitWidthMode;
     try { localStorage.setItem("twelve_pdf_fit_width_v1", fitWidthMode ? "1" : "0"); } catch (_e) {}
     updateFitWidthBtn();
-    if (activePeekPage) renderPdfScanForPage(activePeekPage);
+    if ((window.Twelve && window.Twelve.activePeekPage)) renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
   });
   let fitResizeTimer = null;
   window.addEventListener("resize", () => {
-    if (!fitWidthMode || !activePeekPage || viewMode === "ocr") return;
+    if (!fitWidthMode || !(window.Twelve && window.Twelve.activePeekPage) || viewMode === "ocr") return;
     clearTimeout(fitResizeTimer);
-    fitResizeTimer = setTimeout(() => renderPdfScanForPage(activePeekPage), 140);
+    fitResizeTimer = setTimeout(() => renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage)), 140);
   });
 
   window.addEventListener("twelve:pagechange", (e) => {
@@ -569,4 +572,7 @@
     });
   }
 
-
+  if (window.Twelve) {
+    window.Twelve.applyViewModeLayout = applyViewModeLayout;
+  }
+})();
