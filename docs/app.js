@@ -3073,7 +3073,12 @@ document.addEventListener("keydown", (e) => {
     const scCard = document.getElementById("peek-scripture-card");
     const cardOpen = scCard && scCard.style.display !== "none";
 
-    if (show || zenMetaPinned || cardOpen) {
+    if (cardOpen) {
+      clearTimeout(zenMetaHideTimer);
+      subEl.style.cssText = "";
+      return;
+    }
+    if (show || zenMetaPinned) {
       clearTimeout(zenMetaHideTimer);
       subEl.style.setProperty("display", "flex", "important");
       subEl.style.position = "fixed";
@@ -3128,6 +3133,17 @@ document.addEventListener("keydown", (e) => {
     if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
     const subEl = document.getElementById("peek-sub");
     if (!subEl) return;
+    const scCard = document.getElementById("peek-scripture-card");
+    const scBar = document.getElementById("peek-scripture-bar");
+    const cardOpen = scCard && scCard.style.display !== "none";
+    const overScripture = (scBar && scBar.contains(e.target)) || (scCard && scCard.contains(e.target));
+    if (cardOpen || overScripture) {
+      if (!zenMetaPinned) {
+        clearTimeout(zenMetaHideTimer);
+        subEl.style.cssText = "";
+      }
+      return;
+    }
     const overSub = subEl.contains(e.target);
     if (e.clientY <= 36 || overSub) {
       setZenMetaPeek(true, false);
