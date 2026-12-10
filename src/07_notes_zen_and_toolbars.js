@@ -418,24 +418,45 @@
   zenExitPill.style.transition = "opacity 0.45s ease";
   document.body.appendChild(zenExitPill);
 
+  const zenInfoPill = document.createElement("button");
+  zenInfoPill.id = "zen-info-pill";
+  zenInfoPill.type = "button";
+  zenInfoPill.className = "zen-exit-pill";
+  zenInfoPill.textContent = "Info (v)";
+  zenInfoPill.title = "Toggle page info & related pages (shortcut: v)";
+  zenInfoPill.style.right = "118px";
+  zenInfoPill.style.transition = "opacity 0.45s ease, background 0.2s ease, border-color 0.2s ease";
+  document.body.appendChild(zenInfoPill);
+
   let zenPillFadeTimer = null;
   window.__twelveClearZenPillTimer = () => clearTimeout(zenPillFadeTimer);
+  function syncZenInfoPillState(active) {
+    zenInfoPill.textContent = active ? "Info: On" : "Info (v)";
+    zenInfoPill.style.background = active ? "rgba(212, 175, 55, 0.22)" : "rgba(22, 27, 34, 0.88)";
+    zenInfoPill.style.borderColor = active ? "rgba(212, 175, 55, 0.85)" : "rgba(212, 175, 55, 0.45)";
+  }
   function nudgeZenExitPill() {
     const drawerOpen = drawer && drawer.classList.contains("open");
     if (!isZenMode || !drawerOpen) {
       clearTimeout(zenPillFadeTimer);
-      zenExitPill.style.display = "none";
-      zenExitPill.style.opacity = "0";
-      zenExitPill.style.pointerEvents = "none";
+      [zenExitPill, zenInfoPill].forEach((pill) => {
+        pill.style.display = "none";
+        pill.style.opacity = "0";
+        pill.style.pointerEvents = "none";
+      });
       return;
     }
-    zenExitPill.style.display = "inline-block";
-    zenExitPill.style.opacity = "1";
-    zenExitPill.style.pointerEvents = "auto";
+    [zenExitPill, zenInfoPill].forEach((pill) => {
+      pill.style.display = "inline-block";
+      pill.style.opacity = "1";
+      pill.style.pointerEvents = "auto";
+    });
     clearTimeout(zenPillFadeTimer);
     zenPillFadeTimer = setTimeout(() => {
-      zenExitPill.style.opacity = "0";
-      zenExitPill.style.pointerEvents = "none";
+      [zenExitPill, zenInfoPill].forEach((pill) => {
+        pill.style.opacity = "0";
+        pill.style.pointerEvents = "none";
+      });
     }, 2500);
   }
 
@@ -450,8 +471,22 @@
     const t = e.touches && e.touches[0];
     if (t) handleZenEdgeReveal(t.clientY, e.target);
   }, { passive: true });
-  zenExitPill.addEventListener("mouseenter", () => clearTimeout(zenPillFadeTimer));
-  zenExitPill.addEventListener("mouseleave", () => nudgeZenExitPill());
+  [zenExitPill, zenInfoPill].forEach((pill) => {
+    pill.addEventListener("mouseenter", () => clearTimeout(zenPillFadeTimer));
+    pill.addEventListener("mouseleave", () => nudgeZenExitPill());
+  });
+  zenInfoPill.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const subEl = document.getElementById("peek-sub");
+    const currentlyShown = Boolean(subEl && (subEl.dataset.zenActive === "1" || zenMetaPinned));
+    if (currentlyShown) {
+      zenMetaPinned = false;
+      setZenMetaPeek(false, false);
+    } else {
+      setZenMetaPeek(true, true);
+    }
+    nudgeZenExitPill();
+  });
 
   window.Twelve = window.Twelve || {};
   window.Twelve.syncZenUi = syncZenUi;
@@ -741,6 +776,7 @@
     if (!subEl) return;
     subEl.style.cssText = "";
     delete subEl.dataset.zenActive;
+    if (typeof syncZenInfoPillState === "function") syncZenInfoPillState(false);
   }
 
   function dismissZenMetaOverlay() {
@@ -795,13 +831,15 @@
       clearTimeout(zenMetaCleanupTimer);
       const wasActive = subEl.dataset.zenActive === "1";
       subEl.dataset.zenActive = "1";
+      if (typeof syncZenInfoPillState === "function") syncZenInfoPillState(true);
       subEl.style.setProperty("display", "flex", "important");
       subEl.style.position = "fixed";
+      const minTop = window.innerWidth <= 820 ? 48 : 12;
       const scBar = document.getElementById("peek-scripture-bar");
       const scRect = scBar ? scBar.getBoundingClientRect() : null;
       const topOffset = (scRect && scRect.height > 0 && scRect.bottom > 0)
-        ? Math.min(Math.round(scRect.bottom + 8), Math.max(12, window.innerHeight - 140))
-        : 12;
+        ? Math.min(Math.max(Math.round(scRect.bottom + 8), minTop), Math.max(minTop, window.innerHeight - 140))
+        : minTop;
       subEl.style.top = `${topOffset}px`;
       subEl.style.left = "50%";
       subEl.style.width = "min(92vw, 860px)";
@@ -859,7 +897,7 @@
     document.addEventListener(evtName, (e) => {
       if (!isZenMode || !drawer || !drawer.classList.contains("open")) return;
       const subEl = document.getElementById("peek-sub");
-      if (subEl && subEl.dataset.zenActive === "1" && !subEl.contains(e.target)) {
+      if (subEl && subEl.dataset.zenActive === "1" && !subEl.contains(e.target) && !zenInfoPill.contains(e.target)) {
         dismissZenMetaOverlay();
       }
     }, { capture: true, passive: true });
