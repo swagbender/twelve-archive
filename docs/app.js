@@ -1788,12 +1788,17 @@ document.addEventListener("keydown", (e) => {
   } catch (_e) {}
 
   let pdfScale = 1.35;
-  let fitWidthMode = false;
-  try { fitWidthMode = localStorage.getItem("twelve_pdf_fit_width_v1") === "1"; } catch (_e) {}
+  let fitWidthMode = true;
+  try {
+    const savedFit = localStorage.getItem("twelve_pdf_fit_width_v1");
+    if (savedFit === "0") fitWidthMode = false;
+    else if (savedFit === "1") fitWidthMode = true;
+  } catch (_e) {}
 
   function updateFitWidthBtn() {
     if (!fitWidthBtn) return;
     fitWidthBtn.classList.toggle("is-starred", fitWidthMode);
+    if (pdfCanvasEl) pdfCanvasEl.classList.toggle("is-manual-zoom", !fitWidthMode);
   }
   updateFitWidthBtn();
 
@@ -1860,7 +1865,7 @@ document.addEventListener("keydown", (e) => {
     viewModeBtn.textContent = labels[viewMode] || "View: OCR";
     viewModeBtn.classList.toggle("is-starred", viewMode !== "ocr");
 
-    const effectiveSpread = isSpread && viewMode !== "split";
+    const effectiveSpread = isSpread && viewMode !== "split" && !(drawer && drawer.classList.contains("is-quick-peek"));
     if (drawer) {
       drawer.classList.toggle("is-fullpage", window.__twelveDrawerMode === "reader" ? true : false);
       drawer.classList.toggle("is-wide", !isFullPage && (viewMode === "split" || effectiveSpread));
@@ -2120,7 +2125,7 @@ document.addEventListener("keydown", (e) => {
     const p1 = PAGE_BY_G.get(Number(g));
     if (!p1) return;
 
-    const effectiveSpread = isSpread && viewMode !== "split";
+    const effectiveSpread = isSpread && viewMode !== "split" && !(drawer && drawer.classList.contains("is-quick-peek"));
     const p2 = effectiveSpread ? PAGE_BY_G.get(Number(g) + 1) : null;
     const seq = ++renderSeq;
     let effectiveScale = effectiveSpread ? +(pdfScale * 0.85).toFixed(2) : pdfScale;
