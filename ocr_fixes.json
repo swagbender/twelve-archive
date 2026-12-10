@@ -19,9 +19,11 @@
     "definite",
     "Deity",
     "desire",
+    "dieth",
     "difference",
     "different",
     "difficult",
+    "divina",
     "earth",
     "energy",
     "evolution",
@@ -41,6 +43,8 @@
     "power",
     "powerful",
     "REMEMBRANCE",
+    "seest",
+    "seeth",
     "successful",
     "suffers",
     "Things to Live For",
@@ -550,6 +554,166 @@
     [
       "\\bdesines\\b",
       "desires"
+    ],
+    [
+      "\\bbetre\\b",
+      "before"
+    ],
+    [
+      "\\bhistorg\\b",
+      "history"
+    ],
+    [
+      "\\bimmontal\\b",
+      "immortal"
+    ],
+    [
+      "\\bimpontant\\b",
+      "important"
+    ],
+    [
+      "\\binvolues\\b",
+      "involves"
+    ],
+    [
+      "\\bleason\\b",
+      "Reason"
+    ],
+    [
+      "\\blibide\\b",
+      "libido"
+    ],
+    [
+      "\\blowen\\b",
+      "lower"
+    ],
+    [
+      "\\bmotit\\b",
+      "motif"
+    ],
+    [
+      "\\bnerely\\b",
+      "merely"
+    ],
+    [
+      "\\bothewise\\b",
+      "otherwise"
+    ],
+    [
+      "\\botten\\b",
+      "often"
+    ],
+    [
+      "\\bpaintul\\b",
+      "painful"
+    ],
+    [
+      "\\bpertectly\\b",
+      "perfectly"
+    ],
+    [
+      "\\bproots\\b",
+      "proofs"
+    ],
+    [
+      "\\bpropenty\\b",
+      "property"
+    ],
+    [
+      "\\bpsycholegy\\b",
+      "psychology"
+    ],
+    [
+      "\\bpuritication\\b",
+      "purification"
+    ],
+    [
+      "\\brelision\\b",
+      "religion"
+    ],
+    [
+      "\\brequine\\b",
+      "require"
+    ],
+    [
+      "\\bretuge\\b",
+      "refuge"
+    ],
+    [
+      "\\brisht\\b",
+      "right"
+    ],
+    [
+      "\\bsacritices\\b",
+      "sacrifices"
+    ],
+    [
+      "\\bschitophrenia\\b",
+      "schizophrenia"
+    ],
+    [
+      "\\bsecause\\b",
+      "because"
+    ],
+    [
+      "\\bselthood\\b",
+      "selfhood"
+    ],
+    [
+      "\\bsigniticant\\b",
+      "significant"
+    ],
+    [
+      "\\bsimilan\\b",
+      "similar"
+    ],
+    [
+      "\\bstandand\\b",
+      "standard"
+    ],
+    [
+      "\\bsufter\\b",
+      "suffer"
+    ],
+    [
+      "\\bsufticient\\b",
+      "sufficient"
+    ],
+    [
+      "\\bsupastition\\b",
+      "superstition"
+    ],
+    [
+      "\\bsustem\\b",
+      "system"
+    ],
+    [
+      "\\bsutticient\\b",
+      "sufficient"
+    ],
+    [
+      "\\bsymbolited\\b",
+      "symbolized"
+    ],
+    [
+      "\\btailure\\b",
+      "failure"
+    ],
+    [
+      "\\btheery\\b",
+      "theory"
+    ],
+    [
+      "\\btinite\\b",
+      "finite"
+    ],
+    [
+      "\\btourth\\b",
+      "fourth"
+    ],
+    [
+      "\\btriend\\b",
+      "friend"
     ]
   ]
 }
