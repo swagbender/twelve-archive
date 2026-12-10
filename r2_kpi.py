@@ -14,7 +14,7 @@ def kc(service):
 def get_bucket_name():
     if os.environ.get("TWELVE_R2_BUCKET"):
         return os.environ["TWELVE_R2_BUCKET"].split(":", 1)[-1].strip("/")
-    env_file = Path("/Users/cooleyo/Desktop/Twelve/.env")
+    env_file = Path(__file__).resolve().parent / ".env"
     if env_file.exists():
         for line in env_file.read_text(encoding="utf-8").splitlines():
             line = line.strip()

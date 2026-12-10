@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-ROOT="/Users/cooleyo/Desktop/Twelve"
+export ROOT="${0:A:h}"
 if [ -f "$ROOT/.env" ]; then
   set -a
   source "$ROOT/.env"
@@ -50,7 +50,8 @@ if [[ "$FAST" -eq 0 && "$UI_ONLY" -eq 0 ]]; then
 import subprocess
 from pathlib import Path
 
-root = Path("/Users/cooleyo/Desktop/Twelve/web_ready")
+import os
+root = Path(os.environ.get("ROOT", ".")) / "web_ready"
 pdfs = sorted(root.glob("searchable_volumes/*.pdf")) + sorted(root.glob("searchable_pdfs/**/*.pdf"))
 for p in pdfs:
     tmp = p.with_suffix(".lin.pdf")

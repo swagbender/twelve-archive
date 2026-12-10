@@ -39,7 +39,12 @@ def _build_version_info():
     from datetime import datetime
     root = os.path.dirname(os.path.abspath(__file__))
     bundle_sha = _app_js_version_tag()
-    date_str = datetime.now().strftime("%Y-%m-%d")
+    try:
+        date_str = subprocess.check_output(
+            ["git", "log", "-1", "--format=%cs"], cwd=os.path.dirname(os.path.abspath(__file__)), text=True
+        ).strip() or datetime.now().strftime("%Y-%m-%d")
+    except Exception:
+        date_str = datetime.now().strftime("%Y-%m-%d")
     try:
         count = subprocess.check_output(
             ["git", "-C", root, "rev-list", "--count", "HEAD"],

@@ -1,7 +1,8 @@
 if ((location.hostname === "127.0.0.1" || location.hostname === "localhost") && "serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
 }
-window.TWELVE_UI_BUILD = "v71"; console.info("[Twelve UI]", window.TWELVE_UI_BUILD);
+window.TWELVE_UI_BUILD = document.getElementById("site-version-pill")?.textContent?.trim() || "dev";
+console.info("[Twelve UI]", window.TWELVE_UI_BUILD);
 function matchesFilters(p, volVal, dFrom, dTo) {
   if (volVal && p.v !== volVal) return false;
   if (dFrom || dTo) {
