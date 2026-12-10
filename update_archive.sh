@@ -125,35 +125,138 @@ if src_files:
         for m in re.finditer(r"^  (?:let|const|var|function)\s+([A-Za-z_$][\w$]*)", txt, re.M):
             declared.setdefault(m.group(1), set()).add(f.name)
 
-    # Ignore intentional globals and common loop/parameter/DOM helper names
-    common_locals = {
-        "PAGE_BY_G", "PAGES", "el", "btn", "box", "row", "div", "span", "item", "val", "res", "data",
-        "err", "msg", "url", "key", "idx", "len", "out", "txt", "html", "css", "hits", "term", "t",
-        "cfg", "opt", "opts", "map", "set", "arr", "list", "node", "rect", "p", "g"
-    }
+    # Only true cross-module shared globals belong here
+    allowed_shared_globals = {"PAGE_BY_G", "PAGES"}
+
+    def strip_strings_and_comments(code):
+        out = []
+        i, n = 0, len(code)
+        prev_sig = ""
+        tpl_brace_stack = []  # Tracks open '{' depth inside active `${...}` template expressions
+
+        def read_template_text():
+            nonlocal i, prev_sig
+            while i < n:
+                ch = code[i]
+                if ch == "\\":
+                    i += 2
+                    continue
+                if ch == "`":
+                    i += 1
+                    prev_sig = "`"
+                    return
+                if ch == "$" and i + 1 < n and code[i + 1] == "{":
+                    i += 2
+                    out.append(" ")
+                    tpl_brace_stack.append(1)
+                    prev_sig = "{"
+                    return
+                if ch == "\n":
+                    out.append("\n")
+                i += 1
+
+        while i < n:
+            ch = code[i]
+            nxt = code[i + 1] if i + 1 < n else ""
+            # Line comment
+            if ch == "/" and nxt == "/":
+                while i < n and code[i] != "\n":
+                    i += 1
+                continue
+            # Block comment
+            if ch == "/" and nxt == "*":
+                i += 2
+                while i < n and not (code[i] == "*" and i + 1 < n and code[i + 1] == "/"):
+                    if code[i] == "\n":
+                        out.append("\n")
+                    i += 1
+                i += 2
+                continue
+            # Single/double quoted strings
+            if ch in ("'", '"'):
+                quote = ch
+                out.append(" ")
+                i += 1
+                while i < n and code[i] != quote:
+                    if code[i] == "\\":
+                        i += 2
+                        continue
+                    if code[i] == "\n":
+                        out.append("\n")
+                    i += 1
+                i += 1
+                prev_sig = quote
+                continue
+            # Template literal start
+            if ch == "`":
+                out.append(" ")
+                i += 1
+                read_template_text()
+                continue
+            # Track braces inside active template expressions `${...}`
+            if tpl_brace_stack:
+                if ch == "{":
+                    tpl_brace_stack[-1] += 1
+                elif ch == "}":
+                    tpl_brace_stack[-1] -= 1
+                    if tpl_brace_stack[-1] == 0:
+                        tpl_brace_stack.pop()
+                        out.append(" ")
+                        i += 1
+                        read_template_text()
+                        continue
+            # Regex literal heuristic
+            if ch == "/" and prev_sig in ("", "(", ",", "=", ":", "[", "!", "&", "|", "?", "{", "}", ";", "\n"):
+                j = i + 1
+                in_cls = False
+                valid_re = False
+                while j < n and code[j] != "\n":
+                    if code[j] == "\\":
+                        j += 2
+                        continue
+                    if code[j] == "[":
+                        in_cls = True
+                    elif code[j] == "]":
+                        in_cls = False
+                    elif code[j] == "/" and not in_cls:
+                        valid_re = True
+                        break
+                    j += 1
+                if valid_re and j > i + 1:
+                    out.append(" ")
+                    i = j + 1
+                    while i < n and code[i].isalpha():
+                        i += 1
+                    prev_sig = "/"
+                    continue
+            out.append(ch)
+            if not ch.isspace():
+                prev_sig = ch
+            elif ch == "\n":
+                prev_sig = "\n"
+            i += 1
+        return "".join(out)
 
     errors = []
     for f in src_files:
-        txt = f.read_text(encoding="utf-8")
-        local_decls = set(re.findall(r"\b(?:let|const|var|function)\s+([A-Za-z_$][\w$]*)", txt))
-        # Also include function parameter names so `(term) =>` or `function(t)` aren't flagged
-        for params in re.findall(r"\(([^()]{1,120})\)\s*(?:=>|\{)", txt):
-            for param in re.findall(r"\b([A-Za-z_$][\w$]*)\b", params):
-                local_decls.add(param)
-        for idx, line in enumerate(txt.splitlines(), 1):
-            stripped = line.strip()
-            if stripped.startswith("//") or stripped.startswith("/*") or stripped.startswith("*"):
-                continue
-            # Strip string literals & typeof safety checks (e.g. typeof fn === "function")
-            cleaned = re.sub(r'(["\x27`])(?:\\.|(?!\1).)*\1', '""', line)
-            cleaned = re.sub(r'\btypeof\s+[A-Za-z_$][\w$]*\b', '""', cleaned)
-            for var, owners in declared.items():
-                if var in common_locals or f.name in owners or var in local_decls:
-                    continue
-                # Match standalone identifier not preceded by '.' or object-key ':'
-                for m in re.finditer(rf"(?<![.\w$]){re.escape(var)}\b(?!\s*:)", cleaned):
-                    errors.append(f"{f.name}:{idx}: references private var '{var}' declared in {sorted(owners)}")
-                    break
+        raw_txt = f.read_text(encoding="utf-8")
+        clean_txt = strip_strings_and_comments(raw_txt)
+        local_decls = set(re.findall(r"\b(?:let|const|var|function)\s+([A-Za-z_$][\w$]*)", clean_txt))
+        local_decls.update(re.findall(r"\bcatch\s*\(\s*([A-Za-z_$][\w$]*)\s*\)", clean_txt))
+        local_decls.update(re.findall(r"\b([A-Za-z_$][\w$]*)\s*=>", clean_txt))
+        for params in re.findall(r"\(([^()]{1,160})\)\s*=>", clean_txt):
+            for p_tok in re.findall(r"\b([A-Za-z_$][\w$]*)\b", params):
+                local_decls.add(p_tok)
+        for fn_params in re.findall(r"\bfunction(?:\s+[A-Za-z_$][\w$]*)?\s*\(([^()]{1,200})\)", clean_txt):
+            for p_tok in re.findall(r"\b([A-Za-z_$][\w$]*)\b", fn_params):
+                local_decls.add(p_tok)
+
+        for lineno, line in enumerate(clean_txt.splitlines(), 1):
+            no_props = re.sub(r"\.[A-Za-z_$][\w$]*", "", line)
+            no_obj_keys = re.sub(r"\b([A-Za-z_$][\w$]*)\s*:", "", no_props)
+            for tok in re.findall(r"\b([A-Za-z_$][\w$]*)\b", no_obj_keys):
+                if tok in declared and f.name not in declared[tok] and tok not in local_decls and tok not in allowed_shared_globals:
+                    errors.append(f"  {f.name}:{lineno}: references private var '{tok}' declared in {sorted(declared[tok])}")
 
     if errors:
         raise SystemExit("Cross-module scope lint failed:\n  " + "\n  ".join(errors))

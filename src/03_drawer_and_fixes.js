@@ -1,6 +1,7 @@
 (function initCodexWorkstation() {
   if (typeof PAGES === "undefined" || !PAGES.length) return;
   const PREFIX = document.body.dataset.baseUrl || "";
+  const qEl = document.getElementById("q");
 
   // --- 1. Persistent Bookmarks / Favorites (localStorage) ---
   const STORAGE_KEY = "twelve_codex_bookmarks_v1";

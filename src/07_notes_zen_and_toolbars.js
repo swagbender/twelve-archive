@@ -552,6 +552,7 @@
         <span class="shortcut-kbd">g</span><span>Go to page number (jump input)</span>
         <span class="shortcut-kbd">&larr; / &rarr;</span><span>Previous / next page (steps by 2 in Spread)</span>
         <span class="shortcut-kbd">z</span><span>Toggle Zen reading mode (hide toolbars)</span>
+        <span class="shortcut-kbd">v</span><span>Toggle page Info overlay in Zen Mode</span>
         <span class="shortcut-kbd">m</span><span>Toggle Full Page width/height</span>
         <span class="shortcut-kbd">s</span><span>Toggle 1-Page / 2-Page Spread</span>
         <span class="shortcut-kbd">c</span><span>Switch Page Flip vs. Continuous Scroll</span>
