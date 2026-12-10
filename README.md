@@ -15,5 +15,5 @@
 2. Create a placeholder file for the new segment in `web_ready/numbered_pdfs/Vol 3/` (or `Vol 4/`) using the naming pattern:
    `Twelve - Book of Remembrance Volume III - Part XXXX-YYYY (YYYY-MM-DD to YYYY-MM-DD).pdf`
 3. If starting **Volume IV**, add `("IV", "Twelve - Book of Remembrance Volume IV.pdf")` to `VOLUMES` in `build_global_archive.py`.
-4. Run `/Users/cooleyo/Desktop/Twelve/build_global_archive.py` (automatically updates monolithic volume end dates and removes superseded filenames).
-5. Update **Valid As Of** at the top of this file, commit `README.md` and `build_global_archive.py` to Git, and sync `/Users/cooleyo/Desktop/Twelve/` to Google Drive.
+4. Run `~/Desktop/Twelve/build_global_archive.py` (automatically updates monolithic volume end dates and removes superseded filenames).
+5. Update **Valid As Of** at the top of this file, commit `README.md` and `build_global_archive.py` to Git, and sync `~/Desktop/Twelve/` to Google Drive.

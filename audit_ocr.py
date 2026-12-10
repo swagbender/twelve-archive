@@ -184,7 +184,7 @@ def main():
     if added:
         save_fixes(fixes)
         print(f"\nSaved {added} new fix(es) to {FIXES_PATH}.")
-        print("Run `/Users/cooleyo/Desktop/Twelve/ocr_index.py --reclean` to apply them across all 9,610 pages.")
+        print("Run `~/Desktop/Twelve/ocr_index.py --reclean` to apply them across all 9,610 pages.")
     else:
         print("\nNo changes saved.")
 
