@@ -101,6 +101,12 @@ def load_fixes():
     rules = [(re.compile(pat, re.IGNORECASE), repl) for pat, repl in data.get("replacements", [])]
     return custom_words, rules
 
+def normalize_vlm_symbols(s: str) -> str:
+    s = re.sub(r"\$?\s*\\(?:right|longright)?arrow\s*\$?|\$?\s*\\to\s*\$?", "→", s)
+    s = re.sub(r"\$?\s*\\(?:left|longleft)?arrow\s*\$?", "←", s)
+    s = re.sub(r"\$?\s*\\(?:leftright|longleftright)arrow\s*\$?", "↔", s)
+    return s
+
 def clean_text(raw, rules):
     txt = raw
     for rx, repl in rules:
@@ -218,7 +224,7 @@ def reclean_all(conn, rules):
     conn.execute("DELETE FROM pages_fts")
     for gp, raw, boxes_raw in rows:
         if str(gp) in vlm_overrides and str(vlm_overrides[str(gp)]).strip():
-            cleaned = str(vlm_overrides[str(gp)]).strip()
+            cleaned = normalize_vlm_symbols(str(vlm_overrides[str(gp)]).strip())
         else:
             cleaned = clean_text(raw, rules)
         new_boxes_str = boxes_raw
@@ -2342,7 +2348,7 @@ def main():
             if not row:
                 continue
             raw = row[0] or ""
-            cleaned = str(vlm_overrides[str(gp)]).strip() if str(gp) in vlm_overrides and str(vlm_overrides[str(gp)]).strip() else clean_text(raw, rules)
+            cleaned = normalize_vlm_symbols(str(vlm_overrides[str(gp)]).strip()) if str(gp) in vlm_overrides and str(vlm_overrides[str(gp)]).strip() else clean_text(raw, rules)
             conn.execute("UPDATE pages SET ocr_text = ? WHERE global_page = ?", (cleaned, gp))
             conn.execute("DELETE FROM pages_fts WHERE global_page = ?", (gp,))
             conn.execute("INSERT INTO pages_fts (global_page, ocr_text) VALUES (?, ?)", (gp, cleaned))
