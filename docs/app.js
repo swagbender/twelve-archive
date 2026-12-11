@@ -945,18 +945,33 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 
   renderFixQueue();
 
-  function openFixPanelWithSelection() {
+  function captureCurrentOcrSelection() {
+    const live = (window.getSelection ? window.getSelection().toString() : "").trim();
+    if (live) lastOcrSelection = live;
+    return live || lastOcrSelection || "";
+  }
+
+  function openFixPanelWithSelection(explicitSel = "") {
     if (!fixPanel) return;
-    const sel = (window.getSelection ? window.getSelection().toString() : "").trim();
+    const sel = (explicitSel || captureCurrentOcrSelection()).trim();
     if (sel && fixBadEl && fixGoodEl) {
       fixBadEl.value = sel;
       fixGoodEl.value = sel;
     }
     fixPanel.classList.add("open");
-    if (fixGoodEl) fixGoodEl.focus();
+    if (typeof fixPanel.scrollIntoView === "function") {
+      fixPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    if (fixGoodEl) {
+      fixGoodEl.focus();
+      if (sel) fixGoodEl.select();
+    }
   }
 
   if (fixToggleBtn && fixPanel) {
+    fixToggleBtn.addEventListener("mousedown", () => {
+      captureCurrentOcrSelection();
+    });
     fixToggleBtn.addEventListener("click", () => {
       if (fixPanel.classList.contains("open")) {
         fixPanel.classList.remove("open");
@@ -996,7 +1011,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       if (drawer && drawer.classList.contains("is-zen") && window.toggleZenMode) {
         window.toggleZenMode(false);
       }
-      openFixPanelWithSelection();
+      openFixPanelWithSelection(sel);
     } else if (act === "search") {
       if (qEl) {
         qEl.value = sel.length > 80 ? sel.slice(0, 80) : sel;
@@ -1024,14 +1039,23 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const sel = (selection ? selection.toString() : "").trim();
     const p1 = document.getElementById("peek-pre");
     const p2 = document.getElementById("peek-pre-2");
+    const peekBodyEl = document.querySelector("#peek-drawer .peek-body") || document.getElementById("peek-text");
     const anchor = selection && selection.anchorNode;
-    const inOcr = anchor && ((p1 && p1.contains(anchor)) || (p2 && p2.contains(anchor)));
+    const anchorEl = anchor && (anchor.nodeType === 1 ? anchor : anchor.parentElement);
+    const inPanel = (fixPanel && anchorEl && fixPanel.contains(anchorEl));
+    const inOcr = !inPanel && anchor && (
+      (p1 && p1.contains(anchor)) ||
+      (p2 && p2.contains(anchor)) ||
+      (peekBodyEl && peekBodyEl.contains(anchor)) ||
+      Boolean(anchorEl && anchorEl.closest(".scroll-page-pre, .peek-text-content, .ocr-text"))
+    );
 
     if (inOcr && sel && sel.length >= 2 && fixBadEl && fixGoodEl) {
       lastOcrSelection = sel;
       fixBadEl.value = sel;
       fixGoodEl.value = sel;
-      if (fixPanel && !fixPanel.classList.contains("open") && selection.rangeCount > 0) {
+      const isPanelVisible = Boolean(fixPanel && fixPanel.classList.contains("open") && fixPanel.offsetParent !== null);
+      if (fixPanel && !isPanelVisible && selection.rangeCount > 0) {
         const rect = selection.getRangeAt(0).getBoundingClientRect();
         if (rect.width > 0 || rect.height > 0) {
           selPill.style.left = `${Math.min(window.innerWidth - 250, Math.max(12, rect.left))}px`;

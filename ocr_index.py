@@ -954,11 +954,11 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     flex-direction: column;
   }}
   body:not(.is-admin) #peek-fix-toggle-btn,
-  body:not(.is-admin) #ocr-fix-panel {{
+  body:not(.is-admin) #ocr-fix-panel:not(.open) {{
     display: none !important;
   }}
   .ocr-fix-panel.open {{
-    display: flex;
+    display: flex !important;
   }}
   .ocr-fix-panel label {{
     font-family: 'JetBrains Mono', monospace;
