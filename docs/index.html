@@ -743,11 +743,12 @@
   }
   .reader-resume-bar {
     max-width: 1120px;
-    margin: 10px auto 0;
-    padding: 10px 14px;
-    border-radius: 10px;
-    border: 1px solid rgba(212, 175, 55, 0.28);
-    background: rgba(212, 175, 55, 0.06);
+    margin: 14px auto 12px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(212, 175, 55, 0.42);
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.13), rgba(212, 175, 55, 0.04));
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1722,10 +1723,12 @@
     <span class="pill">Volumes I &ndash; III</span>
     <span class="pill">9,610 Indexed Pages</span>
     <span class="pill">2021 &ndash; 2026</span>
-    <span id="site-version-pill" class="pill" title="Build v2.361 &bull; Commit cb3f0bb+ &bull; Bundle 599df363 &bull; 2026-12-10">v2.361 &middot; cb3f0bb+</span>
+    <span id="site-version-pill" class="pill" title="Build v2.362 &bull; Commit 3f982e8+ &bull; Bundle 23565997 &bull; 2026-12-10">v2.362 &middot; 3f982e8+</span>
     <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){m.style.display='flex';m.setAttribute('aria-hidden','false');}" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About &amp; Colophon</button>
   </div>
 </header>
+
+<div id="reader-resume-bar" class="reader-resume-bar" style="display:none;"></div>
 
 <section class="search-shell">
   <div class="search-input-wrap">
@@ -1769,7 +1772,6 @@
 </section>
 
 <div class="meta" id="stats">Indexed 9,610 pages. Press / to search or expand the codex below.</div>
-<div id="reader-resume-bar" class="reader-resume-bar" style="display:none;"></div>
 
 <details id="bookmarks-drawer" style="display:none;">
   <summary id="bookmarks-summary">Saved Passages (0)</summary>
@@ -1908,7 +1910,7 @@
   </div>
 </aside>
 <script src="pages_data.js" defer></script>
-<script src="app.js?v=599df363" defer></script>
+<script src="app.js?v=23565997" defer></script>
 
 <div id="twelve-about-modal" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(4,5,8,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1.25rem;">
   <div role="dialog" aria-modal="true" aria-labelledby="twelve-about-title" style="max-width:540px;width:100%;background:#12151e;border:1px solid rgba(212,175,55,0.32);border-radius:14px;padding:1.5rem 1.6rem;box-shadow:0 24px 64px rgba(0,0,0,0.65);color:#eceef4;font-family:'Inter',-apple-system,sans-serif;line-height:1.6;">
@@ -1923,7 +1925,7 @@
       <em>Twelve</em> is a continuous handwritten codex and searchable digital archive spanning <strong>Volumes I &ndash; III</strong> (2021&ndash;2026) across more than 9,600 indexed pages.
     </p>
     <div id="twelve-about-version" style="margin:0 0 0.85rem;padding:0.45rem 0.7rem;border-radius:8px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.22);font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#e7cf86;">
-      Build v2.361 &bull; Commit cb3f0bb+ &bull; Bundle 599df363 &bull; 2026-12-10
+      Build v2.362 &bull; Commit 3f982e8+ &bull; Bundle 23565997 &bull; 2026-12-10
     </div>
     <p style="margin:0 0 0.75rem;font-size:0.86rem;color:#a8b0c4;">
       Each entry pairs the original handwritten manuscript scan alongside an aligned OCR transcription, enabling full-text search, direct page permalinks (<code>?p=</code>), split-screen reading, and integrated scripture and dictionary lookup.

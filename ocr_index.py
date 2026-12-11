@@ -1095,11 +1095,12 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   }}
   .reader-resume-bar {{
     max-width: 1120px;
-    margin: 10px auto 0;
-    padding: 10px 14px;
-    border-radius: 10px;
-    border: 1px solid rgba(212, 175, 55, 0.28);
-    background: rgba(212, 175, 55, 0.06);
+    margin: 14px auto 12px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(212, 175, 55, 0.42);
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.13), rgba(212, 175, 55, 0.04));
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -2079,6 +2080,8 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   </div>
 </header>
 
+<div id="reader-resume-bar" class="reader-resume-bar" style="display:none;"></div>
+
 <section class="search-shell">
   <div class="search-input-wrap">
     <div class="search-input-wrap" style="position:relative;flex:1;min-width:0;display:flex;align-items:center;">
@@ -2121,7 +2124,6 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
 </section>
 
 <div class="meta" id="stats">Indexed {page_count:,} pages. Press / to search or expand the codex below.</div>
-<div id="reader-resume-bar" class="reader-resume-bar" style="display:none;"></div>
 
 <details id="bookmarks-drawer" style="display:none;">
   <summary id="bookmarks-summary">Saved Passages (0)</summary>
