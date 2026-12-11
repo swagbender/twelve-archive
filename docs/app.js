@@ -877,6 +877,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   const fixGoodEl = document.getElementById("ocr-fix-good");
   const fixAddQueueBtn = document.getElementById("ocr-fix-add-queue");
   const fixCopyCmdBtn = document.getElementById("ocr-fix-copy-cmd");
+  const fixCopyVlmBtn = document.getElementById("ocr-fix-copy-vlm");
   const fixCopyJsonBtn = document.getElementById("ocr-fix-copy-json");
   const fixStatusEl = document.getElementById("ocr-fix-status");
   const queueBoxEl = document.getElementById("ocr-queue-box");
@@ -1075,12 +1076,13 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     if (!selPill.contains(e.target)) hideSelPill();
   });
 
-  // Press Enter (without Shift) in Corrected Text to immediately + Queue Fix
-  if (fixGoodEl && fixAddQueueBtn) {
+  if (fixCopyVlmBtn) fixCopyVlmBtn.addEventListener("click", () => { const bad = (fixBadEl?.value || "").trim(); const good = (fixGoodEl?.value || "").trim(); const gp = currentPeekG ? Number(currentPeekG) : null; if (!bad || !good || !gp) { showFixStatus("Open a page and enter both Original and Corrected text first."); return; } const sq = (s) => "\x27" + String(s).replace(/\x27/g, "\x27\\\x27\x27") + "\x27"; const cmd = `fix-vlm ${gp} ${sq(bad)} ${sq(good)}`; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(cmd).catch(() => {}); } showFixStatus(`Copied fix-vlm for page #${gp}! Paste into Terminal.`, 3200); });
+
+  if (fixGoodEl && fixCopyVlmBtn) {
     fixGoodEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        fixAddQueueBtn.click();
+        fixCopyVlmBtn.click();
       }
     });
   }

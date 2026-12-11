@@ -2183,29 +2183,17 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   <div id="peek-sub" class="peek-sub"></div>
   <div id="ocr-fix-panel" class="ocr-fix-panel">
     <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--muted);">
-      Highlight misread text below to auto-fill, edit Corrected Text, then click <strong>+ Queue Fix</strong> to collect multiple edits across pages.
+      Highlight misread text below to auto-fill, edit Corrected Text, then click <strong>Copy VLM Page Fix</strong> (or press <strong>Enter</strong>) and paste into Terminal.
     </div>
-    <label>Original Misread OCR Text
-      <textarea id="ocr-fix-bad" placeholder="Select misread text in the page below or paste here..."></textarea>
+    <label>Original Text
+      <textarea id="ocr-fix-bad" placeholder="Select text in the page below or paste here..."></textarea>
     </label>
     <label>Corrected Text
       <textarea id="ocr-fix-good" placeholder="Type the corrected text..."></textarea>
     </label>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <button type="button" id="ocr-fix-add-queue" class="btn-card-act is-starred">+ Queue Fix</button>
-      <button type="button" id="ocr-fix-copy-cmd" class="btn-card-act">Copy Single Command</button>
-      <button type="button" id="ocr-fix-copy-json" class="btn-card-act">Copy JSON Rule</button>
+      <button type="button" id="ocr-fix-copy-vlm" class="btn-card-act is-starred" title="Copy page-specific fix-vlm command">Copy VLM Page Fix</button>
       <span id="ocr-fix-status" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#81c995;"></span>
-    </div>
-    <div id="ocr-queue-box" class="ocr-queue-box" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span id="ocr-queue-count" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--gold-soft);">Queued Fixes (0)</span>
-        <div style="display:flex;gap:6px;">
-          <button type="button" id="ocr-queue-copy-batch" class="btn-card-act is-starred">Copy Batch Command (0)</button>
-          <button type="button" id="ocr-queue-clear" class="btn-card-act">Clear</button>
-        </div>
-      </div>
-      <div id="ocr-queue-list" class="ocr-queue-list"></div>
     </div>
   </div>
   <div id="page-notes-panel" class="ocr-fix-panel">
