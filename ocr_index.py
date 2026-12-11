@@ -2077,6 +2077,10 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     </svg>
   </h1>
   <div class="subtitle">Book of Remembrance &bull; Digital Codex &amp; Full-Text Archive</div>
+  <p class="readers-note" style="max-width: 560px; margin: 0.65rem auto 0.25rem; padding: 0.55rem 0.95rem; border: 1px solid rgba(212, 175, 55, 0.22); border-radius: 10px; background: rgba(212, 175, 55, 0.04); color: var(--muted, #b8b2a6); font-size: 0.84rem; line-height: 1.45;">
+    <strong style="color: var(--gold-soft, #f3d98b); font-weight: 600;">Reader’s Note:</strong> Pages 1–282 preserve early fragments and scattered thoughts. Cohesive, continuous prose begins around
+    <button type="button" onclick="if(window.openCodexReader)window.openCodexReader(283,0);else if(window.openPeekDrawer)window.openPeekDrawer(283);" style="background: none; border: none; padding: 0; color: var(--gold-soft, #f3d98b); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;">Page 283 &rarr;</button>
+  </p>
   <div class="pill-row">
     <span class="pill">Volumes I &ndash; III</span>
     <span class="pill">{page_count:,} Indexed Pages</span>
