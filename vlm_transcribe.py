@@ -65,7 +65,7 @@ def render_page_png(pdf_path: Path, local_page_1based: int, scale: float = 1.5) 
 
 FALLBACK_MODELS = ["gemini-3-flash-preview"]
 
-def call_gemini_vlm(png_bytes: bytes, api_key: str, model: str = "gemini-3-flash-preview") -> str:
+def call_gemini_vlm(png_bytes: bytes, api_key: str, model: str = "gemini-3-flash-preview", prompt_override=None):
     candidates = [model] + [m for m in FALLBACK_MODELS if m != model]
     last_err = ""
     for idx, m_name in enumerate(candidates):
@@ -75,7 +75,7 @@ def call_gemini_vlm(png_bytes: bytes, api_key: str, model: str = "gemini-3-flash
             payload = {
                 "contents": [{
                     "parts": [
-                        {"text": PROMPT},
+                        {"text": prompt_override or PROMPT},
                         {"inline_data": {"mime_type": "image/png", "data": base64.b64encode(png_bytes).decode("ascii")}}
                     ]
                 }],
@@ -92,7 +92,20 @@ def call_gemini_vlm(png_bytes: bytes, api_key: str, model: str = "gemini-3-flash
                     body = json.loads(resp.read().decode("utf-8"))
                 if idx > 0:
                     print(f"  [fallback -> {m_name}]")
-                parts = body["candidates"][0]["content"]["parts"]
+                cands = body.get("candidates") or []
+                if not cands:
+                    fb = body.get("promptFeedback", {})
+                    raise RuntimeError(f"No candidates returned (promptFeedback={fb})")
+                cand = cands[0]
+                reason = cand.get("finishReason", "UNKNOWN")
+                parts = cand.get("content", {}).get("parts")
+                if not parts:
+                    if reason == "STOP":
+                        print(f"  [!] Empty response (finishReason=STOP — likely blank or drawing-only page)")
+                        return "[blank / non-text page]"
+                    if reason == "RECITATION":
+                        return "__RECITATION__"
+                    raise RuntimeError(f"Candidate missing 'parts' (finishReason={reason}, safety={cand.get('safetyRatings')})")
                 return "".join(p.get("text", "") for p in parts).strip()
             except urllib.error.HTTPError as e:
                 err_body = e.read().decode("utf-8", errors="replace")
@@ -117,6 +130,7 @@ def main():
     api_key = get_api_key()
     pages_by_g = load_pages()
     overrides = json.loads(OVERRIDES_PATH.read_text(encoding="utf-8")) if OVERRIDES_PATH.exists() else {}
+    recitation_blocked = []
 
     for g in args.pages:
         if not args.force and str(g) in overrides:
@@ -133,6 +147,27 @@ def main():
         print(f"Rendering page {g} (Vol {p['v']} p. {p['l']}) -> {args.model}...")
         png = render_page_png(pdf_path, int(p["sp"]))
         vlm_text = call_gemini_vlm(png, api_key, model=args.model)
+        if vlm_text == "__RECITATION__":
+            print(f"  [!] Page {g} hit RECITATION filter — retrying with line-numbered pass...")
+            retry_prompt = (
+                "Transcribe this handwritten journal page verbatim, prefixing each line with its line number "
+                "(e.g. 'L01: ', 'L02: '). Preserve original line breaks, punctuation, bullet points, and citations. "
+                "Return only the numbered lines."
+            )
+            vlm_text = call_gemini_vlm(png, api_key, model=args.model, prompt_override=retry_prompt)
+            if vlm_text and vlm_text != "__RECITATION__":
+                import re as _re
+                vlm_text = "\n".join(_re.sub(r"^L\d+:\s*", "", ln) for ln in vlm_text.splitlines())
+            else:
+                out_dir = Path.home() / "Desktop" / "Recitation"
+                out_dir.mkdir(parents=True, exist_ok=True)
+                out_png = out_dir / f"twelve_page_{g}.png"
+                out_png.write_bytes(png)
+                print(f"  [ACTION NEEDED] Page {g} still blocked by RECITATION filter.")
+                print(f"                  Saved page image to: {out_png}")
+                print(f"                  Drop that image into Gemini chat to transcribe and save it.")
+                recitation_blocked.append((g, out_png))
+                continue
 
         diff = "\n".join(difflib.unified_diff(
             p["x"].splitlines(),
@@ -166,6 +201,11 @@ def main():
             overrides[str(g)] = vlm_text
             OVERRIDES_PATH.write_text(json.dumps(overrides, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
             print(f"Saved page {g} to {OVERRIDES_PATH.name}.")
+
+    if recitation_blocked:
+        print("\n=== Pages Saved to ~/Desktop/Recitation for Manual Chat Transcription ===")
+        for gp, img_path in recitation_blocked:
+            print(f"  - Page {gp}: {img_path}")
 
 if __name__ == "__main__":
     main()
