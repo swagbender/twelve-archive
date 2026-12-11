@@ -2,5 +2,9 @@
   <rect width="512" height="512" rx="112" fill="#08090d"/>
   <circle cx="256" cy="256" r="196" fill="none" stroke="#d4af37" stroke-opacity="0.35" stroke-width="6"/>
   <circle cx="256" cy="256" r="176" fill="rgba(212,175,55,0.06)" stroke="#d4af37" stroke-opacity="0.7" stroke-width="3"/>
-  <text x="256" y="284" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="136" letter-spacing="12" fill="#f3d98b">XII</text>
+  <g fill="none" stroke="#f3d98b" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 260C224 234 207 208 207 182C207 154 229 133 256 133C283 133 305 154 305 182C305 208 288 234 256 260Z"/>
+    <path d="M181 260H331"/>
+    <path d="M256 260V381"/>
+  </g>
 </svg>
