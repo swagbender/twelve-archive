@@ -863,6 +863,10 @@
     [
       "a\\s+look\\s+which\\s+will",
       "a Book which will"
+    ],
+    [
+      "hairyball",
+      "hairy-ball"
     ]
   ]
 }
