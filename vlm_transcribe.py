@@ -63,6 +63,25 @@ def render_page_png(pdf_path: Path, local_page_1based: int, scale: float = 1.5) 
     Quartz.CGImageDestinationFinalize(dest)
     return bytes(data)
 
+
+USAGE_PATH = ROOT / "vlm_usage.json"
+
+def record_usage(model_name: str, usage: dict):
+    if not usage:
+        return
+    in_tok = int(usage.get("promptTokenCount", 0))
+    out_tok = int(usage.get("candidatesTokenCount", 0)) + int(usage.get("thoughtsTokenCount", 0))
+    # Gemini 3 Flash Preview pricing per 1M tokens ($0.50 input / $3.00 output)
+    cost = (in_tok * 0.50 + out_tok * 3.00) / 1_000_000
+    data = json.loads(USAGE_PATH.read_text(encoding="utf-8")) if USAGE_PATH.exists() else {
+        "calls": 0, "prompt_tokens": 0, "output_tokens": 0, "estimated_usd": 0.0
+    }
+    data["calls"] += 1
+    data["prompt_tokens"] += in_tok
+    data["output_tokens"] += out_tok
+    data["estimated_usd"] = round(data["estimated_usd"] + cost, 6)
+    USAGE_PATH.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
 FALLBACK_MODELS = ["gemini-3-flash-preview"]
 
 def call_gemini_vlm(png_bytes: bytes, api_key: str, model: str = "gemini-3-flash-preview", prompt_override=None):
@@ -90,6 +109,7 @@ def call_gemini_vlm(png_bytes: bytes, api_key: str, model: str = "gemini-3-flash
             try:
                 with urllib.request.urlopen(req, timeout=120) as resp:
                     body = json.loads(resp.read().decode("utf-8"))
+                record_usage(m_name, body.get("usageMetadata", {}))
                 if idx > 0:
                     print(f"  [fallback -> {m_name}]")
                 cands = body.get("candidates") or []
