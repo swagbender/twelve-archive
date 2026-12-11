@@ -12,6 +12,9 @@ PROMPT = (
     "Transcribe this handwritten journal page verbatim. "
     "Preserve original line breaks, punctuation, bullet points, and exact book or scripture citations "
     "(e.g. 'Quran 21:10', 'John 3:16'). "
+    "If the page contains a hand-drawn figure, diagram, chart, or sketch, insert a brief bracketed placeholder "
+    "on its own line where it appears (such as [diagram] or [sketch], or [diagram: brief 2-4 word label] if clearly titled), "
+    "without attempting ASCII art. "
     "Do not summarize, explain, or wrap the output in markdown code fences—return only the transcribed text."
 )
 
@@ -60,30 +63,47 @@ def render_page_png(pdf_path: Path, local_page_1based: int, scale: float = 1.5) 
     Quartz.CGImageDestinationFinalize(dest)
     return bytes(data)
 
+FALLBACK_MODELS = ["gemini-3-flash-preview"]
+
 def call_gemini_vlm(png_bytes: bytes, api_key: str, model: str = "gemini-3-flash-preview") -> str:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    payload = {
-        "contents": [{
-            "parts": [
-                {"text": PROMPT},
-                {"inline_data": {"mime_type": "image/png", "data": base64.b64encode(png_bytes).decode("ascii")}}
-            ]
-        }],
-        "generationConfig": {"temperature": 0.1, "thinkingConfig": {"thinkingBudget": 0}}
-    }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        raise SystemExit(f"Gemini API HTTP {e.code}: {e.read().decode('utf-8', errors='replace')}")
-    parts = body["candidates"][0]["content"]["parts"]
-    return "".join(p.get("text", "") for p in parts).strip()
+    candidates = [model] + [m for m in FALLBACK_MODELS if m != model]
+    last_err = ""
+    for idx, m_name in enumerate(candidates):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:generateContent?key={api_key}"
+        cfgs = [{"temperature": 0.1, "thinkingConfig": {"thinkingBudget": 0}}, {"temperature": 0.1}] if ("flash" in m_name and "lite" not in m_name) else [{"temperature": 0.1}]
+        for gen_cfg in cfgs:
+            payload = {
+                "contents": [{
+                    "parts": [
+                        {"text": PROMPT},
+                        {"inline_data": {"mime_type": "image/png", "data": base64.b64encode(png_bytes).decode("ascii")}}
+                    ]
+                }],
+                "generationConfig": gen_cfg,
+            }
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=120) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                if idx > 0:
+                    print(f"  [fallback -> {m_name}]")
+                parts = body["candidates"][0]["content"]["parts"]
+                return "".join(p.get("text", "") for p in parts).strip()
+            except urllib.error.HTTPError as e:
+                err_body = e.read().decode("utf-8", errors="replace")
+                last_err = f"Gemini API HTTP {e.code} ({m_name}): {err_body}"
+                if e.code == 400 and "thinkingConfig" in gen_cfg:
+                    continue
+                if e.code in (429, 404, 400) and idx + 1 < len(candidates):
+                    print(f"  [!] {m_name} hit HTTP {e.code}, switching to {candidates[idx + 1]}...")
+                    break
+                raise SystemExit(last_err)
+    raise SystemExit(last_err)
 
 def main():
     ap = argparse.ArgumentParser(description="Transcribe Twelve pages via Gemini Vision into vlm_overrides.json")
