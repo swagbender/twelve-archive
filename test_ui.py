@@ -418,7 +418,72 @@ def test_zen_info_pill_and_scripture_clearance():
     print("test_zen_info_pill_and_scripture_clearance passed.")
 
 
+
+def test_cloud_sync_no_reload_loop():
+    """Verify configured Cloud Sync pulls remote preferences on startup without triggering a reload loop."""
+    import json
+    from playwright.sync_api import sync_playwright
+
+    base_url = ensure_server()
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+        page = ctx.new_page()
+        errors = []
+        navigations = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        page.on("framenavigated", lambda frame: navigations.append(frame.url) if frame == page.main_frame else None)
+
+        mock_gist = {
+            "files": {
+                "twelve-reader-state.json": {
+                    "content": json.dumps({
+                        "updatedAt": 9999999999999,
+                        "data": {
+                            "twelve_peek_scroll_v1": "0",
+                            "twelve_peek_view_mode_v1": "text",
+                            "twelve_ocr_reflow_v1": "0",
+                        },
+                    })
+                }
+            }
+        }
+
+        def handle_gist(route):
+            if route.request.method == "GET":
+                route.fulfill(
+                    status=200,
+                    content_type="application/json",
+                    headers={"ETag": '"mock-etag-1"'},
+                    body=json.dumps(mock_gist),
+                )
+            else:
+                route.fulfill(status=200, content_type="application/json", body=json.dumps(mock_gist))
+
+        page.route("https://api.github.com/gists/**", handle_gist)
+
+        page.goto(f"{base_url}/search.html", wait_until="domcontentloaded", timeout=10000)
+        page.evaluate("""() => {
+            localStorage.setItem("twelve_cloud_sync_cfg_v1", JSON.stringify({
+                gistId: "mockgist123",
+                token: "ghp_mocktoken123"
+            }));
+        }""")
+
+        navigations.clear()
+        page.goto(f"{base_url}/search.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=10000)
+        page.wait_for_selector("#peek-drawer.open", timeout=4000)
+        page.wait_for_timeout(1200)
+
+        assert len(navigations) == 1, f"Cloud Sync triggered unexpected reload loop ({len(navigations)} navigations): {navigations}"
+        assert not errors, f"Runtime page errors during Cloud Sync startup: {errors}"
+        ctx.close()
+        browser.close()
+    print("test_cloud_sync_no_reload_loop passed.")
+
+
 if __name__ == "__main__":
+    test_cloud_sync_no_reload_loop()
     test_scripture_bar_modes()
     test_reader_core_features()
     test_dictionary_and_bookmarks()

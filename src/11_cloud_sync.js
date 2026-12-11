@@ -215,8 +215,8 @@
       isApplyingRemote = false;
     }
 
-    if (remoteTs > localTs) {
-      setMeta({ localUpdatedAt: remoteTs });
+    if (changed || remoteTs > localTs) {
+      setMeta({ localUpdatedAt: Math.max(remoteTs, localTs, Date.now()) });
     }
     return changed;
   }
@@ -485,14 +485,7 @@
   function init() {
     injectToolsButton();
     if (getCfg()) {
-      pullNow({ reloadOnChange: false }).then((changed) => {
-        if (changed) {
-          const drawer = document.getElementById("peek-drawer");
-          if (!drawer || !drawer.classList.contains("open")) {
-            window.location.reload();
-          }
-        }
-      });
+      pullNow({ reloadOnChange: true });
     }
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && getCfg()) {
