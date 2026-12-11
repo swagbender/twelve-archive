@@ -694,6 +694,13 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
         }).join("")
       : "";
 
+    const scanNotes = window.__twelveScanNotes || (window.__twelveScanNotes = {
+      204: "Bottom-right margin text covered by page stamp: “\u2192 universe”."
+    });
+    const scanNoteHtml = scanNotes[p.g]
+      ? `<div style="width:100%;margin-top:4px;padding:4px 9px;border:1px solid rgba(212,175,55,0.22);border-radius:7px;background:rgba(212,175,55,0.05);font-size:0.72rem;color:var(--gold-soft);"><strong style="font-weight:600;">Scan Note:</strong> <span style="color:var(--muted);">${esc(scanNotes[p.g])}</span></div>`
+      : "";
+
     const earlyBannerHtml = (p.g >= 1 && p.g <= 282 && !window.__twelveDismissEarlyBanner)
       ? `<div id="peek-early-banner" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px;padding:5px 9px;border:1px solid rgba(212,175,55,0.25);border-radius:8px;background:rgba(212,175,55,0.06);font-size:0.73rem;color:var(--muted);">
           <span><strong style="color:var(--gold-soft);">Early fragments (pp. 1–282)</strong> &middot; Cohesive writing begins around <button type="button" id="peek-jump-283-btn" style="background:none;border:none;padding:0;color:var(--gold-soft);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;">Page 283 &rarr;</button></span>
@@ -701,10 +708,11 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
         </div>`
       : "";
 
-    const extraBar = (backBtnHtml || relChips || earlyBannerHtml)
+    const extraBar = (backBtnHtml || relChips || scanNoteHtml || earlyBannerHtml)
       ? `<div style="width:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;padding-top:5px;border-top:1px solid rgba(255,255,255,0.07);">
           ${backBtnHtml}
           ${relChips ? `<span style="color:var(--muted);font-size:0.7rem;">Related:</span>${relChips}` : ""}
+          ${scanNoteHtml}
           ${earlyBannerHtml}
         </div>`
       : "";
