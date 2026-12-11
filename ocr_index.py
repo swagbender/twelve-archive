@@ -2281,7 +2281,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       Each entry pairs the original handwritten manuscript scan alongside an aligned OCR transcription, enabling full-text search, direct page permalinks (<code>?p=</code>), split-screen reading, and integrated scripture and dictionary lookup.
     </p>
     <p style="margin:0 0 0.75rem;font-size:0.83rem;color:#a8b0c4;background:rgba(212,175,55,0.06);border-left:2px solid rgba(212,175,55,0.45);padding:0.55rem 0.75rem;border-radius:0 6px 6px 0;">
-      <strong style="color:#f3d98b;">Source &amp; Transcription Note:</strong> The handwritten manuscript scans are the primary source of record. The accompanying OCR text is an ongoing work in progress—where transcription errors occur, please defer to the handwritten page image.
+      <strong style="color:#f3d98b;">Source &amp; Transcription Note:</strong> The handwritten manuscript scans are the primary source of record. The accompanying OCR text is an ongoing work in progress—where transcription errors occur, or where hand-drawn diagrams, sketches, and visual figures appear, please defer to the handwritten page image.
     </p>
     <p style="margin:0 0 0.75rem;font-size:0.8rem;color:#9aa3b8;">
       <strong style="color:#d8dce8;">Reference &amp; Scripture Texts:</strong> Offline Bible passages use the Authorized King James Version (KJV); offline Qur&rsquo;an passages use the <em>Sahih International</em> English translation; online dictionary lookups draw on <a href="https://en.wiktionary.org/" target="_blank" rel="noopener" style="color:#e7cf86;">Wiktionary</a> (CC BY-SA 4.0) via the Free Dictionary API.
