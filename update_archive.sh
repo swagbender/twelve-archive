@@ -110,7 +110,10 @@ else
 fi
 
 if [[ "$PUBLISH" -eq 1 ]]; then
-  echo "5.9/6 Running pre-publish integrity & browser UI checks..."
+  if [ -f "$ROOT/pages_data.js" ] && [ -d "$ROOT/docs" ]; then
+  cp "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
+fi
+echo "5.9/6 Running pre-publish integrity & browser UI checks..."
 # Static cross-module scope lint: catch IIFE private variables referenced across src/*.js
 python3 - <<'LINT_PY'
 import re
