@@ -859,6 +859,10 @@
     [
       "territy",
       "terrify"
+    ],
+    [
+      "a\\s+look\\s+which\\s+will",
+      "a Book which will"
     ]
   ]
 }
