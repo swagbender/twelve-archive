@@ -13,6 +13,7 @@ WORK_DB_PATH = os.path.join(LOCAL_CACHE_DIR, "twelve_search.db")
 FINAL_DB_PATH = os.path.join(ROOT, "twelve_search.db")
 HTML_PATH = os.path.join(ROOT, "search.html")
 FIXES_PATH = os.path.join(ROOT, "ocr_fixes.json")
+VLM_OVERRIDES_PATH = os.path.join(ROOT, "vlm_overrides.json")
 
 VOLUMES = [
     ("I",   "Twelve - Book of Remembrance Volume I.pdf"),
@@ -207,10 +208,19 @@ def ocr_quartz_page(q_page, custom_words, rules=None, scale=2.8):
     return "\n".join(lines), boxes
 
 def reclean_all(conn, rules):
+    vlm_overrides = {}
+    if os.path.exists(VLM_OVERRIDES_PATH):
+        try:
+            vlm_overrides = json.loads(open(VLM_OVERRIDES_PATH, "r", encoding="utf-8").read())
+        except Exception:
+            vlm_overrides = {}
     rows = conn.execute("SELECT global_page, raw_ocr_text, boxes_json FROM pages").fetchall()
     conn.execute("DELETE FROM pages_fts")
     for gp, raw, boxes_raw in rows:
-        cleaned = clean_text(raw, rules)
+        if str(gp) in vlm_overrides and str(vlm_overrides[str(gp)]).strip():
+            cleaned = str(vlm_overrides[str(gp)]).strip()
+        else:
+            cleaned = clean_text(raw, rules)
         new_boxes_str = boxes_raw
         if boxes_raw:
             try:
@@ -2318,6 +2328,7 @@ def main():
     ap.add_argument("--base-url", default="", help="Optional public base URL for PDF links")
     ap.add_argument("--out", default="", help="Optional custom output path for generated HTML")
     ap.add_argument("--ui-only", action="store_true", help="Rebuild HTML/JS shell only without rewriting pages_data.js or recomputing TF-IDF")
+    ap.add_argument("--patch-pages", nargs="+", type=int, default=[], help="Fast surgical update of specific global page(s) in DB and pages_data.js")
     args = ap.parse_args()
 
     os.makedirs(LOCAL_CACHE_DIR, exist_ok=True)
@@ -2328,6 +2339,52 @@ def main():
     init_db(conn)
     custom_words, rules = load_fixes()
 
+    if args.patch_pages:
+        vlm_overrides = {}
+        if os.path.exists(VLM_OVERRIDES_PATH):
+            try:
+                vlm_overrides = json.loads(open(VLM_OVERRIDES_PATH, "r", encoding="utf-8").read())
+            except Exception:
+                vlm_overrides = {}
+        patched = {}
+        for gp in args.patch_pages:
+            row = conn.execute("SELECT raw_ocr_text FROM pages WHERE global_page = ?", (gp,)).fetchone()
+            if not row:
+                continue
+            raw = row[0] or ""
+            cleaned = str(vlm_overrides[str(gp)]).strip() if str(gp) in vlm_overrides and str(vlm_overrides[str(gp)]).strip() else clean_text(raw, rules)
+            conn.execute("UPDATE pages SET ocr_text = ? WHERE global_page = ?", (cleaned, gp))
+            conn.execute("DELETE FROM pages_fts WHERE global_page = ?", (gp,))
+            conn.execute("INSERT INTO pages_fts (global_page, ocr_text) VALUES (?, ?)", (gp, cleaned))
+            patched[int(gp)] = cleaned
+        conn.commit()
+
+        for pd_rel in ("pages_data.js", os.path.join("docs", "pages_data.js")):
+            pd_path = os.path.join(ROOT, pd_rel)
+            if os.path.exists(pd_path):
+                pd_raw = open(pd_path, "r", encoding="utf-8").read()
+                m = re.search(r"^(const PAGES = )(\[.*\])(;\s*)$", pd_raw, re.S)
+                if m:
+                    records = json.loads(m.group(2))
+                    for rec in records:
+                        g_id = int(rec.get("g", 0))
+                        if g_id in patched:
+                            rec["x"] = patched[g_id]
+                    with open(pd_path, "w", encoding="utf-8") as df:
+                        df.write(f"{m.group(1)}{json.dumps(records)}{m.group(3)}")
+
+        fixes_bytes = open(FIXES_PATH, "rb").read() if os.path.exists(FIXES_PATH) else b""
+        vlm_bytes = open(VLM_OVERRIDES_PATH, "rb").read() if os.path.exists(VLM_OVERRIDES_PATH) else b""
+        db_sig = conn.execute("SELECT COUNT(*), COALESCE(MAX(updated_at), 0) FROM pages").fetchone()
+        state_hash = hashlib.sha256(fixes_bytes + b"|" + vlm_bytes + f"|{db_sig[0]}|{db_sig[1]}".encode()).hexdigest()
+        with open(os.path.join(LOCAL_CACHE_DIR, "reclean_state.sha256"), "w") as sf:
+            sf.write(state_hash)
+
+        shutil.copy2(WORK_DB_PATH, FINAL_DB_PATH)
+        conn.close()
+        print(f"Patched {len(patched)} page(s) in DB & pages_data.js in <0.5s.")
+        return
+
     if args.ui_only:
         export_search_html(conn, base_url=args.base_url, out_path=args.out or None, write_data=False)
         conn.close()
@@ -2336,8 +2393,9 @@ def main():
 
     if args.reclean:
         fixes_bytes = open(FIXES_PATH, "rb").read() if os.path.exists(FIXES_PATH) else b""
+        vlm_bytes = open(VLM_OVERRIDES_PATH, "rb").read() if os.path.exists(VLM_OVERRIDES_PATH) else b""
         db_sig = conn.execute("SELECT COUNT(*), COALESCE(MAX(updated_at), 0) FROM pages").fetchone()
-        state_hash = hashlib.sha256(fixes_bytes + f"|{db_sig[0]}|{db_sig[1]}".encode()).hexdigest()
+        state_hash = hashlib.sha256(fixes_bytes + b"|" + vlm_bytes + f"|{db_sig[0]}|{db_sig[1]}".encode()).hexdigest()
         stamp_path = os.path.join(LOCAL_CACHE_DIR, "reclean_state.sha256")
         data_out = os.path.join(os.path.dirname(args.out or HTML_PATH) or ".", "pages_data.js")
         prev_hash = open(stamp_path).read().strip() if os.path.exists(stamp_path) else ""
