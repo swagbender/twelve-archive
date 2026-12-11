@@ -1964,15 +1964,25 @@ document.addEventListener("keydown", (e) => {
     return { hits, firstY };
   }
 
-  // LRU offscreen canvas cache + in-flight deduplication for instant page turns
+  // LRU offscreen canvas cache + in-flight deduplication & cancellation
   const pdfPageRenderCache = new Map(); // key -> { canvas, page, viewport, pdfUrl, targetPageNum, numPages, dpr }
   const inFlightPdfRenders = new Map();
-  const MAX_PDF_PAGE_CACHE = 8;
+  const activeRenderTasks = new Map(); // cacheKey -> PDF.js RenderTask
+  const MAX_PDF_PAGE_CACHE = 5;
+
+  function cancelStaleRenderTasks(keepPrefix) {
+    for (const [k, task] of activeRenderTasks.entries()) {
+      if (!keepPrefix || !k.startsWith(keepPrefix)) {
+        try { task.cancel(); } catch (_e) {}
+        activeRenderTasks.delete(k);
+      }
+    }
+  }
 
   function touchPdfRenderCache(key, entry) {
     if (pdfPageRenderCache.has(key)) pdfPageRenderCache.delete(key);
     pdfPageRenderCache.set(key, entry);
-    if (pdfPageRenderCache.size > MAX_PDF_PAGE_CACHE) {
+    while (pdfPageRenderCache.size > MAX_PDF_PAGE_CACHE) {
       const oldestKey = pdfPageRenderCache.keys().next().value;
       const oldest = pdfPageRenderCache.get(oldestKey);
       if (oldest && oldest.canvas) {
@@ -2015,7 +2025,15 @@ document.addEventListener("keydown", (e) => {
       offscreen.height = Math.floor(viewport.height);
       const offCtx = offscreen.getContext("2d");
 
-      await page.render({ canvasContext: offCtx, viewport }).promise;
+      const renderTask = page.render({ canvasContext: offCtx, viewport });
+      activeRenderTasks.set(cacheKey, renderTask);
+      try {
+        await renderTask.promise;
+      } finally {
+        if (activeRenderTasks.get(cacheKey) === renderTask) {
+          activeRenderTasks.delete(cacheKey);
+        }
+      }
       const entry = { canvas: offscreen, page, viewport, pdfUrl, targetPageNum, numPages: pdfDoc.numPages, dpr };
       touchPdfRenderCache(cacheKey, entry);
       return entry;
@@ -2133,6 +2151,7 @@ document.addEventListener("keydown", (e) => {
     const effectiveSpread = isSpread && viewMode !== "split" && !(drawer && drawer.classList.contains("is-quick-peek"));
     const p2 = effectiveSpread ? PAGE_BY_G.get(Number(g) + 1) : null;
     const seq = ++renderSeq;
+    cancelStaleRenderTasks(`${p1.g}:`);
     let effectiveScale = effectiveSpread ? +(pdfScale * 0.85).toFixed(2) : pdfScale;
     if (fitWidthMode) {
       try {
@@ -5166,8 +5185,26 @@ document.addEventListener("keydown", (e) => {
     };
   }
 
+  function saveRollingBackup(reason = "pre-merge") {
+    try {
+      const BACKUP_KEY = "twelve_sync_backup_v1";
+      const existing = JSON.parse(localStorage.getItem(BACKUP_KEY) || "[]");
+      const list = Array.isArray(existing) ? existing : [];
+      const snap = {
+        ts: Date.now(),
+        reason,
+        progress: localStorage.getItem("twelve_reader_progress_v1"),
+        bookmarks: localStorage.getItem("twelve_codex_bookmarks_v1"),
+        notes: localStorage.getItem("twelve_page_notes_v1"),
+      };
+      list.unshift(snap);
+      Storage.prototype.setItem.call(localStorage, BACKUP_KEY, JSON.stringify(list.slice(0, 3)));
+    } catch (_e) {}
+  }
+
   function mergeAndApply(remoteSnap, forceOverwrite = false) {
     if (!remoteSnap || typeof remoteSnap !== "object" || !remoteSnap.data) return false;
+    saveRollingBackup(forceOverwrite ? "force-pull" : "auto-merge");
     const rData = remoteSnap.data;
     const remoteTs = Number(remoteSnap.updatedAt) || 0;
     const meta = getMeta();

@@ -98,8 +98,26 @@
     };
   }
 
+  function saveRollingBackup(reason = "pre-merge") {
+    try {
+      const BACKUP_KEY = "twelve_sync_backup_v1";
+      const existing = JSON.parse(localStorage.getItem(BACKUP_KEY) || "[]");
+      const list = Array.isArray(existing) ? existing : [];
+      const snap = {
+        ts: Date.now(),
+        reason,
+        progress: localStorage.getItem("twelve_reader_progress_v1"),
+        bookmarks: localStorage.getItem("twelve_codex_bookmarks_v1"),
+        notes: localStorage.getItem("twelve_page_notes_v1"),
+      };
+      list.unshift(snap);
+      Storage.prototype.setItem.call(localStorage, BACKUP_KEY, JSON.stringify(list.slice(0, 3)));
+    } catch (_e) {}
+  }
+
   function mergeAndApply(remoteSnap, forceOverwrite = false) {
     if (!remoteSnap || typeof remoteSnap !== "object" || !remoteSnap.data) return false;
+    saveRollingBackup(forceOverwrite ? "force-pull" : "auto-merge");
     const rData = remoteSnap.data;
     const remoteTs = Number(remoteSnap.updatedAt) || 0;
     const meta = getMeta();
