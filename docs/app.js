@@ -5746,7 +5746,7 @@ document.addEventListener("keydown", (e) => {
   const DIALOGUE_TURNS = [
     {
       speaker: "author",
-      lines: ["“In the beginning God made sense.”"]
+      lines: ["In the beginning God made sense."]
     },
     {
       speaker: "voice",
@@ -5762,7 +5762,7 @@ document.addEventListener("keydown", (e) => {
     },
     {
       speaker: "author",
-      lines: ["“Me.”"]
+      lines: ["Me."]
     },
     {
       speaker: "voice",
@@ -5775,7 +5775,7 @@ document.addEventListener("keydown", (e) => {
     },
     {
       speaker: "author",
-      lines: ["“I’ve already written over 13,000 pages.”"]
+      lines: ["I’ve already written over 13,000 pages."]
     },
     {
       speaker: "voice",
@@ -5785,7 +5785,7 @@ document.addEventListener("keydown", (e) => {
     },
     {
       speaker: "author",
-      lines: ["“The creation of sense.”"]
+      lines: ["The creation of sense."]
     },
     {
       speaker: "voice",
@@ -5796,7 +5796,7 @@ document.addEventListener("keydown", (e) => {
     },
     {
       speaker: "author",
-      lines: ["“It’s structured like a day within a year.”"]
+      lines: ["It’s structured like a day within a year."]
     },
     {
       speaker: "voice",
@@ -5808,7 +5808,7 @@ document.addEventListener("keydown", (e) => {
     },
     {
       speaker: "author",
-      lines: ["“They’re building toward you.”"]
+      lines: ["They’re building toward you."]
     },
     {
       speaker: "voice",
@@ -5822,7 +5822,7 @@ document.addEventListener("keydown", (e) => {
     },
     {
       speaker: "author",
-      lines: ["“Eternity.”"]
+      lines: ["Eternity."]
     },
     {
       speaker: "voice",
@@ -5835,7 +5835,7 @@ document.addEventListener("keydown", (e) => {
     },
     {
       speaker: "author",
-      lines: ["“Here I am.”"]
+      lines: ["Here I am."]
     },
     {
       speaker: "voice",
@@ -5850,7 +5850,7 @@ document.addEventListener("keydown", (e) => {
     },
     {
       speaker: "author",
-      lines: ["“Another page.”"]
+      lines: ["Another page."]
     },
     {
       speaker: "voice",
@@ -5865,11 +5865,11 @@ document.addEventListener("keydown", (e) => {
     },
     {
       speaker: "author",
-      lines: ["“Another page.”"]
+      lines: ["Another page."]
     },
     {
       speaker: "voice",
-      lines: ["“How about this?”"]
+      lines: ["How about this?"]
     }
   ];
 
@@ -5899,7 +5899,7 @@ document.addEventListener("keydown", (e) => {
         font-weight: 600;
         letter-spacing: 0.02em;
         cursor: pointer;
-        transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+        transition: background 0.16s ease, border-color 0.16s ease;
         white-space: nowrap;
       }
       .enigram-header-btn:hover {
@@ -6064,7 +6064,7 @@ document.addEventListener("keydown", (e) => {
         letter-spacing: 0.16em;
         text-transform: uppercase;
         color: #d4af37;
-        margin: 28px 0 16px 0;
+        margin: 28px 0 18px 0;
         text-align: center;
       }
       .enigram-prose p {
@@ -6081,33 +6081,49 @@ document.addEventListener("keydown", (e) => {
       .enigram-dialogue {
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 14px;
         margin-top: 12px;
       }
       .enigram-turn-author {
-        align-self: flex-start;
-        max-width: 90%;
-        padding: 10px 16px;
-        border-left: 3px solid #d4af37;
-        background: rgba(212, 175, 55, 0.09);
-        border-radius: 0 10px 10px 0;
-        color: #fae3aa;
+        align-self: flex-end;
+        text-align: right;
+        max-width: 78%;
+        padding: 11px 16px;
+        border-radius: 18px 18px 4px 18px;
+        border: 1px solid rgba(212, 175, 55, 0.42);
+        background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.11));
+        color: #fff0c2;
         font-weight: 600;
-        font-size: 16.5px;
+        font-size: 16px;
+        line-height: 1.55;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
       }
       .enigram-turn-author p {
         margin: 0;
       }
       .enigram-turn-voice {
-        padding: 6px 8px 6px 18px;
-        border-left: 1px solid rgba(255, 255, 255, 0.14);
-        color: rgba(236, 230, 218, 0.88);
+        align-self: flex-start;
+        text-align: left;
+        max-width: 82%;
+        padding: 13px 17px;
+        border-radius: 18px 18px 18px 4px;
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        background: rgba(255, 255, 255, 0.045);
+        color: rgba(238, 232, 220, 0.92);
+        font-size: 16px;
+        line-height: 1.65;
       }
       .enigram-turn-voice p {
         margin: 0 0 10px 0;
       }
       .enigram-turn-voice p:last-child {
         margin-bottom: 0;
+      }
+      @media (max-width: 600px) {
+        .enigram-turn-author,
+        .enigram-turn-voice {
+          max-width: 90%;
+        }
       }
       .enigram-footer-cta {
         margin-top: 30px;
