@@ -1199,6 +1199,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   .peek-drawer.is-quick-peek #peek-set-place-btn,
   .peek-drawer.is-quick-peek #peek-fix-toggle-btn,
   .peek-drawer.is-quick-peek #peek-star-btn,
+  .peek-drawer.is-quick-peek #peek-saved-wrap,
   .peek-drawer.is-quick-peek #page-notes-panel,
   .peek-drawer.is-quick-peek #ocr-fix-panel {{
     display: none !important;
@@ -1375,6 +1376,44 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   .peek-more-menu .btn-card-act:hover {{
     background: rgba(255, 255, 255, 0.07);
     border-color: rgba(255, 255, 255, 0.12);
+  }}
+  .peek-saved-menu {{
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 2147483645;
+    width: min(340px, 88vw);
+    max-height: 62vh;
+    overflow-y: auto;
+    padding: 8px;
+    border-radius: 10px;
+    background: rgba(18, 22, 29, 0.98);
+    border: 1px solid rgba(212, 175, 55, 0.38);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+    flex-direction: column;
+    gap: 5px;
+  }}
+  .peek-saved-menu.open {{
+    display: flex;
+  }}
+  .peek-saved-item {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.025);
+    cursor: pointer;
+    text-align: left;
+    color: var(--ink);
+  }}
+  .peek-saved-item:hover,
+  .peek-saved-item.is-current {{
+    background: rgba(212, 175, 55, 0.14);
+    border-color: rgba(212, 175, 55, 0.42);
   }}
   .peek-drawer.is-zen .peek-body {{
     padding-top: 22px;
@@ -2242,6 +2281,10 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
         </div>
       </div>
       <button type="button" id="peek-star-btn" class="btn-card-act">&#9734; Save</button>
+      <div id="peek-saved-wrap" style="position:relative;display:inline-block;">
+        <button type="button" id="peek-saved-menu-btn" class="btn-card-act" aria-expanded="false" title="Jump to any saved/bookmarked page">Saved (0) &#9662;</button>
+        <div id="peek-saved-menu" class="peek-saved-menu" role="menu"></div>
+      </div>
       <button type="button" id="peek-close-btn" class="btn-card-act" title="Close drawer (shortcut: Esc)">&times; Close</button>
     </div>
   </div>
