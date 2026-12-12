@@ -1240,9 +1240,13 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     width: 100% !important;
   }}
   .peek-drawer.is-quick-peek #peek-pdf-canvas {{
+    width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
     margin: 0 auto !important;
+  }}
+  .peek-drawer.is-quick-peek #peek-pdf-canvas.is-manual-zoom {{
+    width: auto !important;
   }}
   .peek-drawer.is-quick-peek #peek-pdf-canvas.is-manual-zoom {{
     max-width: none !important;
@@ -1452,7 +1456,8 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   .pdf-pane {{
     display: none;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
+    width: 100%;
     gap: 8px;
     background: rgba(0, 0, 0, 0.35);
     border: 1px solid rgba(255, 255, 255, 0.08);
