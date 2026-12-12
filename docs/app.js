@@ -6703,12 +6703,17 @@ document.addEventListener("keydown", (e) => {
         gap: 6px;
         align-items: center;
       }
-      @media (max-width: 680px) {
+      @media (max-width: 680px), (pointer: coarse) {
+        .twelve-mobile-hide-kbd,
+        .twelve-search-row-wrap kbd {
+          display: none !important;
+        }
         .twelve-search-row-wrap #q {
           flex: 1 1 100% !important;
           width: 100% !important;
           min-width: 0 !important;
           font-size: 16px !important; /* prevents iOS Safari auto-zoom on focus */
+          padding-left: 12px !important;
         }
         .twelve-search-tools-group {
           width: 100%;
@@ -6726,6 +6731,10 @@ document.addEventListener("keydown", (e) => {
     const row = qInput && qInput.parentElement;
     if (row) {
       row.classList.add("twelve-search-row-wrap");
+      const kbdEl = Array.from(row.querySelectorAll("kbd, span, div")).find(
+        (el) => el !== qInput && !el.contains(qInput) && el.textContent.trim() === "/"
+      );
+      if (kbdEl) kbdEl.classList.add("twelve-mobile-hide-kbd");
       let grp = document.getElementById("twelve-search-tools-group");
       if (!grp) {
         grp = document.createElement("div");
