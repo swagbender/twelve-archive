@@ -34,6 +34,7 @@ if [[ "$FAST" -eq 0 && "$UI_ONLY" -eq 0 ]]; then
 
   python3 "$ROOT/extract_authors.py"
   python3 "$ROOT/extract_themes.py"
+  python3 "$ROOT/extract_dates.py"
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   echo "4/4 Updating incremental Vision OCR & search.html..."
@@ -95,6 +96,7 @@ elif [[ "$UI_ONLY" -eq 1 ]]; then
   echo "[--ui] Rebuilding lightweight UI shells (search.html + app.js + docs/)..."
   python3 "$ROOT/extract_authors.py"
   python3 "$ROOT/extract_themes.py"
+  python3 "$ROOT/extract_dates.py"
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   "$ROOT/ocr_index.py" --ui-only
@@ -106,6 +108,7 @@ else
   python3 "$ROOT/verify_manifest.py" --verify
   python3 "$ROOT/extract_authors.py"
   python3 "$ROOT/extract_themes.py"
+  python3 "$ROOT/extract_dates.py"
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   "$ROOT/ocr_index.py" --reclean
