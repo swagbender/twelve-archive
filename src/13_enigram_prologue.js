@@ -508,7 +508,8 @@
         close();
       }
     });
-    document.getElementById("enigram-begin-p1-btn").addEventListener("click", () => {
+    document.getElementById("enigram-begin-p1-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
       close();
       if (typeof window.openPeekDrawer === "function") {
         window.openPeekDrawer(1);
