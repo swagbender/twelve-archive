@@ -450,8 +450,8 @@
     }).join("");
 
     const primaryLabel = st.last && st.last.g
-      ? `Continue Reading (Vol ${st.last.v} p. ${st.last.l})`
-      : `Open Codex Reader (Vol I p. 1)`;
+      ? `Continue Reading &mdash; Vol ${st.last.v}, p. ${st.last.l}`
+      : `Start Reading &mdash; Vol I, p. 1`;
     const primaryG = (st.last && st.last.g) ? st.last.g : firstPageOfVolume("I");
     const primaryScroll = (st.last && st.last.scroll) ? st.last.scroll : 0;
 
@@ -462,7 +462,7 @@
     resumeBar.style.display = "flex";
     resumeBar.innerHTML = `
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <button type="button" class="btn-card-act is-starred" data-resume-g="${primaryG}" data-resume-scroll="${primaryScroll}" style="font-weight:600;padding:5px 12px;">${primaryLabel}</button>
+        <button type="button" class="btn-card-act is-starred" data-resume-g="${primaryG}" data-resume-scroll="${primaryScroll}" style="font-weight:600;font-size:0.92rem;padding:7px 15px;box-shadow:0 2px 10px rgba(212,175,55,0.22);">${primaryLabel}</button>
         <span>${lastLabel}</span>
       </div>
       <div class="reader-vol-btns">${buttonsHtml}</div>

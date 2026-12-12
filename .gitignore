@@ -6,3 +6,4 @@ web_ready/
 __pycache__/
 .env
 docs/ref/dict.json
+vlm_usage.json

@@ -81,12 +81,7 @@
     const relPath = p1.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
     const pdfUrl = `${prefix}${encodeURI(relPath)}`;
     const targetPageNum = Number(p1.sp) || 1;
-    let docPromise = pdfDocCache.get(pdfUrl);
-    if (!docPromise) {
-      docPromise = pdfjs.getDocument({ url: pdfUrl, rangeChunkSize: 262144, disableAutoFetch: true, disableStream: true }).promise;
-      pdfDocCache.set(pdfUrl, docPromise);
-    }
-    const pdfDoc = await docPromise;
+    const pdfDoc = await getOrLoadPdfDoc(pdfjs, pdfUrl);
     const page = await pdfDoc.getPage(Math.min(Math.max(1, targetPageNum), pdfDoc.numPages));
     const baseVp = page.getViewport({ scale: 1 });
     const availW = Math.max(240, (pdfPaneEl.clientWidth || 720) - (effectiveSpread ? 48 : 32));
@@ -96,6 +91,36 @@
   let pdfLibPromise = null;
   const pdfDocCache = new Map();
   let renderSeq = 0;
+  let renderedCanvasG = null;
+
+  function getOrLoadPdfDoc(pdfjs, pdfUrl, timeoutMs = 12000) {
+    let docPromise = pdfDocCache.get(pdfUrl);
+    if (!docPromise) {
+      const loadingTask = pdfjs.getDocument({
+        url: pdfUrl,
+        rangeChunkSize: 262144,
+        disableAutoFetch: true,
+        disableStream: true,
+      });
+      let timer = null;
+      docPromise = Promise.race([
+        loadingTask.promise,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            try { loadingTask.destroy(); } catch (_e) {}
+            reject(new Error("PDF fetch timed out"));
+          }, timeoutMs);
+        }),
+      ]).finally(() => {
+        if (timer) clearTimeout(timer);
+      });
+      docPromise.catch(() => {
+        if (pdfDocCache.get(pdfUrl) === docPromise) pdfDocCache.delete(pdfUrl);
+      });
+      pdfDocCache.set(pdfUrl, docPromise);
+    }
+    return docPromise;
+  }
 
   function loadScriptSeq(urls, idx = 0) {
     return new Promise((resolve, reject) => {
@@ -278,12 +303,7 @@
       const pdfUrl = `${prefix}${encodeURI(relPath)}`;
       const targetPageNum = Number(p.sp) || 1;
 
-      let docPromise = pdfDocCache.get(pdfUrl);
-      if (!docPromise) {
-        docPromise = pdfjs.getDocument({ url: pdfUrl, rangeChunkSize: 262144, disableAutoFetch: true, disableStream: true }).promise;
-        pdfDocCache.set(pdfUrl, docPromise);
-      }
-      const pdfDoc = await docPromise;
+      const pdfDoc = await getOrLoadPdfDoc(pdfjs, pdfUrl);
       const page = await pdfDoc.getPage(Math.min(Math.max(1, targetPageNum), pdfDoc.numPages));
       const viewport = page.getViewport({ scale: scaleVal * dpr });
 
@@ -419,6 +439,24 @@
     const p2 = effectiveSpread ? PAGE_BY_G.get(Number(g) + 1) : null;
     const seq = ++renderSeq;
     cancelStaleRenderTasks(`${p1.g}:`);
+
+    if (renderedCanvasG !== p1.g) {
+      if (pdfCanvasEl) {
+        const c1 = pdfCanvasEl.getContext("2d");
+        if (c1) c1.clearRect(0, 0, pdfCanvasEl.width, pdfCanvasEl.height);
+        pdfCanvasEl.style.opacity = "0.25";
+      }
+      if (pdfCanvas2El) {
+        const c2 = pdfCanvas2El.getContext("2d");
+        if (c2) c2.clearRect(0, 0, pdfCanvas2El.width, pdfCanvas2El.height);
+        pdfCanvas2El.style.opacity = "0.25";
+      }
+    }
+
+    pdfStatusEl.textContent = p2
+      ? `Loading Vol ${p1.v} pp. ${p1.l}–${p2.l}...`
+      : `Loading Vol ${p1.v} p. ${p1.l}...`;
+
     let effectiveScale = effectiveSpread ? +(pdfScale * 0.85).toFixed(2) : pdfScale;
     if (fitWidthMode) {
       try {
@@ -427,10 +465,6 @@
         pdfScale = effectiveSpread ? +(effectiveScale / 0.85).toFixed(2) : effectiveScale;
       } catch (_e) {}
     }
-
-    pdfStatusEl.textContent = p2
-      ? `Loading Vol ${p1.v} pp. ${p1.l}–${p2.l}...`
-      : `Loading Vol ${p1.v} p. ${p1.l}...`;
 
     try {
       const pdfjs = await ensurePdfJs();
@@ -448,6 +482,9 @@
         (p2 && pdfCanvas2El) ? drawSinglePdfPage(pdfjs, p2, pdfCanvas2El, effectiveScale, seq) : Promise.resolve(null),
       ]);
       if (!res1 || seq !== renderSeq) return;
+      renderedCanvasG = p1.g;
+      if (pdfCanvasEl) pdfCanvasEl.style.opacity = "1";
+      if (pdfCanvas2El) pdfCanvas2El.style.opacity = "1";
 
       if (p2 && pdfCanvas2El) {
         if (pdfCanvasRow) {
@@ -497,7 +534,11 @@
       const relPath = p1.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
       const pdfUrl = `${prefix}${encodeURI(relPath)}`;
       pdfDocCache.delete(pdfUrl);
-      pdfStatusEl.innerHTML = `Could not render inline PDF (<a style="color:#8ab4f8;" href="${pdfUrl}#page=${p1.sp || 1}" target="_blank">open PDF directly</a>)`;
+      if (pdfCanvasEl) pdfCanvasEl.style.opacity = "1";
+      if (pdfCanvas2El) pdfCanvas2El.style.opacity = "1";
+      pdfStatusEl.innerHTML = `PDF load stalled (<button type="button" id="pdf-retry-btn" style="background:none;border:none;padding:0;color:var(--gold-soft);text-decoration:underline;cursor:pointer;font:inherit;">Retry</button> · <a style="color:#8ab4f8;" href="${pdfUrl}#page=${p1.sp || 1}" target="_blank">open PDF</a>)`;
+      const retryBtn = document.getElementById("pdf-retry-btn");
+      if (retryBtn) retryBtn.addEventListener("click", () => renderPdfScanForPage(p1.g));
     }
   }
 

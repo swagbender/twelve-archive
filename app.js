@@ -694,10 +694,26 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
         }).join("")
       : "";
 
-    const extraBar = (backBtnHtml || relChips)
+    const scanNotes = window.__twelveScanNotes || (window.__twelveScanNotes = {
+      204: "Bottom-right margin text covered by page stamp: “\u2192 universe”."
+    });
+    const scanNoteHtml = scanNotes[p.g]
+      ? `<div style="width:100%;margin-top:4px;padding:4px 9px;border:1px solid rgba(212,175,55,0.22);border-radius:7px;background:rgba(212,175,55,0.05);font-size:0.72rem;color:var(--gold-soft);"><strong style="font-weight:600;">Scan Note:</strong> <span style="color:var(--muted);">${esc(scanNotes[p.g])}</span></div>`
+      : "";
+
+    const earlyBannerHtml = (p.g >= 1 && p.g <= 282 && !window.__twelveDismissEarlyBanner)
+      ? `<div id="peek-early-banner" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px;padding:5px 9px;border:1px solid rgba(212,175,55,0.25);border-radius:8px;background:rgba(212,175,55,0.06);font-size:0.73rem;color:var(--muted);">
+          <span><strong style="color:var(--gold-soft);">Early fragments (pp. 1–282)</strong> &middot; Cohesive writing begins around <button type="button" id="peek-jump-283-btn" style="background:none;border:none;padding:0;color:var(--gold-soft);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;">Page 283 &rarr;</button></span>
+          <button type="button" id="peek-dismiss-early-btn" aria-label="Dismiss note" title="Dismiss" style="background:none;border:none;padding:0 4px;color:var(--muted);font-size:0.85rem;line-height:1;cursor:pointer;">&times;</button>
+        </div>`
+      : "";
+
+    const extraBar = (backBtnHtml || relChips || scanNoteHtml || earlyBannerHtml)
       ? `<div style="width:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;padding-top:5px;border-top:1px solid rgba(255,255,255,0.07);">
           ${backBtnHtml}
           ${relChips ? `<span style="color:var(--muted);font-size:0.7rem;">Related:</span>${relChips}` : ""}
+          ${scanNoteHtml}
+          ${earlyBannerHtml}
         </div>`
       : "";
 
@@ -709,6 +725,20 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       </span>
       ${extraBar}
     `;
+    const jump283Btn = document.getElementById("peek-jump-283-btn");
+    if (jump283Btn) {
+      jump283Btn.addEventListener("click", () => {
+        if (typeof window.openPeekDrawer === "function") window.openPeekDrawer(283);
+      });
+    }
+    const dismissEarlyBtn = document.getElementById("peek-dismiss-early-btn");
+    if (dismissEarlyBtn) {
+      dismissEarlyBtn.addEventListener("click", () => {
+        window.__twelveDismissEarlyBanner = true;
+        const b = document.getElementById("peek-early-banner");
+        if (b) b.remove();
+      });
+    }
     const jumpBackBtn = document.getElementById("peek-jump-back-btn");
     if (jumpBackBtn) {
       jumpBackBtn.addEventListener("click", () => {
@@ -877,6 +907,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   const fixGoodEl = document.getElementById("ocr-fix-good");
   const fixAddQueueBtn = document.getElementById("ocr-fix-add-queue");
   const fixCopyCmdBtn = document.getElementById("ocr-fix-copy-cmd");
+  const fixCopyVlmBtn = document.getElementById("ocr-fix-copy-vlm");
   const fixCopyJsonBtn = document.getElementById("ocr-fix-copy-json");
   const fixStatusEl = document.getElementById("ocr-fix-status");
   const queueBoxEl = document.getElementById("ocr-queue-box");
@@ -945,18 +976,33 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 
   renderFixQueue();
 
-  function openFixPanelWithSelection() {
+  function captureCurrentOcrSelection() {
+    const live = (window.getSelection ? window.getSelection().toString() : "").trim();
+    if (live) lastOcrSelection = live;
+    return live || lastOcrSelection || "";
+  }
+
+  function openFixPanelWithSelection(explicitSel = "") {
     if (!fixPanel) return;
-    const sel = (window.getSelection ? window.getSelection().toString() : "").trim();
+    const sel = (explicitSel || captureCurrentOcrSelection()).trim();
     if (sel && fixBadEl && fixGoodEl) {
       fixBadEl.value = sel;
       fixGoodEl.value = sel;
     }
     fixPanel.classList.add("open");
-    if (fixGoodEl) fixGoodEl.focus();
+    if (typeof fixPanel.scrollIntoView === "function") {
+      fixPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    if (fixGoodEl) {
+      fixGoodEl.focus();
+      if (sel) fixGoodEl.select();
+    }
   }
 
   if (fixToggleBtn && fixPanel) {
+    fixToggleBtn.addEventListener("mousedown", () => {
+      captureCurrentOcrSelection();
+    });
     fixToggleBtn.addEventListener("click", () => {
       if (fixPanel.classList.contains("open")) {
         fixPanel.classList.remove("open");
@@ -996,7 +1042,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       if (drawer && drawer.classList.contains("is-zen") && window.toggleZenMode) {
         window.toggleZenMode(false);
       }
-      openFixPanelWithSelection();
+      openFixPanelWithSelection(sel);
     } else if (act === "search") {
       if (qEl) {
         qEl.value = sel.length > 80 ? sel.slice(0, 80) : sel;
@@ -1024,14 +1070,23 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const sel = (selection ? selection.toString() : "").trim();
     const p1 = document.getElementById("peek-pre");
     const p2 = document.getElementById("peek-pre-2");
+    const peekBodyEl = document.querySelector("#peek-drawer .peek-body") || document.getElementById("peek-text");
     const anchor = selection && selection.anchorNode;
-    const inOcr = anchor && ((p1 && p1.contains(anchor)) || (p2 && p2.contains(anchor)));
+    const anchorEl = anchor && (anchor.nodeType === 1 ? anchor : anchor.parentElement);
+    const inPanel = (fixPanel && anchorEl && fixPanel.contains(anchorEl));
+    const inOcr = !inPanel && anchor && (
+      (p1 && p1.contains(anchor)) ||
+      (p2 && p2.contains(anchor)) ||
+      (peekBodyEl && peekBodyEl.contains(anchor)) ||
+      Boolean(anchorEl && anchorEl.closest(".scroll-page-pre, .peek-text-content, .ocr-text"))
+    );
 
     if (inOcr && sel && sel.length >= 2 && fixBadEl && fixGoodEl) {
       lastOcrSelection = sel;
       fixBadEl.value = sel;
       fixGoodEl.value = sel;
-      if (fixPanel && !fixPanel.classList.contains("open") && selection.rangeCount > 0) {
+      const isPanelVisible = Boolean(fixPanel && fixPanel.classList.contains("open") && fixPanel.offsetParent !== null);
+      if (fixPanel && !isPanelVisible && selection.rangeCount > 0) {
         const rect = selection.getRangeAt(0).getBoundingClientRect();
         if (rect.width > 0 || rect.height > 0) {
           selPill.style.left = `${Math.min(window.innerWidth - 250, Math.max(12, rect.left))}px`;
@@ -1051,12 +1106,13 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     if (!selPill.contains(e.target)) hideSelPill();
   });
 
-  // Press Enter (without Shift) in Corrected Text to immediately + Queue Fix
-  if (fixGoodEl && fixAddQueueBtn) {
+  if (fixCopyVlmBtn) fixCopyVlmBtn.addEventListener("click", () => { const bad = (fixBadEl?.value || "").trim(); const good = (fixGoodEl?.value || "").trim(); const gp = currentPeekG ? Number(currentPeekG) : null; if (!bad || !good || !gp) { showFixStatus("Open a page and enter both Original and Corrected text first."); return; } const sq = (s) => "\x27" + String(s).replace(/\x27/g, "\x27\\\x27\x27") + "\x27"; const cmd = `fix-vlm ${gp} ${sq(bad)} ${sq(good)}`; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(cmd).catch(() => {}); } showFixStatus(`Copied fix-vlm for page #${gp}! Paste into Terminal.`, 3200); });
+
+  if (fixGoodEl && fixCopyVlmBtn) {
     fixGoodEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        fixAddQueueBtn.click();
+        fixCopyVlmBtn.click();
       }
     });
   }
@@ -1669,8 +1725,8 @@ document.addEventListener("keydown", (e) => {
     }).join("");
 
     const primaryLabel = st.last && st.last.g
-      ? `Continue Reading (Vol ${st.last.v} p. ${st.last.l})`
-      : `Open Codex Reader (Vol I p. 1)`;
+      ? `Continue Reading &mdash; Vol ${st.last.v}, p. ${st.last.l}`
+      : `Start Reading &mdash; Vol I, p. 1`;
     const primaryG = (st.last && st.last.g) ? st.last.g : firstPageOfVolume("I");
     const primaryScroll = (st.last && st.last.scroll) ? st.last.scroll : 0;
 
@@ -1681,7 +1737,7 @@ document.addEventListener("keydown", (e) => {
     resumeBar.style.display = "flex";
     resumeBar.innerHTML = `
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <button type="button" class="btn-card-act is-starred" data-resume-g="${primaryG}" data-resume-scroll="${primaryScroll}" style="font-weight:600;padding:5px 12px;">${primaryLabel}</button>
+        <button type="button" class="btn-card-act is-starred" data-resume-g="${primaryG}" data-resume-scroll="${primaryScroll}" style="font-weight:600;font-size:0.92rem;padding:7px 15px;box-shadow:0 2px 10px rgba(212,175,55,0.22);">${primaryLabel}</button>
         <span>${lastLabel}</span>
       </div>
       <div class="reader-vol-btns">${buttonsHtml}</div>
@@ -1814,12 +1870,7 @@ document.addEventListener("keydown", (e) => {
     const relPath = p1.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
     const pdfUrl = `${prefix}${encodeURI(relPath)}`;
     const targetPageNum = Number(p1.sp) || 1;
-    let docPromise = pdfDocCache.get(pdfUrl);
-    if (!docPromise) {
-      docPromise = pdfjs.getDocument({ url: pdfUrl, rangeChunkSize: 262144, disableAutoFetch: true, disableStream: true }).promise;
-      pdfDocCache.set(pdfUrl, docPromise);
-    }
-    const pdfDoc = await docPromise;
+    const pdfDoc = await getOrLoadPdfDoc(pdfjs, pdfUrl);
     const page = await pdfDoc.getPage(Math.min(Math.max(1, targetPageNum), pdfDoc.numPages));
     const baseVp = page.getViewport({ scale: 1 });
     const availW = Math.max(240, (pdfPaneEl.clientWidth || 720) - (effectiveSpread ? 48 : 32));
@@ -1829,6 +1880,36 @@ document.addEventListener("keydown", (e) => {
   let pdfLibPromise = null;
   const pdfDocCache = new Map();
   let renderSeq = 0;
+  let renderedCanvasG = null;
+
+  function getOrLoadPdfDoc(pdfjs, pdfUrl, timeoutMs = 12000) {
+    let docPromise = pdfDocCache.get(pdfUrl);
+    if (!docPromise) {
+      const loadingTask = pdfjs.getDocument({
+        url: pdfUrl,
+        rangeChunkSize: 262144,
+        disableAutoFetch: true,
+        disableStream: true,
+      });
+      let timer = null;
+      docPromise = Promise.race([
+        loadingTask.promise,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            try { loadingTask.destroy(); } catch (_e) {}
+            reject(new Error("PDF fetch timed out"));
+          }, timeoutMs);
+        }),
+      ]).finally(() => {
+        if (timer) clearTimeout(timer);
+      });
+      docPromise.catch(() => {
+        if (pdfDocCache.get(pdfUrl) === docPromise) pdfDocCache.delete(pdfUrl);
+      });
+      pdfDocCache.set(pdfUrl, docPromise);
+    }
+    return docPromise;
+  }
 
   function loadScriptSeq(urls, idx = 0) {
     return new Promise((resolve, reject) => {
@@ -2011,12 +2092,7 @@ document.addEventListener("keydown", (e) => {
       const pdfUrl = `${prefix}${encodeURI(relPath)}`;
       const targetPageNum = Number(p.sp) || 1;
 
-      let docPromise = pdfDocCache.get(pdfUrl);
-      if (!docPromise) {
-        docPromise = pdfjs.getDocument({ url: pdfUrl, rangeChunkSize: 262144, disableAutoFetch: true, disableStream: true }).promise;
-        pdfDocCache.set(pdfUrl, docPromise);
-      }
-      const pdfDoc = await docPromise;
+      const pdfDoc = await getOrLoadPdfDoc(pdfjs, pdfUrl);
       const page = await pdfDoc.getPage(Math.min(Math.max(1, targetPageNum), pdfDoc.numPages));
       const viewport = page.getViewport({ scale: scaleVal * dpr });
 
@@ -2152,6 +2228,24 @@ document.addEventListener("keydown", (e) => {
     const p2 = effectiveSpread ? PAGE_BY_G.get(Number(g) + 1) : null;
     const seq = ++renderSeq;
     cancelStaleRenderTasks(`${p1.g}:`);
+
+    if (renderedCanvasG !== p1.g) {
+      if (pdfCanvasEl) {
+        const c1 = pdfCanvasEl.getContext("2d");
+        if (c1) c1.clearRect(0, 0, pdfCanvasEl.width, pdfCanvasEl.height);
+        pdfCanvasEl.style.opacity = "0.25";
+      }
+      if (pdfCanvas2El) {
+        const c2 = pdfCanvas2El.getContext("2d");
+        if (c2) c2.clearRect(0, 0, pdfCanvas2El.width, pdfCanvas2El.height);
+        pdfCanvas2El.style.opacity = "0.25";
+      }
+    }
+
+    pdfStatusEl.textContent = p2
+      ? `Loading Vol ${p1.v} pp. ${p1.l}–${p2.l}...`
+      : `Loading Vol ${p1.v} p. ${p1.l}...`;
+
     let effectiveScale = effectiveSpread ? +(pdfScale * 0.85).toFixed(2) : pdfScale;
     if (fitWidthMode) {
       try {
@@ -2160,10 +2254,6 @@ document.addEventListener("keydown", (e) => {
         pdfScale = effectiveSpread ? +(effectiveScale / 0.85).toFixed(2) : effectiveScale;
       } catch (_e) {}
     }
-
-    pdfStatusEl.textContent = p2
-      ? `Loading Vol ${p1.v} pp. ${p1.l}–${p2.l}...`
-      : `Loading Vol ${p1.v} p. ${p1.l}...`;
 
     try {
       const pdfjs = await ensurePdfJs();
@@ -2181,6 +2271,9 @@ document.addEventListener("keydown", (e) => {
         (p2 && pdfCanvas2El) ? drawSinglePdfPage(pdfjs, p2, pdfCanvas2El, effectiveScale, seq) : Promise.resolve(null),
       ]);
       if (!res1 || seq !== renderSeq) return;
+      renderedCanvasG = p1.g;
+      if (pdfCanvasEl) pdfCanvasEl.style.opacity = "1";
+      if (pdfCanvas2El) pdfCanvas2El.style.opacity = "1";
 
       if (p2 && pdfCanvas2El) {
         if (pdfCanvasRow) {
@@ -2230,7 +2323,11 @@ document.addEventListener("keydown", (e) => {
       const relPath = p1.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
       const pdfUrl = `${prefix}${encodeURI(relPath)}`;
       pdfDocCache.delete(pdfUrl);
-      pdfStatusEl.innerHTML = `Could not render inline PDF (<a style="color:#8ab4f8;" href="${pdfUrl}#page=${p1.sp || 1}" target="_blank">open PDF directly</a>)`;
+      if (pdfCanvasEl) pdfCanvasEl.style.opacity = "1";
+      if (pdfCanvas2El) pdfCanvas2El.style.opacity = "1";
+      pdfStatusEl.innerHTML = `PDF load stalled (<button type="button" id="pdf-retry-btn" style="background:none;border:none;padding:0;color:var(--gold-soft);text-decoration:underline;cursor:pointer;font:inherit;">Retry</button> · <a style="color:#8ab4f8;" href="${pdfUrl}#page=${p1.sp || 1}" target="_blank">open PDF</a>)`;
+      const retryBtn = document.getElementById("pdf-retry-btn");
+      if (retryBtn) retryBtn.addEventListener("click", () => renderPdfScanForPage(p1.g));
     }
   }
 
