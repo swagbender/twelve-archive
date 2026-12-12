@@ -2093,12 +2093,16 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     <span class="pill">2021 &ndash; 2026</span>
     <span id="site-version-pill" class="pill" title="{_build_version_info()[1]}">{_build_version_info()[0]}</span>
     <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){{m.style.display='flex';m.setAttribute('aria-hidden','false');}}" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About &amp; Colophon</button>
+    <button type="button" id="toggle-search-btn" class="pill" aria-expanded="true" onclick="window.toggleSearchSection && window.toggleSearchSection()" style="cursor:pointer;background:rgba(255,255,255,0.05);border-color:rgba(212,175,55,0.28);color:var(--muted,#b8b2a6);font:inherit;">Hide Search</button>
   </div>
 </header>
 
 <div id="reader-resume-bar" class="reader-resume-bar" style="display:none;"></div>
 
-<section class="search-shell">
+<section id="serendipity-box" class="serendipity-shell" style="display:none;"></section>
+
+<div id="search-collapsible-wrap">
+<section id="search-shell" class="search-shell">
   <div class="search-input-wrap">
     <div class="search-input-wrap" style="position:relative;flex:1;min-width:0;display:flex;align-items:center;">
         <input id="q" type="search" placeholder="Search handwritten entries, dates (e.g. 5/2/21), names, or phrases..." style="width:100%;padding-right:2.35rem;">
@@ -2140,6 +2144,39 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
 </section>
 
 <div class="meta" id="stats">Indexed {page_count:,} pages. Press / to search or expand the codex below.</div>
+</div>
+
+<script>
+(function() {{
+  var KEY = "twelve_hide_search_v1";
+  window.toggleSearchSection = function(forceShow) {{
+    var wrap = document.getElementById("search-collapsible-wrap");
+    var btn = document.getElementById("toggle-search-btn");
+    if (!wrap || !btn) return;
+    var hide = (typeof forceShow === "boolean") ? !forceShow : (wrap.style.display !== "none");
+    wrap.style.display = hide ? "none" : "";
+    btn.textContent = hide ? "Show Search" : "Hide Search";
+    btn.setAttribute("aria-expanded", hide ? "false" : "true");
+    try {{ localStorage.setItem(KEY, hide ? "1" : "0"); }} catch (e) {{}}
+  }};
+  try {{
+    if (localStorage.getItem(KEY) === "1") {{
+      window.toggleSearchSection(false);
+    }}
+  }} catch (e) {{}}
+  document.addEventListener("keydown", function(ev) {{
+    if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {{
+      var tag = (document.activeElement && document.activeElement.tagName) || "";
+      if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {{
+        var wrap = document.getElementById("search-collapsible-wrap");
+        if (wrap && wrap.style.display === "none") {{
+          window.toggleSearchSection(true);
+        }}
+      }}
+    }}
+  }}, true);
+}})();
+</script>
 
 <details id="bookmarks-drawer" style="display:none;">
   <summary id="bookmarks-summary">Saved Passages (0)</summary>
@@ -2150,8 +2187,6 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   </div>
   <div id="bookmarks-list" style="margin-top:10px;display:grid;gap:8px;"></div>
 </details>
-
-<section id="serendipity-box" class="serendipity-shell" style="display:none;"></section>
 
 <details id="browse-drawer">
   <summary>Browse Volumes &amp; Split Parts (3 Volumes &bull; 36 Parts)</summary>
