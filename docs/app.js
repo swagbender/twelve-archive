@@ -6301,11 +6301,45 @@ document.addEventListener("keydown", (e) => {
     });
   }
 
+  function mountDrawerButton() {
+    if (document.getElementById("enigram-drawer-btn")) return;
+    const drawerAnchor =
+      document.getElementById("peek-more-btn") ||
+      document.getElementById("peek-scroll-btn") ||
+      document.querySelector("#peek-drawer .peek-header, #peek-drawer .drawer-header, .peek-toolbar");
+    if (!drawerAnchor) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "enigram-drawer-btn";
+    btn.className = "enigram-header-btn";
+    btn.style.padding = "4px 10px";
+    btn.style.fontSize = "12px";
+    btn.title = "Read The Enigram — Prologue & Opening Dialogue";
+    btn.innerHTML = "<span>✦</span><span>Prologue</span>";
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openEnigramModal();
+    });
+
+    if (drawerAnchor.id === "peek-more-btn" || drawerAnchor.id === "peek-scroll-btn") {
+      drawerAnchor.parentNode.insertBefore(btn, drawerAnchor);
+    } else {
+      drawerAnchor.appendChild(btn);
+    }
+  }
+
   function init() {
     injectStyles();
     buildModal();
     mountHeaderButton();
+    mountDrawerButton();
     mountIntroBanner();
+    const obs = new MutationObserver(() => {
+      mountHeaderButton();
+      mountDrawerButton();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
     window.Twelve = window.Twelve || {};
     window.Twelve.openEnigram = openEnigramModal;
   }
