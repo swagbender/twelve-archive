@@ -5219,6 +5219,7 @@ document.addEventListener("keydown", (e) => {
 (() => {
   const CFG_KEY = "twelve_gist_sync_cfg_v1";
   const META_KEY = "twelve_gist_sync_meta_v1";
+  const BACKUP_KEY = "twelve_sync_backup_v1";
   const GIST_FILE = "twelve-reader-state.json";
 
   const SYNC_KEYS = new Set([
@@ -5235,8 +5236,8 @@ document.addEventListener("keydown", (e) => {
   let pushTimer = null;
   let isApplyingRemote = false;
   let inFlightPull = null;
+  let inFlightPush = null;
   let initialPullDone = false;
-  let lastEtag = null;
   let lastStatusText = "";
 
   function getCfg() {
@@ -5300,6 +5301,38 @@ document.addEventListener("keydown", (e) => {
     return ledger;
   }
 
+  function syncNoteTombstones() {
+    const meta = getMeta();
+    const tombs = Object.assign({}, meta.noteTombstones || {});
+    let notes = {};
+    try {
+      notes = JSON.parse(localStorage.getItem("twelve_page_notes_v1") || "{}");
+    } catch (_e) {}
+    if (!notes || typeof notes !== "object") notes = {};
+    const now = Date.now();
+
+    // Clear tombstone if note was re-created locally; record tombstone if note disappeared locally
+    const prevKnown = Array.isArray(meta.knownNoteKeys) ? meta.knownNoteKeys : [];
+    for (const k of Object.keys(notes)) {
+      if (notes[k]) delete tombs[k];
+    }
+    for (const oldK of prevKnown) {
+      if (!(oldK in notes) && !tombs[oldK]) {
+        tombs[oldK] = now;
+      }
+    }
+
+    setMeta({ noteTombstones: tombs, knownNoteKeys: Object.keys(notes) });
+    return tombs;
+  }
+
+  function normalizeNoteEntry(val, fallbackTs) {
+    if (val && typeof val === "object") {
+      return { text: String(val.text ?? val.note ?? ""), ts: Number(val.ts) || fallbackTs };
+    }
+    return { text: String(val || ""), ts: fallbackTs };
+  }
+
   function collectSnapshot() {
     const data = {};
     for (const k of SYNC_KEYS) {
@@ -5307,18 +5340,19 @@ document.addEventListener("keydown", (e) => {
       if (v !== null) data[k] = v;
     }
     const ledger = syncBookmarkLedger();
+    const noteTombstones = syncNoteTombstones();
     const meta = getMeta();
     return {
-      version: 2,
+      version: 3,
       updatedAt: meta.localUpdatedAt || Date.now(),
       bookmarkLedger: ledger,
+      noteTombstones,
       data,
     };
   }
 
   function saveRollingBackup(reason = "pre-merge") {
     try {
-      const BACKUP_KEY = "twelve_sync_backup_v1";
       const existing = JSON.parse(localStorage.getItem(BACKUP_KEY) || "[]");
       const list = Array.isArray(existing) ? existing : [];
       const snap = {
@@ -5329,8 +5363,34 @@ document.addEventListener("keydown", (e) => {
         notes: localStorage.getItem("twelve_page_notes_v1"),
       };
       list.unshift(snap);
-      Storage.prototype.setItem.call(localStorage, BACKUP_KEY, JSON.stringify(list.slice(0, 3)));
+      Storage.prototype.setItem.call(localStorage, BACKUP_KEY, JSON.stringify(list.slice(0, 5)));
     } catch (_e) {}
+  }
+
+  function restoreLatestBackup() {
+    try {
+      const list = JSON.parse(localStorage.getItem(BACKUP_KEY) || "[]");
+      if (!Array.isArray(list) || !list.length) return false;
+      const snap = list[0];
+      isApplyingRemote = true;
+      try {
+        if (snap.progress !== null && snap.progress !== undefined) {
+          Storage.prototype.setItem.call(localStorage, "twelve_reader_progress_v1", snap.progress);
+        }
+        if (snap.bookmarks !== null && snap.bookmarks !== undefined) {
+          Storage.prototype.setItem.call(localStorage, "twelve_codex_bookmarks_v1", snap.bookmarks);
+        }
+        if (snap.notes !== null && snap.notes !== undefined) {
+          Storage.prototype.setItem.call(localStorage, "twelve_page_notes_v1", snap.notes);
+        }
+      } finally {
+        isApplyingRemote = false;
+      }
+      setMeta({ localUpdatedAt: Date.now(), dirty: true });
+      return true;
+    } catch (_e) {
+      return false;
+    }
   }
 
   function mergeAndApply(remoteSnap, forceOverwrite = false) {
@@ -5355,7 +5415,7 @@ document.addEventListener("keydown", (e) => {
           if (rProg.vols && typeof rProg.vols === "object") {
             for (const [vKey, rEntry] of Object.entries(rProg.vols)) {
               const lEntry = mergedVols[vKey];
-              if (forceOverwrite || !lEntry || (Number(rEntry.ts) || 0) >= (Number(lEntry.ts) || 0)) {
+              if (forceOverwrite || !lEntry || (Number(rEntry.ts) || 0) > (Number(lEntry.ts) || 0)) {
                 mergedVols[vKey] = rEntry;
                 progChanged = true;
               }
@@ -5363,7 +5423,7 @@ document.addEventListener("keydown", (e) => {
           }
 
           let mergedLast = lProg.last || null;
-          if (rProg.last && (forceOverwrite || !mergedLast || (Number(rProg.last.ts) || 0) >= (Number(mergedLast.ts) || 0))) {
+          if (rProg.last && (forceOverwrite || !mergedLast || (Number(rProg.last.ts) || 0) > (Number(mergedLast.ts) || 0))) {
             mergedLast = rProg.last;
             progChanged = true;
           }
@@ -5381,7 +5441,6 @@ document.addEventListener("keydown", (e) => {
       const rLedger = (remoteSnap.bookmarkLedger && typeof remoteSnap.bookmarkLedger === "object")
         ? remoteSnap.bookmarkLedger
         : {};
-      // Back-compat if remote only has v1 array
       if (!remoteSnap.bookmarkLedger && rData.twelve_codex_bookmarks_v1) {
         try {
           const rArr = JSON.parse(rData.twelve_codex_bookmarks_v1);
@@ -5394,7 +5453,7 @@ document.addEventListener("keydown", (e) => {
       let ledgerChanged = false;
       for (const [gStr, rEntry] of Object.entries(rLedger)) {
         const lEntry = lLedger[gStr];
-        if (!lEntry || (Number(rEntry.ts) || 0) > (Number(lEntry.ts) || 0)) {
+        if (forceOverwrite || !lEntry || (Number(rEntry.ts) || 0) > (Number(lEntry.ts) || 0)) {
           lLedger[gStr] = rEntry;
           ledgerChanged = true;
         }
@@ -5409,30 +5468,63 @@ document.addEventListener("keydown", (e) => {
         changed = true;
       }
 
-      // 3. Per-page margin notes: per-page last-write-wins via note.ts
-      if (rData.twelve_page_notes_v1) {
+      // 3. Per-page margin notes: per-page LWW + deletion tombstones
+      const lTombs = syncNoteTombstones();
+      const rTombs = (remoteSnap.noteTombstones && typeof remoteSnap.noteTombstones === "object")
+        ? remoteSnap.noteTombstones
+        : {};
+      const mergedTombs = Object.assign({}, lTombs);
+      for (const [k, ts] of Object.entries(rTombs)) {
+        if ((Number(ts) || 0) > (Number(mergedTombs[k]) || 0)) {
+          mergedTombs[k] = Number(ts);
+        }
+      }
+
+      if (rData.twelve_page_notes_v1 || Object.keys(mergedTombs).length) {
         try {
-          const rNotes = JSON.parse(rData.twelve_page_notes_v1);
+          const rNotes = rData.twelve_page_notes_v1 ? JSON.parse(rData.twelve_page_notes_v1) : {};
           const lNotes = JSON.parse(localStorage.getItem("twelve_page_notes_v1") || "{}");
           if (rNotes && typeof rNotes === "object" && lNotes && typeof lNotes === "object") {
             let notesChanged = false;
-            for (const [gKey, rNote] of Object.entries(rNotes)) {
-              const lNote = lNotes[gKey];
-              if (!lNote || (Number(rNote.ts) || 0) > (Number(lNote.ts) || 0)) {
-                lNotes[gKey] = rNote;
+
+            for (const [gKey, rawRNote] of Object.entries(rNotes)) {
+              const rNorm = normalizeNoteEntry(rawRNote, remoteTs || 1);
+              const tombTs = Number(mergedTombs[gKey]) || 0;
+              if (!forceOverwrite && tombTs >= rNorm.ts) continue;
+
+              const lRaw = lNotes[gKey];
+              const lNorm = lRaw ? normalizeNoteEntry(lRaw, localTs || 0) : null;
+              if (forceOverwrite || !lNorm || rNorm.ts > lNorm.ts) {
+                lNotes[gKey] = typeof rawRNote === "object" ? rawRNote : rNorm;
+                delete mergedTombs[gKey];
                 notesChanged = true;
               }
             }
+
+            // Apply remote deletions that are newer than local edits
+            for (const [gKey, tombTs] of Object.entries(mergedTombs)) {
+              if (gKey in lNotes) {
+                const lNorm = normalizeNoteEntry(lNotes[gKey], localTs || 0);
+                if (forceOverwrite || Number(tombTs) > lNorm.ts) {
+                  delete lNotes[gKey];
+                  notesChanged = true;
+                } else {
+                  delete mergedTombs[gKey];
+                }
+              }
+            }
+
             if (notesChanged) {
               Storage.prototype.setItem.call(localStorage, "twelve_page_notes_v1", JSON.stringify(lNotes));
               changed = true;
             }
+            setMeta({ noteTombstones: mergedTombs, knownNoteKeys: Object.keys(lNotes) });
           }
         } catch (_e) {}
       }
 
       // 4. Reader display preferences: adopt remote if remote snapshot is newer
-      if (remoteTs > localTs) {
+      if (forceOverwrite || remoteTs > localTs) {
         const prefKeys = [
           "twelve_peek_scroll_v1",
           "twelve_peek_view_mode_v1",
@@ -5464,19 +5556,34 @@ document.addEventListener("keydown", (e) => {
 
     inFlightPull = (async () => {
       try {
+        const meta = getMeta();
+        const headers = {
+          Authorization: `Bearer ${cfg.token}`,
+          Accept: "application/vnd.github+json",
+        };
+        if (!options.forceOverwrite && !options.skipEtag && meta.lastEtag) {
+          headers["If-None-Match"] = meta.lastEtag;
+        }
+
         const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
-          headers: {
-            Authorization: `Bearer ${cfg.token}`,
-            Accept: "application/vnd.github+json",
-          },
+          headers,
           cache: "no-store",
         });
+
+        if (res.status === 304) {
+          initialPullDone = true;
+          const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          setStatus(`Up to date (${nowStr})`);
+          return false;
+        }
+
         if (!res.ok) {
           setStatus(`Sync error (${res.status})`);
           return false;
         }
+
         const etag = res.headers.get("ETag");
-        if (etag) lastEtag = etag;
+        if (etag) setMeta({ lastEtag: etag });
 
         const gist = await res.json();
         const file = gist.files && gist.files[GIST_FILE];
@@ -5488,7 +5595,7 @@ document.addEventListener("keydown", (e) => {
         initialPullDone = true;
 
         if (!parsed || !parsed.data) {
-          await pushNow(true);
+          await pushNow({ skipPrePull: true });
           return false;
         }
 
@@ -5496,9 +5603,8 @@ document.addEventListener("keydown", (e) => {
         const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         setStatus(`Synced at ${nowStr}`);
 
-        // If local had unsynced offline edits, flush merged state back up
-        if (getMeta().dirty) {
-          await pushNow(true);
+        if (getMeta().dirty && !options.fromPush) {
+          await pushNow({ skipPrePull: true });
         }
 
         if (changed && options.reloadOnChange !== false) {
@@ -5516,66 +5622,66 @@ document.addEventListener("keydown", (e) => {
     return inFlightPull;
   }
 
-  async function pushNow(bypassPullGate = false, retryCount = 0) {
+  async function pushNow(options = {}) {
     const cfg = getCfg();
     if (!cfg) return false;
-    if (!initialPullDone && !bypassPullGate) {
-      await pullNow({ reloadOnChange: false });
-      return true;
-    }
+    if (inFlightPush) return inFlightPush;
 
-    const snap = collectSnapshot();
-    const headers = {
-      Authorization: `Bearer ${cfg.token}`,
-      Accept: "application/vnd.github+json",
-      "Content-Type": "application/json",
-    };
+    inFlightPush = (async () => {
+      try {
+        // Always check & merge remote changes before writing so concurrent edits never clobber
+        if (!options.skipPrePull) {
+          await pullNow({ reloadOnChange: true, fromPush: true });
+        }
 
-    try {
-      const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify({
-          files: {
-            [GIST_FILE]: {
-              content: JSON.stringify(snap),
-            },
+        const snap = collectSnapshot();
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cfg.gistId)}`, {
+          method: "PATCH",
+          keepalive: Boolean(options.keepalive),
+          headers: {
+            Authorization: `Bearer ${cfg.token}`,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json",
           },
-        }),
-      });
+          body: JSON.stringify({
+            files: {
+              [GIST_FILE]: {
+                content: JSON.stringify(snap),
+              },
+            },
+          }),
+        });
 
-      // Concurrent write on another device: pull, merge, and retry once
-      if (res.status === 412 && retryCount < 1) {
-        lastEtag = null;
-        await pullNow({ reloadOnChange: false });
-        return pushNow(true, retryCount + 1);
-      }
+        if (!res.ok) {
+          setMeta({ dirty: true });
+          setStatus(`Push error (${res.status})`);
+          return false;
+        }
 
-      if (!res.ok) {
-        setStatus(`Push error (${res.status})`);
+        const nextEtag = res.headers.get("ETag");
+        setMeta({ dirty: false, ...(nextEtag ? { lastEtag: nextEtag } : {}) });
+
+        const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        setStatus(`Synced at ${nowStr}`);
+        return true;
+      } catch (_e) {
+        setMeta({ dirty: true });
+        setStatus("Offline (queued locally)");
         return false;
+      } finally {
+        inFlightPush = null;
       }
+    })();
 
-      const nextEtag = res.headers.get("ETag");
-      if (nextEtag) lastEtag = nextEtag;
-      setMeta({ dirty: false });
-
-      const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      setStatus(`Synced at ${nowStr}`);
-      return true;
-    } catch (_e) {
-      setMeta({ dirty: true });
-      setStatus("Offline (queued locally)");
-      return false;
-    }
+    return inFlightPush;
   }
 
   function schedulePush() {
     if (!getCfg()) return;
     clearTimeout(pushTimer);
     pushTimer = setTimeout(() => {
-      pushNow(false);
-    }, 2500);
+      pushNow();
+    }, 2200);
   }
 
   const origSetItem = Storage.prototype.setItem;
@@ -5585,6 +5691,8 @@ document.addEventListener("keydown", (e) => {
       setMeta({ localUpdatedAt: Date.now(), dirty: true });
       if (String(key) === "twelve_codex_bookmarks_v1") {
         syncBookmarkLedger();
+      } else if (String(key) === "twelve_page_notes_v1") {
+        syncNoteTombstones();
       }
       schedulePush();
     }
@@ -5604,13 +5712,13 @@ document.addEventListener("keydown", (e) => {
 
     const cfg = getCfg() || { gistId: "", token: "" };
     modal.innerHTML = `
-      <div style="width:min(420px,100%);background:var(--card,#161b22);color:var(--fg,#e6edf3);border:1px solid var(--border,#30363d);border-radius:12px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,0.45);font:inherit;">
+      <div style="width:min(440px,100%);background:var(--card,#161b22);color:var(--fg,#e6edf3);border:1px solid var(--border,#30363d);border-radius:12px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,0.45);font:inherit;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
           <strong style="font-size:15px;">GitHub Gist Cloud Sync</strong>
           <button type="button" id="twelve-sync-close" style="background:none;border:none;color:inherit;font-size:18px;cursor:pointer;padding:2px 6px;">✕</button>
         </div>
         <p style="font-size:12.5px;opacity:0.82;margin:0 0 12px;line-height:1.45;">
-          Syncs your reading position, bookmarks, notes, and reader settings across browsers via a private GitHub Gist. Stored only in this browser.
+          Conflict-safe sync with ETag conditional checks, pre-push merge, and rolling local backups.
         </p>
         <label style="display:block;font-size:12px;margin-bottom:4px;opacity:0.9;">Secret Gist ID</label>
         <input id="twelve-sync-gist-input" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. a1b2c3d4e5f6..." value="${cfg.gistId}"
@@ -5620,6 +5728,7 @@ document.addEventListener("keydown", (e) => {
           style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:12px;border-radius:8px;border:1px solid var(--border,#30363d);background:var(--bg,#0d1117);color:inherit;font-size:13px;" />
         <div id="twelve-sync-status" style="font-size:12px;opacity:0.85;min-height:18px;margin-bottom:12px;">${lastStatusText || (cfg.gistId ? "Configured" : "Not configured")}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" id="twelve-sync-restore" style="padding:7px 11px;border-radius:8px;border:1px solid var(--border,#30363d);background:transparent;color:inherit;cursor:pointer;font-size:12.5px;" title="Revert to pre-merge local snapshot">Undo Merge</button>
           <button type="button" id="twelve-sync-disconnect" style="padding:7px 11px;border-radius:8px;border:1px solid var(--border,#30363d);background:transparent;color:inherit;cursor:pointer;font-size:12.5px;">Disconnect</button>
           <button type="button" id="twelve-sync-pull" style="padding:7px 11px;border-radius:8px;border:1px solid var(--border,#30363d);background:transparent;color:inherit;cursor:pointer;font-size:12.5px;">Force Pull</button>
           <button type="button" id="twelve-sync-now" style="padding:7px 11px;border-radius:8px;border:1px solid var(--border,#30363d);background:transparent;color:inherit;cursor:pointer;font-size:12.5px;">Sync Now</button>
@@ -5636,6 +5745,14 @@ document.addEventListener("keydown", (e) => {
     modal.querySelector("#twelve-sync-close").addEventListener("click", () => {
       modal.style.display = "none";
     });
+    modal.querySelector("#twelve-sync-restore").addEventListener("click", () => {
+      if (restoreLatestBackup()) {
+        setStatus("Restored pre-merge backup — reloading...");
+        setTimeout(() => window.location.reload(), 300);
+      } else {
+        setStatus("No local backup available.");
+      }
+    });
     modal.querySelector("#twelve-sync-save").addEventListener("click", async () => {
       const rawId = modal.querySelector("#twelve-sync-gist-input").value.trim();
       const gistId = rawId.includes("/") ? rawId.split("/").filter(Boolean).pop() : rawId;
@@ -5645,11 +5762,11 @@ document.addEventListener("keydown", (e) => {
         return;
       }
       origSetItem.call(localStorage, CFG_KEY, JSON.stringify({ gistId, token }));
-      lastEtag = null;
+      setMeta({ lastEtag: null });
       initialPullDone = false;
       setStatus("Connecting...");
-      const changed = await pullNow({ reloadOnChange: false });
-      await pushNow(true);
+      const changed = await pullNow({ reloadOnChange: false, skipEtag: true });
+      await pushNow({ skipPrePull: true });
       if (changed) {
         window.location.reload();
       }
@@ -5660,7 +5777,7 @@ document.addEventListener("keydown", (e) => {
         return;
       }
       setStatus("Pulling cloud state...");
-      const changed = await pullNow({ reloadOnChange: false, forceOverwrite: true });
+      const changed = await pullNow({ reloadOnChange: false, forceOverwrite: true, skipEtag: true });
       if (changed) {
         window.location.reload();
       } else {
@@ -5673,8 +5790,8 @@ document.addEventListener("keydown", (e) => {
         return;
       }
       setStatus("Syncing...");
-      const changed = await pullNow({ reloadOnChange: false });
-      await pushNow(true);
+      const changed = await pullNow({ reloadOnChange: false, skipEtag: true });
+      await pushNow({ skipPrePull: true });
       if (changed) {
         window.location.reload();
       }
@@ -5682,7 +5799,6 @@ document.addEventListener("keydown", (e) => {
     modal.querySelector("#twelve-sync-disconnect").addEventListener("click", () => {
       localStorage.removeItem(CFG_KEY);
       localStorage.removeItem(META_KEY);
-      lastEtag = null;
       initialPullDone = false;
       modal.querySelector("#twelve-sync-gist-input").value = "";
       modal.querySelector("#twelve-sync-token-input").value = "";
@@ -5724,8 +5840,18 @@ document.addEventListener("keydown", (e) => {
       pullNow({ reloadOnChange: true });
     }
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && getCfg()) {
+      if (!getCfg()) return;
+      if (document.visibilityState === "visible") {
         pullNow({ reloadOnChange: false });
+      } else if (document.visibilityState === "hidden" && getMeta().dirty) {
+        clearTimeout(pushTimer);
+        pushNow({ keepalive: true });
+      }
+    });
+    window.addEventListener("pagehide", () => {
+      if (getCfg() && getMeta().dirty) {
+        clearTimeout(pushTimer);
+        pushNow({ keepalive: true });
       }
     });
     window.addEventListener("online", () => {
@@ -5736,7 +5862,7 @@ document.addEventListener("keydown", (e) => {
   }
 
   window.Twelve = window.Twelve || {};
-  window.Twelve.cloudSync = { pullNow, pushNow, openModal: openSyncModal };
+  window.Twelve.cloudSync = { pullNow, pushNow, openModal: openSyncModal, restoreLatestBackup };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
