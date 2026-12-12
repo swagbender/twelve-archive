@@ -6558,11 +6558,48 @@ document.addEventListener("keydown", (e) => {
     });
   }
 
+  function ensureAuthorButtons() {
+    let mainBtn = document.getElementById("main-authors-btn");
+    if (!mainBtn) {
+      const mainDict = document.getElementById("main-dict-btn");
+      if (mainDict && mainDict.parentNode) {
+        mainBtn = document.createElement("button");
+        mainBtn.type = "button";
+        mainBtn.id = "main-authors-btn";
+        mainBtn.className = "btn-card-act";
+        mainBtn.title = "Browse Known Authors & Cited Thinkers (a)";
+        mainBtn.style.cssText = "white-space:nowrap;flex-shrink:0;";
+        mainBtn.textContent = "Authors (a)";
+        mainDict.parentNode.insertBefore(mainBtn, mainDict);
+      }
+    }
+    if (mainBtn && !mainBtn.dataset.authorsBound) {
+      mainBtn.dataset.authorsBound = "1";
+      mainBtn.addEventListener("click", () => openAuthorsModal(""));
+    }
+
+    let toolsBtn = document.getElementById("peek-authors-btn");
+    if (!toolsBtn) {
+      const peekDict = document.getElementById("peek-dict-btn");
+      if (peekDict && peekDict.parentNode) {
+        toolsBtn = document.createElement("button");
+        toolsBtn.type = "button";
+        toolsBtn.id = "peek-authors-btn";
+        toolsBtn.className = "btn-card-act";
+        toolsBtn.title = "Browse Known Authors & Cited Thinkers (shortcut: a)";
+        toolsBtn.textContent = "Authors (a)";
+        peekDict.parentNode.insertBefore(toolsBtn, peekDict);
+      }
+    }
+    if (toolsBtn && !toolsBtn.dataset.authorsBound) {
+      toolsBtn.dataset.authorsBound = "1";
+      toolsBtn.addEventListener("click", () => openAuthorsModal(""));
+    }
+  }
+
   window.addEventListener("DOMContentLoaded", () => {
-    const mainBtn = document.getElementById("main-authors-btn");
-    const toolsBtn = document.getElementById("peek-authors-btn");
-    if (mainBtn) mainBtn.addEventListener("click", () => openAuthorsModal(""));
-    if (toolsBtn) toolsBtn.addEventListener("click", () => openAuthorsModal(""));
+    ensureAuthorButtons();
+    setTimeout(ensureAuthorButtons, 300);
   });
 
   window.addEventListener("twelve:pagechange", (ev) => {
