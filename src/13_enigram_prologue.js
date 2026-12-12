@@ -510,23 +510,9 @@
     });
     document.getElementById("enigram-begin-p1-btn").addEventListener("click", () => {
       close();
-      const drawer = document.getElementById("peek-drawer");
-      const jumpInput = document.getElementById("peek-jump-input") || document.querySelector("#peek-drawer input[type='number'], #peek-drawer input[placeholder*='Page' i]");
-      if (drawer && drawer.classList.contains("open") && jumpInput) {
-        jumpInput.value = "1";
-        jumpInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
-        const goBtn = document.getElementById("peek-jump-go");
-        if (goBtn) goBtn.click();
-        return;
+      if (typeof window.openPeekDrawer === "function") {
+        window.openPeekDrawer(1);
       }
-      const searchInput = document.getElementById("search-input") || document.querySelector("input[type='search'], .search-input");
-      if (searchInput && typeof window.runSearch === "function") {
-        searchInput.value = "1";
-        window.runSearch(true);
-        return;
-      }
-      const firstCard = document.querySelector("[data-g='1'], .result-card");
-      if (firstCard) firstCard.click();
     });
   }
 
