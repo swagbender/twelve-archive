@@ -768,9 +768,6 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       starBtn.dataset.g = String(p.g);
       syncStarButtons(p.g);
     }
-    if (window.Twelve && typeof window.Twelve.resetPdfFitWidth === "function") {
-      window.Twelve.resetPdfFitWidth();
-    }
     backdrop.classList.add("open");
     drawer.classList.add("open");
     syncDrawerModeUi();
@@ -2220,13 +2217,17 @@ document.addEventListener("keydown", (e) => {
     const ctx = canvasEl.getContext("2d");
     canvasEl.width = entry.canvas.width;
     canvasEl.height = entry.canvas.height;
-    if (fitWidthMode && !(isSpread && viewMode !== "split" && !(drawer && drawer.classList.contains("is-quick-peek")))) {
+    const useFit = fitWidthMode && !(isSpread && viewMode !== "split" && !(drawer && drawer.classList.contains("is-quick-peek")));
+    canvasEl.classList.toggle("is-manual-zoom", !useFit);
+    if (useFit) {
       canvasEl.style.width = "100%";
       canvasEl.style.maxWidth = "100%";
       canvasEl.style.flex = "1 1 100%";
       canvasEl.style.height = "auto";
     } else {
-      canvasEl.style.width = `${Math.floor(entry.canvas.width / entry.dpr)}px`;
+      const cssW = Math.floor(entry.canvas.width / entry.dpr);
+      canvasEl.style.width = `${cssW}px`;
+      canvasEl.style.maxWidth = "none";
       canvasEl.style.flex = "0 0 auto";
       canvasEl.style.height = "auto";
     }
