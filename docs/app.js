@@ -6682,6 +6682,66 @@ document.addEventListener("keydown", (e) => {
     });
   }
 
+  function injectSearchBarLayoutFix() {
+    if (document.getElementById("twelve-search-wrap-fix")) return;
+    const st = document.createElement("style");
+    st.id = "twelve-search-wrap-fix";
+    st.textContent = `
+      .twelve-search-row-wrap {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 8px !important;
+      }
+      .twelve-search-row-wrap #q {
+        flex: 1 1 240px !important;
+        min-width: 180px !important;
+      }
+      .twelve-search-tools-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      @media (max-width: 680px) {
+        .twelve-search-row-wrap #q {
+          flex: 1 1 100% !important;
+          width: 100% !important;
+          min-width: 0 !important;
+          font-size: 16px !important; /* prevents iOS Safari auto-zoom on focus */
+        }
+        .twelve-search-tools-group {
+          width: 100%;
+          justify-content: flex-start;
+        }
+        .twelve-search-tools-group > button {
+          flex: 1 1 auto;
+          text-align: center;
+        }
+      }
+    `;
+    document.head.appendChild(st);
+
+    const qInput = document.getElementById("q");
+    const row = qInput && qInput.parentElement;
+    if (row) {
+      row.classList.add("twelve-search-row-wrap");
+      let grp = document.getElementById("twelve-search-tools-group");
+      if (!grp) {
+        grp = document.createElement("div");
+        grp.id = "twelve-search-tools-group";
+        grp.className = "twelve-search-tools-group";
+        row.appendChild(grp);
+      }
+      for (const id of ["main-authors-btn", "main-themes-btn", "main-dict-btn"]) {
+        const b = document.getElementById(id);
+        if (b && b.parentElement !== grp) {
+          grp.appendChild(b);
+        }
+      }
+    }
+  }
+
   function ensureAuthorButtons() {
     let mainBtn = document.getElementById("main-authors-btn");
     if (!mainBtn) {
@@ -6723,7 +6783,8 @@ document.addEventListener("keydown", (e) => {
 
   window.addEventListener("DOMContentLoaded", () => {
     ensureAuthorButtons();
-    setTimeout(ensureAuthorButtons, 300);
+    injectSearchBarLayoutFix();
+    setTimeout(() => { ensureAuthorButtons(); injectSearchBarLayoutFix(); }, 300);
   });
 
   window.addEventListener("twelve:pagechange", (ev) => {
@@ -6940,7 +7001,9 @@ document.addEventListener("keydown", (e) => {
         mainBtn.title = "Browse Key Concepts & Recurring Motifs (t)";
         mainBtn.style.cssText = "white-space:nowrap;flex-shrink:0;";
         mainBtn.textContent = "Themes (t)";
-        anchor.parentNode.insertBefore(mainBtn, anchor);
+        const grp = document.getElementById("twelve-search-tools-group");
+        if (grp) grp.insertBefore(mainBtn, document.getElementById("main-dict-btn") || null);
+        else anchor.parentNode.insertBefore(mainBtn, anchor);
       }
     }
     if (mainBtn && !mainBtn.dataset.themesBound) {
