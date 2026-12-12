@@ -2709,18 +2709,28 @@ document.addEventListener("keydown", (e) => {
     }
   }
 
+  function updateGlobalNotesBadge(allMap) {
+    const all = allMap || loadAllPageNotes();
+    const totalCount = Object.keys(all).length;
+    if (notesCount) notesCount.textContent = `${totalCount} noted page${totalCount === 1 ? "" : "s"}`;
+    const hdrNotesBtn = document.getElementById("main-notes-index-btn");
+    if (hdrNotesBtn) hdrNotesBtn.textContent = `📝 Notes (${totalCount})`;
+  }
+
   function saveAllPageNotes(map) {
     try {
       localStorage.setItem(NOTES_KEY, JSON.stringify(map));
     } catch (_e) {}
+    updateGlobalNotesBadge(map);
+    const activeG = window.Twelve && window.Twelve.activePeekPage;
+    window.dispatchEvent(new CustomEvent("twelve:noteschange", { detail: { g: activeG } }));
   }
 
   function syncNotesUiForPage(g) {
+    const all = loadAllPageNotes();
+    updateGlobalNotesBadge(all);
     if (typeof PAGE_BY_G === "undefined") return;
     const p = PAGE_BY_G.get(Number(g));
-    const all = loadAllPageNotes();
-    const totalCount = Object.keys(all).length;
-    if (notesCount) notesCount.textContent = `${totalCount} noted page${totalCount === 1 ? "" : "s"}`;
     if (!p) return;
 
     const entry = all[String(p.g)];
@@ -2876,9 +2886,143 @@ document.addEventListener("keydown", (e) => {
     });
   }
 
+  function escNoteHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function ensureNotesIndexModal() {
+    let modal = document.getElementById("twelve-notes-index-modal");
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.id = "twelve-notes-index-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Margin Notes Index and Search");
+    modal.style.cssText = "display:none;position:fixed;inset:0;z-index:10050;background:rgba(5,7,13,0.78);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;";
+    modal.innerHTML = `
+      <div style="width:min(740px,96vw);max-height:86vh;display:flex;flex-direction:column;background:#111625;border:1px solid rgba(212,175,55,0.38);border-radius:14px;box-shadow:0 24px 64px rgba(0,0,0,0.65);overflow:hidden;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.08);">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:1.05rem;">📝</span>
+            <strong style="color:#f3d98b;font-size:0.98rem;">Margin Notes Index</strong>
+            <span id="notes-modal-total" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#94a3b8;"></span>
+          </div>
+          <button type="button" id="notes-modal-close" class="btn-card-act" style="padding:4px 10px;">&times; Close</button>
+        </div>
+        <div style="padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;gap:8px;align-items:center;">
+          <input id="notes-modal-search" type="search" placeholder="Search notes by keyword, date, volume, or page number..." style="flex:1;background:#0b0e16;border:1px solid rgba(212,175,55,0.35);border-radius:8px;color:#f1f5f9;padding:8px 12px;font-size:0.9rem;outline:none;" />
+        </div>
+        <div id="notes-modal-list" style="padding:14px 18px;overflow-y:auto;display:grid;gap:10px;flex:1;"></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const closeModal = () => {
+      modal.style.display = "none";
+    };
+    modal.addEventListener("click", (ev) => {
+      if (ev.target === modal) closeModal();
+    });
+    const closeBtn = document.getElementById("notes-modal-close");
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    const searchInput = document.getElementById("notes-modal-search");
+    if (searchInput) {
+      searchInput.addEventListener("input", () => renderNotesIndexList(searchInput.value));
+      searchInput.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") {
+          ev.stopPropagation();
+          closeModal();
+        }
+      });
+    }
+    return modal;
+  }
+
+  function renderNotesIndexList(query) {
+    const listEl = document.getElementById("notes-modal-list");
+    const totalEl = document.getElementById("notes-modal-total");
+    if (!listEl) return;
+    const all = loadAllPageNotes();
+    const items = Object.values(all).sort((a, b) => Number(a.g) - Number(b.g));
+    const q = String(query || "").trim().toLowerCase();
+
+    const filtered = items.filter((it) => {
+      const metaDt = (window.PAGE_META && window.PAGE_META[String(it.g)] && window.PAGE_META[String(it.g)].dt) || it.d || "";
+      if (!q) return true;
+      const hay = `vol ${it.v} p.${it.l} global #${it.g} ${it.g} ${metaDt} ${it.text}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (totalEl) {
+      totalEl.textContent = q ? `(${filtered.length} of ${items.length})` : `(${items.length} total)`;
+    }
+
+    if (!items.length) {
+      listEl.innerHTML = `<div style="padding:24px 12px;text-align:center;color:#94a3b8;font-size:0.88rem;">No margin notes saved yet. Open any page in the Reader and click <strong>Notes</strong> to add one.</div>`;
+      return;
+    }
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div style="padding:24px 12px;text-align:center;color:#94a3b8;font-size:0.88rem;">No margin notes match <strong>"${escNoteHtml(query)}"</strong>.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map((it) => {
+      const metaDt = (window.PAGE_META && window.PAGE_META[String(it.g)] && window.PAGE_META[String(it.g)].dt) || it.d || "";
+      return `
+        <div class="notes-index-card" data-g="${Number(it.g)}" style="padding:11px 14px;border:1px solid rgba(212,175,55,0.24);border-radius:10px;background:rgba(255,255,255,0.025);cursor:pointer;transition:border-color 0.15s,background 0.15s;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap;">
+            <strong style="color:#f3d98b;font-size:0.84rem;">Vol ${escNoteHtml(it.v)}, p. ${escNoteHtml(it.l)} <span style="color:#94a3b8;font-weight:400;">(Global #${Number(it.g).toLocaleString()})</span></strong>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#7ee2ce;">${escNoteHtml(metaDt)}</span>
+          </div>
+          <div style="color:#e2e8f0;font-size:0.86rem;line-height:1.45;white-space:pre-wrap;">${escNoteHtml(String(it.text || "").trim())}</div>
+        </div>
+      `;
+    }).join("");
+
+    listEl.querySelectorAll(".notes-index-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const g = Number(card.dataset.g);
+        const modal = document.getElementById("twelve-notes-index-modal");
+        if (modal) modal.style.display = "none";
+        if (typeof window.openCodexReader === "function") {
+          window.openCodexReader(g, 0);
+        } else if (typeof window.openPeekDrawer === "function") {
+          window.openPeekDrawer(g);
+        }
+      });
+    });
+  }
+
+  window.openNotesIndexModal = function(initialQuery) {
+    const modal = ensureNotesIndexModal();
+    modal.style.display = "flex";
+    const searchInput = document.getElementById("notes-modal-search");
+    if (searchInput) {
+      searchInput.value = typeof initialQuery === "string" ? initialQuery : "";
+      renderNotesIndexList(searchInput.value);
+      setTimeout(() => searchInput.focus(), 20);
+    } else {
+      renderNotesIndexList("");
+    }
+  };
+
+  const notesSearchAllBtn = document.getElementById("page-notes-search-all");
+  if (notesSearchAllBtn) {
+    notesSearchAllBtn.addEventListener("click", () => {
+      window.openNotesIndexModal("");
+    });
+  }
+
+  updateGlobalNotesBadge();
+
   window.addEventListener("twelve:pagechange", (e) => {
     const g = e.detail && e.detail.g;
-    syncNotesUiForPage(e.detail && e.detail.g);
+    syncNotesUiForPage(g);
   });
 
 
@@ -7269,6 +7413,14 @@ document.addEventListener("keydown", (e) => {
     const noteHtml = noteEntry
       ? `<button type="button" id="twelve-meta-note-pill" class="btn-card-act twelve-meta-note" title="${escHtml(String(noteEntry.text || "").trim())}" style="font-size:0.7rem;padding:2px 8px;border-color:rgba(250,204,21,0.55);background:rgba(250,204,21,0.12);color:#fde047;">📝 Note: ${escHtml(notePreview)}${String(noteEntry.text || "").trim().length > 44 ? "&hellip;" : ""}</button>`
       : "";
+
+    if (noteEntry) {
+      if (typeof window.togglePeekMeta === "function") {
+        window.togglePeekMeta(true);
+      } else {
+        subEl.classList.remove("is-collapsed");
+      }
+    }
 
     strip.innerHTML = noteHtml + authorHtml + themeHtml + scripHtml;
 
