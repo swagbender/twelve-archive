@@ -1882,13 +1882,27 @@ document.addEventListener("keydown", (e) => {
     spreadBtn.addEventListener("click", () => {
       isSpread = !isSpread;
       try { localStorage.setItem(SPREAD_KEY, isSpread ? "1" : "0"); } catch (_e) {}
-      if (typeof window.__twelveRenderScriptureForPage === "function" && window.Twelve && window.Twelve.activePeekPage) {
-        window.__twelveRenderScriptureForPage(window.Twelve.activePeekPage);
+      const activeG = window.Twelve && window.Twelve.activePeekPage;
+      if (activeG && viewMode === "split" && typeof window.openPeekDrawer === "function") {
+        const prevScroll = peekBodyEl ? peekBodyEl.scrollTop : 0;
+        window.__twelveSuppressPush = true;
+        try {
+          window.openPeekDrawer(activeG);
+        } finally {
+          window.__twelveSuppressPush = false;
+        }
+        if (peekBodyEl && prevScroll > 0) {
+          peekBodyEl.scrollTop = prevScroll;
+        }
+        return;
+      }
+      if (typeof window.__twelveRenderScriptureForPage === "function" && activeG) {
+        window.__twelveRenderScriptureForPage(activeG);
       }
       applyViewModeLayout();
-      if ((window.Twelve && window.Twelve.activePeekPage)) {
-        renderCompanionOcrPage((window.Twelve && window.Twelve.activePeekPage));
-        renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
+      if (activeG) {
+        renderCompanionOcrPage(activeG);
+        renderPdfScanForPage(activeG);
       }
     });
   }
