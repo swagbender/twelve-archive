@@ -5895,10 +5895,6 @@ document.addEventListener("keydown", (e) => {
     },
     {
       speaker: "author",
-      lines: ["Another page."]
-    },
-    {
-      speaker: "voice",
       lines: ["How about this?"]
     }
   ];
