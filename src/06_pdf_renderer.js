@@ -62,9 +62,7 @@
   let pdfScale = 1.35;
   let fitWidthMode = true;
   try {
-    const savedFit = localStorage.getItem("twelve_pdf_fit_width_v1");
-    if (savedFit === "0") fitWidthMode = false;
-    else if (savedFit === "1") fitWidthMode = true;
+    localStorage.setItem("twelve_pdf_fit_width_v1", "1");
   } catch (_e) {}
 
   function updateFitWidthBtn() {
@@ -77,10 +75,21 @@
   let knownBasePageWidth = 612;
   async function computeFitWidthScale(p1, effectiveSpread) {
     if (!pdfPaneEl || !p1) return pdfScale;
-    const availW = Math.max(240, (pdfPaneEl.clientWidth || 720) - (effectiveSpread ? 48 : 32));
+    const rawW = pdfPaneEl.clientWidth || (peekBodyEl && peekBodyEl.clientWidth) || Math.min(window.innerWidth || 720, 720);
+    const availW = Math.max(220, rawW - (effectiveSpread ? 48 : 24));
     const perPageW = effectiveSpread ? availW / 2 : availW;
-    return Math.min(3.0, Math.max(0.4, +(perPageW / knownBasePageWidth).toFixed(2)));
+    return Math.min(3.0, Math.max(0.35, +(perPageW / knownBasePageWidth).toFixed(2)));
   }
+
+  window.Twelve = window.Twelve || {};
+  window.Twelve.resetPdfFitWidth = function () {
+    fitWidthMode = true;
+    try { localStorage.setItem("twelve_pdf_fit_width_v1", "1"); } catch (_e) {}
+    updateFitWidthBtn();
+  };
+  window.Twelve.renderPdfScanForPage = function (g) {
+    return renderPdfScanForPage(g);
+  };
   let pdfLibPromise = null;
   const pdfDocCache = new Map();
   let renderSeq = 0;
@@ -419,7 +428,20 @@
     const ctx = canvasEl.getContext("2d");
     canvasEl.width = entry.canvas.width;
     canvasEl.height = entry.canvas.height;
-    canvasEl.style.width = `${Math.floor(entry.canvas.width / entry.dpr)}px`;
+    const useFit = fitWidthMode && !(isSpread && viewMode !== "split" && !(drawer && drawer.classList.contains("is-quick-peek")));
+    canvasEl.classList.toggle("is-manual-zoom", !useFit);
+    if (useFit) {
+      canvasEl.style.width = "100%";
+      canvasEl.style.maxWidth = "100%";
+      canvasEl.style.flex = "1 1 100%";
+      canvasEl.style.height = "auto";
+    } else {
+      const cssW = Math.floor(entry.canvas.width / entry.dpr);
+      canvasEl.style.width = `${cssW}px`;
+      canvasEl.style.maxWidth = "none";
+      canvasEl.style.flex = "0 0 auto";
+      canvasEl.style.height = "auto";
+    }
     ctx.drawImage(entry.canvas, 0, 0);
 
     const hl = await highlightPdfSearchHits(entry.page, entry.viewport, ctx);
@@ -503,8 +525,14 @@
         pdfCanvas2El.style.justifySelf = "start";
         pdfCanvas2El.style.display = "block";
       } else {
+        if (pdfPaneEl) {
+          pdfPaneEl.style.alignItems = fitWidthMode ? "stretch" : "center";
+          pdfPaneEl.style.width = "100%";
+        }
         if (pdfCanvasRow) {
           pdfCanvasRow.style.display = "flex";
+          pdfCanvasRow.style.alignSelf = "stretch";
+          pdfCanvasRow.style.width = "100%";
           pdfCanvasRow.style.gridTemplateColumns = "";
           pdfCanvasRow.style.justifyContent = "center";
         }

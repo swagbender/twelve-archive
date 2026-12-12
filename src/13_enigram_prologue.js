@@ -150,10 +150,6 @@
     },
     {
       speaker: "author",
-      lines: ["Another page."]
-    },
-    {
-      speaker: "voice",
       lines: ["How about this?"]
     }
   ];
@@ -539,7 +535,7 @@
     btn.id = "enigram-header-btn";
     btn.className = "enigram-header-btn";
     btn.title = "Read The Enigram — Prologue & Opening Dialogue";
-    btn.innerHTML = "<span>✦</span><span>The Enigram</span>";
+    btn.innerHTML = "<span>✦</span><span>Prologue</span>";
     btn.addEventListener("click", openEnigramModal);
 
     if (anchor.id === "tools-btn" || anchor.id === "shortcuts-btn") {

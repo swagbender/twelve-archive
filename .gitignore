@@ -7,3 +7,6 @@ __pycache__/
 .env
 docs/ref/dict.json
 vlm_usage.json
+
+author_candidates.json
+theme_candidates.json

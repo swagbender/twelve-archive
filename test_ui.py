@@ -345,7 +345,7 @@ def test_quick_peek_pdf_fit_width():
         page.evaluate("""() => {
             localStorage.setItem("twelve_peek_view_mode_v1", "pdf");
             localStorage.setItem("twelve_peek_spread_v1", "1");
-            localStorage.removeItem("twelve_pdf_fit_width_v1");
+            localStorage.setItem("twelve_pdf_fit_width_v1", "0");
         }""")
         page.goto("http://127.0.0.1:8712/search.html?p=8192", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=4000)
@@ -367,6 +367,29 @@ def test_quick_peek_pdf_fit_width():
             };
         }""")
         assert metrics["c1RightOverflow"] <= 2, f"Quick-Peek PDF canvas overflowed drawer right edge: {metrics}"
+        assert metrics["c1Width"] >= metrics["drawerWidth"] * 0.82, f"Quick-Peek PDF did not default to Fit Width on desktop: {metrics}"
+
+        # Also verify mobile viewport (390x844) defaults to Fit Width
+        m_page = browser.new_page(viewport={"width": 390, "height": 844})
+        m_page.on("pageerror", lambda err: errors.append(str(err)))
+        m_page.goto("http://127.0.0.1:8712/search.html", wait_until="domcontentloaded", timeout=25000)
+        m_page.evaluate("""() => {
+            localStorage.setItem("twelve_peek_view_mode_v1", "pdf");
+            localStorage.setItem("twelve_pdf_fit_width_v1", "0");
+        }""")
+        m_page.goto("http://127.0.0.1:8712/search.html?p=8192", wait_until="domcontentloaded", timeout=25000)
+        m_page.wait_for_selector("#peek-drawer.open", timeout=4000)
+        m_page.wait_for_function(
+            "() => { const c = document.getElementById('peek-pdf-canvas'); return c && c.width > 0 && c.getBoundingClientRect().width > 0; }",
+            timeout=6000,
+        )
+        m_metrics = m_page.evaluate("""() => {
+            const drawer = document.getElementById("peek-drawer").getBoundingClientRect();
+            const c1 = document.getElementById("peek-pdf-canvas").getBoundingClientRect();
+            return { drawerWidth: drawer.width, c1Width: c1.width, c1RightOverflow: c1.right - drawer.right };
+        }""")
+        assert m_metrics["c1RightOverflow"] <= 2, f"Mobile Quick-Peek PDF overflowed drawer right edge: {m_metrics}"
+        assert m_metrics["c1Width"] >= m_metrics["drawerWidth"] * 0.82, f"Mobile Quick-Peek PDF did not default to Fit Width: {m_metrics}"
         assert metrics["c2Display"] == "none", f"2-page spread canvas should stay hidden in Quick-Peek: {metrics}"
         assert not errors, f"Runtime page errors in Quick-Peek PDF test: {errors}"
         browser.close()

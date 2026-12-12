@@ -295,9 +295,9 @@
       starBtn.dataset.g = String(p.g);
       syncStarButtons(p.g);
     }
-    syncDrawerModeUi();
     backdrop.classList.add("open");
     drawer.classList.add("open");
+    syncDrawerModeUi();
     drawer.setAttribute("aria-hidden", "false");
     if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
       window.__twelveSyncFloatingToolbarVisibility();
