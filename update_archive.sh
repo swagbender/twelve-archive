@@ -82,7 +82,7 @@ PY_LIN
     rclone sync "$ROOT/web_ready/searchable_pdfs" "$TWELVE_R2_BUCKET/web_ready/searchable_pdfs" --checksum --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000" --progress
   fi
 
-  rsync -avh --delete --progress \
+  rsync -avh --inplace --delete-before --progress \
     --exclude='.git/' \
     --exclude='.gitignore' \
     --exclude='.DS_Store' \
