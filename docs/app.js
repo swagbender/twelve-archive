@@ -3281,6 +3281,8 @@ document.addEventListener("keydown", (e) => {
   let zenMetaCleanupTimer = null;
 
   function clearZenMetaStyles(subEl) {
+    const closeX = document.getElementById("zen-meta-close-btn");
+    if (closeX) closeX.remove();
     if (!subEl) return;
     subEl.style.cssText = "";
     delete subEl.dataset.zenActive;
@@ -3311,7 +3313,11 @@ document.addEventListener("keydown", (e) => {
     const subEl = document.getElementById("peek-sub");
     if (!subEl) return;
     if (!isZenMode || !drawer || !drawer.classList.contains("open")) {
-      dismissZenMetaOverlay();
+      clearTimeout(zenMetaHideTimer);
+      clearTimeout(zenMetaShowIntentTimer);
+      clearTimeout(zenMetaCleanupTimer);
+      zenMetaPinned = false;
+      clearZenMetaStyles(subEl);
       return;
     }
     if (pin) zenMetaPinned = show;
