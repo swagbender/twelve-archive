@@ -7126,6 +7126,46 @@ document.addEventListener("keydown", (e) => {
       .replace(/"/g, "&quot;");
   }
 
+  let _dayCountsCache = null;
+
+  function normalizeDateKey(dt) {
+    return String(dt || "")
+      .replace(/^~\s*/, "")
+      .replace(/\s*\(cont\.\)\s*$/i, "")
+      .trim();
+  }
+
+  function getDayPageInfo(key, dt) {
+    if (!dt || /\d{4}-\d{2}-\d{2}\s+to\s+\d{4}-\d{2}-\d{2}/.test(dt)) return null;
+    if (!_dayCountsCache && window.PAGE_META) {
+      const map = new Map();
+      const keys = Object.keys(window.PAGE_META).sort((a, b) => Number(a) - Number(b));
+      for (const k of keys) {
+        const rawDt = window.PAGE_META[k] && window.PAGE_META[k].dt;
+        const norm = normalizeDateKey(rawDt);
+        if (!norm || /\d{4}-\d{2}-\d{2}\s+to\s+\d{4}-\d{2}-\d{2}/.test(norm)) continue;
+        if (!map.has(norm)) map.set(norm, []);
+        map.get(norm).push(k);
+      }
+      _dayCountsCache = map;
+    }
+    const norm = normalizeDateKey(dt);
+    const list = (_dayCountsCache && _dayCountsCache.get(norm)) || [];
+    if (!list.length) return null;
+    const pos = list.indexOf(String(key)) + 1;
+    return { pos, total: list.length, norm };
+  }
+
+  function formatDateWithCount(key, dt) {
+    const info = getDayPageInfo(key, dt);
+    if (!info) return dt;
+    const suffix = info.total === 1 ? "1 page" : `p. ${info.pos}/${info.total}`;
+    if (/\(cont\.\)\s*$/i.test(dt)) {
+      return dt.replace(/\(cont\.\)\s*$/i, `(cont. \u00b7 ${suffix})`);
+    }
+    return `${dt} (${suffix})`;
+  }
+
   function updateMetadataBar(g) {
     const subEl = document.getElementById("peek-sub");
     if (!subEl) return;
@@ -7138,6 +7178,9 @@ document.addEventListener("keydown", (e) => {
 
     // Replace the raw "YYYY-MM-DD to YYYY-MM-DD" text node inside #peek-sub in-place
     if (meta.dt) {
+      const displayDt = formatDateWithCount(key, meta.dt);
+      const dayInfo = getDayPageInfo(key, meta.dt);
+      const countNote = dayInfo ? ` \u00b7 ${dayInfo.total} ${dayInfo.total === 1 ? "page" : "pages"} on ${dayInfo.norm}` : "";
       const walker = document.createTreeWalker(subEl, NodeFilter.SHOW_TEXT, null);
       let node;
       while ((node = walker.nextNode())) {
@@ -7146,8 +7189,8 @@ document.addEventListener("keydown", (e) => {
           if (!subEl.dataset.origRange) {
             subEl.dataset.origRange = raw.trim();
           }
-          node.nodeValue = raw.replace(/\d{4}-\d{2}-\d{2}\s+to\s+\d{4}-\d{2}-\d{2}/, meta.dt);
-          subEl.title = `${meta.ex ? "Resolved page date" : "Inferred entry date"} (File span: ${subEl.dataset.origRange})`;
+          node.nodeValue = raw.replace(/\d{4}-\d{2}-\d{2}\s+to\s+\d{4}-\d{2}-\d{2}/, displayDt);
+          subEl.title = `${meta.ex ? "Resolved page date" : "Inferred entry date"}${countNote} (File span: ${subEl.dataset.origRange})`;
           break;
         }
       }
