@@ -478,7 +478,18 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const now = new Date();
     const mmdd = `-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     const monthLabel = now.toLocaleDateString(undefined, { month: "long", day: "numeric" });
-    const onThisDay = PAGES.filter(p => (p.d || "").includes(mmdd) && (p.x || "").trim().length > 40);
+    const shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const shortPrefix = `${shortMonths[now.getMonth()]} ${now.getDate()},`;
+    const hasPageMeta = typeof window !== "undefined" && window.PAGE_META;
+    const onThisDay = PAGES.filter(p => {
+      if ((p.x || "").trim().length <= 40) return false;
+      if (hasPageMeta) {
+        const meta = window.PAGE_META[String(p.g)];
+        const normDt = meta && meta.dt ? String(meta.dt).replace(/^~\s*/, "") : "";
+        return normDt.startsWith(shortPrefix);
+      }
+      return (p.d || "").includes(mmdd);
+    });
 
     function pickRandomPage() {
       const rich = PAGES.filter(p => (p.x || "").trim().length > 80);
