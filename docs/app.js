@@ -1883,19 +1883,6 @@ document.addEventListener("keydown", (e) => {
       isSpread = !isSpread;
       try { localStorage.setItem(SPREAD_KEY, isSpread ? "1" : "0"); } catch (_e) {}
       const activeG = window.Twelve && window.Twelve.activePeekPage;
-      if (activeG && viewMode === "split" && typeof window.openPeekDrawer === "function") {
-        const prevScroll = peekBodyEl ? peekBodyEl.scrollTop : 0;
-        window.__twelveSuppressPush = true;
-        try {
-          window.openPeekDrawer(activeG);
-        } finally {
-          window.__twelveSuppressPush = false;
-        }
-        if (peekBodyEl && prevScroll > 0) {
-          peekBodyEl.scrollTop = prevScroll;
-        }
-        return;
-      }
       if (typeof window.__twelveRenderScriptureForPage === "function" && activeG) {
         window.__twelveRenderScriptureForPage(activeG);
       }
@@ -1961,6 +1948,9 @@ document.addEventListener("keydown", (e) => {
   };
   window.Twelve.renderPdfScanForPage = function (g) {
     return renderPdfScanForPage(g);
+  };
+  window.Twelve.applyViewModeLayout = function () {
+    return applyViewModeLayout();
   };
   let pdfLibPromise = null;
   const pdfDocCache = new Map();
@@ -2044,7 +2034,7 @@ document.addEventListener("keydown", (e) => {
     viewModeBtn.textContent = labels[viewMode] || "View: OCR";
     viewModeBtn.classList.toggle("is-starred", viewMode !== "ocr");
 
-    const effectiveSpread = isSpread && viewMode !== "split" && !(drawer && drawer.classList.contains("is-quick-peek"));
+    const effectiveSpread = isSpread && !(drawer && drawer.classList.contains("is-quick-peek"));
     if (drawer) {
       drawer.classList.toggle("is-fullpage", window.__twelveDrawerMode === "reader" ? true : false);
       drawer.classList.toggle("is-wide", !isFullPage && (viewMode === "split" || effectiveSpread));
@@ -2070,13 +2060,14 @@ document.addEventListener("keydown", (e) => {
     } else if (viewMode === "pdf") {
       pdfPaneEl.classList.add("open");
       if (ocrSpreadWrap) ocrSpreadWrap.style.display = "none";
+      if (peekPre2El) peekPre2El.style.display = "none";
       if (pdfCanvas2El) pdfCanvas2El.style.display = effectiveSpread ? "block" : "none";
     } else {
       pdfPaneEl.classList.add("open");
       if (ocrSpreadWrap) ocrSpreadWrap.style.display = "grid";
       peekPreEl.style.display = "block";
-      if (peekPre2El) peekPre2El.style.display = "none";
-      if (pdfCanvas2El) pdfCanvas2El.style.display = "none";
+      if (peekPre2El) peekPre2El.style.display = effectiveSpread ? "block" : "none";
+      if (pdfCanvas2El) pdfCanvas2El.style.display = effectiveSpread ? "block" : "none";
     }
   }
 
@@ -2242,7 +2233,7 @@ document.addEventListener("keydown", (e) => {
     return true;
   };
   window.__twelveGetViewMode = function() { return typeof viewMode === "string" ? viewMode : "ocr"; };
-  window.__twelveIsSpread = function() { return Boolean(typeof isSpread !== "undefined" && isSpread && (typeof viewMode === "undefined" || viewMode !== "split")); };
+  window.__twelveIsSpread = function() { return Boolean(typeof isSpread !== "undefined" && isSpread); };
   window.__twelveGetPdfScale = function() { return typeof pdfScale === "number" ? pdfScale : 1.35; };
   window.__twelveAdjustScrollZoom = async function(action, p, slotWidthPx) {
     if (typeof pdfScale !== "number") return;
@@ -2300,7 +2291,7 @@ document.addEventListener("keydown", (e) => {
     const ctx = canvasEl.getContext("2d");
     canvasEl.width = entry.canvas.width;
     canvasEl.height = entry.canvas.height;
-    const useFit = fitWidthMode && !(isSpread && viewMode !== "split" && !(drawer && drawer.classList.contains("is-quick-peek")));
+    const useFit = fitWidthMode && !(isSpread && !(drawer && drawer.classList.contains("is-quick-peek")));
     canvasEl.classList.toggle("is-manual-zoom", !useFit);
     if (useFit) {
       canvasEl.style.width = "100%";
@@ -2332,7 +2323,7 @@ document.addEventListener("keydown", (e) => {
     const p1 = PAGE_BY_G.get(Number(g));
     if (!p1) return;
 
-    const effectiveSpread = isSpread && viewMode !== "split" && !(drawer && drawer.classList.contains("is-quick-peek"));
+    const effectiveSpread = isSpread && !(drawer && drawer.classList.contains("is-quick-peek"));
     const p2 = effectiveSpread ? PAGE_BY_G.get(Number(g) + 1) : null;
     const seq = ++renderSeq;
     cancelStaleRenderTasks(`${p1.g}:`);
@@ -4084,6 +4075,9 @@ document.addEventListener("keydown", (e) => {
       if (ocrSpreadWrap) ocrSpreadWrap.style.display = "";
       if (peekPreEl) peekPreEl.style.display = "";
       if (peekPre2El) peekPre2El.style.display = "";
+      if (window.Twelve && typeof window.Twelve.applyViewModeLayout === "function") {
+        window.Twelve.applyViewModeLayout();
+      }
     }
   }
 
