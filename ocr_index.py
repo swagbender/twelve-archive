@@ -2093,6 +2093,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     <span class="pill">2021 &ndash; 2026</span>
     <span id="site-version-pill" class="pill" title="{_build_version_info()[1]}">{_build_version_info()[0]}</span>
     <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){{m.style.display='flex';m.setAttribute('aria-hidden','false');}}" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About &amp; Colophon</button>
+    <button type="button" id="main-notes-index-btn" class="pill" onclick="window.openNotesIndexModal && window.openNotesIndexModal()" style="cursor:pointer;background:rgba(250,204,21,0.08);border-color:rgba(250,204,21,0.35);color:#fde047;font:inherit;">📝 Notes (0)</button>
     <button type="button" id="toggle-search-btn" class="pill" aria-expanded="true" onclick="window.toggleSearchSection && window.toggleSearchSection()" style="cursor:pointer;background:rgba(255,255,255,0.05);border-color:rgba(212,175,55,0.28);color:var(--muted,#b8b2a6);font:inherit;">Hide Search</button>
   </div>
 </header>
@@ -2255,7 +2256,8 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     </div>
     <textarea id="page-notes-textarea" rows="3" placeholder="Jot transcription notes, date estimates, symbols, or cross-references for this page..."></textarea>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <button type="button" id="page-notes-export-md" class="btn-card-act is-starred">Export All Notes (.md)</button>
+      <button type="button" id="page-notes-search-all" class="btn-card-act is-starred">Search All Notes</button>
+      <button type="button" id="page-notes-export-md" class="btn-card-act">Export (.md)</button>
       <button type="button" id="page-notes-export-json" class="btn-card-act">Export (.json)</button>
       <button type="button" id="page-notes-clear" class="btn-card-act">Clear Page Note</button>
       <span id="page-notes-count" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--muted);margin-left:auto;"></span>

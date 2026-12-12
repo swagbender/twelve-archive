@@ -7206,6 +7206,13 @@ document.addEventListener("keydown", (e) => {
     const authors = (window.AUTHORS_DATA && window.AUTHORS_DATA.byPage && window.AUTHORS_DATA.byPage[key]) || [];
     const themes = (window.THEMES_DATA && window.THEMES_DATA.byPage && window.THEMES_DATA.byPage[key]) || [];
     const scriptures = meta.sc || [];
+    let noteEntry = null;
+    try {
+      const notesMap = JSON.parse(localStorage.getItem("twelve_page_notes_v1") || "{}");
+      if (notesMap && notesMap[key] && String(notesMap[key].text || "").trim()) {
+        noteEntry = notesMap[key];
+      }
+    } catch (_e) {}
 
     // Replace the raw "YYYY-MM-DD to YYYY-MM-DD" text node inside #peek-sub in-place
     if (meta.dt) {
@@ -7234,7 +7241,7 @@ document.addEventListener("keydown", (e) => {
     if (oldThemeStrip) oldThemeStrip.remove();
 
     let strip = document.getElementById("twelve-unified-meta-strip");
-    if (!authors.length && !themes.length && !scriptures.length) {
+    if (!authors.length && !themes.length && !scriptures.length && !noteEntry) {
       if (strip) strip.remove();
       return;
     }
@@ -7258,7 +7265,27 @@ document.addEventListener("keydown", (e) => {
       `<button type="button" class="btn-card-act twelve-meta-scrip" data-val="${escHtml(ref)}" title="Scripture Reference" style="font-size:0.7rem;padding:2px 7px;border-color:rgba(167,139,250,0.45);color:#c4b5fd;">📖 ${escHtml(ref)}</button>`
     ).join("");
 
-    strip.innerHTML = authorHtml + themeHtml + scripHtml;
+    const notePreview = noteEntry ? String(noteEntry.text || "").trim().replace(/\s+/g, " ").slice(0, 44) : "";
+    const noteHtml = noteEntry
+      ? `<button type="button" id="twelve-meta-note-pill" class="btn-card-act twelve-meta-note" title="${escHtml(String(noteEntry.text || "").trim())}" style="font-size:0.7rem;padding:2px 8px;border-color:rgba(250,204,21,0.55);background:rgba(250,204,21,0.12);color:#fde047;">📝 Note: ${escHtml(notePreview)}${String(noteEntry.text || "").trim().length > 44 ? "&hellip;" : ""}</button>`
+      : "";
+
+    strip.innerHTML = noteHtml + authorHtml + themeHtml + scripHtml;
+
+    const notePillBtn = strip.querySelector(".twelve-meta-note");
+    if (notePillBtn) {
+      notePillBtn.addEventListener("click", () => {
+        const panel = document.getElementById("page-notes-panel");
+        const toggleBtn = document.getElementById("peek-notes-toggle-btn");
+        if (panel && !panel.classList.contains("open") && toggleBtn) {
+          toggleBtn.click();
+        } else if (panel) {
+          panel.classList.add("open");
+          const ta = document.getElementById("page-notes-textarea");
+          if (ta) ta.focus();
+        }
+      });
+    }
 
     strip.querySelectorAll(".twelve-meta-author").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -7292,6 +7319,11 @@ document.addEventListener("keydown", (e) => {
     if (ev && ev.detail && ev.detail.g) {
       setTimeout(() => updateMetadataBar(ev.detail.g), 0);
     }
+  });
+
+  window.addEventListener("twelve:noteschange", (ev) => {
+    const g = (ev && ev.detail && ev.detail.g) || (window.Twelve && window.Twelve.activePeekPage);
+    if (g) setTimeout(() => updateMetadataBar(g), 0);
   });
 
   const initP = Number(new URLSearchParams(window.location.search).get("p"));
