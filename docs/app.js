@@ -899,7 +899,8 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 
   // --- Copy Citation helper ---
   function formatCitation(p) {
-    return `Twelve — Vol ${p.v}, p. ${p.l} (Global p. ${p.g.toLocaleString()}, ${p.d})`;
+    const dtText = (typeof window.formatPageDateDisplay === "function" && window.formatPageDateDisplay(p).text) || p.d;
+    return `Twelve — Vol ${p.v}, p. ${p.l} (Global p. ${p.g.toLocaleString()}, ${dtText})`;
   }
 
   window.copyPageCitation = function(g, btnEl) {
@@ -7292,4 +7293,10 @@ document.addEventListener("keydown", (e) => {
       setTimeout(() => updateMetadataBar(ev.detail.g), 0);
     }
   });
+
+  const initP = Number(new URLSearchParams(window.location.search).get("p"));
+  if (initP > 0) {
+    setTimeout(() => updateMetadataBar(initP), 0);
+    setTimeout(() => updateMetadataBar(initP), 120);
+  }
 })();
