@@ -34,6 +34,18 @@ def _app_js_version_tag():
         return "1"
 
 
+def _pages_data_version_tag():
+    base = os.path.dirname(os.path.abspath(__file__))
+    for rel in ("pages_data.js", os.path.join("docs", "pages_data.js")):
+        p = os.path.join(base, rel)
+        if os.path.exists(p):
+            try:
+                return hashlib.sha256(open(p, "rb").read()).hexdigest()[:8]
+            except OSError:
+                pass
+    return "1"
+
+
 def _build_version_info():
     """Return (short_label, full_detail) derived from git commit count/hash and app.js SHA."""
     import subprocess
@@ -371,7 +383,8 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
 <title>TWELVE — Book of Remembrance ({page_count:,} Pages)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
 <style>
   :root {{
     --bg: #08090d;
@@ -2302,7 +2315,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     <button type="button" id="peek-next-btn" class="btn-card-act">Next &rarr;</button>
   </div>
 </aside>
-<script src="pages_data.js" defer></script>
+<script src="pages_data.js?v={_pages_data_version_tag()}" defer></script>
 <script src="authors_data.js"></script>
 <script src="app.js?v={_app_js_version_tag()}" defer></script>
 
@@ -2342,6 +2355,11 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     target_path = out_path or HTML_PATH
     out_dir = os.path.dirname(target_path) or "."
     os.makedirs(out_dir, exist_ok=True)
+    if write_data:
+        with open(os.path.join(out_dir, "pages_data.js"), "w", encoding="utf-8") as df:
+            df.write(f"const PAGES = {json.dumps(records)};\n")
+        # Re-render HTML tag if pages_data.js was just regenerated so its ?v= hash matches
+        html = html.replace('src="pages_data.js?v=1"', f'src="pages_data.js?v={_pages_data_version_tag()}"')
     with open(target_path, "w", encoding="utf-8") as f:
         f.write(html)
     app_src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app.js")
@@ -2349,20 +2367,20 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     if os.path.exists(app_src) and app_dst != app_src:
         shutil.copy2(app_src, app_dst)
     tag = _app_js_version_tag()
+    pdata_tag = _pages_data_version_tag()
+    cache_tag = f"{tag}-{pdata_tag[:4]}"
     for sw_candidate in {
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "sw.js"),
         os.path.join(os.path.abspath(out_dir), "sw.js"),
     }:
         if os.path.exists(sw_candidate):
             sw_txt = open(sw_candidate, "r", encoding="utf-8").read()
-            sw_updated = re.sub(r'const CACHE_NAME = "[^"]+";', f'const CACHE_NAME = "twelve-codex-{tag}";', sw_txt)
+            sw_updated = re.sub(r'const CACHE_NAME = "[^"]+";', f'const CACHE_NAME = "twelve-codex-{cache_tag}";', sw_txt)
             sw_updated = re.sub(r'"\./app\.js(?:\?v=[^"]*)?"', f'"./app.js?v={tag}"', sw_updated)
+            sw_updated = re.sub(r'"\./pages_data\.js(?:\?v=[^"]*)?"', f'"./pages_data.js?v={pdata_tag}"', sw_updated)
             if sw_updated != sw_txt:
                 with open(sw_candidate, "w", encoding="utf-8") as swf:
                     swf.write(sw_updated)
-    if write_data:
-        with open(os.path.join(out_dir, "pages_data.js"), "w", encoding="utf-8") as df:
-            df.write(f"const PAGES = {json.dumps(records)};\n")
 
 def main():
     ap = argparse.ArgumentParser()

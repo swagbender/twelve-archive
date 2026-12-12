@@ -7481,6 +7481,5 @@ document.addEventListener("keydown", (e) => {
   const initP = Number(new URLSearchParams(window.location.search).get("p"));
   if (initP > 0) {
     setTimeout(() => updateMetadataBar(initP), 0);
-    setTimeout(() => updateMetadataBar(initP), 120);
   }
 })();

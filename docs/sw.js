@@ -1,7 +1,8 @@
-const CACHE_NAME = "twelve-codex-905d0933";
+const CACHE_NAME = "twelve-codex-5fe61e21-360e";
 const ASSETS = [
   "./",
-  "./app.js?v=905d0933",
+  "./app.js?v=5fe61e21",
+  "./pages_data.js?v=360ed492",
   "./manifest.webmanifest",
   "./icon.svg",
   "./vendor/pdfjs/pdf.min.js",
@@ -30,7 +31,25 @@ self.addEventListener("fetch", (event) => {
   if (self.location.hostname === "127.0.0.1" || self.location.hostname === "localhost") return;
   if (url.origin !== self.location.origin) return;
 
-  // Let browser HTTP cache handle large data/lexicon/PDF assets natively (never clone 9+ MB in SW)
+  // Cache-first for content-hashed pages_data.js?v=<hash> (never re-download 9.4 MB until hash changes)
+  if (url.pathname.endsWith("/pages_data.js") && url.searchParams.has("v")) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request).then((res) => {
+            if (res && res.status === 200) {
+              cache.put(event.request, res.clone());
+            }
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // Let browser HTTP cache handle large PDF/lexicon assets natively
   if (
     url.pathname.endsWith(".pdf") ||
     url.pathname.endsWith("/pages_data.js") ||
