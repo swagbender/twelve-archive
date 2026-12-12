@@ -74,46 +74,47 @@
   }
   updateFitWidthBtn();
 
+  let knownBasePageWidth = 612;
   async function computeFitWidthScale(p1, effectiveSpread) {
     if (!pdfPaneEl || !p1) return pdfScale;
-    const pdfjs = await ensurePdfJs();
-    const prefix = document.body.dataset.baseUrl || "";
-    const relPath = p1.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
-    const pdfUrl = `${prefix}${encodeURI(relPath)}`;
-    const targetPageNum = Number(p1.sp) || 1;
-    const pdfDoc = await getOrLoadPdfDoc(pdfjs, pdfUrl);
-    const page = await pdfDoc.getPage(Math.min(Math.max(1, targetPageNum), pdfDoc.numPages));
-    const baseVp = page.getViewport({ scale: 1 });
     const availW = Math.max(240, (pdfPaneEl.clientWidth || 720) - (effectiveSpread ? 48 : 32));
     const perPageW = effectiveSpread ? availW / 2 : availW;
-    return Math.min(3.0, Math.max(0.4, +(perPageW / baseVp.width).toFixed(2)));
+    return Math.min(3.0, Math.max(0.4, +(perPageW / knownBasePageWidth).toFixed(2)));
   }
   let pdfLibPromise = null;
   const pdfDocCache = new Map();
   let renderSeq = 0;
   let renderedCanvasG = null;
 
-  function getOrLoadPdfDoc(pdfjs, pdfUrl, timeoutMs = 12000) {
+  function getOrLoadPdfDoc(pdfjs, pdfUrl, timeoutMs = 30000) {
     let docPromise = pdfDocCache.get(pdfUrl);
     if (!docPromise) {
-      const loadingTask = pdfjs.getDocument({
-        url: pdfUrl,
-        rangeChunkSize: 262144,
-        disableAutoFetch: true,
-        disableStream: true,
+      const attemptLoad = () => {
+        const loadingTask = pdfjs.getDocument({
+          url: pdfUrl,
+          rangeChunkSize: 2097152,
+          disableAutoFetch: true,
+          disableStream: true,
+        });
+        let timer = null;
+        return Promise.race([
+          loadingTask.promise,
+          new Promise((_, reject) => {
+            timer = setTimeout(() => {
+              try { loadingTask.destroy(); } catch (_e) {}
+              reject(new Error("PDF fetch timed out"));
+            }, timeoutMs);
+          }),
+        ]).finally(() => {
+          if (timer) clearTimeout(timer);
+        });
+      };
+
+      docPromise = attemptLoad().catch((err) => {
+        if (err && String(err.message || "").includes("timed out")) throw err;
+        return new Promise((r) => setTimeout(r, 600)).then(() => attemptLoad());
       });
-      let timer = null;
-      docPromise = Promise.race([
-        loadingTask.promise,
-        new Promise((_, reject) => {
-          timer = setTimeout(() => {
-            try { loadingTask.destroy(); } catch (_e) {}
-            reject(new Error("PDF fetch timed out"));
-          }, timeoutMs);
-        }),
-      ]).finally(() => {
-        if (timer) clearTimeout(timer);
-      });
+
       docPromise.catch(() => {
         if (pdfDocCache.get(pdfUrl) === docPromise) pdfDocCache.delete(pdfUrl);
       });
@@ -305,6 +306,8 @@
 
       const pdfDoc = await getOrLoadPdfDoc(pdfjs, pdfUrl);
       const page = await pdfDoc.getPage(Math.min(Math.max(1, targetPageNum), pdfDoc.numPages));
+      const baseVp = page.getViewport({ scale: 1 });
+      if (baseVp && baseVp.width > 100) knownBasePageWidth = baseVp.width;
       const viewport = page.getViewport({ scale: scaleVal * dpr });
 
       const offscreen = document.createElement("canvas");
