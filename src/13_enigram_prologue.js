@@ -261,7 +261,7 @@
       #${MODAL_ID} {
         position: fixed;
         inset: 0;
-        z-index: 9999;
+        z-index: 2147483647;
         display: none;
         align-items: center;
         justify-content: center;
@@ -510,12 +510,23 @@
     });
     document.getElementById("enigram-begin-p1-btn").addEventListener("click", () => {
       close();
-      if (window.Twelve && typeof window.Twelve.openPage === "function") {
-        window.Twelve.openPage(1);
-      } else {
-        const firstCard = document.querySelector("[data-g='1'], .result-card");
-        if (firstCard) firstCard.click();
+      const drawer = document.getElementById("peek-drawer");
+      const jumpInput = document.getElementById("peek-jump-input") || document.querySelector("#peek-drawer input[type='number'], #peek-drawer input[placeholder*='Page' i]");
+      if (drawer && drawer.classList.contains("open") && jumpInput) {
+        jumpInput.value = "1";
+        jumpInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
+        const goBtn = document.getElementById("peek-jump-go");
+        if (goBtn) goBtn.click();
+        return;
       }
+      const searchInput = document.getElementById("search-input") || document.querySelector("input[type='search'], .search-input");
+      if (searchInput && typeof window.runSearch === "function") {
+        searchInput.value = "1";
+        window.runSearch(true);
+        return;
+      }
+      const firstCard = document.querySelector("[data-g='1'], .result-card");
+      if (firstCard) firstCard.click();
     });
   }
 

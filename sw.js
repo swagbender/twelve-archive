@@ -1,7 +1,7 @@
-const CACHE_NAME = "twelve-codex-46f6369b";
+const CACHE_NAME = "twelve-codex-2f38f321";
 const ASSETS = [
   "./",
-  "./app.js?v=46f6369b",
+  "./app.js?v=2f38f321",
   "./manifest.webmanifest",
   "./icon.svg",
   "./vendor/pdfjs/pdf.min.js",
