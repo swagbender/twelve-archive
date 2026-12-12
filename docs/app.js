@@ -6693,9 +6693,9 @@ document.addEventListener("keydown", (e) => {
         align-items: center !important;
         gap: 8px !important;
       }
-      .twelve-search-row-wrap #q {
-        flex: 1 1 240px !important;
-        min-width: 180px !important;
+      .twelve-search-input-box {
+        flex: 1 1 260px !important;
+        min-width: 200px !important;
       }
       .twelve-search-tools-group {
         display: flex;
@@ -6704,16 +6704,18 @@ document.addEventListener("keydown", (e) => {
         align-items: center;
       }
       @media (max-width: 680px), (pointer: coarse) {
-        .twelve-mobile-hide-kbd,
-        .twelve-search-row-wrap kbd {
+        .kbd-hint,
+        .twelve-mobile-hide-kbd {
           display: none !important;
         }
-        .twelve-search-row-wrap #q {
+        .twelve-search-input-box {
           flex: 1 1 100% !important;
           width: 100% !important;
           min-width: 0 !important;
-          font-size: 16px !important; /* prevents iOS Safari auto-zoom on focus */
-          padding-left: 12px !important;
+        }
+        .twelve-search-input-box #q {
+          font-size: 16px !important;
+          padding-right: 12px !important;
         }
         .twelve-search-tools-group {
           width: 100%;
@@ -6728,19 +6730,25 @@ document.addEventListener("keydown", (e) => {
     document.head.appendChild(st);
 
     const qInput = document.getElementById("q");
-    const row = qInput && qInput.parentElement;
-    if (row) {
-      row.classList.add("twelve-search-row-wrap");
-      const kbdEl = Array.from(row.querySelectorAll("kbd, span, div")).find(
-        (el) => el !== qInput && !el.contains(qInput) && el.textContent.trim() === "/"
-      );
-      if (kbdEl) kbdEl.classList.add("twelve-mobile-hide-kbd");
+    if (!qInput) return;
+
+    // #q lives inside an inner .search-input-wrap, which sits inside the outer .search-input-wrap row
+    const innerBox = qInput.parentElement;
+    const outerRow = (innerBox && innerBox.parentElement && innerBox.parentElement.classList.contains("search-input-wrap"))
+      ? innerBox.parentElement
+      : innerBox;
+
+    if (innerBox && innerBox !== outerRow) {
+      innerBox.classList.add("twelve-search-input-box");
+    }
+    if (outerRow) {
+      outerRow.classList.add("twelve-search-row-wrap");
       let grp = document.getElementById("twelve-search-tools-group");
       if (!grp) {
         grp = document.createElement("div");
         grp.id = "twelve-search-tools-group";
         grp.className = "twelve-search-tools-group";
-        row.appendChild(grp);
+        outerRow.appendChild(grp);
       }
       for (const id of ["main-authors-btn", "main-themes-btn", "main-dict-btn"]) {
         const b = document.getElementById(id);

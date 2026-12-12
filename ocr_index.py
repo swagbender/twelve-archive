@@ -487,7 +487,8 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     border-color: var(--gold);
     box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16);
   }}
-  .kbd-hint {{
+  @media (max-width: 680px), (pointer: coarse) {{ .kbd-hint {{ display: none !important; }} }}
+.kbd-hint {{
     position: absolute;
     right: 0.85rem;
     font-family: 'JetBrains Mono', monospace;
