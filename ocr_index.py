@@ -2265,6 +2265,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   </div>
 </aside>
 <script src="pages_data.js" defer></script>
+<script src="authors_data.js"></script>
 <script src="app.js?v={_app_js_version_tag()}" defer></script>
 
 <div id="twelve-about-modal" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(4,5,8,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1.25rem;">

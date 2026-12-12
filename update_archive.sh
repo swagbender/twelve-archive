@@ -32,6 +32,7 @@ if [[ "$FAST" -eq 0 && "$UI_ONLY" -eq 0 ]]; then
   echo "3/4 Rebuilding Master Archive Index (INDEX.md)..."
   ./build_index.py
 
+  python3 "$ROOT/extract_authors.py"
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   echo "4/4 Updating incremental Vision OCR & search.html..."
@@ -91,6 +92,7 @@ PY_LIN
   echo "Google Drive one-way push complete."
 elif [[ "$UI_ONLY" -eq 1 ]]; then
   echo "[--ui] Rebuilding lightweight UI shells (search.html + app.js + docs/)..."
+  python3 "$ROOT/extract_authors.py"
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   "$ROOT/ocr_index.py" --ui-only
@@ -100,6 +102,7 @@ elif [[ "$UI_ONLY" -eq 1 ]]; then
 else
   echo "[--fast] Verifying archive manifest, re-cleaning OCR & rebuilding UI..."
   python3 "$ROOT/verify_manifest.py" --verify
+  python3 "$ROOT/extract_authors.py"
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   "$ROOT/ocr_index.py" --reclean
