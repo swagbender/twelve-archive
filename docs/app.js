@@ -1887,7 +1887,7 @@ document.addEventListener("keydown", (e) => {
     if (!docPromise) {
       const loadingTask = pdfjs.getDocument({
         url: pdfUrl,
-        rangeChunkSize: 262144,
+        rangeChunkSize: 1572864,
         disableAutoFetch: true,
         disableStream: true,
       });
