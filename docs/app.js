@@ -6218,7 +6218,7 @@ document.addEventListener("keydown", (e) => {
       <div class="enigram-dialog">
         <div class="enigram-dialog-head">
           <div>
-            <h2 class="enigram-dialog-title" id="enigram-modal-title">The Prologue — Prologue &amp; Opening Dialogue</h2>
+            <h2 class="enigram-dialog-title" id="enigram-modal-title">The Enigram — Prologue &amp; Opening Dialogue</h2>
             <div class="enigram-dialog-subtitle">By Swagmartigan (The Greatest Wordsman That Ever Lived)</div>
           </div>
           <button type="button" class="enigram-close-btn" id="enigram-modal-close" aria-label="Close">×</button>
@@ -6283,8 +6283,8 @@ document.addEventListener("keydown", (e) => {
     btn.type = "button";
     btn.id = "enigram-header-btn";
     btn.className = "enigram-header-btn";
-    btn.title = "Read The Prologue — Prologue & Opening Dialogue";
-    btn.innerHTML = "<span>✦</span><span>The Prologue</span>";
+    btn.title = "Read The Enigram — Prologue & Opening Dialogue";
+    btn.innerHTML = "<span>✦</span><span>Prologue</span>";
     btn.addEventListener("click", openEnigramModal);
 
     if (anchor.id === "tools-btn" || anchor.id === "shortcuts-btn") {
@@ -6310,7 +6310,7 @@ document.addEventListener("keydown", (e) => {
     banner.className = "enigram-banner";
     banner.innerHTML = `
       <div class="enigram-banner-copy">
-        <div class="enigram-banner-kicker">✦ The Prologue · Prologue</div>
+        <div class="enigram-banner-kicker">✦ The Enigram · Prologue</div>
         <div class="enigram-banner-quote">“In the beginning, God made sense.”</div>
         <div class="enigram-banner-sub">By Swagmartigan — The creation of sense, structured like a day within a year.</div>
       </div>
@@ -6343,7 +6343,7 @@ document.addEventListener("keydown", (e) => {
     btn.className = "enigram-header-btn";
     btn.style.padding = "4px 10px";
     btn.style.fontSize = "12px";
-    btn.title = "Read The Prologue — Prologue & Opening Dialogue";
+    btn.title = "Read The Enigram — Prologue & Opening Dialogue";
     btn.innerHTML = "<span>✦</span><span>Prologue</span>";
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
