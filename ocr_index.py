@@ -2146,7 +2146,6 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     <span id="site-version-pill" class="pill" title="{_build_version_info()[1]}">{_build_version_info()[0]}</span>
     <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){{m.style.display='flex';m.setAttribute('aria-hidden','false');}}" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About &amp; Colophon</button>
     <button type="button" id="main-notes-index-btn" class="pill" onclick="window.openNotesIndexModal && window.openNotesIndexModal()" style="cursor:pointer;background:rgba(250,204,21,0.08);border-color:rgba(250,204,21,0.35);color:#fde047;font:inherit;">📝 Notes (0)</button>
-    <button type="button" id="toggle-search-btn" class="pill" aria-expanded="true" onclick="window.toggleSearchSection && window.toggleSearchSection()" style="cursor:pointer;background:rgba(255,255,255,0.05);border-color:rgba(212,175,55,0.28);color:var(--muted,#b8b2a6);font:inherit;">Hide Search</button>
   </div>
 </header>
 
@@ -2156,12 +2155,18 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
 
 <div id="search-collapsible-wrap">
 <section id="search-shell" class="search-shell">
+  <div id="search-collapsed-bar" style="display:none;justify-content:space-between;align-items:center;gap:8px;">
+    <span style="font-size:0.78rem;letter-spacing:0.06em;text-transform:uppercase;color:#f5d77f;font-weight:600;">Search Codex</span>
+    <button type="button" id="show-search-btn" class="btn-card-act" aria-expanded="false" onclick="window.toggleSearchSection && window.toggleSearchSection(true)" style="padding:2px 9px;font-size:0.7rem;">Show Search</button>
+  </div>
+  <div id="search-expanded-body">
   <div class="search-input-wrap">
     <div class="search-input-wrap" style="position:relative;flex:1;min-width:0;display:flex;align-items:center;">
         <input id="q" type="search" placeholder="Search handwritten entries, dates (e.g. 5/2/21), names, or phrases..." style="width:100%;padding-right:2.35rem;">
         <span class="kbd-hint">/</span>
       </div>
-      <button type="button" id="main-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d) — or click any word">Dictionary (d)</button style="white-space:nowrap;flex-shrink:0;">
+      <button type="button" id="main-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d) — or click any word" style="white-space:nowrap;flex-shrink:0;">Dictionary (d)</button>
+      <button type="button" id="toggle-search-btn" class="btn-card-act" aria-expanded="true" onclick="window.toggleSearchSection && window.toggleSearchSection(false)" style="white-space:nowrap;flex-shrink:0;">Hide Search</button>
   </div>
   <div class="controls-row">
     <div id="filters">
@@ -2194,6 +2199,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       <div id="concept-chips" class="concept-chips"></div>
     </div>
   </div>
+  </div>
 </section>
 
 <div class="meta" id="stats">Indexed {page_count:,} pages. Press / to search or expand the codex below.</div>
@@ -2203,13 +2209,16 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
 (function() {{
   var KEY = "twelve_hide_search_v1";
   window.toggleSearchSection = function(forceShow) {{
-    var wrap = document.getElementById("search-collapsible-wrap");
+    var body = document.getElementById("search-expanded-body");
+    var bar = document.getElementById("search-collapsed-bar");
+    var stats = document.getElementById("stats");
     var btn = document.getElementById("toggle-search-btn");
-    if (!wrap || !btn) return;
-    var hide = (typeof forceShow === "boolean") ? !forceShow : (wrap.style.display !== "none");
-    wrap.style.display = hide ? "none" : "";
-    btn.textContent = hide ? "Show Search" : "Hide Search";
-    btn.setAttribute("aria-expanded", hide ? "false" : "true");
+    if (!body || !bar) return;
+    var hide = (typeof forceShow === "boolean") ? !forceShow : (body.style.display !== "none");
+    body.style.display = hide ? "none" : "";
+    bar.style.display = hide ? "flex" : "none";
+    if (stats) stats.style.display = hide ? "none" : "";
+    if (btn) btn.setAttribute("aria-expanded", hide ? "false" : "true");
     try {{ localStorage.setItem(KEY, hide ? "1" : "0"); }} catch (e) {{}}
   }};
   try {{
@@ -2221,8 +2230,8 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {{
       var tag = (document.activeElement && document.activeElement.tagName) || "";
       if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {{
-        var wrap = document.getElementById("search-collapsible-wrap");
-        if (wrap && wrap.style.display === "none") {{
+        var body = document.getElementById("search-expanded-body");
+        if (body && body.style.display === "none") {{
           window.toggleSearchSection(true);
         }}
       }}
