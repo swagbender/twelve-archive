@@ -3333,12 +3333,14 @@ document.addEventListener("keydown", (e) => {
         <button type="button" id="twelve-sc-close" class="btn-card-act">&times; Close</button>
       </div>
       <div class="shortcut-grid">
+        <span class="shortcut-kbd">0</span><span>Return to home search page</span>
         <span class="shortcut-kbd">/</span><span>Focus search box</span>
+        <span class="shortcut-kbd">o</span><span>Open / resume Codex Reader</span>
         <span class="shortcut-kbd">g</span><span>Go to page number (jump input)</span>
         <span class="shortcut-kbd">y</span><span>Recent pages &amp; saved bookmarks menu</span>
         <span class="shortcut-kbd">&larr; / &rarr;</span><span>Previous / next page (steps by 2 in Spread)</span>
         <span class="shortcut-kbd">z</span><span>Toggle Zen reading mode (hide toolbars)</span>
-        <span class="shortcut-kbd">v</span><span>Toggle page Info overlay in Zen Mode</span>
+        <span class="shortcut-kbd">v</span><span>Peek metadata &amp; scripture verses in Zen Mode</span>
         <span class="shortcut-kbd">m</span><span>Toggle Full Page width/height</span>
         <span class="shortcut-kbd">s</span><span>Toggle 1-Page / 2-Page Spread</span>
         <span class="shortcut-kbd">c</span><span>Switch Page Flip vs. Continuous Scroll</span>
@@ -3350,15 +3352,74 @@ document.addEventListener("keydown", (e) => {
         <span class="shortcut-kbd">f</span><span>Fix highlighted OCR text</span>
         <span class="shortcut-kbd">n</span><span>Toggle margin notes for page</span>
         <span class="shortcut-kbd">h</span><span>Clear / restore search highlights on page</span>
-        <span class="shortcut-kbd">?</span><span>Toggle this shortcut guide</span>
-        <span class="shortcut-kbd">Esc</span><span>Close modal / exit Zen / close Fix OCR / close reader</span>
-        <span class="shortcut-kbd">v</span><span>Peek metadata &amp; scripture verses in Zen Mode</span>
+        <span class="shortcut-kbd">a</span><span>Open Authors index</span>
+        <span class="shortcut-kbd">l</span><span>Open Concept Lineage map</span>
+        <span class="shortcut-kbd">x</span><span>Open Visual Atlas (diagrams, tables &amp; outlines)</span>
         <span class="shortcut-kbd">b</span><span>Open Bible &amp; Quran Reader / Verse Lookup</span>
         <span class="shortcut-kbd">d</span><span>Open Dictionary / Double-click any word to define</span>
+        <span class="shortcut-kbd">?</span><span>Toggle this shortcut guide</span>
+        <span class="shortcut-kbd">Esc</span><span>Close modal / exit Zen / close Fix OCR / close reader</span>
       </div>
     </div>
   `;
   document.body.appendChild(scBackdrop);
+
+  // --- L. Return to Home Search Page ('0') ---
+  window.goToHomeSearchPage = function() {
+    if (document.body.classList.contains("is-zen")) {
+      document.body.classList.remove("is-zen");
+    }
+    const drawer = document.getElementById("peek-drawer");
+    if (drawer) {
+      drawer.classList.remove("is-zen");
+      if (drawer.classList.contains("open")) {
+        const closeBtn = document.getElementById("peek-close");
+        if (closeBtn) {
+          closeBtn.click();
+        } else {
+          drawer.classList.remove("open");
+        }
+      }
+    }
+    [
+      "twelve-atlas-modal",
+      "twelve-lineage-modal",
+      "twelve-dict-modal",
+      "twelve-scripture-reader",
+      "twelve-goto-modal",
+      "twelve-enigram-modal",
+      "twelve-authors-modal",
+      "twelve-themes-modal",
+      "twelve-arc-modal"
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove("open");
+        el.style.display = "none";
+      }
+    });
+    const scModal = document.getElementById("twelve-shortcut-modal");
+    if (scModal) scModal.classList.remove("open");
+
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
+    if (window.location.search) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = e.target && e.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
+    if (e.key === "0" || e.code === "Digit0") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.goToHomeSearchPage();
+    }
+  }, true);
 
   window.toggleShortcutModal = function(forceVal) {
     const next = typeof forceVal === "boolean" ? forceVal : !scBackdrop.classList.contains("open");
@@ -10512,6 +10573,55 @@ document.addEventListener("keydown", (e) => {
       btn.addEventListener("click", () => openAtlasTargetPage(Number(btn.dataset.atlasOpenG), false));
     });
   }
+
+  window.__twelveGetAtlasBadgeForPage = function(g) {
+    const targetG = Number(g);
+    if (!targetG) return null;
+    const idx = buildAtlasIndex();
+    for (const c of CATEGORIES) {
+      const hit = (idx[c.id] || []).find(item => item.g === targetG);
+      if (hit) {
+        return { category: c.id, label: c.label, snippet: hit.snippet || "" };
+      }
+    }
+    return null;
+  };
+
+  let lastAtlasBadgeG = null;
+  function syncPeekSubAtlasBadge() {
+    const subEl = document.getElementById("peek-sub");
+    if (!subEl) return;
+    const activeG = (window.Twelve && Number(window.Twelve.activePeekPage))
+      || Number(new URLSearchParams(window.location.search).get("p") || 0);
+    let badge = document.getElementById("peek-atlas-meta-badge");
+    if (activeG === lastAtlasBadgeG && (!activeG || badge)) return;
+    lastAtlasBadgeG = activeG;
+
+    const hit = activeG ? window.__twelveGetAtlasBadgeForPage(activeG) : null;
+    if (!hit) {
+      if (badge) badge.remove();
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement("button");
+      badge.id = "peek-atlas-meta-badge";
+      badge.type = "button";
+      badge.className = "btn-card-act";
+      badge.style.cssText = "padding:1px 7px;font-size:0.68rem;margin-left:6px;border-color:rgba(245,215,127,0.45);color:#fde68a;";
+      subEl.appendChild(badge);
+    }
+    const nextLabel = "Atlas: " + hit.label;
+    if (badge.textContent !== nextLabel) badge.textContent = nextLabel;
+    badge.title = "Open in Visual Atlas (" + hit.label + ")";
+    badge.onclick = function(e) {
+      e.stopPropagation();
+      if (typeof window.openDiagramAtlasModal === "function") {
+        window.openDiagramAtlasModal({ category: hit.category, query: String(activeG) });
+      }
+    };
+  }
+
+  window.addEventListener("twelve:pagechange", () => syncPeekSubAtlasBadge());
 
   window.openDiagramAtlasModal = function(opts) {
     const modal = ensureAtlasModal();
