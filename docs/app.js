@@ -6253,6 +6253,30 @@ document.addEventListener("keydown", (e) => {
     return tombs;
   }
 
+  function syncPassageTombstones() {
+    const meta = getMeta();
+    const tombs = Object.assign({}, meta.passageTombstones || {});
+    let list = [];
+    try {
+      list = JSON.parse(localStorage.getItem("twelve_saved_passages_v1") || "[]");
+    } catch (_e) {}
+    if (!Array.isArray(list)) list = [];
+    const now = Date.now();
+    const currentIds = new Set(list.map(x => x && x.id).filter(Boolean));
+    const prevKnown = Array.isArray(meta.knownPassageIds) ? meta.knownPassageIds : [];
+
+    for (const id of currentIds) {
+      delete tombs[id];
+    }
+    for (const oldId of prevKnown) {
+      if (!currentIds.has(oldId) && !tombs[oldId]) {
+        tombs[oldId] = now;
+      }
+    }
+    setMeta({ passageTombstones: tombs, knownPassageIds: Array.from(currentIds) });
+    return tombs;
+  }
+
   function normalizeNoteEntry(val, fallbackTs) {
     if (val && typeof val === "object") {
       return { text: String(val.text ?? val.note ?? ""), ts: Number(val.ts) || fallbackTs };
@@ -6268,12 +6292,14 @@ document.addEventListener("keydown", (e) => {
     }
     const ledger = syncBookmarkLedger();
     const noteTombstones = syncNoteTombstones();
+    const passageTombstones = syncPassageTombstones();
     const meta = getMeta();
     return {
       version: 3,
       updatedAt: meta.localUpdatedAt || Date.now(),
       bookmarkLedger: ledger,
       noteTombstones,
+      passageTombstones,
       data,
     };
   }
@@ -6479,22 +6505,37 @@ document.addEventListener("keydown", (e) => {
         } catch (_e) {}
       }
 
-      // 3c. Saved scripture passages: merge by id, newest timestamp wins
-      if (rData.twelve_saved_passages_v1) {
+      // 3c. Saved scripture passages: merge by id with deletion tombstones
+      const lPassTombs = syncPassageTombstones();
+      const rPassTombs = (remoteSnap.passageTombstones && typeof remoteSnap.passageTombstones === "object")
+        ? remoteSnap.passageTombstones
+        : {};
+      const mergedPassTombs = Object.assign({}, lPassTombs);
+      for (const [id, ts] of Object.entries(rPassTombs)) {
+        if ((Number(ts) || 0) > (Number(mergedPassTombs[id]) || 0)) {
+          mergedPassTombs[id] = Number(ts);
+        }
+      }
+
+      if (rData.twelve_saved_passages_v1 || Object.keys(mergedPassTombs).length) {
         try {
-          const rPass = JSON.parse(rData.twelve_saved_passages_v1);
+          const rPass = rData.twelve_saved_passages_v1 ? JSON.parse(rData.twelve_saved_passages_v1) : [];
           const lPass = JSON.parse(localStorage.getItem("twelve_saved_passages_v1") || "[]");
           if (forceOverwrite && Array.isArray(rPass)) {
             Storage.prototype.setItem.call(localStorage, "twelve_saved_passages_v1", JSON.stringify(rPass));
+            setMeta({ passageTombstones: mergedPassTombs, knownPassageIds: rPass.map(x => x && x.id).filter(Boolean) });
             changed = true;
           } else if (Array.isArray(rPass) && Array.isArray(lPass)) {
             const byId = new Map();
             for (const item of [...lPass, ...rPass]) {
-              if (item && item.id) {
-                const prev = byId.get(item.id);
-                if (!prev || (Number(item.ts) || 0) > (Number(prev.ts) || 0)) {
-                  byId.set(item.id, item);
-                }
+              if (!item || !item.id) continue;
+              const itemTs = Number(item.ts) || 0;
+              const tombTs = Number(mergedPassTombs[item.id]) || 0;
+              if (tombTs >= itemTs) continue;
+              delete mergedPassTombs[item.id];
+              const prev = byId.get(item.id);
+              if (!prev || itemTs > (Number(prev.ts) || 0)) {
+                byId.set(item.id, item);
               }
             }
             const merged = Array.from(byId.values()).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
@@ -6503,6 +6544,7 @@ document.addEventListener("keydown", (e) => {
               Storage.prototype.setItem.call(localStorage, "twelve_saved_passages_v1", nextStr);
               changed = true;
             }
+            setMeta({ passageTombstones: mergedPassTombs, knownPassageIds: merged.map(x => x.id) });
           }
         } catch (_e) {}
       }
@@ -6677,6 +6719,8 @@ document.addEventListener("keydown", (e) => {
         syncBookmarkLedger();
       } else if (String(key) === "twelve_page_notes_v1") {
         syncNoteTombstones();
+      } else if (String(key) === "twelve_saved_passages_v1") {
+        syncPassageTombstones();
       }
       schedulePush();
     }
