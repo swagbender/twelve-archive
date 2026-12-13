@@ -1452,7 +1452,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const btn = e.target.closest("[data-hl-open-g]");
     if (!btn) return;
     const g = Number(btn.getAttribute("data-hl-open-g"));
-    if (g && typeof openPeekDrawer === "function") openPeekDrawer(g);
+    if (g && typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
   });
 })();
 
