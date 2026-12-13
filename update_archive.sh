@@ -1,4 +1,5 @@
 #!/usr/bin/env zsh
+UP12_START_TS=$(python3 -c "import time; print(time.perf_counter())")
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 export ROOT="${0:A:h}"
 if [ -f "$ROOT/.env" ]; then
@@ -317,3 +318,6 @@ PY_VERIFY
     echo "No docs changes to commit."
   fi
 fi
+
+UP12_ELAPSED=$(python3 -c "import time; print(f'{time.perf_counter() - float(${UP12_START_TS}):.2f}s')")
+echo "Total up12 run completed in ${UP12_ELAPSED}."
