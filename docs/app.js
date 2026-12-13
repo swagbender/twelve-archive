@@ -1411,7 +1411,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       card.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <strong style="font-size:0.86rem;">Vol ${hlEsc(item.v)} p. ${item.p} <span style="opacity:0.7;font-weight:normal;">(Global #${item.g}${dateStr})</span></strong>
-          <button type="button" class="btn-card-act" data-hl-open-g="${item.g}">Open Page</button>
+          <button type="button" class="btn-card-act" data-hl-open-g="${item.g}" onclick="if(window.openCodexReader){window.openCodexReader(${item.g},0);}else if(window.openPeekDrawer){window.openPeekDrawer(${item.g});}">Open Page</button>
         </div>
         <div style="font-size:0.88rem;margin-top:4px;">${quotes}</div>
       `;
@@ -1452,7 +1452,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const btn = e.target.closest("[data-hl-open-g]");
     if (!btn) return;
     const g = Number(btn.getAttribute("data-hl-open-g"));
-    if (g && typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
+    if (!g) return;
+    if (typeof window.openCodexReader === "function") window.openCodexReader(g, 0);
+    else if (typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
   });
 })();
 
