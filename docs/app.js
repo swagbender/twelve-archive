@@ -5048,12 +5048,12 @@ document.addEventListener("keydown", (e) => {
     if (cachedCodexCitations) return cachedCodexCitations;
     const byKey = new Map();
     for (const pg of PAGES) {
-      const txt = pg.t || "";
+      const txt = typeof pg.x === "string" ? pg.x : "";
       if (!txt) continue;
       const cites = detectScriptureCitations(txt);
       if (!cites.length) continue;
       const g = Number(pg.g);
-      const vol = Number(pg.v || 1);
+      const vol = String(pg.v || "I");
       const localP = Number(pg.l || g);
       for (const c of cites) {
         let entry = byKey.get(c.key);
@@ -5351,9 +5351,9 @@ document.addEventListener("keydown", (e) => {
     const filtered = allCites.filter(item => {
       if (scrState.codexFilter === "bible" && item.kind !== "bible") return false;
       if (scrState.codexFilter === "quran" && item.kind !== "quran") return false;
-      if (scrState.codexFilter === "v1" && !item.pages.some(p => p.v === 1)) return false;
-      if (scrState.codexFilter === "v2" && !item.pages.some(p => p.v === 2)) return false;
-      if (scrState.codexFilter === "v3" && !item.pages.some(p => p.v === 3)) return false;
+      if (scrState.codexFilter === "v1" && !item.pages.some(p => p.v === "I" || p.v === 1)) return false;
+      if (scrState.codexFilter === "v2" && !item.pages.some(p => p.v === "II" || p.v === 2)) return false;
+      if (scrState.codexFilter === "v3" && !item.pages.some(p => p.v === "III" || p.v === 3)) return false;
       if (qNeedle && !item.label.toLowerCase().includes(qNeedle)) return false;
       return true;
     });
