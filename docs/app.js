@@ -3267,6 +3267,7 @@ document.addEventListener("keydown", (e) => {
       <div class="shortcut-grid">
         <span class="shortcut-kbd">/</span><span>Focus search box</span>
         <span class="shortcut-kbd">g</span><span>Go to page number (jump input)</span>
+        <span class="shortcut-kbd">y</span><span>Recent pages &amp; saved bookmarks menu</span>
         <span class="shortcut-kbd">&larr; / &rarr;</span><span>Previous / next page (steps by 2 in Spread)</span>
         <span class="shortcut-kbd">z</span><span>Toggle Zen reading mode (hide toolbars)</span>
         <span class="shortcut-kbd">v</span><span>Toggle page Info overlay in Zen Mode</span>
@@ -7554,6 +7555,8 @@ document.addEventListener("keydown", (e) => {
 })();
 (function initReaderSavedMenu() {
   const STORAGE_KEY = "twelve_codex_bookmarks_v1";
+  const RECENT_KEY = "twelve_recent_pages_v1";
+  const MAX_RECENT = 15;
   const btn = document.getElementById("peek-saved-menu-btn");
   const menu = document.getElementById("peek-saved-menu");
   if (!btn || !menu) return;
@@ -7576,39 +7579,110 @@ document.addEventListener("keydown", (e) => {
     }
   }
 
+  function getRecentPages() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+      if (!Array.isArray(raw)) return [];
+      const seen = new Set();
+      const out = [];
+      for (const item of raw) {
+        const g = Number(typeof item === "object" && item !== null ? item.g : item);
+        const ts = typeof item === "object" && item !== null ? Number(item.ts || 0) : 0;
+        if (g > 0 && !seen.has(g)) {
+          seen.add(g);
+          out.push({ g, ts });
+        }
+      }
+      return out.slice(0, MAX_RECENT);
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  function recordRecentPage(g) {
+    const pageNum = Number(g);
+    if (!pageNum || pageNum <= 0) return;
+    try {
+      const existing = getRecentPages().filter((item) => item.g !== pageNum);
+      existing.unshift({ g: pageNum, ts: Date.now() });
+      localStorage.setItem(RECENT_KEY, JSON.stringify(existing.slice(0, MAX_RECENT)));
+    } catch (_e) {}
+  }
+
+  function formatAgo(ts) {
+    if (!ts) return "";
+    const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (diffSec < 60) return "just now";
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin}m ago`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${diffHr}h ago`;
+    return `${Math.floor(diffHr / 24)}d ago`;
+  }
+
+  function renderPageRow(g, opts = {}) {
+    const activeG = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
+    const p = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(g) : null;
+    const meta = p ? `Vol ${escHtml(p.v)} (p. ${escHtml(p.l)}) &bull; ${escHtml(p.d || "")}` : "";
+    const snip = p ? (p.x || "").replace(/\s+/g, " ").trim().slice(0, 64) : "";
+    const isCur = g === activeG ? " is-current" : "";
+    const rightSide = opts.removable
+      ? `<button type="button" class="btn-card-act" data-unsave-g="${g}" title="Remove bookmark" style="padding:2px 7px;font-size:0.7rem;flex-shrink:0;">&times;</button>`
+      : opts.ago
+        ? `<span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);flex-shrink:0;">${escHtml(opts.ago)}</span>`
+        : "";
+    return `<div class="peek-saved-item${isCur}" data-jump-g="${g}" role="menuitem" tabindex="0">
+      <div style="min-width:0;flex:1;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#f3d98b;">Page ${g.toLocaleString()}${meta ? ` <span style="color:var(--muted);">&bull; ${meta}</span>` : ""}</div>
+        ${snip ? `<div style="font-size:0.74rem;color:var(--ink);opacity:0.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${escHtml(snip)}</div>` : ""}
+      </div>
+      ${rightSide}
+    </div>`;
+  }
+
   function renderSavedMenu() {
     const saved = getSavedPages();
+    const recent = getRecentPages();
     btn.innerHTML = `Saved (${saved.length}) &#9662;`;
+    btn.title = "Saved bookmarks & recent pages (shortcut: y)";
     btn.classList.toggle("is-starred", saved.length > 0);
     if (!menu.classList.contains("open")) return;
 
-    const activeG = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
-    if (!saved.length) {
-      menu.innerHTML =
-        '<div style="padding:10px 8px;font-size:0.78rem;color:var(--muted);text-align:center;">No saved pages yet. Click <strong>&#9734; Save</strong> on any page to bookmark it here.</div>';
-      return;
+    let html = "";
+
+    // Section 1: Recent Pages (jump trail)
+    const recentHeader = `<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 4px 4px;border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
+      <span>RECENT PAGES (${recent.length})</span>
+      ${recent.length ? '<button type="button" id="peek-clear-recent-btn" class="btn-card-act" style="padding:1px 6px;font-size:0.64rem;">Clear</button>' : "<span>Trail</span>"}
+    </div>`;
+    if (recent.length) {
+      html += recentHeader + recent.map((item) => renderPageRow(item.g, { ago: formatAgo(item.ts) })).join("");
+    } else {
+      html += recentHeader + '<div style="padding:6px 8px;font-size:0.74rem;color:var(--muted);">No recent page history yet.</div>';
     }
 
-    const header = `<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 4px 4px;border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
-      <span>${saved.length} SAVED PAGE${saved.length === 1 ? "" : "S"}</span>
+    // Section 2: Saved Bookmarks
+    const savedHeader = `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px 4px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.12);border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
+      <span>SAVED PAGES (${saved.length})</span>
       <span>Click to jump</span>
     </div>`;
+    if (saved.length) {
+      html += savedHeader + saved.map((g) => renderPageRow(g, { removable: true })).join("");
+    } else {
+      html += savedHeader + '<div style="padding:8px 8px;font-size:0.75rem;color:var(--muted);text-align:center;">Click <strong>&#9734; Save</strong> on any page to bookmark it here.</div>';
+    }
 
-    const rows = saved.map((g) => {
-      const p = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(g) : null;
-      const meta = p ? `Vol ${escHtml(p.v)} (p. ${escHtml(p.l)}) &bull; ${escHtml(p.d || "")}` : "";
-      const snip = p ? (p.x || "").replace(/\s+/g, " ").trim().slice(0, 64) : "";
-      const isCur = g === activeG ? " is-current" : "";
-      return `<div class="peek-saved-item${isCur}" data-jump-g="${g}" role="menuitem" tabindex="0">
-        <div style="min-width:0;flex:1;">
-          <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#f3d98b;">Page ${g.toLocaleString()}${meta ? ` <span style="color:var(--muted);">&bull; ${meta}</span>` : ""}</div>
-          ${snip ? `<div style="font-size:0.74rem;color:var(--ink);opacity:0.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${escHtml(snip)}</div>` : ""}
-        </div>
-        <button type="button" class="btn-card-act" data-unsave-g="${g}" title="Remove bookmark" style="padding:2px 7px;font-size:0.7rem;flex-shrink:0;">&times;</button>
-      </div>`;
-    }).join("");
+    menu.innerHTML = html;
+  }
 
-    menu.innerHTML = header + rows;
+  function openMenu() {
+    const moreMenu = document.getElementById("peek-more-menu");
+    const moreBtn = document.getElementById("peek-more-btn");
+    if (moreMenu) moreMenu.classList.remove("open");
+    if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
+    menu.classList.add("open");
+    btn.setAttribute("aria-expanded", "true");
+    renderSavedMenu();
   }
 
   function closeMenu() {
@@ -7618,22 +7692,17 @@ document.addEventListener("keydown", (e) => {
 
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
-    const opening = !menu.classList.contains("open");
-    const moreMenu = document.getElementById("peek-more-menu");
-    const moreBtn = document.getElementById("peek-more-btn");
-    if (moreMenu) moreMenu.classList.remove("open");
-    if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
-    if (opening) {
-      menu.classList.add("open");
-      btn.setAttribute("aria-expanded", "true");
-      renderSavedMenu();
-    } else {
-      closeMenu();
-    }
+    if (!menu.classList.contains("open")) openMenu();
+    else closeMenu();
   });
 
   menu.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (e.target.closest("#peek-clear-recent-btn")) {
+      try { localStorage.removeItem(RECENT_KEY); } catch (_e) {}
+      renderSavedMenu();
+      return;
+    }
     const unsaveBtn = e.target.closest("[data-unsave-g]");
     if (unsaveBtn) {
       const g = Number(unsaveBtn.dataset.unsaveG);
@@ -7663,6 +7732,18 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && menu.classList.contains("open")) {
       e.stopPropagation();
       closeMenu();
+      return;
+    }
+    const tag = (e.target && e.target.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key && e.key.toLowerCase() === "y") {
+      const drawer = document.getElementById("peek-drawer");
+      if (drawer && drawer.classList.contains("open")) {
+        e.preventDefault();
+        if (menu.classList.contains("open")) closeMenu();
+        else openMenu();
+      }
     }
   }, true);
 
@@ -7672,12 +7753,17 @@ document.addEventListener("keydown", (e) => {
     }
   });
 
-  window.addEventListener("twelve:pagechange", () => {
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = Number((e && e.detail && e.detail.g) || (window.Twelve && window.Twelve.activePeekPage) || 0);
+    if (g > 0) recordRecentPage(g);
     setTimeout(renderSavedMenu, 0);
   });
+
   window.addEventListener("storage", (e) => {
-    if (e.key === STORAGE_KEY) renderSavedMenu();
+    if (e.key === STORAGE_KEY || e.key === RECENT_KEY) renderSavedMenu();
   });
 
+  const initialG = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
+  if (initialG > 0) recordRecentPage(initialG);
   renderSavedMenu();
 })();
