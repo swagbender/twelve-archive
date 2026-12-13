@@ -2145,6 +2145,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     <span class="pill">{page_count:,} Indexed Pages</span>
     <span class="pill">2021 &ndash; 2026</span>
     <span id="site-version-pill" class="pill" title="{_build_version_info()[1]}">{_build_version_info()[0]}</span>
+    <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){{m.style.display='flex';m.setAttribute('aria-hidden','false');}}" title="About & Colophon" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About</button>
   </div>
 </header>
 
@@ -2153,8 +2154,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   <button type="button" id="main-scripture-reader-btn" class="btn-card-act" onclick="window.openScriptureReader && window.openScriptureReader()" title="Open Bible & Quran Reader (shortcut: b)" style="white-space:nowrap;flex-shrink:0;">Scripture (b)</button>
   <button type="button" id="main-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d) — or click any word" style="white-space:nowrap;flex-shrink:0;">Dictionary (d)</button>
   <button type="button" id="main-notes-index-btn" class="btn-card-act" onclick="window.openNotesIndexModal && window.openNotesIndexModal()" title="Browse all margin notes" style="white-space:nowrap;flex-shrink:0;">Notes (0)</button>
-  <button type="button" id="about-colophon-btn" class="btn-card-act" onclick="var m=document.getElementById('twelve-about-modal');if(m){{m.style.display='flex';m.setAttribute('aria-hidden','false');}}" title="About & Colophon" style="white-space:nowrap;flex-shrink:0;margin-left:auto;">About</button>
-  <button type="button" id="main-shortcuts-btn" class="btn-card-act" onclick="window.toggleShortcutModal && window.toggleShortcutModal()" title="Keyboard Shortcuts (?)" style="white-space:nowrap;flex-shrink:0;">Shortcuts (?)</button>
+  <button type="button" id="main-shortcuts-btn" class="btn-card-act" onclick="window.toggleShortcutModal && window.toggleShortcutModal()" title="Keyboard Shortcuts (?)" style="white-space:nowrap;flex-shrink:0;margin-left:auto;">Shortcuts (?)</button>
 </nav>
 
 <div id="reader-resume-bar" class="reader-resume-bar" style="display:none;"></div>
