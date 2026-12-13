@@ -3050,6 +3050,7 @@ document.addEventListener("keydown", (e) => {
         const g = Number(card.dataset.g);
         const modal = document.getElementById("twelve-notes-index-modal");
         if (modal) modal.style.display = "none";
+        window.__twelveDrawerReturnTarget = { kind: "notes" };
         if (typeof window.openCodexReader === "function") {
           window.openCodexReader(g, 0);
         } else if (typeof window.openPeekDrawer === "function") {
@@ -4814,6 +4815,7 @@ document.addEventListener("keydown", (e) => {
   }
 
   let scrReturnSnapshot = null;
+  let scrSourceManuscriptG = null;
   let scrInModalListSnapshot = null;
 
   function captureInModalListState(fromCorpus, highlightKey) {
@@ -4905,8 +4907,9 @@ document.addEventListener("keydown", (e) => {
     const gNum = Number(g);
     const hasResonance = gNum && typeof window.__twelveHasResonanceForPage === "function" && window.__twelveHasResonanceForPage(gNum);
     const hasScrReturn = Boolean(scrReturnSnapshot);
+    const drawerRet = window.__twelveDrawerReturnTarget || null;
     const citations = detectScriptureCitations(combinedText);
-    if (!citations.length && !hasResonance && !hasScrReturn) { repositionZenMeta(); return; }
+    if (!citations.length && !hasResonance && !hasScrReturn && !drawerRet) { repositionZenMeta(); return; }
 
     const bar = document.createElement("div");
     bar.id = "peek-scripture-bar";
@@ -4991,6 +4994,7 @@ document.addEventListener("keydown", (e) => {
         const openReaderBtn = document.getElementById("peek-sc-open-reader");
         if (openReaderBtn) {
           openReaderBtn.addEventListener("click", () => {
+            scrSourceManuscriptG = Number(g) || (window.Twelve && Number(window.Twelve.activePeekPage)) || null;
             if (window.openScriptureReader) window.openScriptureReader(cite);
           });
         }
@@ -5074,6 +5078,28 @@ document.addEventListener("keydown", (e) => {
         }
       });
       bar.insertBefore(backPassagesBtn, bar.firstChild);
+    }
+
+    if (window.__twelveDrawerReturnTarget) {
+      const retInfo = window.__twelveDrawerReturnTarget;
+      const retBtn = document.createElement("button");
+      retBtn.type = "button";
+      retBtn.setAttribute("data-drawer-return-target", retInfo.kind);
+      retBtn.className = "btn-card-act is-starred";
+      retBtn.style.cssText = "padding:2px 9px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.55);white-space:nowrap;";
+      retBtn.textContent = retInfo.kind === "notes" ? "← Back to Notes" : "← Back to Saved";
+      retBtn.addEventListener("click", function(ev) {
+        ev.stopPropagation();
+        const kind = retInfo.kind;
+        window.__twelveDrawerReturnTarget = null;
+        if (kind === "notes" && typeof window.openNotesIndexModal === "function") {
+          window.openNotesIndexModal();
+        } else if (kind === "saved") {
+          const savedBtn = document.getElementById("saved-menu-btn") || document.querySelector("[data-saved-menu-btn]");
+          if (savedBtn) savedBtn.click();
+        }
+      });
+      bar.insertBefore(retBtn, bar.firstChild);
     }
 
     if (peekBodyEl && peekBodyEl.parentNode) {
@@ -5277,6 +5303,23 @@ document.addEventListener("keydown", (e) => {
     if (scrNavRow) {
       scrNavRow.style.display = (scrState.corpus === "saved" || scrState.corpus === "codex") ? "none" : "flex";
       let stickyBack = document.getElementById("scr-inmodal-back-btn");
+      let stickyMsBack = document.getElementById("scr-manuscript-back-btn");
+      if (scrSourceManuscriptG && (scrState.corpus === "bible" || scrState.corpus === "quran")) {
+        const msPg = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(Number(scrSourceManuscriptG)) : null;
+        const msLbl = msPg ? `← Back to Vol ${msPg.v} p. ${msPg.l}` : `← Back to Page ${scrSourceManuscriptG}`;
+        if (!stickyMsBack) {
+          stickyMsBack = document.createElement("button");
+          stickyMsBack.type = "button";
+          stickyMsBack.id = "scr-manuscript-back-btn";
+          stickyMsBack.className = "btn-card-act is-starred";
+          stickyMsBack.style.cssText = "padding:3px 10px;font-size:0.75rem;color:#93c5fd;border-color:rgba(138,180,248,0.55);white-space:nowrap;";
+          scrNavRow.insertBefore(stickyMsBack, scrNavRow.firstChild);
+        }
+        stickyMsBack.textContent = msLbl;
+        stickyMsBack.style.display = "inline-flex";
+      } else if (stickyMsBack) {
+        stickyMsBack.style.display = "none";
+      }
       if (scrInModalListSnapshot && (scrState.corpus === "bible" || scrState.corpus === "quran")) {
         const lbl = scrInModalListSnapshot.corpus === "saved" ? "← Back to ★ Saved" : "← Back to In Codex";
         if (!stickyBack) {
@@ -6185,11 +6228,20 @@ document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key && e.key.toLowerCase() === "b") {
       e.preventDefault();
+      scrSourceManuscriptG = null;
       window.openScriptureReader();
     }
   });
 
   scReaderBackdrop.addEventListener("click", async (ev) => {
+    const msBackBtn = ev.target && ev.target.closest("#scr-manuscript-back-btn");
+    if (msBackBtn && scrSourceManuscriptG) {
+      const targetG = Number(scrSourceManuscriptG);
+      scrSourceManuscriptG = null;
+      scReaderBackdrop.classList.remove("open");
+      if (targetG && typeof window.openPeekDrawer === "function") window.openPeekDrawer(targetG);
+      return;
+    }
     const backBtn = ev.target && ev.target.closest("#scr-inmodal-back-btn");
     if (!backBtn || !scrInModalListSnapshot) return;
     const snap = scrInModalListSnapshot;
@@ -7953,14 +8005,40 @@ document.addEventListener("keydown", (e) => {
     return nodes.some(n => n.pages.includes(gNum));
   };
 
+  let preResonanceScrollY = null;
+
+  function showBackToSearchPill() {
+    if (!filtersEl || preResonanceScrollY === null) return;
+    let backSearchBtn = document.getElementById("arc-back-to-search-btn");
+    if (!backSearchBtn) {
+      backSearchBtn = document.createElement("button");
+      backSearchBtn.type = "button";
+      backSearchBtn.id = "arc-back-to-search-btn";
+      backSearchBtn.className = "btn-card-act is-starred";
+      backSearchBtn.style.cssText = "padding:3px 10px;font-size:0.74rem;color:#fde68a;border-color:rgba(212,175,55,0.55);white-space:nowrap;";
+      backSearchBtn.textContent = "↑ Back to Search";
+      backSearchBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const targetY = preResonanceScrollY || 0;
+        preResonanceScrollY = null;
+        backSearchBtn.style.display = "none";
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      });
+      filtersEl.insertBefore(backSearchBtn, filtersEl.firstChild);
+    }
+    backSearchBtn.style.display = "inline-flex";
+  }
+
   window.__twelveOpenResonanceAtPage = function(g) {
     const gNum = Number(g);
     if (!gNum) return;
+    preResonanceScrollY = window.scrollY || window.pageYOffset || 0;
     const closeBtn = document.getElementById("peek-close-btn");
     const drawer = document.getElementById("peek-drawer");
     if (drawer && drawer.classList.contains("open") && closeBtn) {
       closeBtn.click();
     }
+    showBackToSearchPill();
     if (bodyEl && bodyEl.style.display === "none" && toggleBtn) {
       toggleBtn.click();
     }
@@ -9517,6 +9595,7 @@ document.addEventListener("keydown", (e) => {
     if (row) {
       const g = Number(row.dataset.jumpG);
       closeMenu();
+      window.__twelveDrawerReturnTarget = { kind: "saved" };
       if (g && typeof window.openPeekDrawer === "function") {
         window.openPeekDrawer(g);
       }
