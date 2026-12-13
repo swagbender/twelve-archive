@@ -848,7 +848,28 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const pageHeader = `— Vol ${p.v} p. ${p.l}${volTotStr3} (Global #${p.g.toLocaleString()}) —\n\n`;
     const pageFooter = `\n\n— Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} —`;
     const displayTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p.x) : p.x;
-    peekPre.innerHTML = esc(pageHeader) + (re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt)) + esc(pageFooter);
+    let bodyHtml = esc(displayTxt);
+    const hlEntry = window.__twelveHighlightByG && window.__twelveHighlightByG.get(Number(p.g));
+    if (hlEntry && Array.isArray(hlEntry.q)) {
+      for (const qPhrase of hlEntry.q) {
+        const words = String(qPhrase || "").trim().split(/\s+/).filter(Boolean);
+        if (words.length < 2) continue;
+        const pat = words.map((w) => escRe(esc(w))).join("\\s+");
+        try {
+          const hlRe = new RegExp("(" + pat + ")", "i");
+          if (hlRe.test(bodyHtml)) {
+            bodyHtml = bodyHtml.replace(hlRe, '<mark class="twelve-scan-hl">$1</mark>');
+          }
+        } catch (_) {}
+      }
+    }
+    if (re) {
+      bodyHtml = bodyHtml.replace(/(<mark class="twelve-scan-hl">[\s\S]*?<\/mark>)|([^<]+)/g, (m, mk, txt) => {
+        if (mk) return mk.replace(re, '<mark>$1</mark>');
+        return txt ? txt.replace(re, '<mark>$1</mark>') : m;
+      });
+    }
+    peekPre.innerHTML = esc(pageHeader) + bodyHtml + esc(pageFooter);
     peekPos.textContent = `${p.g.toLocaleString()} / ${p.t.toLocaleString()}`;
     if (prevBtn) prevBtn.disabled = !PAGE_BY_G.has(p.g - 1);
     if (nextBtn) nextBtn.disabled = !PAGE_BY_G.has(p.g + 1);
@@ -1400,6 +1421,161 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     if (!btn) return;
     const g = Number(btn.getAttribute("data-hl-open-g"));
     if (g && typeof openPeekDrawer === "function") openPeekDrawer(g);
+  });
+})();
+
+
+// Reader Toolbar Highlights Menu, OCR Sync & [/] Navigation
+(() => {
+  const raw = Array.isArray(window.TWELVE_HIGHLIGHTS) ? window.TWELVE_HIGHLIGHTS : [];
+  const byG = new Map();
+  for (const item of raw) byG.set(Number(item.g), item);
+  window.__twelveHighlightByG = byG;
+
+  const wrap = document.getElementById("peek-hl-wrap");
+  const menuBtn = document.getElementById("peek-hl-menu-btn");
+  const menuEl = document.getElementById("peek-hl-menu");
+  const prevHlBtn = document.getElementById("peek-hl-prev-btn");
+  const nextHlBtn = document.getElementById("peek-hl-next-btn");
+  if (!wrap || !menuBtn || !menuEl || !raw.length) {
+    if (wrap) wrap.style.display = "none";
+    return;
+  }
+
+  menuBtn.innerHTML = `Highlights (${raw.length.toLocaleString()}) &#9662;`;
+
+  function hlReaderEsc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function stepHighlight(dir) {
+    const curG = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
+    if (!raw.length) return;
+    let target = null;
+    if (dir > 0) {
+      target = raw.find((item) => Number(item.g) > curG) || raw[0];
+    } else {
+      for (let i = raw.length - 1; i >= 0; i--) {
+        if (Number(raw[i].g) < curG) { target = raw[i]; break; }
+      }
+      if (!target) target = raw[raw.length - 1];
+    }
+    if (target && typeof window.openPeekDrawer === "function") {
+      window.openPeekDrawer(target.g);
+    }
+  }
+
+  function syncReaderHlBadge(g) {
+    const numG = Number(g || (window.Twelve && window.Twelve.activePeekPage) || 0);
+    const hit = byG.get(numG);
+    menuBtn.classList.toggle("has-scan-hl", Boolean(hit));
+    if (hit) {
+      const idx = raw.indexOf(hit) + 1;
+      menuBtn.innerHTML = `&#9733; Highlight ${idx.toLocaleString()}/${raw.length.toLocaleString()} &#9662;`;
+    } else {
+      menuBtn.innerHTML = `Highlights (${raw.length.toLocaleString()}) &#9662;`;
+    }
+  }
+
+  let hlMenuBuilt = false;
+  function buildHlMenu() {
+    if (hlMenuBuilt) return;
+    hlMenuBuilt = true;
+    menuEl.innerHTML = `
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+        <select id="peek-hl-vol" class="btn-card-act" style="padding:3px 6px;font-size:0.75rem;">
+          <option value="">All Vols</option>
+          <option value="I">Vol I</option>
+          <option value="II">Vol II</option>
+          <option value="III">Vol III</option>
+        </select>
+        <input type="search" id="peek-hl-q" placeholder="Filter highlights..." style="flex:1;min-width:110px;padding:4px 7px;border-radius:5px;border:1px solid var(--border,#2c3344);background:var(--bg-card,#151923);color:inherit;font-size:0.78rem;" />
+      </div>
+      <div id="peek-hl-items" style="max-height:300px;overflow-y:auto;display:grid;gap:4px;"></div>
+    `;
+    const volEl = document.getElementById("peek-hl-vol");
+    const qInp = document.getElementById("peek-hl-q");
+    const itemsEl = document.getElementById("peek-hl-items");
+
+    function renderMenuItems() {
+      const v = volEl ? volEl.value : "";
+      const q = (qInp ? qInp.value : "").trim().toLowerCase();
+      const matches = [];
+      for (const item of raw) {
+        if (v && item.v !== v) continue;
+        const joined = Array.isArray(item.q) ? item.q.join(" ") : "";
+        if (q && String(item.g) !== q && String(item.p) !== q && !joined.toLowerCase().includes(q)) continue;
+        matches.push(item);
+        if (matches.length >= 80) break;
+      }
+      if (!matches.length) {
+        itemsEl.innerHTML = `<div style="padding:8px;opacity:0.7;font-size:0.78rem;">No matching highlighted pages.</div>`;
+        return;
+      }
+      itemsEl.innerHTML = matches.map((item) => {
+        const snippet = (Array.isArray(item.q) && item.q.length ? item.q.join(" / ") : "(Scanned highlight)").slice(0, 88);
+        return `
+          <button type="button" data-reader-hl-g="${item.g}" style="text-align:left;padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:inherit;cursor:pointer;display:block;width:100%;">
+            <div style="font-size:0.74rem;color:#fde047;font-weight:600;">Vol ${hlReaderEsc(item.v)} p. ${item.p} <span style="opacity:0.7;font-weight:normal;color:var(--muted);">(Global #${item.g})</span></div>
+            <div style="font-size:0.76rem;opacity:0.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${hlReaderEsc(snippet)}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    volEl.addEventListener("change", renderMenuItems);
+    qInp.addEventListener("input", renderMenuItems);
+    itemsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-reader-hl-g]");
+      if (!btn) return;
+      const targetG = Number(btn.getAttribute("data-reader-hl-g"));
+      menuEl.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+      if (targetG && typeof window.openPeekDrawer === "function") window.openPeekDrawer(targetG);
+    });
+    renderMenuItems();
+  }
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    buildHlMenu();
+    const isOpen = menuEl.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", String(isOpen));
+    if (isOpen) {
+      const savedMenu = document.getElementById("peek-saved-menu");
+      if (savedMenu) savedMenu.classList.remove("open");
+      const qInp = document.getElementById("peek-hl-q");
+      if (qInp) setTimeout(() => qInp.focus(), 20);
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!wrap.contains(e.target)) {
+      menuEl.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  if (prevHlBtn) prevHlBtn.addEventListener("click", () => stepHighlight(-1));
+  if (nextHlBtn) nextHlBtn.addEventListener("click", () => stepHighlight(1));
+
+  window.addEventListener("twelve:pagechange", (e) => {
+    syncReaderHlBadge(e.detail && e.detail.g);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const drawerEl = document.getElementById("peek-drawer");
+    if (!drawerEl || !drawerEl.classList.contains("open")) return;
+    const tag = document.activeElement?.tagName;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || document.activeElement?.isContentEditable) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "[") {
+      e.preventDefault();
+      stepHighlight(-1);
+    } else if (e.key === "]") {
+      e.preventDefault();
+      stepHighlight(1);
+    }
   });
 })();
 (function buildBrowseDrawer() {
