@@ -300,6 +300,15 @@ def test_dictionary_and_bookmarks():
             # Restore unstarred state
             page.locator("#peek-star-btn").click()
 
+        # Verify Concept Lineage ('l') modal + Vol I->III bars + ← Back to Lineage round-trip
+        page.keyboard.press("l")
+        page.wait_for_selector("#twelve-lineage-modal", state="visible", timeout=3000)
+        page.locator("#twelve-lineage-modal [data-lineage-open-g]").first.click()
+        page.wait_for_selector("#peek-drawer.open", timeout=4000)
+        page.wait_for_selector("[data-drawer-return-target='lineage']", state="visible", timeout=3000)
+        page.locator("[data-drawer-return-target='lineage']").click()
+        page.wait_for_selector("#twelve-lineage-modal", state="visible", timeout=3000)
+        page.locator("#lineage-close-btn").click()
         page.close()
 
         # B. Mobile (390x844) Tools -> Dictionary -> Close -> Tools responsiveness & no zoom lock

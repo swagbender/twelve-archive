@@ -688,12 +688,14 @@
       retBtn.setAttribute("data-drawer-return-target", retInfo.kind);
       retBtn.className = "btn-card-act is-starred";
       retBtn.style.cssText = "padding:2px 9px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.55);white-space:nowrap;";
-      retBtn.textContent = retInfo.kind === "notes" ? "← Back to Notes" : "← Back to Saved";
+      retBtn.textContent = retInfo.kind === "notes" ? "← Back to Notes" : (retInfo.kind === "lineage" ? "← Back to Lineage" : "← Back to Saved");
       retBtn.addEventListener("click", function(ev) {
         ev.stopPropagation();
         const kind = retInfo.kind;
         window.__twelveDrawerReturnTarget = null;
-        if (kind === "notes" && typeof window.openNotesIndexModal === "function") {
+        if (kind === "lineage" && typeof window.openConceptLineageModal === "function") {
+          window.openConceptLineageModal(retInfo.query || "");
+        } else if (kind === "notes" && typeof window.openNotesIndexModal === "function") {
           window.openNotesIndexModal();
         } else if (kind === "saved") {
           const savedBtn = document.getElementById("saved-menu-btn") || document.querySelector("[data-saved-menu-btn]");
