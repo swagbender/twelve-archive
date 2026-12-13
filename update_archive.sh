@@ -200,14 +200,20 @@ PY_LIN
   fi
 
   if [ -n "${TWELVE_R2_BUCKET:-}" ]; then
-    export RCLONE_CONFIG_R2_TYPE="s3"
-    export RCLONE_CONFIG_R2_PROVIDER="Cloudflare"
-    export RCLONE_CONFIG_R2_ACCESS_KEY_ID="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-access-key-id" -w)"
-    export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-secret-access-key" -w)"
-    export RCLONE_CONFIG_R2_ENDPOINT="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-endpoint" -w)"
-    export RCLONE_CONFIG_R2_NO_CHECK_BUCKET="true"
-    rclone sync "$ROOT/web_ready/searchable_volumes" "$TWELVE_R2_BUCKET/web_ready/searchable_volumes" --checksum --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000" --progress
-    rclone sync "$ROOT/web_ready/searchable_pdfs" "$TWELVE_R2_BUCKET/web_ready/searchable_pdfs" --checksum --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000" --progress
+    R2_STAMP="$HOME/.cache/twelve/r2_sync.stamp"
+    if [ -f "$SEARCH_PDF_STAMP" ] && [ -f "$R2_STAMP" ] && [ "$(cat "$R2_STAMP")" = "$(cat "$SEARCH_PDF_STAMP")" ]; then
+      echo "Cloudflare R2 searchable PDFs unchanged — skipped rclone sync."
+    else
+      export RCLONE_CONFIG_R2_TYPE="s3"
+      export RCLONE_CONFIG_R2_PROVIDER="Cloudflare"
+      export RCLONE_CONFIG_R2_ACCESS_KEY_ID="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-access-key-id" -w)"
+      export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-secret-access-key" -w)"
+      export RCLONE_CONFIG_R2_ENDPOINT="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-endpoint" -w)"
+      export RCLONE_CONFIG_R2_NO_CHECK_BUCKET="true"
+      rclone sync "$ROOT/web_ready/searchable_volumes" "$TWELVE_R2_BUCKET/web_ready/searchable_volumes" --checksum --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000" --progress
+      rclone sync "$ROOT/web_ready/searchable_pdfs" "$TWELVE_R2_BUCKET/web_ready/searchable_pdfs" --checksum --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000" --progress
+      cp -f "$SEARCH_PDF_STAMP" "$R2_STAMP"
+    fi
   fi
 
   rsync -avh --inplace --delete-before --progress \
