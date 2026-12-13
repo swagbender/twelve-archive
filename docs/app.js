@@ -6057,27 +6057,28 @@ document.addEventListener("keydown", (e) => {
   function renderScriptureBarWithResonance(g) {
     renderScriptureBarForPage(g);
     const gNum = Number(g);
-    if (!gNum || typeof window.__twelveHasResonanceForPage !== "function") return;
-    if (!window.__twelveHasResonanceForPage(gNum)) return;
     const bar = document.getElementById("peek-scripture-bar");
-    if (!bar) return;
-    bar.style.display = "flex";
-    if (!bar.querySelector("[data-open-resonance-btn]")) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.setAttribute("data-open-resonance-btn", String(gNum));
-      btn.className = "btn-card-act";
-      btn.title = "View recurring ideas & citations for this page on the Codex Resonance Map";
-      btn.style.cssText = "margin-left:auto;padding:2px 8px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.42);white-space:nowrap;";
-      btn.textContent = "Resonance ↷";
-      btn.addEventListener("click", function(ev) {
-        ev.stopPropagation();
-        if (typeof window.__twelveOpenResonanceAtPage === "function") {
-          window.__twelveOpenResonanceAtPage(gNum);
-        }
-      });
-      bar.appendChild(btn);
+    if (!bar || !gNum) return;
+    const oldBtn = bar.querySelector("[data-open-resonance-btn]");
+    if (oldBtn) oldBtn.remove();
+    if (bar.style.display === "none") {
+      bar.innerHTML = "";
+      bar.style.display = "flex";
     }
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("data-open-resonance-btn", String(gNum));
+    btn.className = "btn-card-act";
+    btn.title = "Jump to this page's neighborhood on the Codex Resonance Map";
+    btn.style.cssText = "margin-left:auto;padding:2px 8px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.42);white-space:nowrap;";
+    btn.textContent = "Resonance ↷";
+    btn.addEventListener("click", function(ev) {
+      ev.stopPropagation();
+      if (typeof window.__twelveOpenResonanceAtPage === "function") {
+        window.__twelveOpenResonanceAtPage(gNum);
+      }
+    });
+    bar.appendChild(btn);
   }
 
   window.__twelveRenderScriptureForPage = renderScriptureBarWithResonance;
@@ -7827,8 +7828,20 @@ document.addEventListener("keydown", (e) => {
     if (bodyEl && bodyEl.style.display === "none" && toggleBtn) {
       toggleBtn.click();
     }
-    pinnedG = gNum;
-    hoverG = gNum;
+    if (!cachedGraph) cachedGraph = buildArcGraph(filterKind, focusQuery);
+    let targetG = gNum;
+    if (cachedGraph && cachedGraph.pageTopics && !cachedGraph.pageTopics.has(gNum)) {
+      let bestDist = Infinity;
+      for (const k of cachedGraph.pageTopics.keys()) {
+        const d = Math.abs(k - gNum);
+        if (d < bestDist) {
+          bestDist = d;
+          targetG = k;
+        }
+      }
+    }
+    pinnedG = targetG;
+    hoverG = targetG;
     drawArcMap();
     if (shell && typeof shell.scrollIntoView === "function") {
       shell.scrollIntoView({ behavior: "smooth", block: "center" });
