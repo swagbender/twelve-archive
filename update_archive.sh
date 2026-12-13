@@ -320,6 +320,6 @@ PY_VERIFY
   fi
 fi
 
-typeset -F 2 UP12_ELAPSED=$(( EPOCHREALTIME - UP12_START_TS ))
-UP12_ELAPSED="${UP12_ELAPSED}s"
-echo "Total up12 run completed in ${UP12_ELAPSED}."
+typeset -F 2 _up12_sec
+_up12_sec=$(( EPOCHREALTIME - UP12_START_TS ))
+echo "Total up12 run completed in ${_up12_sec}s."
