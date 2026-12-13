@@ -1,5 +1,6 @@
 #!/usr/bin/env zsh
-UP12_START_TS=$(python3 -c "import time; print(time.perf_counter())")
+zmodload zsh/datetime
+UP12_START_TS=$EPOCHREALTIME
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 export ROOT="${0:A:h}"
 if [ -f "$ROOT/.env" ]; then
@@ -319,5 +320,6 @@ PY_VERIFY
   fi
 fi
 
-UP12_ELAPSED=$(python3 -c "import time; print(f'{time.perf_counter() - float(${UP12_START_TS}):.2f}s')")
+typeset -F 2 UP12_ELAPSED=$(( EPOCHREALTIME - UP12_START_TS ))
+UP12_ELAPSED="${UP12_ELAPSED}s"
 echo "Total up12 run completed in ${UP12_ELAPSED}."
