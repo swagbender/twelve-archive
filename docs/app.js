@@ -5517,6 +5517,7 @@ document.addEventListener("keydown", (e) => {
     "twelve_peek_fullpage_v1",
     "twelve_peek_spread_v1",
     "twelve_ocr_reflow_v1",
+    "twelve_recent_pages_v1",
   ]);
 
   let pushTimer = null;
@@ -5805,6 +5806,35 @@ document.addEventListener("keydown", (e) => {
               changed = true;
             }
             setMeta({ noteTombstones: mergedTombs, knownNoteKeys: Object.keys(lNotes) });
+          }
+        } catch (_e) {}
+      }
+
+      // 3b. Recent pages trail: merge local + remote by newest timestamp, keep top 15
+      if (rData.twelve_recent_pages_v1) {
+        try {
+          const rList = JSON.parse(rData.twelve_recent_pages_v1);
+          const lList = JSON.parse(localStorage.getItem("twelve_recent_pages_v1") || "[]");
+          if (forceOverwrite && Array.isArray(rList)) {
+            Storage.prototype.setItem.call(localStorage, "twelve_recent_pages_v1", JSON.stringify(rList.slice(0, 15)));
+            changed = true;
+          } else if (Array.isArray(rList) && Array.isArray(lList)) {
+            const byPage = new Map();
+            for (const item of [...lList, ...rList]) {
+              const g = Number(typeof item === "object" && item !== null ? item.g : item);
+              const ts = typeof item === "object" && item !== null ? Number(item.ts || 0) : 0;
+              if (g > 0 && (!byPage.has(g) || ts > byPage.get(g).ts)) {
+                byPage.set(g, { g, ts });
+              }
+            }
+            const merged = Array.from(byPage.values())
+              .sort((a, b) => b.ts - a.ts)
+              .slice(0, 15);
+            const nextStr = JSON.stringify(merged);
+            if (nextStr !== localStorage.getItem("twelve_recent_pages_v1")) {
+              Storage.prototype.setItem.call(localStorage, "twelve_recent_pages_v1", nextStr);
+              changed = true;
+            }
           }
         } catch (_e) {}
       }
