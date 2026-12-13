@@ -6054,7 +6054,33 @@ document.addEventListener("keydown", (e) => {
   });
 
   window.__twelveGetCodexCitations = buildCodexCitationIndex;
-  window.__twelveRenderScriptureForPage = renderScriptureBarForPage;
+  function renderScriptureBarWithResonance(g) {
+    renderScriptureBarForPage(g);
+    const gNum = Number(g);
+    if (!gNum || typeof window.__twelveHasResonanceForPage !== "function") return;
+    if (!window.__twelveHasResonanceForPage(gNum)) return;
+    const bar = document.getElementById("peek-scripture-bar");
+    if (!bar) return;
+    bar.style.display = "flex";
+    if (!bar.querySelector("[data-open-resonance-btn]")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("data-open-resonance-btn", String(gNum));
+      btn.className = "btn-card-act";
+      btn.title = "View recurring ideas & citations for this page on the Codex Resonance Map";
+      btn.style.cssText = "margin-left:auto;padding:2px 8px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.42);white-space:nowrap;";
+      btn.textContent = "Resonance ↷";
+      btn.addEventListener("click", function(ev) {
+        ev.stopPropagation();
+        if (typeof window.__twelveOpenResonanceAtPage === "function") {
+          window.__twelveOpenResonanceAtPage(gNum);
+        }
+      });
+      bar.appendChild(btn);
+    }
+  }
+
+  window.__twelveRenderScriptureForPage = renderScriptureBarWithResonance;
 
   // Render immediately if #peek-drawer was already opened during initial URL state hydration
   if (drawer && drawer.classList.contains("open")) {
@@ -7258,6 +7284,13 @@ document.addEventListener("keydown", (e) => {
   const mountAnchor = document.getElementById("search-collapsible-wrap") || document.getElementById("search-shell");
   if (!mountAnchor || !mountAnchor.parentNode) return;
 
+  if (!document.getElementById("twelve-arc-map-touch-css")) {
+    const st = document.createElement("style");
+    st.id = "twelve-arc-map-touch-css";
+    st.textContent = "@media (pointer: coarse) { #arc-map-focus-input { font-size: 16px !important; } }";
+    document.head.appendChild(st);
+  }
+
   const shell = document.createElement("section");
   shell.id = "twelve-arc-map-shell";
   shell.style.cssText = "max-width:1120px;margin:0 auto 14px;padding:10px 14px;border-radius:12px;background:rgba(10,12,18,0.82);border:1px solid rgba(212,175,55,0.24);box-shadow:0 8px 24px rgba(0,0,0,0.28);";
@@ -7775,6 +7808,32 @@ document.addEventListener("keydown", (e) => {
   window.addEventListener("resize", () => {
     if (bodyEl.style.display !== "none") drawArcMap();
   });
+
+  window.__twelveHasResonanceForPage = function(g) {
+    const gNum = Number(g);
+    if (!gNum) return false;
+    const nodes = getCodexIdeaAndScriptureNodes();
+    return nodes.some(n => n.pages.includes(gNum));
+  };
+
+  window.__twelveOpenResonanceAtPage = function(g) {
+    const gNum = Number(g);
+    if (!gNum) return;
+    const closeBtn = document.getElementById("peek-close-btn");
+    const drawer = document.getElementById("peek-drawer");
+    if (drawer && drawer.classList.contains("open") && closeBtn) {
+      closeBtn.click();
+    }
+    if (bodyEl && bodyEl.style.display === "none" && toggleBtn) {
+      toggleBtn.click();
+    }
+    pinnedG = gNum;
+    hoverG = gNum;
+    drawArcMap();
+    if (shell && typeof shell.scrollIntoView === "function") {
+      shell.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
 
   setTimeout(drawArcMap, 60);
 })();
