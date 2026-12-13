@@ -3137,7 +3137,7 @@ document.addEventListener("keydown", (e) => {
     const totalCount = Object.keys(all).length;
     if (notesCount) notesCount.textContent = `${totalCount} noted page${totalCount === 1 ? "" : "s"}`;
     const hdrNotesBtn = document.getElementById("main-notes-index-btn");
-    if (hdrNotesBtn) hdrNotesBtn.textContent = `📝 Notes (${totalCount})`;
+    if (hdrNotesBtn) hdrNotesBtn.textContent = `Notes (${totalCount})`;
   }
 
   function saveAllPageNotes(map) {

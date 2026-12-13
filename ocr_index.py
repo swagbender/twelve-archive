@@ -2149,7 +2149,8 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   </div>
 </header>
 
-<nav id="twelve-search-tools-group" aria-label="Archive study tools" style="max-width:980px;margin:0 auto 12px;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:7px;background:rgba(24,22,19,0.72);border:1px solid rgba(212,175,55,0.26);border-radius:10px;">
+<style>#twelve-search-tools-group .btn-card-act{{padding:4px 8px;font-size:0.74rem;}}</style>
+<nav id="twelve-search-tools-group" aria-label="Archive study tools" style="max-width:980px;margin:0 auto 12px;padding:7px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;background:rgba(24,22,19,0.72);border:1px solid rgba(212,175,55,0.26);border-radius:10px;">
   <span style="font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(243,217,139,0.78);font-weight:600;margin-right:2px;">Explore</span>
   <button type="button" id="main-scripture-reader-btn" class="btn-card-act" onclick="window.openScriptureReader && window.openScriptureReader()" title="Open Bible & Quran Reader (shortcut: b)" style="white-space:nowrap;flex-shrink:0;">Scripture (b)</button>
   <button type="button" id="main-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d) — or click any word" style="white-space:nowrap;flex-shrink:0;">Dictionary (d)</button>
