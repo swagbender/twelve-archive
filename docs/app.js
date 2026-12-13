@@ -3491,6 +3491,8 @@ document.addEventListener("keydown", (e) => {
   function clearZenMetaStyles(subEl) {
     const closeX = document.getElementById("zen-meta-close-btn");
     if (closeX) closeX.remove();
+    const pageBadge = document.getElementById("zen-meta-page-badge");
+    if (pageBadge) pageBadge.remove();
     if (!subEl) return;
     subEl.style.cssText = "";
     delete subEl.dataset.zenActive;
@@ -3589,6 +3591,29 @@ document.addEventListener("keydown", (e) => {
         });
       }
       if (closeX.parentNode !== subEl) subEl.appendChild(closeX);
+
+      let pageBadge = document.getElementById("zen-meta-page-badge");
+      if (!pageBadge) {
+        pageBadge = document.createElement("span");
+        pageBadge.id = "zen-meta-page-badge";
+        pageBadge.style.cssText = "font-family:'JetBrains Mono',monospace;font-size:0.74rem;font-weight:600;color:#f3d98b;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.34);border-radius:6px;padding:1px 8px;margin-right:4px;";
+      }
+      const curG = window.Twelve && Number(window.Twelve.activePeekPage);
+      const curP = (curG && typeof PAGE_BY_G !== "undefined") ? PAGE_BY_G.get(curG) : null;
+      if (curP) {
+        const spreadOn = (typeof window.__twelveIsSpread === "function" && window.__twelveIsSpread());
+        const nextP = (spreadOn && typeof PAGE_BY_G !== "undefined") ? PAGE_BY_G.get(curP.g + 1) : null;
+        if (nextP && nextP.v === curP.v) {
+          pageBadge.textContent = `Global #${curP.g.toLocaleString()}–${nextP.g.toLocaleString()} of ${curP.t.toLocaleString()} · Vol ${curP.v} pp. ${curP.l}–${nextP.l}`;
+        } else if (nextP) {
+          pageBadge.textContent = `Global #${curP.g.toLocaleString()}–${nextP.g.toLocaleString()} of ${curP.t.toLocaleString()} · Vol ${curP.v} p. ${curP.l} / Vol ${nextP.v} p. ${nextP.l}`;
+        } else {
+          pageBadge.textContent = `Global #${curP.g.toLocaleString()} of ${curP.t.toLocaleString()} · Vol ${curP.v} p. ${curP.l}`;
+        }
+        if (pageBadge.parentNode !== subEl) subEl.insertBefore(pageBadge, subEl.firstChild);
+      } else if (pageBadge.parentNode) {
+        pageBadge.remove();
+      }
 
       if (!wasActive) {
         subEl.style.opacity = "0";
