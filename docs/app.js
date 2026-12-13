@@ -835,9 +835,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       starBtn.dataset.g = String(p.g);
       syncStarButtons(p.g);
     }
+    syncDrawerModeUi();
     backdrop.classList.add("open");
     drawer.classList.add("open");
-    syncDrawerModeUi();
     drawer.setAttribute("aria-hidden", "false");
     if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
       window.__twelveSyncFloatingToolbarVisibility();
@@ -2504,9 +2504,21 @@ document.addEventListener("keydown", (e) => {
 
   window.addEventListener("twelve:pagechange", (e) => {
     const g = e.detail && e.detail.g;
+    if (drawer && drawer.classList.contains("is-quick-peek") && !fitWidthMode) {
+      fitWidthMode = true;
+      try { localStorage.setItem("twelve_pdf_fit_width_v1", "1"); } catch (_e) {}
+      updateFitWidthBtn();
+    }
     applyViewModeLayout();
     renderCompanionOcrPage(g);
     renderPdfScanForPage(g);
+    if (drawer && drawer.classList.contains("is-quick-peek") && fitWidthMode && viewMode !== "ocr") {
+      setTimeout(() => {
+        if (drawer && drawer.classList.contains("is-quick-peek") && fitWidthMode && (window.Twelve && window.Twelve.activePeekPage) === g) {
+          renderPdfScanForPage(g);
+        }
+      }, 240);
+    }
   });
 
   const peekPrevBtn = document.getElementById("peek-prev-btn");
