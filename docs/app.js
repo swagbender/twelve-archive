@@ -3366,21 +3366,27 @@ document.addEventListener("keydown", (e) => {
 
   // --- L. Return to Home Search Page ('0') ---
   window.goToHomeSearchPage = function() {
-    if (document.body.classList.contains("is-zen")) {
-      document.body.classList.remove("is-zen");
+    if (document.body) {
+      document.body.classList.remove("is-zen", "has-quick-peek");
     }
+    const backdrop = document.getElementById("peek-backdrop");
+    if (backdrop) backdrop.classList.remove("open");
+
     const drawer = document.getElementById("peek-drawer");
     if (drawer) {
-      drawer.classList.remove("is-zen");
       if (drawer.classList.contains("open")) {
         const closeBtn = document.getElementById("peek-close");
-        if (closeBtn) {
-          closeBtn.click();
-        } else {
-          drawer.classList.remove("open");
-        }
+        if (closeBtn) closeBtn.click();
       }
+      drawer.classList.remove("open", "is-fullpage", "is-zen", "is-quick-peek", "is-reader-mode");
+      drawer.setAttribute("aria-hidden", "true");
     }
+    if (backdrop) backdrop.classList.remove("open");
+
+    document.querySelectorAll(".shortcut-modal-backdrop.open").forEach(el => {
+      el.classList.remove("open");
+    });
+
     [
       "twelve-atlas-modal",
       "twelve-lineage-modal",
@@ -3390,17 +3396,21 @@ document.addEventListener("keydown", (e) => {
       "twelve-enigram-modal",
       "twelve-authors-modal",
       "twelve-themes-modal",
-      "twelve-arc-modal"
+      "twelve-arc-modal",
+      "twelve-shortcut-modal"
     ].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
         el.classList.remove("open");
-        el.style.display = "none";
+        if (el.style && el.style.display && el.style.display !== "none" && !el.classList.contains("shortcut-modal-backdrop")) {
+          el.style.display = "none";
+        }
       }
     });
-    const scModal = document.getElementById("twelve-shortcut-modal");
-    if (scModal) scModal.classList.remove("open");
 
+    if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
+      window.__twelveSyncFloatingToolbarVisibility();
+    }
     if (document.activeElement && typeof document.activeElement.blur === "function") {
       document.activeElement.blur();
     }
