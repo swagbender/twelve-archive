@@ -4813,6 +4813,74 @@ document.addEventListener("keydown", (e) => {
     return "";
   }
 
+  let scrReturnSnapshot = null;
+  let scrInModalListSnapshot = null;
+
+  function captureInModalListState(fromCorpus, highlightKey) {
+    if (fromCorpus !== "codex" && fromCorpus !== "saved") return;
+    scrInModalListSnapshot = {
+      corpus: fromCorpus,
+      codexFilter: scrState.codexFilter,
+      codexQuery: scrState.codexQuery,
+      savedFilter: scrState.savedFilter,
+      scrollTop: scrBody ? scrBody.scrollTop : 0,
+      highlightKey: highlightKey || "",
+    };
+  }
+
+  function renderInModalBackBar() {
+    if (!scrInModalListSnapshot) return "";
+    const label = scrInModalListSnapshot.corpus === "saved" ? "← Back to ★ Saved" : "← Back to In Codex";
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin-bottom:10px;border-radius:7px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);">
+      <button type="button" id="scr-inmodal-back-btn" class="btn-card-act is-starred" style="padding:2px 10px;font-size:0.74rem;color:#fde68a;">${label}</button>
+      <span style="font-size:0.72rem;color:#a8a29e;">Return to your exact scroll position in the passage list</span>
+    </div>`;
+  }
+
+  function captureScriptureReturnState(targetG, passageKey) {
+    scrReturnSnapshot = {
+      state: Object.assign({}, scrState),
+      scrollTop: scrBody ? scrBody.scrollTop : 0,
+      targetG: Number(targetG) || 0,
+      passageKey: passageKey || "",
+    };
+  }
+
+  window.__twelveHasScriptureReturn = function() {
+    return Boolean(scrReturnSnapshot);
+  };
+
+  window.__twelveReturnToScripturePassages = async function() {
+    const snap = scrReturnSnapshot;
+    if (!snap) {
+      if (typeof window.openScriptureReader === "function") window.openScriptureReader();
+      return;
+    }
+    Object.assign(scrState, snap.state);
+    scReaderBackdrop.classList.add("open");
+    await renderScrView();
+    if (scrBody) {
+      scrBody.scrollTop = snap.scrollTop || 0;
+      requestAnimationFrame(() => {
+        if (scrBody) scrBody.scrollTop = snap.scrollTop || 0;
+        const targetBtn = snap.targetG
+          ? scrBody.querySelector(`[data-codex-open-g="${snap.targetG}"], [data-open-codex-g="${snap.targetG}"]`)
+          : null;
+        const cardEl = targetBtn && targetBtn.closest("div[style*='border-radius:8px']");
+        if (cardEl) {
+          const prevBorder = cardEl.style.borderColor;
+          const prevBg = cardEl.style.background;
+          cardEl.style.borderColor = "rgba(245, 215, 127, 0.85)";
+          cardEl.style.background = "rgba(212, 175, 55, 0.14)";
+          setTimeout(() => {
+            cardEl.style.borderColor = prevBorder;
+            cardEl.style.background = prevBg;
+          }, 1800);
+        }
+      });
+    }
+  };
+
   function renderScriptureBarForPage(g) {
     if (typeof PAGE_BY_G === "undefined" || !peekBodyEl) return;
     const p = PAGE_BY_G.get(Number(g));
@@ -4836,8 +4904,9 @@ document.addEventListener("keydown", (e) => {
 
     const gNum = Number(g);
     const hasResonance = gNum && typeof window.__twelveHasResonanceForPage === "function" && window.__twelveHasResonanceForPage(gNum);
+    const hasScrReturn = Boolean(scrReturnSnapshot);
     const citations = detectScriptureCitations(combinedText);
-    if (!citations.length && !hasResonance) { repositionZenMeta(); return; }
+    if (!citations.length && !hasResonance && !hasScrReturn) { repositionZenMeta(); return; }
 
     const bar = document.createElement("div");
     bar.id = "peek-scripture-bar";
@@ -4988,6 +5057,23 @@ document.addEventListener("keydown", (e) => {
         }
       });
       bar.appendChild(resBtn);
+    }
+
+    if (scrReturnSnapshot) {
+      const backPassagesBtn = document.createElement("button");
+      backPassagesBtn.type = "button";
+      backPassagesBtn.setAttribute("data-back-to-passages", "1");
+      backPassagesBtn.className = "btn-card-act is-starred";
+      backPassagesBtn.title = "Return to your exact scroll position in the Scripture Reader list";
+      backPassagesBtn.style.cssText = "padding:2px 9px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.55);white-space:nowrap;";
+      backPassagesBtn.textContent = "← Back to Passages";
+      backPassagesBtn.addEventListener("click", function(ev) {
+        ev.stopPropagation();
+        if (typeof window.__twelveReturnToScripturePassages === "function") {
+          window.__twelveReturnToScripturePassages();
+        }
+      });
+      bar.insertBefore(backPassagesBtn, bar.firstChild);
     }
 
     if (peekBodyEl && peekBodyEl.parentNode) {
@@ -5188,7 +5274,25 @@ document.addEventListener("keydown", (e) => {
     if (scrCodexBtn) scrCodexBtn.classList.toggle("is-starred", scrState.corpus === "codex");
     if (scrSavedBtn) scrSavedBtn.classList.toggle("is-starred", scrState.corpus === "saved");
     scrArWrap.style.display = scrState.corpus === "quran" ? "inline-flex" : "none";
-    if (scrNavRow) scrNavRow.style.display = (scrState.corpus === "saved" || scrState.corpus === "codex") ? "none" : "flex";
+    if (scrNavRow) {
+      scrNavRow.style.display = (scrState.corpus === "saved" || scrState.corpus === "codex") ? "none" : "flex";
+      let stickyBack = document.getElementById("scr-inmodal-back-btn");
+      if (scrInModalListSnapshot && (scrState.corpus === "bible" || scrState.corpus === "quran")) {
+        const lbl = scrInModalListSnapshot.corpus === "saved" ? "← Back to ★ Saved" : "← Back to In Codex";
+        if (!stickyBack) {
+          stickyBack = document.createElement("button");
+          stickyBack.type = "button";
+          stickyBack.id = "scr-inmodal-back-btn";
+          stickyBack.className = "btn-card-act is-starred";
+          stickyBack.style.cssText = "padding:3px 10px;font-size:0.75rem;color:#fde68a;border-color:rgba(212,175,55,0.55);white-space:nowrap;";
+          scrNavRow.insertBefore(stickyBack, scrNavRow.firstChild);
+        }
+        stickyBack.textContent = lbl;
+        stickyBack.style.display = "inline-flex";
+      } else if (stickyBack) {
+        stickyBack.style.display = "none";
+      }
+    }
     if (scrSavedCountEl) scrSavedCountEl.textContent = String(loadSavedPassages().length);
   }
 
@@ -5381,6 +5485,7 @@ document.addEventListener("keydown", (e) => {
       btn.addEventListener("click", async () => {
         const item = loadSavedPassages().find(x => x.id === btn.dataset.jumpSaved);
         if (!item) return;
+        captureInModalListState("saved", item.id); if (scrBody) scrBody.scrollTop = 0;
         if (item.corpus === "bible" && item.book) {
           scrState.corpus = "bible";
           scrState.book = item.book;
@@ -5399,6 +5504,7 @@ document.addEventListener("keydown", (e) => {
     scrBody.querySelectorAll("[data-open-codex-g]").forEach(btn => {
       btn.addEventListener("click", () => {
         const g = Number(btn.dataset.openCodexG);
+        captureScriptureReturnState(g);
         scReaderBackdrop.classList.remove("open");
         if (g && typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
       });
@@ -5513,6 +5619,7 @@ document.addEventListener("keydown", (e) => {
         scrBody.querySelectorAll("[data-codex-open-g]").forEach(btn => {
           btn.addEventListener("click", () => {
             const g = Number(btn.dataset.codexOpenG);
+            captureScriptureReturnState(g);
             scReaderBackdrop.classList.remove("open");
             if (g && typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
           });
@@ -5665,6 +5772,7 @@ document.addEventListener("keydown", (e) => {
     scrBody.querySelectorAll("[data-codex-open-g]").forEach(btn => {
       btn.addEventListener("click", () => {
         const g = Number(btn.dataset.codexOpenG);
+        captureScriptureReturnState(g);
         scReaderBackdrop.classList.remove("open");
         if (g && typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
       });
@@ -5674,6 +5782,7 @@ document.addEventListener("keydown", (e) => {
       btn.addEventListener("click", async () => {
         const item = allCites.find(x => x.key === btn.dataset.codexRead);
         if (!item) return;
+        captureInModalListState("codex", item.key); if (scrBody) scrBody.scrollTop = 0;
         if (item.kind === "other") {
           scrState.selectedOtherKey = item.key;
           await renderScrView();
@@ -6077,6 +6186,33 @@ document.addEventListener("keydown", (e) => {
     if (e.key && e.key.toLowerCase() === "b") {
       e.preventDefault();
       window.openScriptureReader();
+    }
+  });
+
+  scReaderBackdrop.addEventListener("click", async (ev) => {
+    const backBtn = ev.target && ev.target.closest("#scr-inmodal-back-btn");
+    if (!backBtn || !scrInModalListSnapshot) return;
+    const snap = scrInModalListSnapshot;
+    scrInModalListSnapshot = null;
+    scrState.corpus = snap.corpus;
+    scrState.codexFilter = snap.codexFilter;
+    scrState.codexQuery = snap.codexQuery;
+    scrState.savedFilter = snap.savedFilter;
+    scrState.selectedOtherKey = null;
+    await renderScrView();
+    if (scrBody) {
+      scrBody.scrollTop = snap.scrollTop || 0;
+      requestAnimationFrame(() => {
+        if (scrBody) scrBody.scrollTop = snap.scrollTop || 0;
+      });
+    }
+  });
+
+  [scrBibleBtn, scrQuranBtn, scrCodexBtn, scrSavedBtn].forEach(tabBtn => {
+    if (tabBtn) {
+      tabBtn.addEventListener("click", () => {
+        scrInModalListSnapshot = null;
+      });
     }
   });
 
