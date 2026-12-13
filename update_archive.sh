@@ -106,24 +106,52 @@ elif [[ "$UI_ONLY" -eq 1 ]]; then
     "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
   fi
 else
-  echo "[--fast] Verifying archive manifest, re-cleaning OCR & rebuilding UI..."
+  echo "[--fast] Rebuilding UI (skipping unchanged OCR & metadata extractors)..."
   python3 "$ROOT/verify_manifest.py" --verify
-  python3 "$ROOT/extract_authors.py"
-  python3 "$ROOT/extract_themes.py"
-  python3 "$ROOT/extract_dates.py"
+  META_STAMP="$HOME/.cache/twelve/meta_extract.stamp"
+  META_FP=$(python3 - <<'FP_PY'
+import hashlib, os
+from pathlib import Path
+
+root = Path(os.environ["ROOT"])
+db = Path.home() / ".cache/twelve/twelve_search.db"
+h = hashlib.sha256()
+if db.exists():
+    st = db.stat()
+    h.update(f"db:{st.st_size}:{st.st_mtime_ns}".encode())
+for rel in ["ocr_fixes.json", "extract_authors.py", "extract_themes.py", "extract_dates.py"]:
+    p = root / rel
+    if p.exists():
+        h.update(rel.encode())
+        h.update(p.read_bytes())
+outputs_ok = all((root / out).exists() for out in ["authors_data.js", "src/00_themes_data.js", "src/00_page_meta.js"])
+print(h.hexdigest() if outputs_ok else "MISSING")
+FP_PY
+)
+  if [ "$META_FP" != "MISSING" ] && [ -f "$META_STAMP" ] && [ "$(cat "$META_STAMP")" = "$META_FP" ]; then
+    echo "Authors, themes & dates unchanged — skipped re-extraction."
+  else
+    python3 "$ROOT/extract_authors.py"
+    python3 "$ROOT/extract_themes.py"
+    python3 "$ROOT/extract_dates.py"
+    mkdir -p "$(dirname "$META_STAMP")"
+    printf '%s' "$META_FP" > "$META_STAMP"
+  fi
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   "$ROOT/ocr_index.py" --reclean
   if [ -n "${TWELVE_R2_BASE_URL:-}" ]; then
-    cp -f "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
+    if [ -f "$ROOT/pages_data.js" ] && ! cmp -s "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"; then
+      cp -f "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
+    fi
     "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
   fi
 fi
 
 if [[ "$PUBLISH" -eq 1 ]]; then
-  if [ -f "$ROOT/pages_data.js" ] && [ -d "$ROOT/docs" ]; then
-  cp "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
-fi
+  if [ -f "$ROOT/pages_data.js" ] && [ -d "$ROOT/docs" ] && ! cmp -s "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"; then
+    cp -f "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
+  fi
 echo "5.9/6 Running pre-publish integrity & browser UI checks..."
 # Static cross-module scope lint: catch IIFE private variables referenced across src/*.js
 python3 - <<'LINT_PY'
