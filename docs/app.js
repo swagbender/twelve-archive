@@ -4963,6 +4963,30 @@ document.addEventListener("keydown", (e) => {
 
     bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 14px;margin:0;background:rgba(212,175,55,0.10);border-bottom:1px solid rgba(212,175,55,0.28);font-size:0.75rem;flex-shrink:0;";
     card.style.cssText = "display:none;margin:0;padding:10px 14px;background:rgba(15,23,42,0.96);border-bottom:1px solid rgba(212,175,55,0.40);font-size:0.82rem;line-height:1.5;color:#f3efe6;flex-shrink:0;max-height:36vh;overflow-y:auto;";
+    const gNum = Number(g);
+    const oldResBtn = bar.querySelector("[data-open-resonance-btn]");
+    if (oldResBtn) oldResBtn.remove();
+    if (gNum) {
+      if (bar.style.display === "none") {
+        bar.innerHTML = "";
+        bar.style.display = "flex";
+      }
+      const resBtn = document.createElement("button");
+      resBtn.type = "button";
+      resBtn.setAttribute("data-open-resonance-btn", String(gNum));
+      resBtn.className = "btn-card-act";
+      resBtn.title = "Jump to this page's neighborhood on the Codex Resonance Map";
+      resBtn.style.cssText = "margin-left:auto;padding:2px 8px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.42);white-space:nowrap;";
+      resBtn.textContent = "Resonance ↷";
+      resBtn.addEventListener("click", function(ev) {
+        ev.stopPropagation();
+        if (typeof window.__twelveOpenResonanceAtPage === "function") {
+          window.__twelveOpenResonanceAtPage(gNum);
+        }
+      });
+      bar.appendChild(resBtn);
+    }
+
     if (peekBodyEl && peekBodyEl.parentNode) {
       peekBodyEl.parentNode.insertBefore(bar, peekBodyEl);
       peekBodyEl.parentNode.insertBefore(card, peekBodyEl);
@@ -6054,34 +6078,7 @@ document.addEventListener("keydown", (e) => {
   });
 
   window.__twelveGetCodexCitations = buildCodexCitationIndex;
-  function renderScriptureBarWithResonance(g) {
-    renderScriptureBarForPage(g);
-    const gNum = Number(g);
-    const bar = document.getElementById("peek-scripture-bar");
-    if (!bar || !gNum) return;
-    const oldBtn = bar.querySelector("[data-open-resonance-btn]");
-    if (oldBtn) oldBtn.remove();
-    if (bar.style.display === "none") {
-      bar.innerHTML = "";
-      bar.style.display = "flex";
-    }
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.setAttribute("data-open-resonance-btn", String(gNum));
-    btn.className = "btn-card-act";
-    btn.title = "Jump to this page's neighborhood on the Codex Resonance Map";
-    btn.style.cssText = "margin-left:auto;padding:2px 8px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.42);white-space:nowrap;";
-    btn.textContent = "Resonance ↷";
-    btn.addEventListener("click", function(ev) {
-      ev.stopPropagation();
-      if (typeof window.__twelveOpenResonanceAtPage === "function") {
-        window.__twelveOpenResonanceAtPage(gNum);
-      }
-    });
-    bar.appendChild(btn);
-  }
-
-  window.__twelveRenderScriptureForPage = renderScriptureBarWithResonance;
+  window.__twelveRenderScriptureForPage = renderScriptureBarForPage;
 
   // Render immediately if #peek-drawer was already opened during initial URL state hydration
   if (drawer && drawer.classList.contains("open")) {
