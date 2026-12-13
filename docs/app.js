@@ -825,7 +825,24 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     });
     const term = window.__twelveSuppressHighlight ? "" : (qEl.value || "").trim();
     const re = term.length >= 2 ? new RegExp('(' + escRe(term) + ')', 'gi') : null;
-    const pageHeader = `— Vol ${p.v} p. ${p.l} (Global #${p.g.toLocaleString()}) —\n\n`;
+  function getVolTotal(v) {
+    if (typeof PAGES === "undefined" || !Array.isArray(PAGES)) return null;
+    window.Twelve = window.Twelve || {};
+    if (!window.Twelve._volTotals) {
+      const m = new Map();
+      for (const item of PAGES) {
+        const key = String(item.v);
+        const lNum = Number(item.l) || 0;
+        const prev = m.get(key) || 0;
+        m.set(key, Math.max(prev + 1, lNum));
+      }
+      window.Twelve._volTotals = m;
+    }
+    return window.Twelve._volTotals.get(String(v)) || null;
+  }
+    const volTot3 = getVolTotal(p.v);
+    const volTotStr3 = volTot3 ? ` of ${volTot3.toLocaleString()}` : "";
+    const pageHeader = `— Vol ${p.v} p. ${p.l}${volTotStr3} (Global #${p.g.toLocaleString()}) —\n\n`;
     const pageFooter = `\n\n— Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} —`;
     const displayTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p.x) : p.x;
     peekPre.innerHTML = esc(pageHeader) + (re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt)) + esc(pageFooter);
@@ -2083,7 +2100,9 @@ document.addEventListener("keydown", (e) => {
     }
     const term = window.__twelveSuppressHighlight ? "" : (qEl.value || "").trim();
     const escHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const header = `— Vol ${p2.v} p. ${p2.l} (Global #${p2.g.toLocaleString()}) —\n\n`;
+    const volTot6 = (window.Twelve && window.Twelve._volTotals && window.Twelve._volTotals.get(String(p2.v))) || null;
+    const volTotStr6 = volTot6 ? ` of ${volTot6.toLocaleString()}` : "";
+    const header = `— Vol ${p2.v} p. ${p2.l}${volTotStr6} (Global #${p2.g.toLocaleString()}) —\n\n`;
     const footer = `\n\n— Page ${p2.g.toLocaleString()} of ${p2.t.toLocaleString()} —`;
     const bodyTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p2.x) : p2.x;
     if (term.length >= 2) {
