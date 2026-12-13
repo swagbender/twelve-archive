@@ -7481,11 +7481,11 @@ document.addEventListener("keydown", (e) => {
     const inspectG = pinnedG || hoverG;
 
     // 3. Semicircular arcs
-    ctx.lineWidth = focusQuery ? 1.15 : 0.75;
+    ctx.lineWidth = focusQuery ? 1.55 : 0.75;
     const baseAlpha = inspectG
-      ? 0.05
+      ? (focusQuery ? 0.25 : 0.05)
       : focusQuery
-        ? Math.max(0.28, Math.min(0.65, 220 / Math.max(1, arcs.length)))
+        ? Math.max(0.55, Math.min(0.92, 320 / Math.max(1, arcs.length)))
         : Math.max(0.07, Math.min(0.26, 260 / Math.max(1, arcs.length)));
 
     for (const a of arcs) {
@@ -7566,14 +7566,51 @@ document.addEventListener("keydown", (e) => {
       renderConnectionsTray(bestG, bestTopics, Boolean(pinnedG));
     } else {
       activeResolvedG = null;
-      if (hoverLeft) {
-        hoverLeft.style.color = "#a8a29e";
-        hoverLeft.textContent = `Hover or drag baseline · Click anywhere on map to pin & inspect connections`;
-      }
-      if (hoverRight) hoverRight.textContent = "";
       if (pinBtn) pinBtn.style.display = "none";
       if (openBtn) openBtn.style.display = "none";
-      if (connectionsEl) connectionsEl.style.display = "none";
+
+      if (focusQuery && focusQuery.trim()) {
+        const needle = focusQuery.trim().toLowerCase();
+        const matchingNodes = getCodexIdeaAndScriptureNodes().filter(n =>
+          (filterKind === "all" || n.kind === filterKind) && n.label.toLowerCase().includes(needle)
+        );
+        if (hoverLeft) {
+          hoverLeft.style.color = "#fde68a";
+          hoverLeft.innerHTML = `Focused: <strong>${escArcHtml(focusQuery.trim())}</strong> <button type="button" data-arc-clear-focus="1" class="btn-card-act" style="pointer-events:auto;padding:1px 7px;margin-left:6px;font-size:0.68rem;">Clear Focus</button>`;
+        }
+        if (hoverRight) {
+          hoverRight.textContent = `${matchingNodes.length} ${matchingNodes.length === 1 ? "thread" : "threads"}`;
+        }
+        if (connectionsEl && matchingNodes.length) {
+          let fHtml = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span style="color:#f5d77f;font-weight:600;">All Pages for "${escArcHtml(focusQuery.trim())}"</span>
+            <span style="color:#a8a29e;font-size:0.69rem;">Tap any page badge to open in reader</span>
+          </div>`;
+          for (const t of matchingNodes.slice(0, 8)) {
+            const pagePills = t.pages.map(g => {
+              const p = PAGE_BY_G.get(g);
+              const lbl = p ? `Vol ${p.v} p.${p.l}` : `#${g}`;
+              return `<button type="button" data-arc-open-g="${g}" class="btn-card-act" style="padding:1px 6px;font-size:0.67rem;">${escArcHtml(lbl)}</button>`;
+            }).join(" ");
+            fHtml += `<div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:4px;padding-top:4px;border-top:1px dashed rgba(255,255,255,0.07);">
+              <span style="color:#fde68a;font-size:0.7rem;font-weight:600;">${escArcHtml(t.label)}</span>
+              <span style="color:#a8a29e;font-size:0.68rem;">&rarr;</span>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${pagePills}</div>
+            </div>`;
+          }
+          connectionsEl.innerHTML = fHtml;
+          connectionsEl.style.display = "block";
+        } else if (connectionsEl) {
+          connectionsEl.style.display = "none";
+        }
+      } else {
+        if (hoverLeft) {
+          hoverLeft.style.color = "#a8a29e";
+          hoverLeft.textContent = `Hover or drag baseline · Click anywhere on map to pin & inspect connections`;
+        }
+        if (hoverRight) hoverRight.textContent = "";
+        if (connectionsEl) connectionsEl.style.display = "none";
+      }
     }
   }
 
@@ -7657,6 +7694,16 @@ document.addEventListener("keydown", (e) => {
 
   // Handle topic chip clicks & connected page badge clicks in both tooltip and connections tray
   shell.addEventListener("click", (e) => {
+    const clearFocusBtn = e.target && e.target.closest ? e.target.closest("[data-arc-clear-focus]") : null;
+    if (clearFocusBtn) {
+      e.stopPropagation();
+      if (focusInput) focusInput.value = "";
+      focusQuery = "";
+      cachedGraph = null;
+      drawArcMap();
+      return;
+    }
+
     const topicBtn = e.target && e.target.closest ? e.target.closest("[data-arc-topic]") : null;
     if (topicBtn) {
       e.stopPropagation();
