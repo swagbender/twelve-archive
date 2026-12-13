@@ -736,6 +736,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     currentPeekG = p.g;
     window.Twelve = window.Twelve || {};
     window.Twelve.activePeekPage = p.g;
+    window.Twelve.openPeekByGlobal = window.openPeekDrawer;
     if (typeof window.__twelveRenderScriptureForPage === "function") {
       window.__twelveRenderScriptureForPage(currentPeekG);
     }
@@ -10234,6 +10235,9 @@ document.addEventListener("keydown", (e) => {
 
   function buildAtlasIndex() {
     if (cachedIndex) return cachedIndex;
+    if (typeof PAGES === "undefined" || !Array.isArray(PAGES) || PAGES.length === 0) {
+      return { diagrams: [], tables: [], equations: [], outlines: [] };
+    }
 
     const buckets = {
       diagrams: [],
@@ -10396,15 +10400,16 @@ document.addEventListener("keydown", (e) => {
       vol: activeVol,
       query: filterText,
     };
-    if (g) {
+    const targetG = Number(g);
+    if (targetG > 0) {
+      if (typeof window.openCodexReader === "function") {
+        window.openCodexReader(targetG, 0);
+      } else if (typeof window.openPeekDrawer === "function") {
+        window.openPeekDrawer(targetG);
+      }
       if (typeof window.__twelveSetViewMode === "function") {
         window.__twelveSetViewMode(forceSplit ? "split" : "ocr");
-      }
-      if (typeof window.openPeekDrawer === "function") {
-        window.openPeekDrawer(Number(g));
-      }
-      if (typeof window.__twelveSetViewMode === "function") {
-        setTimeout(() => window.__twelveSetViewMode(forceSplit ? "split" : "ocr"), 80);
+        setTimeout(() => window.__twelveSetViewMode(forceSplit ? "split" : "ocr"), 60);
       }
     }
   }
