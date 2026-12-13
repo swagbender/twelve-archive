@@ -6268,6 +6268,26 @@ document.addEventListener("keydown", (e) => {
     }
   });
 
+  // Press Alt+Left anywhere (not typing in an input) to trigger the active return-loop pill
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
+    if (!e.altKey || e.metaKey || e.ctrlKey || e.key !== "ArrowLeft") return;
+    const modalOpen = scReaderBackdrop && scReaderBackdrop.classList.contains("open");
+    if (modalOpen) {
+      const msBtn = document.getElementById("scr-manuscript-back-btn");
+      if (msBtn && msBtn.style.display !== "none") { e.preventDefault(); msBtn.click(); return; }
+      const inModalBtn = document.getElementById("scr-inmodal-back-btn");
+      if (inModalBtn && inModalBtn.style.display !== "none") { e.preventDefault(); inModalBtn.click(); return; }
+    }
+    const passagesBtn = document.querySelector("[data-back-to-passages]");
+    if (passagesBtn) { e.preventDefault(); passagesBtn.click(); return; }
+    const drawerRetBtn = document.querySelector("[data-drawer-return-target]");
+    if (drawerRetBtn) { e.preventDefault(); drawerRetBtn.click(); return; }
+    const arcSearchBtn = document.getElementById("arc-back-to-search-btn");
+    if (arcSearchBtn && arcSearchBtn.style.display !== "none") { e.preventDefault(); arcSearchBtn.click(); return; }
+  });
+
   window.__twelveGetCodexCitations = buildCodexCitationIndex;
   window.__twelveRenderScriptureForPage = renderScriptureBarForPage;
 
@@ -7905,6 +7925,7 @@ document.addEventListener("keydown", (e) => {
       e.stopPropagation();
       pinnedG = null;
       hoverG = null;
+      syncArcUrlParam(null);
       drawArcMap();
     });
   }
@@ -7958,6 +7979,7 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && pinnedG) {
       pinnedG = null;
       hoverG = null;
+      syncArcUrlParam(null);
       drawArcMap();
     }
   });
@@ -8056,13 +8078,34 @@ document.addEventListener("keydown", (e) => {
     }
     pinnedG = targetG;
     hoverG = targetG;
+    syncArcUrlParam(targetG);
     drawArcMap();
     if (shell && typeof shell.scrollIntoView === "function") {
       shell.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   };
 
-  setTimeout(drawArcMap, 60);
+  function syncArcUrlParam(gVal) {
+    try {
+      const u = new URL(window.location.href);
+      if (gVal && Number(gVal) >= 1) {
+        u.searchParams.set("arc", String(Number(gVal)));
+      } else {
+        u.searchParams.delete("arc");
+      }
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    } catch (_e) {}
+  }
+
+  setTimeout(() => {
+    drawArcMap();
+    try {
+      const initialArc = Number(new URLSearchParams(window.location.search).get("arc") || 0);
+      if (initialArc >= 1 && typeof window.__twelveOpenResonanceAtPage === "function") {
+        window.__twelveOpenResonanceAtPage(initialArc);
+      }
+    } catch (_e) {}
+  }, 60);
 })();
 (function () {
   "use strict";
