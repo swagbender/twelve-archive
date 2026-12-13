@@ -1318,7 +1318,60 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 // Highlighted Passages Drawer (auto-detected yellow highlighter passages)
 (() => {
   const raw = Array.isArray(window.TWELVE_HIGHLIGHTS) ? window.TWELVE_HIGHLIGHTS : [];
-  const drawer = document.getElementById("highlights-drawer");
+  let drawer = document.getElementById("highlights-drawer");
+  if (!drawer && raw.length) {
+    const bmDrawer = document.getElementById("bookmarks-drawer");
+    if (bmDrawer && bmDrawer.parentNode) {
+      if (!document.getElementById("twelve-hl-dynamic-css")) {
+        const st = document.createElement("style");
+        st.id = "twelve-hl-dynamic-css";
+        st.textContent = `
+          #highlights-drawer {
+            margin: 0 0 0.9rem;
+            padding: 0.65rem 0.9rem;
+            background: rgba(16, 19, 28, 0.78);
+            border: 1px solid rgba(234, 179, 8, 0.28);
+            border-radius: 10px;
+          }
+          #highlights-drawer summary {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: #fde047;
+            cursor: pointer;
+            user-select: none;
+          }
+          #peek-hl-menu-btn.has-scan-hl {
+            border-color: rgba(250, 204, 21, 0.65) !important;
+            color: #fde047 !important;
+          }
+          .peek-drawer.is-reader-mode .peek-actions #peek-hl-wrap {
+            display: inline-flex !important;
+          }
+        `;
+        document.head.appendChild(st);
+      }
+      drawer = document.createElement("details");
+      drawer.id = "highlights-drawer";
+      drawer.innerHTML = `
+        <summary id="highlights-summary">Highlighted Passages (${raw.length.toLocaleString()})</summary>
+        <div class="bm-toolbar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+          <select id="hl-vol-filter" class="btn-card-act" style="padding:4px 8px;">
+            <option value="">All Volumes</option>
+            <option value="I">Volume I</option>
+            <option value="II">Volume II</option>
+            <option value="III">Volume III</option>
+          </select>
+          <input type="search" id="hl-search-input" placeholder="Filter highlighted passages, page #, or date..." style="flex:1;min-width:180px;padding:5px 9px;border-radius:6px;border:1px solid var(--border,#2a3142);background:var(--bg-card,#141822);color:inherit;font-size:0.82rem;" />
+          <span id="hl-match-count" style="font-size:0.75rem;color:var(--muted);"></span>
+        </div>
+        <div id="highlights-list" style="margin-top:10px;display:grid;gap:8px;"></div>
+        <div style="margin-top:10px;text-align:center;">
+          <button type="button" id="hl-load-more-btn" class="btn-card-act" style="display:none;">Load more highlighted pages</button>
+        </div>
+      `;
+      bmDrawer.insertAdjacentElement("afterend", drawer);
+    }
+  }
   const summary = document.getElementById("highlights-summary");
   const listEl = document.getElementById("highlights-list");
   const volSel = document.getElementById("hl-vol-filter");
@@ -1411,7 +1464,22 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   for (const item of raw) byG.set(Number(item.g), item);
   window.__twelveHighlightByG = byG;
 
-  const wrap = document.getElementById("peek-hl-wrap");
+  let wrap = document.getElementById("peek-hl-wrap");
+  if (!wrap && raw.length) {
+    const savedWrap = document.getElementById("peek-saved-wrap");
+    if (savedWrap && savedWrap.parentNode) {
+      wrap = document.createElement("div");
+      wrap.id = "peek-hl-wrap";
+      wrap.style.cssText = "position:relative;display:inline-flex;align-items:center;gap:3px;";
+      wrap.innerHTML = `
+        <button type="button" id="peek-hl-prev-btn" class="btn-card-act" title="Previous highlighted page (shortcut: [)" aria-label="Previous highlighted page">&lsaquo;</button>
+        <button type="button" id="peek-hl-menu-btn" class="btn-card-act" aria-expanded="false" title="Browse & jump to yellow-highlighted pages">Highlights (0) &#9662;</button>
+        <button type="button" id="peek-hl-next-btn" class="btn-card-act" title="Next highlighted page (shortcut: ])" aria-label="Next highlighted page">&rsaquo;</button>
+        <div id="peek-hl-menu" class="peek-saved-menu" role="menu" style="min-width:300px;max-width:min(420px,92vw);padding:8px;"></div>
+      `;
+      savedWrap.insertAdjacentElement("afterend", wrap);
+    }
+  }
   const menuBtn = document.getElementById("peek-hl-menu-btn");
   const menuEl = document.getElementById("peek-hl-menu");
   const prevHlBtn = document.getElementById("peek-hl-prev-btn");
