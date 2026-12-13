@@ -35,8 +35,12 @@ root = Path(os.environ["ROOT"])
 db = Path.home() / ".cache/twelve/twelve_search.db"
 h = hashlib.sha256()
 if db.exists():
-    st = db.stat()
-    h.update(f"db:{st.st_size}:{st.st_mtime_ns}".encode())
+    import sqlite3
+    with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as conn:
+        row = conn.execute(
+            "SELECT COUNT(*), COALESCE(MAX(updated_at),''), COALESCE(SUM(LENGTH(ocr_text)),0), COALESCE(SUM(LENGTH(boxes_json)),0) FROM pages"
+        ).fetchone()
+    h.update(f"db:{row[0]}:{row[1]}:{row[2]}:{row[3]}".encode())
 for rel in ["ocr_fixes.json", "extract_authors.py", "extract_themes.py", "extract_dates.py"]:
     p = root / rel
     if p.exists():
@@ -119,8 +123,12 @@ root = Path(os.environ["ROOT"])
 db = Path.home() / ".cache/twelve/twelve_search.db"
 h = hashlib.sha256()
 if db.exists():
-    st = db.stat()
-    h.update(f"db:{st.st_size}:{st.st_mtime_ns}".encode())
+    import sqlite3
+    with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as conn:
+        row = conn.execute(
+            "SELECT COUNT(*), COALESCE(MAX(updated_at),''), COALESCE(SUM(LENGTH(ocr_text)),0), COALESCE(SUM(LENGTH(boxes_json)),0) FROM pages"
+        ).fetchone()
+    h.update(f"db:{row[0]}:{row[1]}:{row[2]}:{row[3]}".encode())
 for rel in ["ocr_fixes.json", "build_dictionary.py"]:
     p = root / rel
     if p.exists():
@@ -152,8 +160,12 @@ h = hashlib.sha256()
 if arc_stamp.exists():
     h.update(arc_stamp.read_bytes())
 if db.exists():
-    st = db.stat()
-    h.update(f"db:{st.st_size}:{st.st_mtime_ns}".encode())
+    import sqlite3
+    with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as conn:
+        row = conn.execute(
+            "SELECT COUNT(*), COALESCE(MAX(updated_at),''), COALESCE(SUM(LENGTH(ocr_text)),0), COALESCE(SUM(LENGTH(boxes_json)),0) FROM pages"
+        ).fetchone()
+    h.update(f"db:{row[0]}:{row[1]}:{row[2]}:{row[3]}".encode())
 for rel in ["ocr_fixes.json", "embed_ocr_layer.py"]:
     p = root / rel
     if p.exists():
