@@ -58,14 +58,52 @@ FP_PY
 }
 
 if [[ "$FAST" -eq 0 && "$UI_ONLY" -eq 0 ]]; then
-  echo "1/4 Building numbered volumes & split PDFs..."
-  ./build_global_archive.py
+  ARCHIVE_STAMP="$HOME/.cache/twelve/archive_build.stamp"
+  ARCHIVE_FP=$(python3 - <<'ARC_PY'
+import hashlib, os
+from pathlib import Path
 
-  echo "2/4 Generating SHA-256 integrity manifest..."
-  ./verify_manifest.py
+root = Path(os.environ["ROOT"])
+h = hashlib.sha256()
+origs = sorted((root / "Originals").glob("*.pdf"))
+if not origs:
+    print("MISSING")
+    raise SystemExit(0)
+for p in origs:
+    st = p.stat()
+    h.update(f"orig:{p.name}:{st.st_size}:{st.st_mtime_ns}".encode())
+for rel in ["build_global_archive.py", "verify_manifest.py", "build_index.py"]:
+    p = root / rel
+    if p.exists():
+        h.update(rel.encode())
+        h.update(p.read_bytes())
 
-  echo "3/4 Rebuilding Master Archive Index (INDEX.md)..."
-  ./build_index.py
+num_vols = list((root / "numbered_originals").glob("*.pdf"))
+num_splits = list((root / "web_ready/numbered_pdfs").glob("**/*.pdf"))
+outputs_ok = (
+    (root / "manifest.json").exists()
+    and (root / "INDEX.md").exists()
+    and len(num_vols) == len(origs)
+    and len(num_splits) >= 36
+)
+print(h.hexdigest() if outputs_ok else "MISSING")
+ARC_PY
+)
+  if [ "$ARCHIVE_FP" != "MISSING" ] && [ -f "$ARCHIVE_STAMP" ] && [ "$(cat "$ARCHIVE_STAMP")" = "$ARCHIVE_FP" ]; then
+    echo "1–3/4 Originals, numbered volumes & INDEX.md unchanged — skipped rebuild."
+  else
+    echo "1/4 Building numbered volumes & split PDFs..."
+    ./build_global_archive.py
+
+    echo "2/4 Generating SHA-256 integrity manifest..."
+    ./verify_manifest.py
+
+    echo "3/4 Rebuilding Master Archive Index (INDEX.md)..."
+    ./build_index.py
+
+    mkdir -p "$(dirname "$ARCHIVE_STAMP")"
+    printf '%s' "$ARCHIVE_FP" > "$ARCHIVE_STAMP"
+  fi
 
   run_meta_extractors_if_changed
   python3 "$ROOT/build_app.py"
@@ -102,37 +140,54 @@ DICT_PY
 
   echo "All 4 stages complete."
 
-  echo "4.5/5 Embedding coordinate-aligned OCR text layer into searchable volumes..."
-  "$ROOT/embed_ocr_layer.py" --volumes I II III --splits
-  if command -v qpdf >/dev/null 2>&1; then
-    echo "4.6/5 Checking PDF Fast Web View linearization (qpdf)..."
-    python3 - <<'PY_LIN'
-import hashlib, os, subprocess
+  SEARCH_PDF_STAMP="$HOME/.cache/twelve/searchable_pdfs.stamp"
+  SEARCH_PDF_FP=$(python3 - <<'SPDF_PY'
+import hashlib, os
+from pathlib import Path
+
+root = Path(os.environ["ROOT"])
+db = Path.home() / ".cache/twelve/twelve_search.db"
+arc_stamp = Path.home() / ".cache/twelve/archive_build.stamp"
+h = hashlib.sha256()
+if arc_stamp.exists():
+    h.update(arc_stamp.read_bytes())
+if db.exists():
+    st = db.stat()
+    h.update(f"db:{st.st_size}:{st.st_mtime_ns}".encode())
+for rel in ["ocr_fixes.json", "embed_ocr_layer.py"]:
+    p = root / rel
+    if p.exists():
+        h.update(rel.encode())
+        h.update(p.read_bytes())
+
+s_vols = list((root / "web_ready/searchable_volumes").glob("*.pdf"))
+s_splits = list((root / "web_ready/searchable_pdfs").glob("**/*.pdf"))
+outputs_ok = len(s_vols) == 3 and len(s_splits) >= 36
+print(h.hexdigest() if outputs_ok else "MISSING")
+SPDF_PY
+)
+  if [ "$SEARCH_PDF_FP" != "MISSING" ] && [ -f "$SEARCH_PDF_STAMP" ] && [ "$(cat "$SEARCH_PDF_STAMP")" = "$SEARCH_PDF_FP" ]; then
+    echo "4.5–4.6/5 Searchable OCR PDFs & Fast Web View linearization unchanged — skipped."
+  else
+    echo "4.5/5 Embedding coordinate-aligned OCR text layer into searchable volumes..."
+    "$ROOT/embed_ocr_layer.py" --volumes I II III --splits
+    if command -v qpdf >/dev/null 2>&1; then
+      echo "4.6/5 Linearizing PDFs for Fast Web View (qpdf)..."
+      python3 - <<'PY_LIN'
+import os, subprocess
 from pathlib import Path
 
 root = Path(os.environ.get("ROOT", ".")) / "web_ready"
-stamp = Path.home() / ".cache/twelve/qpdf_linearize.stamp"
 pdfs = sorted(root.glob("searchable_volumes/*.pdf")) + sorted(root.glob("searchable_pdfs/**/*.pdf"))
-
-def compute_fp():
-    h = hashlib.sha256()
-    for p in pdfs:
-        st = p.stat()
-        h.update(f"{p.relative_to(root)}:{st.st_size}:{st.st_mtime_ns}".encode())
-    return h.hexdigest()
-
-fp = compute_fp()
-if pdfs and stamp.exists() and stamp.read_text().strip() == fp:
-    print(f"All {len(pdfs)} PDFs already linearized — skipped qpdf.")
-else:
-    for p in pdfs:
-        tmp = p.with_suffix(".lin.pdf")
-        subprocess.run(["qpdf", "--linearize", str(p), str(tmp)], check=True)
-        tmp.replace(p)
-    stamp.parent.mkdir(parents=True, exist_ok=True)
-    stamp.write_text(compute_fp())
-    print(f"Linearized {len(pdfs)} PDFs.")
+for p in pdfs:
+    tmp = p.with_suffix(".lin.pdf")
+    subprocess.run(["qpdf", "--linearize", str(p), str(tmp)], check=True)
+    tmp.replace(p)
+print(f"Linearized {len(pdfs)} PDFs.")
 PY_LIN
+    fi
+    mkdir -p "$(dirname "$SEARCH_PDF_STAMP")"
+    printf '%s' "$SEARCH_PDF_FP" > "$SEARCH_PDF_STAMP"
   fi
 
   echo "5/5 Syncing R2 and one-way to Google Drive..."
