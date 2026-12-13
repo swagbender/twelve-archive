@@ -2149,6 +2149,12 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   </div>
 </header>
 
+<nav id="twelve-search-tools-group" aria-label="Archive study tools" style="max-width:980px;margin:0 auto 12px;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:7px;background:rgba(24,22,19,0.72);border:1px solid rgba(212,175,55,0.26);border-radius:10px;">
+  <span style="font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(243,217,139,0.78);font-weight:600;margin-right:2px;">Explore</span>
+  <button type="button" id="main-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d) — or click any word" style="white-space:nowrap;flex-shrink:0;">Dictionary (d)</button>
+  <button type="button" id="main-shortcuts-btn" class="btn-card-act" onclick="window.toggleShortcutModal && window.toggleShortcutModal()" title="Keyboard Shortcuts (?)" style="white-space:nowrap;flex-shrink:0;margin-left:auto;">Shortcuts (?)</button>
+</nav>
+
 <div id="reader-resume-bar" class="reader-resume-bar" style="display:none;"></div>
 
 <section id="serendipity-box" class="serendipity-shell" style="display:none;"></section>
@@ -2165,7 +2171,6 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
         <input id="q" type="search" placeholder="Search handwritten entries, dates (e.g. 5/2/21), names, or phrases..." style="width:100%;padding-right:2.35rem;">
         <span class="kbd-hint">/</span>
       </div>
-      <button type="button" id="main-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d) — or click any word" style="white-space:nowrap;flex-shrink:0;">Dictionary (d)</button>
       <button type="button" id="toggle-search-btn" class="btn-card-act" aria-expanded="true" onclick="window.toggleSearchSection && window.toggleSearchSection(false)" style="white-space:nowrap;flex-shrink:0;">Hide Search</button>
   </div>
   <div class="controls-row">
