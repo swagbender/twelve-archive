@@ -5097,8 +5097,15 @@ document.addEventListener("keydown", (e) => {
         } else if (kind === "notes" && typeof window.openNotesIndexModal === "function") {
           window.openNotesIndexModal();
         } else if (kind === "saved") {
-          const savedBtn = document.getElementById("saved-menu-btn") || document.querySelector("[data-saved-menu-btn]");
-          if (savedBtn) savedBtn.click();
+          const peekSavedBtn = document.getElementById("peek-saved-menu-btn");
+          const landingSavedBtn = document.getElementById("saved-menu-btn") || document.querySelector("[data-saved-menu-btn]");
+          if (peekSavedBtn && peekSavedBtn.offsetParent !== null) {
+            peekSavedBtn.click();
+          } else if (landingSavedBtn) {
+            const closeDrawerBtn = document.getElementById("peek-close-btn");
+            if (closeDrawerBtn) closeDrawerBtn.click();
+            setTimeout(() => landingSavedBtn.click(), 60);
+          }
         }
       });
       bar.insertBefore(retBtn, bar.firstChild);
