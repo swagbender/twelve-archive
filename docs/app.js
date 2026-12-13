@@ -848,28 +848,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const pageHeader = `— Vol ${p.v} p. ${p.l}${volTotStr3} (Global #${p.g.toLocaleString()}) —\n\n`;
     const pageFooter = `\n\n— Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} —`;
     const displayTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p.x) : p.x;
-    let bodyHtml = esc(displayTxt);
-    const hlEntry = window.__twelveHighlightByG && window.__twelveHighlightByG.get(Number(p.g));
-    if (hlEntry && Array.isArray(hlEntry.q)) {
-      for (const qPhrase of hlEntry.q) {
-        const words = String(qPhrase || "").trim().split(/\s+/).filter(Boolean);
-        if (words.length < 2) continue;
-        const pat = words.map((w) => escRe(esc(w))).join("\\s+");
-        try {
-          const hlRe = new RegExp("(" + pat + ")", "i");
-          if (hlRe.test(bodyHtml)) {
-            bodyHtml = bodyHtml.replace(hlRe, '<mark class="twelve-scan-hl">$1</mark>');
-          }
-        } catch (_) {}
-      }
-    }
-    if (re) {
-      bodyHtml = bodyHtml.replace(/(<mark class="twelve-scan-hl">[\s\S]*?<\/mark>)|([^<]+)/g, (m, mk, txt) => {
-        if (mk) return mk.replace(re, '<mark>$1</mark>');
-        return txt ? txt.replace(re, '<mark>$1</mark>') : m;
-      });
-    }
-    peekPre.innerHTML = esc(pageHeader) + bodyHtml + esc(pageFooter);
+    peekPre.innerHTML = esc(pageHeader) + (re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt)) + esc(pageFooter);
     peekPos.textContent = `${p.g.toLocaleString()} / ${p.t.toLocaleString()}`;
     if (prevBtn) prevBtn.disabled = !PAGE_BY_G.has(p.g - 1);
     if (nextBtn) nextBtn.disabled = !PAGE_BY_G.has(p.g + 1);
