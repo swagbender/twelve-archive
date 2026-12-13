@@ -216,14 +216,26 @@ PY_LIN
     fi
   fi
 
+  GDRIVE_PDF_STAMP="$HOME/.cache/twelve/gdrive_pdfs.stamp"
+  RSYNC_PDF_EXCLUDES=()
+  if [ -f "$SEARCH_PDF_STAMP" ] && [ -f "$GDRIVE_PDF_STAMP" ] && [ "$(cat "$GDRIVE_PDF_STAMP")" = "$(cat "$SEARCH_PDF_STAMP")" ]; then
+    echo "Google Drive PDF directories unchanged — excluding numbered_originals/ and web_ready/ from rsync scan."
+    RSYNC_PDF_EXCLUDES=(--exclude='numbered_originals/' --exclude='web_ready/')
+  fi
+
   rsync -avh --inplace --delete-before --progress \
     --exclude='.git/' \
     --exclude='.gitignore' \
     --exclude='.DS_Store' \
     --exclude='.env' \
     --exclude='__pycache__/' \
+    "${RSYNC_PDF_EXCLUDES[@]}" \
     "$ROOT/" \
     "$TWELVE_GDRIVE_TARGET"
+
+  if [ -f "$SEARCH_PDF_STAMP" ]; then
+    cp -f "$SEARCH_PDF_STAMP" "$GDRIVE_PDF_STAMP"
+  fi
 
   echo "Google Drive one-way push complete."
 elif [[ "$UI_ONLY" -eq 1 ]]; then
