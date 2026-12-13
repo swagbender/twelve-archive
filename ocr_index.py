@@ -2140,7 +2140,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     <button type="button" onclick="if(window.openCodexReader)window.openCodexReader(283,0);else if(window.openPeekDrawer)window.openPeekDrawer(283);" style="background: none; border: none; padding: 0; color: var(--gold-soft, #f3d98b); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;">Page 283 &rarr;</button>
   </p>
   <div class="pill-row">
-    <span class="pill">Volumes I &ndash; III</span>
+    <span class="pill" title="Twelve is one continuous manuscript; the division into volumes and split parts exists solely to keep PDF file sizes manageable.">Volumes I &ndash; III</span>
     <span class="pill">{page_count:,} Indexed Pages</span>
     <span class="pill">2021 &ndash; 2026</span>
     <span id="site-version-pill" class="pill" title="{_build_version_info()[1]}">{_build_version_info()[0]}</span>
@@ -2379,6 +2379,9 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     </div>
     <p style="margin:0 0 0.75rem;font-size:0.86rem;color:#a8b0c4;">
       Each entry pairs the original handwritten manuscript scan alongside an aligned OCR transcription, enabling full-text search, direct page permalinks (<code>?p=</code>), split-screen reading, and integrated scripture and dictionary lookup.
+    </p>
+    <p style="margin:0 0 0.75rem;font-size:0.83rem;color:#a8b0c4;background:rgba(212,175,55,0.06);border-left:2px solid rgba(212,175,55,0.45);padding:0.55rem 0.75rem;border-radius:0 6px 6px 0;">
+      <strong style="color:#f3d98b;">Structure &amp; Volumes Note:</strong> <em>Twelve</em> is a single continuous manuscript rather than a multi-book series. The division into volumes and smaller downloadable parts is purely logistical&mdash;done to keep PDF file sizes manageable for browser rendering, cloud delivery, and offline reading.
     </p>
     <p style="margin:0 0 0.75rem;font-size:0.83rem;color:#a8b0c4;background:rgba(212,175,55,0.06);border-left:2px solid rgba(212,175,55,0.45);padding:0.55rem 0.75rem;border-radius:0 6px 6px 0;">
       <strong style="color:#f3d98b;">Source &amp; Transcription Note:</strong> The handwritten manuscript scans are the primary source of record. The accompanying OCR text is an ongoing work in progress—where transcription errors occur, or where hand-drawn diagrams, sketches, and visual figures appear, please defer to the handwritten page image.
