@@ -7099,7 +7099,6 @@ document.addEventListener("keydown", (e) => {
     }
   }
 
-  // Curated thinkers & core philosophical/theological concepts (auto-indexed across PAGES)
   const CURATED_CONCEPTS = [
     // Thinkers & Figures
     ["Plato", "thinker", /\bPlato(?:'s)?\b/i],
@@ -7186,7 +7185,8 @@ document.addEventListener("keydown", (e) => {
     "note", "notes", "cont", "continued", "page", "volume", "vol", "part", "book",
     "chapter", "summary", "introduction", "conclusion", "review", "update", "todo",
     "search", "question", "questions", "answer", "answers", "example", "examples",
-    "definition", "definitions", "quote", "quotes", "sketch", "star", "date"
+    "definition", "definitions", "quote", "quotes", "sketch", "star", "date",
+    "and they say"
   ]);
 
   let cachedNodes = null;
@@ -7200,12 +7200,9 @@ document.addEventListener("keydown", (e) => {
         node = { key, label, kind, pages: [] };
         nodeMap.set(key, node);
       }
-      if (!node.pages.length || node.pages[node.pages.length - 1] !== g) {
-        if (!node.pages.includes(g)) node.pages.push(g);
-      }
+      if (!node.pages.includes(g)) node.pages.push(g);
     };
 
-    // 1. Pull scripture & sacred-text citations if scripture module is loaded
     if (typeof window.__twelveGetCodexCitations === "function") {
       const cites = window.__twelveGetCodexCitations() || [];
       for (const c of cites) {
@@ -7215,7 +7212,6 @@ document.addEventListener("keydown", (e) => {
       }
     }
 
-    // 2. Scan PAGES for curated thinkers, concepts, and recurring bullet headings (• Topic)
     const bulletHeadingRx = /(?:^|\n)\s*[•●▪▸\-*]\s*([A-Z][A-Za-z0-9'’\-/& ]{2,36})(?=\s*(?:\n|[:\-–—(]|$))/g;
 
     for (const pg of PAGES) {
@@ -7237,7 +7233,6 @@ document.addEventListener("keydown", (e) => {
         if (norm.length < 4 || norm.length > 34) continue;
         if (STOP_HEADINGS.has(norm)) continue;
         if (/^\d+$/.test(norm)) continue;
-        // Title-case normalized key so "• Free Will" and "• FREE WILL" merge
         const titleLabel = raw
           .split(" ")
           .map(w => w.length <= 2 ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1).toLowerCase())
@@ -7249,7 +7244,6 @@ document.addEventListener("keydown", (e) => {
       }
     }
 
-    // Keep recurring nodes (2..180 pages so ultra-generic words don't flood the canvas)
     const nodes = [];
     for (const node of nodeMap.values()) {
       if (node.pages.length >= 2 && node.pages.length <= 180) {
@@ -7261,7 +7255,6 @@ document.addEventListener("keydown", (e) => {
     return nodes;
   }
 
-  // Mount container right above #search-collapsible-wrap on the opening page
   const mountAnchor = document.getElementById("search-collapsible-wrap") || document.getElementById("search-shell");
   if (!mountAnchor || !mountAnchor.parentNode) return;
 
@@ -7283,7 +7276,7 @@ document.addEventListener("keydown", (e) => {
           <button type="button" data-arc-filter="idea" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Ideas &amp; Themes</button>
           <button type="button" data-arc-filter="thinker" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Thinkers</button>
           <button type="button" data-arc-filter="scripture" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Scriptures</button>
-          <input type="text" id="arc-map-focus-input" placeholder="Focus idea (e.g. Kant, Grace)..." style="width:165px;max-width:44vw;background:rgba(255,255,255,0.07);border:1px solid rgba(212,175,55,0.28);border-radius:6px;color:#f3efe6;padding:3px 7px;font-size:16px;transform:scale(0.82);transform-origin:left center;" />
+          <input type="text" id="arc-map-focus-input" placeholder="Focus idea (e.g. Kant, Grace)..." style="width:165px;max-width:44vw;background:rgba(255,255,255,0.07);border:1px solid rgba(212,175,55,0.28);border-radius:6px;color:#f3efe6;padding:3px 7px;font-size:0.72rem;" />
         </div>
         <button type="button" id="arc-map-toggle" class="btn-card-act" style="padding:2px 9px;font-size:0.7rem;">${isCollapsedInit ? "Show Arc Map" : "Hide"}</button>
       </div>
@@ -7292,19 +7285,22 @@ document.addEventListener("keydown", (e) => {
       <div id="arc-map-stage" style="position:relative;width:100%;border-radius:8px;overflow:hidden;background:#050608;border:1px solid rgba(255,255,255,0.07);">
         <canvas id="twelve-arc-canvas" style="display:block;width:100%;height:205px;cursor:crosshair;touch-action:pan-y;-webkit-user-select:none;user-select:none;"></canvas>
         <div id="arc-map-tooltip" style="pointer-events:none;position:absolute;top:7px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:0.73rem;color:#e7e5e4;text-shadow:0 1px 3px #000;">
-          <span id="arc-map-hover-left" style="color:#a8a29e;flex:1;min-width:0;line-height:1.35;">Hover or drag across baseline (pp. 1–${TOTAL_PAGES.toLocaleString()}) to trace recurring ideas &amp; citations</span>
+          <span id="arc-map-hover-left" style="color:#a8a29e;flex:1;min-width:0;line-height:1.35;">Hover or drag baseline &middot; Click anywhere on map to pin &amp; inspect connections</span>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
             <span id="arc-map-hover-right" style="color:#f5d77f;font-family:'JetBrains Mono',monospace;"></span>
+            <button type="button" id="arc-map-pin-btn" class="btn-card-act" style="display:none;pointer-events:auto;padding:2px 8px;font-size:0.69rem;background:rgba(15,23,42,0.92);">Unpin</button>
             <button type="button" id="arc-map-open-btn" class="btn-card-act is-starred" style="display:none;pointer-events:auto;padding:2px 8px;font-size:0.69rem;background:rgba(15,23,42,0.92);">Open &nearr;</button>
           </div>
         </div>
       </div>
+      <div id="arc-map-connections" style="display:none;margin-top:7px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(212,175,55,0.18);font-size:0.74rem;line-height:1.5;"></div>
     </div>
   `;
 
   mountAnchor.parentNode.insertBefore(shell, mountAnchor);
 
   const bodyEl = document.getElementById("arc-map-body");
+  const stageEl = document.getElementById("arc-map-stage");
   const filtersEl = document.getElementById("arc-map-filters");
   const focusInput = document.getElementById("arc-map-focus-input");
   const toggleBtn = document.getElementById("arc-map-toggle");
@@ -7312,13 +7308,18 @@ document.addEventListener("keydown", (e) => {
   const canvas = document.getElementById("twelve-arc-canvas");
   const hoverLeft = document.getElementById("arc-map-hover-left");
   const hoverRight = document.getElementById("arc-map-hover-right");
+  const pinBtn = document.getElementById("arc-map-pin-btn");
   const openBtn = document.getElementById("arc-map-open-btn");
+  const connectionsEl = document.getElementById("arc-map-connections");
 
   let filterKind = "all";
   let focusQuery = "";
   let hoverG = null;
-  let selectedTouchG = null;
+  let pinnedG = null;
+  let activeResolvedG = null;
   let cachedGraph = null;
+
+  const escArcHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
   function buildArcGraph(kind, focusStr) {
     const nodes = getCodexIdeaAndScriptureNodes();
@@ -7338,10 +7339,9 @@ document.addEventListener("keydown", (e) => {
         if (g >= 1 && g <= TOTAL_PAGES) {
           pageDensity[g] += 1;
           if (!pageTopics.has(g)) pageTopics.set(g, []);
-          pageTopics.get(g).push({ label: n.label, kind: n.kind, count: pgs.length });
+          pageTopics.get(g).push({ label: n.label, kind: n.kind, count: pgs.length, pages: pgs });
         }
       }
-      // Connect sequential appearances across the codex + first-to-last span
       for (let i = 0; i < pgs.length - 1; i++) {
         arcs.push({ g1: pgs[i], g2: pgs[i + 1], label: n.label, kind: n.kind });
       }
@@ -7354,16 +7354,59 @@ document.addEventListener("keydown", (e) => {
 
   function arcColor(g1, g2, kind, alpha) {
     const spanRatio = Math.min(1, Math.abs(g2 - g1) / TOTAL_PAGES);
-    // Color by category & span: ideas = violet/cyan/emerald, thinkers = amber/gold, scriptures = rose/gold
     let hue;
     if (kind === "thinker") {
-      hue = Math.round(48 - spanRatio * 24); // warm gold -> amber
+      hue = Math.round(48 - spanRatio * 24);
     } else if (kind === "scripture") {
-      hue = Math.round(335 - spanRatio * 45); // crimson/rose -> violet
+      hue = Math.round(335 - spanRatio * 45);
     } else {
-      hue = Math.round(265 - spanRatio * 155); // violet -> cyan -> emerald
+      hue = Math.round(265 - spanRatio * 155);
     }
     return `hsla(${hue}, 82%, 60%, ${alpha})`;
+  }
+
+  function renderConnectionsTray(bestG, bestTopics, isPinned) {
+    if (!connectionsEl) return;
+    if (!isPinned || !bestTopics || !bestTopics.length) {
+      connectionsEl.style.display = "none";
+      return;
+    }
+
+    const sorted = [...bestTopics].sort((a, b) => a.count - b.count);
+    const seen = new Set();
+    const uniqueTopics = [];
+    for (const t of sorted) {
+      if (!seen.has(t.label)) {
+        seen.add(t.label);
+        uniqueTopics.push(t);
+      }
+    }
+
+    // Collect connected pages grouped by topic
+    let html = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
+      <span style="color:#f5d77f;font-weight:600;">Pinned Connections at ${(() => { const p = PAGE_BY_G.get(bestG); return p ? `Vol ${p.v} p. ${p.l}` : `Page #${bestG}`; })()}</span>
+      <span style="color:#a8a29e;font-size:0.69rem;">Click any topic to isolate its arcs &middot; Click any page badge to open in reader</span>
+    </div>`;
+
+    for (const t of uniqueTopics.slice(0, 8)) {
+      const pagePills = t.pages.map(g => {
+        const p = PAGE_BY_G.get(g);
+        const lbl = p ? `Vol ${p.v} p.${p.l}` : `#${g}`;
+        const isCurrent = g === bestG;
+        return `<button type="button" data-arc-open-g="${g}" class="btn-card-act ${isCurrent ? "is-starred" : ""}" style="padding:1px 6px;font-size:0.67rem;">${escArcHtml(lbl)}</button>`;
+      }).join(" ");
+
+      html += `
+        <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:4px;padding-top:4px;border-top:1px dashed rgba(255,255,255,0.07);">
+          <button type="button" data-arc-topic="${escArcHtml(t.label)}" class="btn-card-act" style="padding:1px 7px;font-size:0.7rem;color:#fde68a;border-color:rgba(212,175,55,0.38);">${escArcHtml(t.label)}</button>
+          <span style="color:#a8a29e;font-size:0.68rem;">&rarr;</span>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${pagePills}</div>
+        </div>
+      `;
+    }
+
+    connectionsEl.innerHTML = html;
+    connectionsEl.style.display = "block";
   }
 
   function drawArcMap() {
@@ -7407,7 +7450,7 @@ document.addEventListener("keydown", (e) => {
       ctx.fillText(`Vol ${vb.vol}`, x1 + 4, H - 6);
     }
 
-    // 2. Idea/citation density bars below baseline
+    // 2. Density bars below baseline
     const bins = Math.min(drawW, 480);
     const binCounts = new Float32Array(bins);
     let maxBin = 1;
@@ -7425,9 +7468,11 @@ document.addEventListener("keydown", (e) => {
       ctx.fillRect(padX + b * barW, baseY + 3, Math.max(1, barW - 0.5), bh);
     }
 
+    const inspectG = pinnedG || hoverG;
+
     // 3. Semicircular arcs
     ctx.lineWidth = focusQuery ? 1.15 : 0.75;
-    const baseAlpha = hoverG
+    const baseAlpha = inspectG
       ? 0.05
       : focusQuery
         ? Math.max(0.28, Math.min(0.65, 220 / Math.max(1, arcs.length)))
@@ -7445,13 +7490,22 @@ document.addEventListener("keydown", (e) => {
       ctx.stroke();
     }
 
-    // 4. Hover highlight & readout
-    if (hoverG && hoverG >= 1 && hoverG <= TOTAL_PAGES) {
-      const hx = gToX(hoverG);
+    // 4. Highlight active (pinned or hovered) page & connected arcs
+    if (inspectG && inspectG >= 1 && inspectG <= TOTAL_PAGES) {
       const win = Math.max(6, Math.round(TOTAL_PAGES / drawW) * 3);
-      const connected = arcs.filter(a => Math.abs(a.g1 - hoverG) <= win || Math.abs(a.g2 - hoverG) <= win);
+      let bestG = inspectG;
+      let bestTopics = pageTopics.get(inspectG);
+      if (!bestTopics) {
+        for (let d = 1; d <= win; d++) {
+          if (pageTopics.has(inspectG + d)) { bestG = inspectG + d; bestTopics = pageTopics.get(bestG); break; }
+          if (pageTopics.has(inspectG - d)) { bestG = inspectG - d; bestTopics = pageTopics.get(bestG); break; }
+        }
+      }
+      activeResolvedG = bestG;
 
-      ctx.lineWidth = 1.55;
+      const connected = arcs.filter(a => Math.abs(a.g1 - bestG) <= 2 || Math.abs(a.g2 - bestG) <= 2);
+
+      ctx.lineWidth = 1.65;
       for (const a of connected) {
         const x1 = gToX(a.g1);
         const x2 = gToX(a.g2);
@@ -7459,30 +7513,25 @@ document.addEventListener("keydown", (e) => {
         const r = Math.min(maxRadius, Math.abs(x2 - x1) / 2);
         if (r < 1.5) continue;
         ctx.beginPath();
-        ctx.strokeStyle = arcColor(a.g1, a.g2, a.kind, 0.92);
+        ctx.strokeStyle = arcColor(a.g1, a.g2, a.kind, 0.94);
         ctx.arc(midX, baseY, r, Math.PI, 0, false);
         ctx.stroke();
       }
 
-      ctx.strokeStyle = "rgba(245, 215, 127, 0.75)";
-      ctx.lineWidth = 1;
+      const hx = gToX(bestG);
+      ctx.strokeStyle = pinnedG ? "#fde047" : "rgba(245, 215, 127, 0.75)";
+      ctx.lineWidth = pinnedG ? 1.5 : 1;
       ctx.beginPath();
       ctx.moveTo(hx, 24);
       ctx.lineTo(hx, baseY + 20);
       ctx.stroke();
 
-      let bestG = hoverG;
-      let bestTopics = pageTopics.get(hoverG);
-      if (!bestTopics) {
-        for (let d = 1; d <= win; d++) {
-          if (pageTopics.has(hoverG + d)) { bestG = hoverG + d; bestTopics = pageTopics.get(bestG); break; }
-          if (pageTopics.has(hoverG - d)) { bestG = hoverG - d; bestTopics = pageTopics.get(bestG); break; }
-        }
-      }
-      selectedTouchG = bestG;
       const pg = PAGE_BY_G.get(bestG);
       if (hoverRight) {
-        hoverRight.textContent = pg ? `Vol ${pg.v} p. ${pg.l} (#${bestG})` : `Page #${bestG}`;
+        hoverRight.textContent = `${pinnedG ? "📌 " : ""}${pg ? `Vol ${pg.v} p. ${pg.l} (#${bestG})` : `Page #${bestG}`}`;
+      }
+      if (pinBtn) {
+        pinBtn.style.display = pinnedG ? "inline-block" : "none";
       }
       if (openBtn) {
         openBtn.style.display = "inline-block";
@@ -7490,19 +7539,31 @@ document.addEventListener("keydown", (e) => {
       }
       if (hoverLeft) {
         if (bestTopics && bestTopics.length) {
-          // Prefer more specific topics (lower page count) so distinctive ideas surface first
           const sorted = [...bestTopics].sort((a, b) => a.count - b.count);
           const labels = Array.from(new Set(sorted.map(t => t.label)));
           hoverLeft.style.color = "#f3efe6";
           hoverLeft.innerHTML = labels.slice(0, 5).map(lbl => {
-            const safe = String(lbl).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-            return `<button type="button" data-arc-topic="${safe}" style="pointer-events:auto;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:4px;color:#f3efe6;padding:1px 6px;margin:0 3px 2px 0;font:inherit;font-size:0.69rem;cursor:pointer;">${safe}</button>`;
-          }).join("") + (labels.length > 5 ? `<span style="color:#a8a29e;font-size:0.69rem;">+${labels.length - 5} more</span>` : "");
+            return `<button type="button" data-arc-topic="${escArcHtml(lbl)}" style="pointer-events:auto;background:rgba(255,255,255,0.09);border:1px solid rgba(212,175,55,0.34);border-radius:4px;color:#f3efe6;padding:1px 6px;margin:0 3px 2px 0;font:inherit;font-size:0.69rem;cursor:pointer;">${escArcHtml(lbl)}</button>`;
+          }).join("") + (labels.length > 5 ? `<span style="color:#a8a29e;font-size:0.69rem;">+${labels.length - 5} more</span>` : "")
+          + (!pinnedG ? `<span style="color:#a8a29e;font-size:0.68rem;margin-left:4px;">(click map to pin)</span>` : "");
         } else {
           hoverLeft.style.color = "#a8a29e";
-          hoverLeft.textContent = "No recurring theme indexed at this page";
+          hoverLeft.textContent = pinnedG
+            ? "Pinned — no recurring theme indexed at this page (click map to unpin)"
+            : "No recurring theme indexed at this page";
         }
       }
+      renderConnectionsTray(bestG, bestTopics, Boolean(pinnedG));
+    } else {
+      activeResolvedG = null;
+      if (hoverLeft) {
+        hoverLeft.style.color = "#a8a29e";
+        hoverLeft.textContent = `Hover or drag baseline · Click anywhere on map to pin & inspect connections`;
+      }
+      if (hoverRight) hoverRight.textContent = "";
+      if (pinBtn) pinBtn.style.display = "none";
+      if (openBtn) openBtn.style.display = "none";
+      if (connectionsEl) connectionsEl.style.display = "none";
     }
   }
 
@@ -7514,48 +7575,44 @@ document.addEventListener("keydown", (e) => {
     return Math.round(1 + ratio * (TOTAL_PAGES - 1));
   }
 
-  let touchStartX = 0;
-  let touchStartY = 0;
-  let touchMoved = false;
-
-  const stageEl = document.getElementById("arc-map-stage") || canvas;
-
+  // Hover previews only when not pinned!
   canvas.addEventListener("mousemove", (e) => {
+    if (pinnedG) return;
     hoverG = clientXToG(e.clientX);
     drawArcMap();
   });
 
-  stageEl.addEventListener("mouseleave", () => {
-    hoverG = null;
-    selectedTouchG = null;
-    if (hoverLeft) {
-      hoverLeft.style.color = "#a8a29e";
-      hoverLeft.textContent = `Hover or drag across baseline (pp. 1–${TOTAL_PAGES.toLocaleString()}) to trace recurring ideas & citations`;
-    }
-    if (hoverRight) hoverRight.textContent = "";
-    if (openBtn) openBtn.style.display = "none";
-    drawArcMap();
-  });
-
-  if (hoverLeft) {
-    hoverLeft.addEventListener("click", (e) => {
-      const topicBtn = e.target && e.target.closest ? e.target.closest("[data-arc-topic]") : null;
-      if (!topicBtn) return;
-      e.stopPropagation();
-      const topic = topicBtn.dataset.arcTopic || "";
-      if (focusInput) focusInput.value = topic;
-      focusQuery = topic;
-      cachedGraph = null;
+  if (stageEl) {
+    stageEl.addEventListener("mouseleave", () => {
+      if (pinnedG) return;
+      hoverG = null;
       drawArcMap();
     });
   }
+
+  // Clicking the canvas pins/freezes the current spot (or unpins if already pinned)
+  canvas.addEventListener("click", (e) => {
+    if (pinnedG) {
+      pinnedG = null;
+      hoverG = clientXToG(e.clientX);
+    } else {
+      pinnedG = activeResolvedG || hoverG || clientXToG(e.clientX);
+    }
+    drawArcMap();
+  });
+
+  // Mobile touch scrubbing + auto-pin on finger lift
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchScrubbed = false;
 
   canvas.addEventListener("touchstart", (e) => {
     if (!e.touches || !e.touches.length) return;
     const t = e.touches[0];
     touchStartX = t.clientX;
     touchStartY = t.clientY;
-    touchMoved = false;
+    touchScrubbed = false;
+    pinnedG = null;
     hoverG = clientXToG(t.clientX);
     drawArcMap();
   }, { passive: true });
@@ -7565,39 +7622,77 @@ document.addEventListener("keydown", (e) => {
     const t = e.touches[0];
     const dx = Math.abs(t.clientX - touchStartX);
     const dy = Math.abs(t.clientY - touchStartY);
-    if (dx > 6 || dy > 6) touchMoved = true;
-    // If scrubbing horizontally, lock onto baseline scrubbing
+    if (dx > 5) touchScrubbed = true;
     if (dx >= dy) {
+      pinnedG = null;
       hoverG = clientXToG(t.clientX);
       drawArcMap();
     }
   }, { passive: true });
 
   canvas.addEventListener("touchend", (e) => {
-    // Keep the inspected page & "Open Vol X p.Y" button visible after lifting finger
     e.preventDefault();
+    pinnedG = activeResolvedG || hoverG;
+    drawArcMap();
   }, { passive: false });
 
-  canvas.addEventListener("click", (e) => {
-    const g = Number(selectedTouchG || hoverG || clientXToG(e.clientX));
-    if (g >= 1 && typeof window.openPeekDrawer === "function") {
-      window.openPeekDrawer(g);
-    }
-  });
+  if (pinBtn) {
+    pinBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      pinnedG = null;
+      hoverG = null;
+      drawArcMap();
+    });
+  }
 
   if (openBtn) {
     openBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const g = selectedTouchG || hoverG;
-      if (g && typeof window.openPeekDrawer === "function") {
+      const g = Number(activeResolvedG || pinnedG || hoverG);
+      if (g >= 1 && typeof window.openPeekDrawer === "function") {
         window.openPeekDrawer(g);
       }
     });
   }
 
+  // Handle topic chip clicks & connected page badge clicks in both tooltip and connections tray
+  shell.addEventListener("click", (e) => {
+    const topicBtn = e.target && e.target.closest ? e.target.closest("[data-arc-topic]") : null;
+    if (topicBtn) {
+      e.stopPropagation();
+      const topic = topicBtn.dataset.arcTopic || "";
+      if (focusInput) focusInput.value = topic;
+      focusQuery = topic;
+      pinnedG = null;
+      hoverG = null;
+      cachedGraph = null;
+      drawArcMap();
+      return;
+    }
+
+    const openPageBtn = e.target && e.target.closest ? e.target.closest("[data-arc-open-g]") : null;
+    if (openPageBtn) {
+      e.stopPropagation();
+      const g = Number(openPageBtn.dataset.arcOpenG);
+      if (g >= 1 && typeof window.openPeekDrawer === "function") {
+        window.openPeekDrawer(g);
+      }
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && pinnedG) {
+      pinnedG = null;
+      hoverG = null;
+      drawArcMap();
+    }
+  });
+
   shell.querySelectorAll("[data-arc-filter]").forEach(btn => {
     btn.addEventListener("click", () => {
       filterKind = btn.dataset.arcFilter;
+      pinnedG = null;
+      hoverG = null;
       cachedGraph = null;
       shell.querySelectorAll("[data-arc-filter]").forEach(b => b.classList.toggle("is-starred", b === btn));
       drawArcMap();
@@ -7607,6 +7702,8 @@ document.addEventListener("keydown", (e) => {
   if (focusInput) {
     focusInput.addEventListener("input", () => {
       focusQuery = focusInput.value;
+      pinnedG = null;
+      hoverG = null;
       cachedGraph = null;
       drawArcMap();
     });
