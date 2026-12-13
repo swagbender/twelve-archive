@@ -247,7 +247,7 @@
     peekSub.innerHTML = `
       <span>${esc(p.d)}</span>
       <span>
-        <a style="color:#8ab4f8;text-decoration:none;" href="${splitHref}" target="_blank">Split Part (p. ${p.sp})</a>
+        <a style="color:#8ab4f8;text-decoration:none;" href="${splitHref}" title="${esc(window.formatSplitPartLabel(p).title)}" target="_blank">${esc(window.formatSplitPartLabel(p).label)}</a>
         ${fullHref ? ` &bull; <a style="color:#81c995;text-decoration:none;" href="${fullHref}" target="_blank">Full Vol ${p.v}</a>` : ""}
       </span>
       ${extraBar}
@@ -286,8 +286,9 @@
     });
     const term = window.__twelveSuppressHighlight ? "" : (qEl.value || "").trim();
     const re = term.length >= 2 ? new RegExp('(' + escRe(term) + ')', 'gi') : null;
+    const pageHeader = `— Vol ${p.v} p. ${p.l} (Global #${p.g.toLocaleString()}) —\n\n`;
     const displayTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p.x) : p.x;
-    peekPre.innerHTML = re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt);
+    peekPre.innerHTML = esc(pageHeader) + (re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt));
     peekPos.textContent = `${p.g.toLocaleString()} / ${p.t.toLocaleString()}`;
     if (prevBtn) prevBtn.disabled = !PAGE_BY_G.has(p.g - 1);
     if (nextBtn) nextBtn.disabled = !PAGE_BY_G.has(p.g + 1);
@@ -295,9 +296,9 @@
       starBtn.dataset.g = String(p.g);
       syncStarButtons(p.g);
     }
+    syncDrawerModeUi();
     backdrop.classList.add("open");
     drawer.classList.add("open");
-    syncDrawerModeUi();
     drawer.setAttribute("aria-hidden", "false");
     if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
       window.__twelveSyncFloatingToolbarVisibility();
@@ -360,7 +361,8 @@
 
   // --- Copy Citation helper ---
   function formatCitation(p) {
-    return `Twelve — Vol ${p.v}, p. ${p.l} (Global p. ${p.g.toLocaleString()}, ${p.d})`;
+    const dtText = (typeof window.formatPageDateDisplay === "function" && window.formatPageDateDisplay(p).text) || p.d;
+    return `Twelve — Vol ${p.v}, p. ${p.l} (Global p. ${p.g.toLocaleString()}, ${dtText})`;
   }
 
   window.copyPageCitation = function(g, btnEl) {

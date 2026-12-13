@@ -1,3 +1,55 @@
+window.formatPageDateDisplay = function(p) {
+  const meta = (typeof window !== "undefined" && window.PAGE_META && p) ? window.PAGE_META[String(p.g)] : null;
+  const resolved = meta && meta.dt ? String(meta.dt) : "";
+  const span = (p && p.d) ? String(p.d) : "";
+  if (resolved) {
+    return {
+      text: resolved,
+      title: span ? `${meta.ex ? "Resolved page date" : "Inferred entry date"} (File span: ${span})` : resolved
+    };
+  }
+  return { text: span, title: span };
+};
+
+window.formatSplitPartLabel = function(p, opts) {
+  opts = opts || {};
+  const mode = opts.mode || "full";
+  const normF = (p && p.f ? p.f : "").replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
+  const base = normF.split("/").pop().replace(/\.pdf$/i, "");
+  if (!window._volPartIndex && typeof PAGES !== "undefined") {
+    const idx = new Map();
+    for (const pg of PAGES) {
+      const nf = (pg.f || "").replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
+      if (!nf) continue;
+      if (!idx.has(pg.v)) idx.set(pg.v, []);
+      const arr = idx.get(pg.v);
+      if (!arr.includes(nf)) arr.push(nf);
+    }
+    window._volPartIndex = idx;
+  }
+  const volParts = (window._volPartIndex && p && window._volPartIndex.get(p.v)) || [];
+  const partNum = volParts.indexOf(normF) + 1;
+  const totalParts = volParts.length;
+  const _partMatch = base.match(/Part\s+(\d+-\d+)\s*\(([^)]+)\)/i);
+  const rangeStr = _partMatch ? `pp. ${_partMatch[1].replace("-", "\u2013")}` : base;
+  const dateStr = _partMatch ? _partMatch[2] : "";
+  const ptTag = partNum > 0
+    ? (mode === "browse" ? `Pt ${String(partNum).padStart(2, "0")}/${totalParts}` : `Pt ${partNum}/${totalParts}`)
+    : "";
+  const title = `${base} \u2014 Split page ${p.sp}`;
+
+  if (mode === "browse") {
+    const segs = [ptTag, dateStr ? `${rangeStr} (${dateStr})` : rangeStr].filter(Boolean);
+    return { label: segs.join(" \u00b7 "), title: base, ptTag, rangeStr, dateStr };
+  }
+  if (mode === "compact") {
+    const segs = [ptTag, `p. ${p.sp}`].filter(Boolean);
+    return { label: segs.join(" \u00b7 "), title, ptTag, rangeStr, dateStr };
+  }
+  const segs = [`Vol ${p.v}`, ptTag, `${rangeStr} (p. ${p.sp})`].filter(Boolean);
+  return { label: segs.join(" \u00b7 "), title, ptTag, rangeStr, dateStr };
+};
+
 if ((location.hostname === "127.0.0.1" || location.hostname === "localhost") && "serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch(() => {});
 }
@@ -100,7 +152,7 @@ function renderPageCard(p, re, idx = 0, terms = []) {
           <button type="button" class="${starCls}" data-star-g="${p.g}" onclick="toggleStarPage(${p.g})">${starTxt}</button>
         </div>
       </div>
-      <div class="sub">${esc(p.d)} &bull; <a style="color:#8ab4f8" href="{prefix}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}" target="_blank">Split Part (p. ${p.sp})</a>${p.vf ? ` &bull; <a style="color:#81c995" href="{prefix}${encodeURI(p.vf)}#page=${p.l}" target="_blank">Full Vol ${p.v} (p. ${p.l})</a>` : ""}</div>
+      <div class="sub"><span title="${esc(window.formatPageDateDisplay(p).title)}">${esc(window.formatPageDateDisplay(p).text)}</span> &bull; <a style="color:#8ab4f8" href="{prefix}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}" target="_blank" title="${esc(window.formatSplitPartLabel(p).title)}">${esc(window.formatSplitPartLabel(p).label)}</a>${p.vf ? ` &bull; <a style="color:#81c995" href="{prefix}${encodeURI(p.vf)}#page=${p.l}" target="_blank">Full Vol ${p.v} (p. ${p.l})</a>` : ""}</div>
       <pre data-g="${p.g}">${shownHtml}</pre>
       ${toggleBtn}
     </div>

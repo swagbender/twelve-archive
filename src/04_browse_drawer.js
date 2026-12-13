@@ -9,8 +9,8 @@
     if (p.l > vObj.maxPage) vObj.maxPage = p.l;
     const normF = (p.f || "").replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
     if (normF && !vObj.parts.has(normF)) {
-      const label = normF.split("/").pop().replace(/^Twelve - Book of Remembrance Volume [I]+ - /, "").replace(/\.pdf$/i, "");
-      vObj.parts.set(normF, label);
+      const meta = window.formatSplitPartLabel ? window.formatSplitPartLabel(p, { mode: "browse" }) : { label: normF.split("/").pop().replace(/\.pdf$/i, ""), title: normF };
+      vObj.parts.set(normF, meta);
     }
   }
   const basePrefix = document.body.dataset.baseUrl || "";
@@ -23,8 +23,10 @@
       ${fullHref ? `<a href="${fullHref}" target="_blank" style="color:#81c995;text-decoration:none;font-size:0.9rem;">Open Full Volume ${v} PDF &rarr;</a>` : ""}
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;">`;
-    for (const [fPath, label] of info.parts.entries()) {
-      html += `<a href="${basePrefix}${encodeURI(fPath)}" target="_blank" style="color:#8ab4f8;text-decoration:none;font-size:0.85rem;padding:4px 8px;background:#0d1117;border:1px solid #21262d;border-radius:5px;">${label}</a>`;
+    for (const [fPath, meta] of info.parts.entries()) {
+      const lbl = typeof meta === "string" ? meta : meta.label;
+      const ttl = typeof meta === "string" ? meta : meta.title;
+      html += `<a href="${basePrefix}${encodeURI(fPath)}" title="${ttl.replace(/"/g, "&quot;")}" target="_blank" style="color:#8ab4f8;text-decoration:none;font-size:0.85rem;padding:4px 8px;background:#0d1117;border:1px solid #21262d;border-radius:5px;">${lbl}</a>`;
     }
     html += `</div>`;
     card.innerHTML = html;

@@ -7,6 +7,46 @@
       .replace(/"/g, "&quot;");
   }
 
+  let _dayCountsCache = null;
+
+  function normalizeDateKey(dt) {
+    return String(dt || "")
+      .replace(/^~\s*/, "")
+      .replace(/\s*\(cont\.\)\s*$/i, "")
+      .trim();
+  }
+
+  function getDayPageInfo(key, dt) {
+    if (!dt || /\d{4}-\d{2}-\d{2}\s+to\s+\d{4}-\d{2}-\d{2}/.test(dt)) return null;
+    if (!_dayCountsCache && window.PAGE_META) {
+      const map = new Map();
+      const keys = Object.keys(window.PAGE_META).sort((a, b) => Number(a) - Number(b));
+      for (const k of keys) {
+        const rawDt = window.PAGE_META[k] && window.PAGE_META[k].dt;
+        const norm = normalizeDateKey(rawDt);
+        if (!norm || /\d{4}-\d{2}-\d{2}\s+to\s+\d{4}-\d{2}-\d{2}/.test(norm)) continue;
+        if (!map.has(norm)) map.set(norm, []);
+        map.get(norm).push(k);
+      }
+      _dayCountsCache = map;
+    }
+    const norm = normalizeDateKey(dt);
+    const list = (_dayCountsCache && _dayCountsCache.get(norm)) || [];
+    if (!list.length) return null;
+    const pos = list.indexOf(String(key)) + 1;
+    return { pos, total: list.length, norm };
+  }
+
+  function formatDateWithCount(key, dt) {
+    const info = getDayPageInfo(key, dt);
+    if (!info) return dt;
+    const suffix = info.total === 1 ? "1 page" : `p. ${info.pos}/${info.total}`;
+    if (/\(cont\.\)\s*$/i.test(dt)) {
+      return dt.replace(/\(cont\.\)\s*$/i, `(cont. \u00b7 ${suffix})`);
+    }
+    return `${dt} (${suffix})`;
+  }
+
   function updateMetadataBar(g) {
     const subEl = document.getElementById("peek-sub");
     if (!subEl) return;
@@ -16,9 +56,19 @@
     const authors = (window.AUTHORS_DATA && window.AUTHORS_DATA.byPage && window.AUTHORS_DATA.byPage[key]) || [];
     const themes = (window.THEMES_DATA && window.THEMES_DATA.byPage && window.THEMES_DATA.byPage[key]) || [];
     const scriptures = meta.sc || [];
+    let noteEntry = null;
+    try {
+      const notesMap = JSON.parse(localStorage.getItem("twelve_page_notes_v1") || "{}");
+      if (notesMap && notesMap[key] && String(notesMap[key].text || "").trim()) {
+        noteEntry = notesMap[key];
+      }
+    } catch (_e) {}
 
     // Replace the raw "YYYY-MM-DD to YYYY-MM-DD" text node inside #peek-sub in-place
     if (meta.dt) {
+      const displayDt = formatDateWithCount(key, meta.dt);
+      const dayInfo = getDayPageInfo(key, meta.dt);
+      const countNote = dayInfo ? ` \u00b7 ${dayInfo.total} ${dayInfo.total === 1 ? "page" : "pages"} on ${dayInfo.norm}` : "";
       const walker = document.createTreeWalker(subEl, NodeFilter.SHOW_TEXT, null);
       let node;
       while ((node = walker.nextNode())) {
@@ -27,8 +77,8 @@
           if (!subEl.dataset.origRange) {
             subEl.dataset.origRange = raw.trim();
           }
-          node.nodeValue = raw.replace(/\d{4}-\d{2}-\d{2}\s+to\s+\d{4}-\d{2}-\d{2}/, meta.dt);
-          subEl.title = `${meta.ex ? "Resolved page date" : "Inferred entry date"} (File span: ${subEl.dataset.origRange})`;
+          node.nodeValue = raw.replace(/\d{4}-\d{2}-\d{2}\s+to\s+\d{4}-\d{2}-\d{2}/, displayDt);
+          subEl.title = `${meta.ex ? "Resolved page date" : "Inferred entry date"}${countNote} (File span: ${subEl.dataset.origRange})`;
           break;
         }
       }
@@ -41,7 +91,7 @@
     if (oldThemeStrip) oldThemeStrip.remove();
 
     let strip = document.getElementById("twelve-unified-meta-strip");
-    if (!authors.length && !themes.length && !scriptures.length) {
+    if (!authors.length && !themes.length && !scriptures.length && !noteEntry) {
       if (strip) strip.remove();
       return;
     }
@@ -65,7 +115,35 @@
       `<button type="button" class="btn-card-act twelve-meta-scrip" data-val="${escHtml(ref)}" title="Scripture Reference" style="font-size:0.7rem;padding:2px 7px;border-color:rgba(167,139,250,0.45);color:#c4b5fd;">📖 ${escHtml(ref)}</button>`
     ).join("");
 
-    strip.innerHTML = authorHtml + themeHtml + scripHtml;
+    const notePreview = noteEntry ? String(noteEntry.text || "").trim().replace(/\s+/g, " ").slice(0, 44) : "";
+    const noteHtml = noteEntry
+      ? `<button type="button" id="twelve-meta-note-pill" class="btn-card-act twelve-meta-note" title="${escHtml(String(noteEntry.text || "").trim())}" style="font-size:0.7rem;padding:2px 8px;border-color:rgba(250,204,21,0.55);background:rgba(250,204,21,0.12);color:#fde047;">📝 Note: ${escHtml(notePreview)}${String(noteEntry.text || "").trim().length > 44 ? "&hellip;" : ""}</button>`
+      : "";
+
+    if (noteEntry) {
+      if (typeof window.togglePeekMeta === "function") {
+        window.togglePeekMeta(true);
+      } else {
+        subEl.classList.remove("is-collapsed");
+      }
+    }
+
+    strip.innerHTML = noteHtml + authorHtml + themeHtml + scripHtml;
+
+    const notePillBtn = strip.querySelector(".twelve-meta-note");
+    if (notePillBtn) {
+      notePillBtn.addEventListener("click", () => {
+        const panel = document.getElementById("page-notes-panel");
+        const toggleBtn = document.getElementById("peek-notes-toggle-btn");
+        if (panel && !panel.classList.contains("open") && toggleBtn) {
+          toggleBtn.click();
+        } else if (panel) {
+          panel.classList.add("open");
+          const ta = document.getElementById("page-notes-textarea");
+          if (ta) ta.focus();
+        }
+      });
+    }
 
     strip.querySelectorAll(".twelve-meta-author").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -100,4 +178,14 @@
       setTimeout(() => updateMetadataBar(ev.detail.g), 0);
     }
   });
+
+  window.addEventListener("twelve:noteschange", (ev) => {
+    const g = (ev && ev.detail && ev.detail.g) || (window.Twelve && window.Twelve.activePeekPage);
+    if (g) setTimeout(() => updateMetadataBar(g), 0);
+  });
+
+  const initP = Number(new URLSearchParams(window.location.search).get("p"));
+  if (initP > 0) {
+    setTimeout(() => updateMetadataBar(initP), 0);
+  }
 })();

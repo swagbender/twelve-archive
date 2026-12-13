@@ -429,12 +429,14 @@ def test_zen_info_pill_and_scripture_clearance():
                 assert geo["subTop"] >= geo["barBottom"] - 1, f"Info overlay overlapped scripture bar ({vw}x{vh}): {geo}"
             if vw <= 820:
                 assert geo["subTop"] >= geo["infoPillBottom"] - 1, f"Mobile Info overlay overlapped top pills ({vw}x{vh}): {geo}"
-            # Toggle off via 'v' shortcut
-            page.keyboard.press("v")
+            # Exit Zen mode directly while info overlay is open and verify no stray close button remains
+            page.keyboard.press("z")
             page.wait_for_function(
-                "() => { const el = document.getElementById('peek-sub'); return !el || el.dataset.zenActive !== '1'; }",
+                "() => !document.body.classList.contains('zen-mode')",
                 timeout=3000,
             )
+            stray_close = page.locator("#zen-meta-close-btn").count()
+            assert stray_close == 0, f"Stray #zen-meta-close-btn remained after exiting Zen mode ({vw}x{vh})"
             page.close()
         assert not errors, f"Runtime page errors in Zen Info pill test: {errors}"
         browser.close()
@@ -505,6 +507,86 @@ def test_cloud_sync_no_reload_loop():
     print("test_cloud_sync_no_reload_loop passed.")
 
 
+def test_resolved_page_meta_and_day_counts():
+    import functools
+    import threading
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    from playwright.sync_api import sync_playwright
+
+    import os
+    handler = functools.partial(SimpleHTTPRequestHandler, directory=os.path.dirname(os.path.abspath(__file__)))
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_page(viewport={"width": 1280, "height": 860})
+            page.goto(f"http://127.0.0.1:{port}/search.html?p=7682&mode=reader", wait_until="domcontentloaded", timeout=25000)
+            page.wait_for_selector("#peek-drawer.open", timeout=6000)
+            page.wait_for_function(
+                "() => (document.getElementById('peek-sub')?.textContent || '').includes('Dec 14, 2024')",
+                timeout=6000,
+            )
+            sub_text = page.locator("#peek-sub").inner_text()
+            assert "Dec 14, 2024 (p. 1/14)" in sub_text, f"Expected daily page count in #peek-sub, got: {sub_text!r}"
+            assert " to 202" not in sub_text, f"Raw file span leaked into #peek-sub: {sub_text!r}"
+            browser.close()
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    print("test_resolved_page_meta_and_day_counts passed.")
+
+
+def test_notes_meta_badge_and_search_modal():
+    import functools
+    import os
+    import threading
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    from playwright.sync_api import sync_playwright
+
+    handler = functools.partial(SimpleHTTPRequestHandler, directory=os.path.dirname(os.path.abspath(__file__)))
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            ctx = browser.new_context(viewport={"width": 1280, "height": 860})
+            page = ctx.new_page()
+            page.goto(f"http://127.0.0.1:{port}/search.html", wait_until="domcontentloaded", timeout=25000)
+            page.evaluate("""() => {
+                localStorage.setItem('twelve_page_notes_v1', JSON.stringify({
+                    "7682": { g: 7682, v: "III", l: 120, d: "Dec 14, 2024", text: "Covenant signpost note", ts: 1700000000000 },
+                    "3206": { g: 3206, v: "II", l: 45, d: "Jun 29, 2023", text: "Kingdom witness reflection", ts: 1700000001000 }
+                }));
+            }""")
+            page.goto(f"http://127.0.0.1:{port}/search.html?p=7682&mode=reader", wait_until="domcontentloaded", timeout=25000)
+            page.wait_for_selector("#peek-drawer.open", timeout=6000)
+            page.wait_for_selector("#twelve-meta-note-pill", timeout=6000)
+            pill_text = page.locator("#twelve-meta-note-pill").inner_text()
+            assert "Covenant signpost note" in pill_text, f"Expected note pill in meta bar, got: {pill_text!r}"
+
+            hdr_text = page.locator("#main-notes-index-btn").inner_text()
+            assert "Notes (2)" in hdr_text, f"Expected header badge 'Notes (2)', got: {hdr_text!r}"
+
+            page.evaluate("() => window.openNotesIndexModal && window.openNotesIndexModal()")
+            page.wait_for_selector("#twelve-notes-index-modal", state="visible", timeout=4000)
+            assert page.locator(".notes-index-card").count() == 2
+            page.fill("#notes-modal-search", "Kingdom witness")
+            assert page.locator(".notes-index-card").count() == 1
+            page.locator(".notes-index-card").first.click()
+            page.wait_for_function("() => window.Twelve && window.Twelve.activePeekPage === 3206", timeout=4000)
+            ctx.close()
+            browser.close()
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    print("test_notes_meta_badge_and_search_modal passed.")
+
+
 if __name__ == "__main__":
     test_cloud_sync_no_reload_loop()
     test_scripture_bar_modes()
@@ -512,4 +594,6 @@ if __name__ == "__main__":
     test_dictionary_and_bookmarks()
     test_quick_peek_pdf_fit_width()
     test_zen_info_pill_and_scripture_clearance()
+    test_resolved_page_meta_and_day_counts()
+    test_notes_meta_badge_and_search_modal()
     sys.exit(main())

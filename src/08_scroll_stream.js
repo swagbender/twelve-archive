@@ -135,11 +135,11 @@
     card.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px;margin-bottom:10px;">
         <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:#f5d77f;">
-          Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} &bull; Vol ${escHtml(p.v)} (p. ${p.l}) &bull; <span style="color:#a8a29e;">${escHtml(p.d || "")}</span>
+          Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} &bull; Vol ${escHtml(p.v)} (p. ${p.l}) &bull; <span style="color:#a8a29e;" title="${escHtml(window.formatPageDateDisplay ? window.formatPageDateDisplay(p).title : (p.d || ""))}">${escHtml(window.formatPageDateDisplay ? window.formatPageDateDisplay(p).text : (p.d || ""))}</span>
         </div>
         <div style="display:flex;gap:6px;">
           <button type="button" class="btn-card-act" style="padding:2px 8px;font-size:0.72rem;" onclick="copyPageCitation(${p.g}, this)">Cite</button>
-          <a class="btn-card-act" style="padding:2px 8px;font-size:0.72rem;text-decoration:none;" href="${splitHref}" target="_blank">PDF p.${p.sp}</a>
+          <a class="btn-card-act" style="padding:2px 8px;font-size:0.72rem;text-decoration:none;" href="${splitHref}" title="${escHtml(window.formatSplitPartLabel ? window.formatSplitPartLabel(p).title : "")}" target="_blank">${escHtml(window.formatSplitPartLabel ? window.formatSplitPartLabel(p, { mode: "compact" }).label : `PDF p.${p.sp}`)}</a>
         </div>
       </div>
       <div style="display:grid;grid-template-columns:${mode === "split" ? "1fr 1fr" : "1fr"};gap:14px;align-items:start;">
@@ -202,6 +202,9 @@
       if (ocrSpreadWrap) ocrSpreadWrap.style.display = "";
       if (peekPreEl) peekPreEl.style.display = "";
       if (peekPre2El) peekPre2El.style.display = "";
+      if (window.Twelve && typeof window.Twelve.applyViewModeLayout === "function") {
+        window.Twelve.applyViewModeLayout();
+      }
     }
   }
 

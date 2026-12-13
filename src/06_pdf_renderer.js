@@ -24,13 +24,14 @@
     spreadBtn.addEventListener("click", () => {
       isSpread = !isSpread;
       try { localStorage.setItem(SPREAD_KEY, isSpread ? "1" : "0"); } catch (_e) {}
-      if (typeof window.__twelveRenderScriptureForPage === "function" && window.Twelve && window.Twelve.activePeekPage) {
-        window.__twelveRenderScriptureForPage(window.Twelve.activePeekPage);
+      const activeG = window.Twelve && window.Twelve.activePeekPage;
+      if (typeof window.__twelveRenderScriptureForPage === "function" && activeG) {
+        window.__twelveRenderScriptureForPage(activeG);
       }
       applyViewModeLayout();
-      if ((window.Twelve && window.Twelve.activePeekPage)) {
-        renderCompanionOcrPage((window.Twelve && window.Twelve.activePeekPage));
-        renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
+      if (activeG) {
+        renderCompanionOcrPage(activeG);
+        renderPdfScanForPage(activeG);
       }
     });
   }
@@ -69,6 +70,7 @@
     if (!fitWidthBtn) return;
     fitWidthBtn.classList.toggle("is-starred", fitWidthMode);
     if (pdfCanvasEl) pdfCanvasEl.classList.toggle("is-manual-zoom", !fitWidthMode);
+    if (pdfCanvas2El) pdfCanvas2El.classList.toggle("is-manual-zoom", !fitWidthMode);
   }
   updateFitWidthBtn();
 
@@ -89,6 +91,9 @@
   };
   window.Twelve.renderPdfScanForPage = function (g) {
     return renderPdfScanForPage(g);
+  };
+  window.Twelve.applyViewModeLayout = function () {
+    return applyViewModeLayout();
   };
   let pdfLibPromise = null;
   const pdfDocCache = new Map();
@@ -172,7 +177,7 @@
     viewModeBtn.textContent = labels[viewMode] || "View: OCR";
     viewModeBtn.classList.toggle("is-starred", viewMode !== "ocr");
 
-    const effectiveSpread = isSpread && viewMode !== "split" && !(drawer && drawer.classList.contains("is-quick-peek"));
+    const effectiveSpread = isSpread && !(drawer && drawer.classList.contains("is-quick-peek"));
     if (drawer) {
       drawer.classList.toggle("is-fullpage", window.__twelveDrawerMode === "reader" ? true : false);
       drawer.classList.toggle("is-wide", !isFullPage && (viewMode === "split" || effectiveSpread));
@@ -198,13 +203,14 @@
     } else if (viewMode === "pdf") {
       pdfPaneEl.classList.add("open");
       if (ocrSpreadWrap) ocrSpreadWrap.style.display = "none";
+      if (peekPre2El) peekPre2El.style.display = "none";
       if (pdfCanvas2El) pdfCanvas2El.style.display = effectiveSpread ? "block" : "none";
     } else {
       pdfPaneEl.classList.add("open");
       if (ocrSpreadWrap) ocrSpreadWrap.style.display = "grid";
       peekPreEl.style.display = "block";
-      if (peekPre2El) peekPre2El.style.display = "none";
-      if (pdfCanvas2El) pdfCanvas2El.style.display = "none";
+      if (peekPre2El) peekPre2El.style.display = effectiveSpread ? "block" : "none";
+      if (pdfCanvas2El) pdfCanvas2El.style.display = effectiveSpread ? "block" : "none";
     }
   }
 
@@ -370,7 +376,7 @@
     return true;
   };
   window.__twelveGetViewMode = function() { return typeof viewMode === "string" ? viewMode : "ocr"; };
-  window.__twelveIsSpread = function() { return Boolean(typeof isSpread !== "undefined" && isSpread && (typeof viewMode === "undefined" || viewMode !== "split")); };
+  window.__twelveIsSpread = function() { return Boolean(typeof isSpread !== "undefined" && isSpread); };
   window.__twelveGetPdfScale = function() { return typeof pdfScale === "number" ? pdfScale : 1.35; };
   window.__twelveAdjustScrollZoom = async function(action, p, slotWidthPx) {
     if (typeof pdfScale !== "number") return;
@@ -433,7 +439,7 @@
     if (useFit) {
       canvasEl.style.width = "100%";
       canvasEl.style.maxWidth = "100%";
-      canvasEl.style.flex = "1 1 100%";
+      canvasEl.style.flex = "0 0 auto";
       canvasEl.style.height = "auto";
     } else {
       const cssW = Math.floor(entry.canvas.width / entry.dpr);
@@ -460,7 +466,7 @@
     const p1 = PAGE_BY_G.get(Number(g));
     if (!p1) return;
 
-    const effectiveSpread = isSpread && viewMode !== "split" && !(drawer && drawer.classList.contains("is-quick-peek"));
+    const effectiveSpread = isSpread && !(drawer && drawer.classList.contains("is-quick-peek"));
     const p2 = effectiveSpread ? PAGE_BY_G.get(Number(g) + 1) : null;
     const seq = ++renderSeq;
     cancelStaleRenderTasks(`${p1.g}:`);
@@ -482,12 +488,13 @@
       ? `Loading Vol ${p1.v} pp. ${p1.l}–${p2.l}...`
       : `Loading Vol ${p1.v} p. ${p1.l}...`;
 
-    let effectiveScale = effectiveSpread ? +(pdfScale * 0.85).toFixed(2) : pdfScale;
+    const sideBySideSpread = effectiveSpread && viewMode !== "split";
+    let effectiveScale = sideBySideSpread ? +(pdfScale * 0.85).toFixed(2) : pdfScale;
     if (fitWidthMode) {
       try {
-        effectiveScale = await computeFitWidthScale(p1, effectiveSpread);
+        effectiveScale = await computeFitWidthScale(p1, sideBySideSpread);
         if (seq !== renderSeq) return;
-        pdfScale = effectiveSpread ? +(effectiveScale / 0.85).toFixed(2) : effectiveScale;
+        pdfScale = sideBySideSpread ? +(effectiveScale / 0.85).toFixed(2) : effectiveScale;
       } catch (_e) {}
     }
 
@@ -512,17 +519,35 @@
       if (pdfCanvas2El) pdfCanvas2El.style.opacity = "1";
 
       if (p2 && pdfCanvas2El) {
-        if (pdfCanvasRow) {
-          pdfCanvasRow.style.display = "grid";
-          pdfCanvasRow.style.gridTemplateColumns = "minmax(0,1fr) minmax(0,1fr)";
-          pdfCanvasRow.style.gap = "14px";
-          pdfCanvasRow.style.alignItems = "start";
-          pdfCanvasRow.style.justifyContent = "center";
+        if (viewMode === "split") {
+          if (pdfCanvasRow) {
+            pdfCanvasRow.style.display = "flex";
+            pdfCanvasRow.style.flexDirection = "column";
+            pdfCanvasRow.style.alignSelf = "stretch";
+            pdfCanvasRow.style.width = "100%";
+            pdfCanvasRow.style.gridTemplateColumns = "";
+            pdfCanvasRow.style.gap = "16px";
+            pdfCanvasRow.style.alignItems = fitWidthMode ? "stretch" : "flex-start";
+            pdfCanvasRow.style.justifyContent = "flex-start";
+          }
+          pdfCanvasEl.style.maxWidth = "100%";
+          pdfCanvasEl.style.justifySelf = "";
+          pdfCanvas2El.style.maxWidth = "100%";
+          pdfCanvas2El.style.justifySelf = "";
+        } else {
+          if (pdfCanvasRow) {
+            pdfCanvasRow.style.display = "grid";
+            pdfCanvasRow.style.flexDirection = "";
+            pdfCanvasRow.style.gridTemplateColumns = "minmax(0,1fr) minmax(0,1fr)";
+            pdfCanvasRow.style.gap = "14px";
+            pdfCanvasRow.style.alignItems = "start";
+            pdfCanvasRow.style.justifyContent = "center";
+          }
+          pdfCanvasEl.style.maxWidth = "100%";
+          pdfCanvasEl.style.justifySelf = "end";
+          pdfCanvas2El.style.maxWidth = "100%";
+          pdfCanvas2El.style.justifySelf = "start";
         }
-        pdfCanvasEl.style.maxWidth = "100%";
-        pdfCanvasEl.style.justifySelf = "end";
-        pdfCanvas2El.style.maxWidth = "100%";
-        pdfCanvas2El.style.justifySelf = "start";
         pdfCanvas2El.style.display = "block";
       } else {
         if (pdfPaneEl) {
@@ -531,6 +556,7 @@
         }
         if (pdfCanvasRow) {
           pdfCanvasRow.style.display = "flex";
+          pdfCanvasRow.style.flexDirection = "row";
           pdfCanvasRow.style.alignSelf = "stretch";
           pdfCanvasRow.style.width = "100%";
           pdfCanvasRow.style.gridTemplateColumns = "";
@@ -546,7 +572,7 @@
       if (p2 && pdfCanvas2El) {
         pdfStatusEl.textContent = `Vol ${p1.v} p. ${p1.l} + Vol ${p2.v} p. ${p2.l} (2-Page Spread)${hitTag}`;
       } else {
-        pdfStatusEl.textContent = `Vol ${p1.v} p. ${p1.l} (Part p. ${res1.targetPageNum}/${res1.numPages})${hitTag}`;
+        const _ptInfo = window.formatSplitPartLabel ? window.formatSplitPartLabel(p1, { mode: "compact" }) : null; const _ptPrefix = (_ptInfo && _ptInfo.ptTag) ? `${_ptInfo.ptTag} \u00b7 ` : ""; pdfStatusEl.textContent = `Vol ${p1.v} p. ${p1.l} (${_ptPrefix}p. ${res1.targetPageNum}/${res1.numPages})${hitTag}`;
       }
 
       if (res1.firstY !== null && pdfPaneEl) {
@@ -619,9 +645,21 @@
 
   window.addEventListener("twelve:pagechange", (e) => {
     const g = e.detail && e.detail.g;
+    if (drawer && drawer.classList.contains("is-quick-peek") && !fitWidthMode) {
+      fitWidthMode = true;
+      try { localStorage.setItem("twelve_pdf_fit_width_v1", "1"); } catch (_e) {}
+      updateFitWidthBtn();
+    }
     applyViewModeLayout();
     renderCompanionOcrPage(g);
     renderPdfScanForPage(g);
+    if (drawer && drawer.classList.contains("is-quick-peek") && fitWidthMode && viewMode !== "ocr") {
+      setTimeout(() => {
+        if (drawer && drawer.classList.contains("is-quick-peek") && fitWidthMode && (window.Twelve && window.Twelve.activePeekPage) === g) {
+          renderPdfScanForPage(g);
+        }
+      }, 240);
+    }
   });
 
   const peekPrevBtn = document.getElementById("peek-prev-btn");
