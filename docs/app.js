@@ -6053,6 +6053,7 @@ document.addEventListener("keydown", (e) => {
     }
   });
 
+  window.__twelveGetCodexCitations = buildCodexCitationIndex;
   window.__twelveRenderScriptureForPage = renderScriptureBarForPage;
 
   // Render immediately if #peek-drawer was already opened during initial URL state hydration
@@ -7076,6 +7077,485 @@ document.addEventListener("keydown", (e) => {
   } else {
     init();
   }
+})();
+// Standalone Codex Idea & Scripture Resonance Arc Map (easy to remove: delete src/12_arc_map.js & rebuild)
+(function initTwelveArcMap() {
+  if (typeof PAGES === "undefined" || !PAGES.length) return;
+
+  const COLLAPSE_KEY = "twelve_arc_map_collapsed_v1";
+  const TOTAL_PAGES = PAGES.reduce((mx, p) => Math.max(mx, Number(p.g) || 0), PAGES.length) || 9610;
+  const PAGE_BY_G = (window.Twelve && window.Twelve.PAGE_BY_G) || new Map(PAGES.map(p => [Number(p.g), p]));
+
+  // Find volume boundaries on the 1..TOTAL_PAGES axis
+  const volBounds = [];
+  let curVol = null;
+  for (const p of PAGES) {
+    const g = Number(p.g);
+    const v = String(p.v || "I");
+    if (v !== curVol) {
+      if (volBounds.length) volBounds[volBounds.length - 1].end = g - 1;
+      volBounds.push({ vol: v, start: g, end: TOTAL_PAGES });
+      curVol = v;
+    }
+  }
+
+  // Curated thinkers & core philosophical/theological concepts (auto-indexed across PAGES)
+  const CURATED_CONCEPTS = [
+    // Thinkers & Figures
+    ["Plato", "thinker", /\bPlato(?:'s)?\b/i],
+    ["Aristotle", "thinker", /\bAristotle(?:'s)?\b/i],
+    ["Socrates", "thinker", /\bSocrates\b/i],
+    ["Immanuel Kant", "thinker", /\bKant(?:'s|ian)?\b/i],
+    ["Hegel", "thinker", /\bHegel(?:'s|ian)?\b/i],
+    ["Nietzsche", "thinker", /\bNietzsche(?:'s|an)?\b/i],
+    ["Kierkegaard", "thinker", /\bKierkegaard(?:'s)?\b/i],
+    ["Spinoza", "thinker", /\bSpinoza(?:'s)?\b/i],
+    ["Thomas Hobbes", "thinker", /\bHobbes(?:'s|ian)?\b/i],
+    ["Descartes", "thinker", /\bDescartes\b|\bCartesian\b/i],
+    ["Schopenhauer", "thinker", /\bSchopenhauer(?:'s)?\b/i],
+    ["Epictetus", "thinker", /\bEpictetus\b/i],
+    ["Marcus Aurelius", "thinker", /\bMarcus\s+Aurelius\b/i],
+    ["Seneca", "thinker", /\bSeneca\b/i],
+    ["Augustine", "thinker", /\bAugustine\b/i],
+    ["Aquinas", "thinker", /\bAquinas\b/i],
+    ["Carl Jung", "thinker", /\bJung(?:'s|ian)?\b/i],
+    ["Freud", "thinker", /\bFreud(?:'s|ian)?\b/i],
+    ["Dostoevsky", "thinker", /\bDostoevsky(?:'s)?\b/i],
+    ["Tolstoy", "thinker", /\bTolstoy(?:'s)?\b/i],
+    ["C.S. Lewis", "thinker", /\bC\.?\s*S\.?\s*Lewis\b/i],
+    ["Simone Weil", "thinker", /\bSimone\s+Weil\b/i],
+    ["Rumi", "thinker", /\bRumi\b/i],
+    ["Ibn Arabi", "thinker", /\bIbn\s+Arabi\b/i],
+    ["Al-Ghazali", "thinker", /\bGhazali\b/i],
+    ["Maimonides", "thinker", /\bMaimonides\b/i],
+    ["Shankara", "thinker", /\bShankara\b/i],
+    ["Patanjali", "thinker", /\bPatanjali\b/i],
+    ["Buddha", "thinker", /\bBuddha\b/i],
+    ["Confucius", "thinker", /\bConfucius\b/i],
+    ["Lao Tzu", "thinker", /\bLao\s*(?:Tzu|Zi)\b/i],
+    ["Emerson", "thinker", /\bEmerson\b/i],
+    ["Thoreau", "thinker", /\bThoreau\b/i],
+    ["William James", "thinker", /\bWilliam\s+James\b/i],
+    ["Wittgenstein", "thinker", /\bWittgenstein\b/i],
+    ["Heidegger", "thinker", /\bHeidegger\b/i],
+    ["Camus", "thinker", /\bCamus\b/i],
+    ["Sartre", "thinker", /\bSartre\b/i],
+
+    // Core Philosophical, Psychological & Spiritual Ideas
+    ["Individuation", "idea", /\bindividuat(?:ion|ed|ing)\b/i],
+    ["Logos", "idea", /\bLogos\b/i],
+    ["Atman / Self", "idea", /\bAtman\b/i],
+    ["Brahman", "idea", /\bBrahman\b/i],
+    ["Moksha / Liberation", "idea", /\bMoksha\b/i],
+    ["Karma", "idea", /\bKarma\b/i],
+    ["Dharma", "idea", /\bDharma\b/i],
+    ["Nirvana", "idea", /\bNirvana\b/i],
+    ["Tao", "idea", /\bTao\b/i],
+    ["Ego & Shadow", "idea", /\b(?:the\s+)?Shadow\b|\bEgo\b/i],
+    ["Archetypes", "idea", /\barchetyp(?:e|es|al)\b/i],
+    ["Consciousness", "idea", /\bconsciousness\b/i],
+    ["Free Will", "idea", /\bfree\s+will\b/i],
+    ["Determinism", "idea", /\bdeterminis(?:m|tic)\b/i],
+    ["Morality & Ethics", "idea", /\bmorality\b|\bethics\b/i],
+    ["Virtue", "idea", /\bvirtue(?:s|ous)?\b/i],
+    ["Suffering & Theodicy", "idea", /\btheodicy\b|\bsuffering\b/i],
+    ["Grace & Redemption", "idea", /\bredemption\b|\bgrace\b/i],
+    ["Mercy & Forgiveness", "idea", /\bforgiveness\b|\bmercy\b/i],
+    ["Covenant", "idea", /\bcovenant\b/i],
+    ["Eschatology", "idea", /\beschatolog(?:y|ical)\b/i],
+    ["Metaphysics", "idea", /\bmetaphysic(?:s|al)\b/i],
+    ["Epistemology", "idea", /\bepistemolog(?:y|ical)\b/i],
+    ["Phenomenology", "idea", /\bphenomenolog(?:y|ical)\b/i],
+    ["Existentialism", "idea", /\bexistential(?:ism|ist)?\b/i],
+    ["Stoicism", "idea", /\bstoic(?:s|ism)?\b/i],
+    ["Gnosticism", "idea", /\bgnostic(?:s|ism)?\b/i],
+    ["Mysticism", "idea", /\bmystic(?:s|ism|al)?\b/i],
+    ["Non-Duality", "idea", /\bnon-?dual(?:ity)?\b|\badvaita\b/i],
+    ["Trinity", "idea", /\bTrinity\b/i],
+    ["Incarnation", "idea", /\bincarnation\b/i],
+    ["Resurrection", "idea", /\bresurrection\b/i],
+    ["Prophecy", "idea", /\bprophec(?:y|ies)\b/i],
+    ["Wisdom / Sophia", "idea", /\bSophia\b|\bwisdom\b/i],
+    ["Aesthetics & Beauty", "idea", /\baesthetic(?:s)?\b/i],
+    ["Etymology & Language", "idea", /\betymolog(?:y|ical)\b/i],
+    ["Identity Politics", "idea", /\bidentity\s+politics\b/i],
+    ["Sovereignty", "idea", /\bsovereign(?:ty)?\b/i],
+  ];
+
+  const STOP_HEADINGS = new Set([
+    "note", "notes", "cont", "continued", "page", "volume", "vol", "part", "book",
+    "chapter", "summary", "introduction", "conclusion", "review", "update", "todo",
+    "search", "question", "questions", "answer", "answers", "example", "examples",
+    "definition", "definitions", "quote", "quotes", "sketch", "star", "date"
+  ]);
+
+  let cachedNodes = null;
+  function getCodexIdeaAndScriptureNodes() {
+    if (cachedNodes) return cachedNodes;
+    const nodeMap = new Map();
+
+    const addOccurrence = (key, label, kind, g) => {
+      let node = nodeMap.get(key);
+      if (!node) {
+        node = { key, label, kind, pages: [] };
+        nodeMap.set(key, node);
+      }
+      if (!node.pages.length || node.pages[node.pages.length - 1] !== g) {
+        if (!node.pages.includes(g)) node.pages.push(g);
+      }
+    };
+
+    // 1. Pull scripture & sacred-text citations if scripture module is loaded
+    if (typeof window.__twelveGetCodexCitations === "function") {
+      const cites = window.__twelveGetCodexCitations() || [];
+      for (const c of cites) {
+        for (const p of (c.pages || [])) {
+          addOccurrence(`scr:${c.key}`, c.label, "scripture", Number(p.g));
+        }
+      }
+    }
+
+    // 2. Scan PAGES for curated thinkers, concepts, and recurring bullet headings (• Topic)
+    const bulletHeadingRx = /(?:^|\n)\s*[•●▪▸\-*]\s*([A-Z][A-Za-z0-9'’\-/& ]{2,36})(?=\s*(?:\n|[:\-–—(]|$))/g;
+
+    for (const pg of PAGES) {
+      const txt = typeof pg.x === "string" ? pg.x : "";
+      if (!txt) continue;
+      const g = Number(pg.g);
+
+      for (const [label, kind, rx] of CURATED_CONCEPTS) {
+        if (rx.test(txt)) {
+          addOccurrence(`${kind}:${label}`, label, kind, g);
+        }
+      }
+
+      bulletHeadingRx.lastIndex = 0;
+      let m;
+      while ((m = bulletHeadingRx.exec(txt)) !== null) {
+        const raw = m[1].replace(/\s+/g, " ").trim();
+        const norm = raw.toLowerCase();
+        if (norm.length < 4 || norm.length > 34) continue;
+        if (STOP_HEADINGS.has(norm)) continue;
+        if (/^\d+$/.test(norm)) continue;
+        // Title-case normalized key so "• Free Will" and "• FREE WILL" merge
+        const titleLabel = raw
+          .split(" ")
+          .map(w => w.length <= 2 ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1).toLowerCase())
+          .join(" ");
+        const key = `theme:${norm}`;
+        if (!nodeMap.has(`idea:${titleLabel}`) && !nodeMap.has(`thinker:${titleLabel}`)) {
+          addOccurrence(key, titleLabel, "idea", g);
+        }
+      }
+    }
+
+    // Keep recurring nodes (2..180 pages so ultra-generic words don't flood the canvas)
+    const nodes = [];
+    for (const node of nodeMap.values()) {
+      if (node.pages.length >= 2 && node.pages.length <= 180) {
+        node.pages.sort((a, b) => a - b);
+        nodes.push(node);
+      }
+    }
+    cachedNodes = nodes;
+    return nodes;
+  }
+
+  // Mount container right above #search-collapsible-wrap on the opening page
+  const mountAnchor = document.getElementById("search-collapsible-wrap") || document.getElementById("search-shell");
+  if (!mountAnchor || !mountAnchor.parentNode) return;
+
+  const shell = document.createElement("section");
+  shell.id = "twelve-arc-map-shell";
+  shell.style.cssText = "max-width:1120px;margin:0 auto 14px;padding:10px 14px;border-radius:12px;background:rgba(10,12,18,0.82);border:1px solid rgba(212,175,55,0.24);box-shadow:0 8px 24px rgba(0,0,0,0.28);";
+
+  const isCollapsedInit = localStorage.getItem(COLLAPSE_KEY) === "1";
+
+  shell.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:0.78rem;letter-spacing:0.06em;text-transform:uppercase;color:#f5d77f;font-weight:600;">Codex Resonance Map</span>
+        <span id="arc-map-stats" style="font-size:0.72rem;color:#a8a29e;"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <div id="arc-map-filters" style="display:${isCollapsedInit ? "none" : "inline-flex"};gap:4px;align-items:center;flex-wrap:wrap;">
+          <button type="button" data-arc-filter="all" class="btn-card-act is-starred" style="padding:2px 8px;font-size:0.7rem;">All</button>
+          <button type="button" data-arc-filter="idea" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Ideas &amp; Themes</button>
+          <button type="button" data-arc-filter="thinker" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Thinkers</button>
+          <button type="button" data-arc-filter="scripture" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Scriptures</button>
+          <input type="text" id="arc-map-focus-input" placeholder="Focus idea (e.g. Kant, Grace)..." style="width:165px;background:rgba(255,255,255,0.07);border:1px solid rgba(212,175,55,0.28);border-radius:6px;color:#f3efe6;padding:2px 7px;font-size:0.7rem;" />
+        </div>
+        <button type="button" id="arc-map-toggle" class="btn-card-act" style="padding:2px 9px;font-size:0.7rem;">${isCollapsedInit ? "Show Arc Map" : "Hide"}</button>
+      </div>
+    </div>
+    <div id="arc-map-body" style="display:${isCollapsedInit ? "none" : "block"};margin-top:8px;">
+      <div style="position:relative;width:100%;border-radius:8px;overflow:hidden;background:#050608;border:1px solid rgba(255,255,255,0.07);">
+        <canvas id="twelve-arc-canvas" style="display:block;width:100%;height:205px;cursor:crosshair;"></canvas>
+        <div id="arc-map-tooltip" style="pointer-events:none;position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.73rem;color:#e7e5e4;text-shadow:0 1px 3px #000;">
+          <span id="arc-map-hover-left" style="color:#a8a29e;">Hover across baseline (pp. 1–${TOTAL_PAGES.toLocaleString()}) to trace recurring ideas &amp; citations &middot; Click to open page</span>
+          <span id="arc-map-hover-right" style="color:#f5d77f;font-family:'JetBrains Mono',monospace;"></span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  mountAnchor.parentNode.insertBefore(shell, mountAnchor);
+
+  const bodyEl = document.getElementById("arc-map-body");
+  const filtersEl = document.getElementById("arc-map-filters");
+  const focusInput = document.getElementById("arc-map-focus-input");
+  const toggleBtn = document.getElementById("arc-map-toggle");
+  const statsEl = document.getElementById("arc-map-stats");
+  const canvas = document.getElementById("twelve-arc-canvas");
+  const hoverLeft = document.getElementById("arc-map-hover-left");
+  const hoverRight = document.getElementById("arc-map-hover-right");
+
+  let filterKind = "all";
+  let focusQuery = "";
+  let hoverG = null;
+  let cachedGraph = null;
+
+  function buildArcGraph(kind, focusStr) {
+    const nodes = getCodexIdeaAndScriptureNodes();
+    const arcs = [];
+    const pageDensity = new Float32Array(TOTAL_PAGES + 1);
+    const pageTopics = new Map();
+    const needle = (focusStr || "").trim().toLowerCase();
+
+    let activeNodes = 0;
+    for (const n of nodes) {
+      if (kind !== "all" && n.kind !== kind) continue;
+      if (needle && !n.label.toLowerCase().includes(needle)) continue;
+      activeNodes += 1;
+
+      const pgs = n.pages;
+      for (const g of pgs) {
+        if (g >= 1 && g <= TOTAL_PAGES) {
+          pageDensity[g] += 1;
+          if (!pageTopics.has(g)) pageTopics.set(g, []);
+          pageTopics.get(g).push({ label: n.label, kind: n.kind, count: pgs.length });
+        }
+      }
+      // Connect sequential appearances across the codex + first-to-last span
+      for (let i = 0; i < pgs.length - 1; i++) {
+        arcs.push({ g1: pgs[i], g2: pgs[i + 1], label: n.label, kind: n.kind });
+      }
+      if (pgs.length > 2) {
+        arcs.push({ g1: pgs[0], g2: pgs[pgs.length - 1], label: n.label, kind: n.kind });
+      }
+    }
+    return { arcs, pageDensity, pageTopics, activeNodes };
+  }
+
+  function arcColor(g1, g2, kind, alpha) {
+    const spanRatio = Math.min(1, Math.abs(g2 - g1) / TOTAL_PAGES);
+    // Color by category & span: ideas = violet/cyan/emerald, thinkers = amber/gold, scriptures = rose/gold
+    let hue;
+    if (kind === "thinker") {
+      hue = Math.round(48 - spanRatio * 24); // warm gold -> amber
+    } else if (kind === "scripture") {
+      hue = Math.round(335 - spanRatio * 45); // crimson/rose -> violet
+    } else {
+      hue = Math.round(265 - spanRatio * 155); // violet -> cyan -> emerald
+    }
+    return `hsla(${hue}, 82%, 60%, ${alpha})`;
+  }
+
+  function drawArcMap() {
+    if (!canvas || bodyEl.style.display === "none") return;
+    if (!cachedGraph) cachedGraph = buildArcGraph(filterKind, focusQuery);
+    const { arcs, pageDensity, pageTopics, activeNodes } = cachedGraph;
+
+    if (statsEl) {
+      statsEl.textContent = `${arcs.length.toLocaleString()} arcs across ${activeNodes.toLocaleString()} recurring ${filterKind === "all" ? "ideas, thinkers & scriptures" : filterKind + "s"}`;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const W = Math.max(320, Math.floor(rect.width || 900));
+    const H = 205;
+    if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+    }
+
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const padX = 16;
+    const drawW = W - padX * 2;
+    const baseY = H - 34;
+    const maxRadius = baseY - 26;
+    const gToX = (g) => padX + ((g - 1) / Math.max(1, TOTAL_PAGES - 1)) * drawW;
+
+    // 1. Volume segments along baseline
+    for (let i = 0; i < volBounds.length; i++) {
+      const vb = volBounds[i];
+      const x1 = gToX(vb.start);
+      const x2 = gToX(vb.end);
+      ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.14)" : "rgba(212,175,55,0.16)";
+      ctx.fillRect(x1, baseY, Math.max(1, x2 - x1), 2);
+
+      ctx.fillStyle = "rgba(214,211,209,0.55)";
+      ctx.font = "10px 'JetBrains Mono', monospace";
+      ctx.fillText(`Vol ${vb.vol}`, x1 + 4, H - 6);
+    }
+
+    // 2. Idea/citation density bars below baseline
+    const bins = Math.min(drawW, 480);
+    const binCounts = new Float32Array(bins);
+    let maxBin = 1;
+    for (let g = 1; g <= TOTAL_PAGES; g++) {
+      if (!pageDensity[g]) continue;
+      const b = Math.min(bins - 1, Math.floor(((g - 1) / TOTAL_PAGES) * bins));
+      binCounts[b] += pageDensity[g];
+      if (binCounts[b] > maxBin) maxBin = binCounts[b];
+    }
+    const barW = drawW / bins;
+    ctx.fillStyle = "rgba(245, 215, 127, 0.36)";
+    for (let b = 0; b < bins; b++) {
+      if (!binCounts[b]) continue;
+      const bh = Math.max(2, (binCounts[b] / maxBin) * 18);
+      ctx.fillRect(padX + b * barW, baseY + 3, Math.max(1, barW - 0.5), bh);
+    }
+
+    // 3. Semicircular arcs
+    ctx.lineWidth = focusQuery ? 1.15 : 0.75;
+    const baseAlpha = hoverG
+      ? 0.05
+      : focusQuery
+        ? Math.max(0.28, Math.min(0.65, 220 / Math.max(1, arcs.length)))
+        : Math.max(0.07, Math.min(0.26, 260 / Math.max(1, arcs.length)));
+
+    for (const a of arcs) {
+      const x1 = gToX(a.g1);
+      const x2 = gToX(a.g2);
+      const midX = (x1 + x2) / 2;
+      const r = Math.min(maxRadius, Math.abs(x2 - x1) / 2);
+      if (r < 1.5) continue;
+      ctx.beginPath();
+      ctx.strokeStyle = arcColor(a.g1, a.g2, a.kind, baseAlpha);
+      ctx.arc(midX, baseY, r, Math.PI, 0, false);
+      ctx.stroke();
+    }
+
+    // 4. Hover highlight & readout
+    if (hoverG && hoverG >= 1 && hoverG <= TOTAL_PAGES) {
+      const hx = gToX(hoverG);
+      const win = Math.max(6, Math.round(TOTAL_PAGES / drawW) * 3);
+      const connected = arcs.filter(a => Math.abs(a.g1 - hoverG) <= win || Math.abs(a.g2 - hoverG) <= win);
+
+      ctx.lineWidth = 1.55;
+      for (const a of connected) {
+        const x1 = gToX(a.g1);
+        const x2 = gToX(a.g2);
+        const midX = (x1 + x2) / 2;
+        const r = Math.min(maxRadius, Math.abs(x2 - x1) / 2);
+        if (r < 1.5) continue;
+        ctx.beginPath();
+        ctx.strokeStyle = arcColor(a.g1, a.g2, a.kind, 0.92);
+        ctx.arc(midX, baseY, r, Math.PI, 0, false);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "rgba(245, 215, 127, 0.75)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(hx, 24);
+      ctx.lineTo(hx, baseY + 20);
+      ctx.stroke();
+
+      let bestG = hoverG;
+      let bestTopics = pageTopics.get(hoverG);
+      if (!bestTopics) {
+        for (let d = 1; d <= win; d++) {
+          if (pageTopics.has(hoverG + d)) { bestG = hoverG + d; bestTopics = pageTopics.get(bestG); break; }
+          if (pageTopics.has(hoverG - d)) { bestG = hoverG - d; bestTopics = pageTopics.get(bestG); break; }
+        }
+      }
+      const pg = PAGE_BY_G.get(bestG);
+      if (hoverRight) {
+        hoverRight.textContent = pg ? `Vol ${pg.v} p. ${pg.l} (#${bestG})` : `Page #${bestG}`;
+      }
+      if (hoverLeft) {
+        if (bestTopics && bestTopics.length) {
+          // Prefer more specific topics (lower page count) so distinctive ideas surface first
+          const sorted = [...bestTopics].sort((a, b) => a.count - b.count);
+          const labels = Array.from(new Set(sorted.map(t => t.label)));
+          hoverLeft.style.color = "#f3efe6";
+          hoverLeft.textContent = `${labels.slice(0, 5).join(" • ")}${labels.length > 5 ? ` (+${labels.length - 5} more)` : ""}`;
+        } else {
+          hoverLeft.style.color = "#a8a29e";
+          hoverLeft.textContent = "No recurring theme indexed at this page";
+        }
+      }
+    }
+  }
+
+  function clientXToG(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    const padX = 16;
+    const drawW = Math.max(1, rect.width - padX * 2);
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left - padX) / drawW));
+    return Math.round(1 + ratio * (TOTAL_PAGES - 1));
+  }
+
+  canvas.addEventListener("mousemove", (e) => {
+    hoverG = clientXToG(e.clientX);
+    drawArcMap();
+  });
+
+  canvas.addEventListener("mouseleave", () => {
+    hoverG = null;
+    if (hoverLeft) {
+      hoverLeft.style.color = "#a8a29e";
+      hoverLeft.textContent = `Hover across baseline (pp. 1–${TOTAL_PAGES.toLocaleString()}) to trace recurring ideas & citations · Click to open page`;
+    }
+    if (hoverRight) hoverRight.textContent = "";
+    drawArcMap();
+  });
+
+  canvas.addEventListener("click", (e) => {
+    const g = clientXToG(e.clientX);
+    if (g && typeof window.openPeekDrawer === "function") {
+      window.openPeekDrawer(g);
+    }
+  });
+
+  shell.querySelectorAll("[data-arc-filter]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      filterKind = btn.dataset.arcFilter;
+      cachedGraph = null;
+      shell.querySelectorAll("[data-arc-filter]").forEach(b => b.classList.toggle("is-starred", b === btn));
+      drawArcMap();
+    });
+  });
+
+  if (focusInput) {
+    focusInput.addEventListener("input", () => {
+      focusQuery = focusInput.value;
+      cachedGraph = null;
+      drawArcMap();
+    });
+  }
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      const nextCollapsed = bodyEl.style.display !== "none";
+      bodyEl.style.display = nextCollapsed ? "none" : "block";
+      if (filtersEl) filtersEl.style.display = nextCollapsed ? "none" : "inline-flex";
+      toggleBtn.textContent = nextCollapsed ? "Show Arc Map" : "Hide";
+      try { localStorage.setItem(COLLAPSE_KEY, nextCollapsed ? "1" : "0"); } catch (_e) {}
+      if (!nextCollapsed) drawArcMap();
+    });
+  }
+
+  window.addEventListener("resize", () => {
+    if (bodyEl.style.display !== "none") drawArcMap();
+  });
+
+  setTimeout(drawArcMap, 60);
 })();
 (function () {
   "use strict";
