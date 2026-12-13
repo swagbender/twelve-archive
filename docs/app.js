@@ -4516,6 +4516,72 @@ document.addEventListener("keydown", (e) => {
   const QURAN_NUM_REGEX = /\b(?:Qu['’]?r['’]?[aeo][nm]|Quraan|Surah|Sura|Q\.?)\s*(\d{1,3})\s*[:.;]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\b/gi;
   const QURAN_NAME_REGEX = /\b(?:Surah\s+|Sura\s+|Al-)?([A-Za-z'’]{3,14})\s+(\d{1,3})\s*[:.;]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\b/gi;
 
+  const OTHER_SCRIPTURES = [
+    ["Upanishads (General)", /\bUpanishads?\b/i, (m, txt) => {
+      const named = txt.slice(Math.max(0, m.index - 24), m.index).match(/\b(Brihadaranyaka|Chandogya|Mandukya|Mundaka|Katha|Taittiriya|Isha|Kena|Prashna|Aitareya|Shvetashvatara)\s*$/i);
+      return named ? `${named[1][0].toUpperCase() + named[1].slice(1).toLowerCase()} Upanishad` : "Upanishads";
+    }],
+    ["Shvetashvatara Upanishad", /\bShvetashvatara\b/i],
+    ["Mundaka Upanishad", /\bMundaka\b/i],
+    ["Katha Upanishad", /\bKatha\s+Upanishad\b/i],
+    ["Kena Upanishad", /\bKena\b(?:\s+Upanishad)?/i],
+    ["Mandukya Upanishad", /\bMandukya\b/i],
+    ["Chandogya Upanishad", /\bChandogya\b/i],
+    ["Aitareya Upanishad / Brahmana", /\bAitareya\b/i],
+    ["Bhagavad Gita", /\bBhagavad[-\s]?Gita\b|\bGita\b/i],
+    ["Rig Veda", /\bRig[-\s]?Vedas?\b/i],
+    ["Vedas", /\bVedas?\b/i],
+    ["Dhammapada", /\bDhammapada\b/i],
+    ["Diamond Sutra", /\bDiamond\s+Sutra\b/i],
+    ["Yoga Sutras / Sutras", /\b(?:Yoga\s+)?Sutras?\b/i],
+    ["Tao Te Ching", /\bTao\s+Te\s+Ching\b/i],
+    ["Zohar", /\bZohar\b/i],
+    ["Talmud", /\bTalmud\b/i],
+    ["Midrash", /\bMidrash(?:\s+Bereshit\s+Rabbah)?\b/i],
+    ["Torah", /\bTorah\b/i],
+    ["Kabbalah", /\bKabbalah\b/i],
+    ["Book of Enoch", /\b(?:Book\s+of\s+)?Enoch\b/i],
+    ["Gospel of Thomas", /\b(?:Infancy\s+)?Gospel\s+of\s+Thomas\b/i],
+    ["Nag Hammadi Library", /\bNag\s+Hammadi\b/i],
+    ["Apocrypha", /\bApocrypha\b/i],
+    ["Avesta / Khordah-Avesta", /\b(?:Khordah[-\s])?Avesta\b/i],
+    ["Egyptian Book of the Dead", /\b(?:Egyptian\s+)?Book\s+of\s+the\s+Dead\b/i],
+    ["The Kybalion", /\bKybalion\b/i],
+  ];
+
+  function extractManuscriptSnippet(txt, matchIdx, matchLen) {
+    const start = Math.max(0, matchIdx - 140);
+    const end = Math.min(txt.length, matchIdx + matchLen + 140);
+    let snip = txt.slice(start, end).replace(/\s+/g, " ").trim();
+    if (start > 0) snip = "…" + snip;
+    if (end < txt.length) snip = snip + "…";
+    return snip;
+  }
+
+  function detectOtherScriptureCitations(text) {
+    if (!text) return [];
+    const found = new Map();
+    for (const [canonLabel, rx, resolver] of OTHER_SCRIPTURES) {
+      const m = rx.exec(text);
+      if (!m) continue;
+      // Skip "Upanishads (General)" if a specific Upanishad already matched on this page
+      const label = resolver ? resolver(m, text) : canonLabel;
+      if (label === "Upanishads" && Array.from(found.keys()).some(k => k.includes("Upanishad") && k !== "other:Upanishads")) {
+        continue;
+      }
+      const key = `other:${label}`;
+      if (!found.has(key)) {
+        found.set(key, {
+          kind: "other",
+          key,
+          label,
+          snippet: extractManuscriptSnippet(text, m.index, m[0].length),
+        });
+      }
+    }
+    return Array.from(found.values());
+  }
+
   function detectScriptureCitations(text) {
     if (!text) return [];
     const found = new Map();
@@ -5050,7 +5116,7 @@ document.addEventListener("keydown", (e) => {
     for (const pg of PAGES) {
       const txt = typeof pg.x === "string" ? pg.x : "";
       if (!txt) continue;
-      const cites = detectScriptureCitations(txt);
+      const cites = [...detectScriptureCitations(txt), ...detectOtherScriptureCitations(txt)];
       if (!cites.length) continue;
       const g = Number(pg.g);
       const vol = String(pg.v || "I");
@@ -5069,12 +5135,16 @@ document.addEventListener("keydown", (e) => {
             surah: c.surah || null,
             startAyah: c.startAyah || null,
             endAyah: c.endAyah || null,
+            snippets: [],
             pages: [],
           };
           byKey.set(c.key, entry);
         }
         if (!entry.pages.some(x => x.g === g)) {
-          entry.pages.push({ g, v: vol, l: localP });
+          entry.pages.push({ g, v: vol, l: localP, snippet: c.snippet || "" });
+          if (c.snippet && entry.snippets.length < 3) {
+            entry.snippets.push({ g, v: vol, l: localP, text: c.snippet });
+          }
         }
       }
     }
@@ -5351,6 +5421,7 @@ document.addEventListener("keydown", (e) => {
     const filtered = allCites.filter(item => {
       if (scrState.codexFilter === "bible" && item.kind !== "bible") return false;
       if (scrState.codexFilter === "quran" && item.kind !== "quran") return false;
+      if (scrState.codexFilter === "other" && item.kind !== "other") return false;
       if (scrState.codexFilter === "v1" && !item.pages.some(p => p.v === "I" || p.v === 1)) return false;
       if (scrState.codexFilter === "v2" && !item.pages.some(p => p.v === "II" || p.v === 2)) return false;
       if (scrState.codexFilter === "v3" && !item.pages.some(p => p.v === "III" || p.v === 3)) return false;
@@ -5368,6 +5439,7 @@ document.addEventListener("keydown", (e) => {
           ${fBtn("all", `All (${allCites.length})`)}
           ${fBtn("bible", "Bible")}
           ${fBtn("quran", "Quran")}
+          ${fBtn("other", "Other Texts")}
           ${fBtn("v1", "Vol I")}
           ${fBtn("v2", "Vol II")}
           ${fBtn("v3", "Vol III")}
@@ -5415,6 +5487,10 @@ document.addEventListener("keydown", (e) => {
           versePreview = enParts.join(" ");
           arPreview = arParts.join(" ");
           saveId = `quran:${item.surah}:${sA}${(item.endAyah || sA) > sA ? "-" + item.endAyah : ""}`;
+        } else if (item.kind === "other") {
+          const snips = item.snippets || [];
+          versePreview = snips.map(s => `[Vol ${s.v} p.${s.l}] ${s.text}`).join("  |  ");
+          saveId = item.key;
         }
 
         const isSaved = savedSet.has(saveId);
@@ -5476,6 +5552,12 @@ document.addEventListener("keydown", (e) => {
       btn.addEventListener("click", async () => {
         const item = allCites.find(x => x.key === btn.dataset.codexRead);
         if (!item) return;
+        if (item.kind === "other") {
+          const firstG = item.pages[0] ? item.pages[0].g : null;
+          scReaderBackdrop.classList.remove("open");
+          if (firstG && typeof window.openPeekDrawer === "function") window.openPeekDrawer(firstG);
+          return;
+        }
         if (item.kind === "bible") {
           scrState.corpus = "bible";
           scrState.book = item.book;
@@ -5506,6 +5588,9 @@ document.addEventListener("keydown", (e) => {
           for (let v = sV; v <= eV; v++) if (chObj[String(v)]) parts.push(`${eV > sV ? `[${v}] ` : ""}${chObj[String(v)]}`);
           text = parts.join(" ");
           id = `bible:${item.book}:${item.chapter}:${sV}${eV > sV ? "-" + eV : ""}`;
+        } else if (item.kind === "other") {
+          text = (item.snippets || []).map(s => `[Vol ${s.v} p.${s.l}] ${s.text}`).join(" | ");
+          id = item.key;
         } else {
           const sObj = (qData && qData[String(item.surah)]) || {};
           const ayahsObj = sObj.ayahs || {};
