@@ -6355,7 +6355,8 @@ document.addEventListener("keydown", (e) => {
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = `
-      .enigram-header-btn {
+      header .pill-row { gap: 8px; row-gap: 8px; }
+      .enigram-header-btn { margin: 0;
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -6715,7 +6716,7 @@ document.addEventListener("keydown", (e) => {
     const anchor =
       document.getElementById("tools-btn") ||
       document.getElementById("shortcuts-btn") ||
-      document.querySelector("header .header-actions, header .toolbar, header");
+      document.querySelector("header .pill-row, header .header-actions, header .toolbar, header");
     if (!anchor) return;
 
     const btn = document.createElement("button");
