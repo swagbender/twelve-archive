@@ -3571,39 +3571,41 @@ document.addEventListener("keydown", (e) => {
   const scBackdrop = document.createElement("div");
   scBackdrop.id = "twelve-shortcut-modal";
   scBackdrop.className = "shortcut-modal-backdrop";
+  scBackdrop.style.cssText = "align-items:center;overflow-y:auto;padding:14px;";
   scBackdrop.innerHTML = `
-    <div class="shortcut-modal" role="dialog" aria-modal="true" aria-label="Keyboard Shortcuts">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div class="shortcut-modal" role="dialog" aria-modal="true" aria-label="Keyboard Shortcuts" style="width:min(820px,95vw);max-height:calc(100vh - 28px);overflow-y:auto;padding:12px 16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <strong style="font-size:0.92rem;color:#f5d77f;">Twelve Reader Shortcuts</strong>
         <button type="button" id="twelve-sc-close" class="btn-card-act">&times; Close</button>
       </div>
-      <div class="shortcut-grid">
-        <span class="shortcut-kbd">0</span><span>Return to home search page</span>
-        <span class="shortcut-kbd">/</span><span>Focus search box</span>
-        <span class="shortcut-kbd">o</span><span>Open / resume Codex Reader</span>
-        <span class="shortcut-kbd">g</span><span>Go to page number (jump input)</span>
-        <span class="shortcut-kbd">y</span><span>Recent pages &amp; saved bookmarks menu</span>
-        <span class="shortcut-kbd">&larr; / &rarr;</span><span>Previous / next page (steps by 2 in Spread)</span>
-        <span class="shortcut-kbd">z</span><span>Toggle Zen reading mode (hide toolbars)</span>
-        <span class="shortcut-kbd">v</span><span>Peek metadata &amp; scripture verses in Zen Mode</span>
-        <span class="shortcut-kbd">m</span><span>Toggle Full Page width/height</span>
-        <span class="shortcut-kbd">s</span><span>Toggle 1-Page / 2-Page Spread</span>
-        <span class="shortcut-kbd">c</span><span>Switch Page Flip vs. Continuous Scroll</span>
-        <span class="shortcut-kbd">r</span><span>Reflow ragged OCR line breaks</span>
-        <span class="shortcut-kbd">w</span><span>Fit PDF scan width to pane</span>
-        <span class="shortcut-kbd">+ / -</span><span>Zoom PDF scan in / out (adjust %)</span>
-        <span class="shortcut-kbd">i</span><span>Toggle page Info / metadata bar</span>
-        <span class="shortcut-kbd">p</span><span>Cycle scan filter (Normal / Dark / Crisp)</span>
-        <span class="shortcut-kbd">f</span><span>Fix highlighted OCR text</span>
-        <span class="shortcut-kbd">n</span><span>Toggle margin notes for page</span>
-        <span class="shortcut-kbd">h</span><span>Clear / restore search highlights on page</span>
-        <span class="shortcut-kbd">a</span><span>Open Authors index</span>
-        <span class="shortcut-kbd">l</span><span>Open Concept Lineage map</span>
-        <span class="shortcut-kbd">x</span><span>Open Visual Atlas (diagrams, tables &amp; outlines)</span>
-        <span class="shortcut-kbd">b</span><span>Open Bible &amp; Quran Reader / Verse Lookup</span>
-        <span class="shortcut-kbd">d</span><span>Open Dictionary / Double-click any word to define</span>
-        <span class="shortcut-kbd">?</span><span>Toggle this shortcut guide</span>
-        <span class="shortcut-kbd">Esc</span><span>Close modal / exit Zen / close Fix OCR / close reader</span>
+      <div class="shortcut-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:4px 16px;align-items:center;font-size:0.77rem;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">0</span><span>Return to home search page</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">/</span><span>Focus search box</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">o</span><span>Open / resume Codex Reader</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">g</span><span>Go to page number (jump input)</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">y</span><span>Recent pages &amp; saved bookmarks menu</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">&larr; / &rarr;</span><span>Previous / next page (steps by 2 in Spread)</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">[ / ]</span><span>Previous / next yellow-highlighted page</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">z</span><span>Toggle Zen reading mode (hide toolbars)</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">v</span><span>Peek metadata &amp; scripture verses in Zen Mode</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">m</span><span>Toggle Full Page width/height</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">s</span><span>Toggle 1-Page / 2-Page Spread</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">c</span><span>Switch Page Flip vs. Continuous Scroll</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">r</span><span>Reflow ragged OCR line breaks</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">w</span><span>Fit PDF scan width to pane</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">+ / -</span><span>Zoom PDF scan in / out (adjust %)</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">i</span><span>Toggle page Info / metadata bar</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">p</span><span>Cycle scan filter (Normal / Dark / Crisp)</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">f</span><span>Fix highlighted OCR text</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">n</span><span>Toggle margin notes for page</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">h</span><span>Clear / restore search highlights on page</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">a</span><span>Open Authors index</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">l</span><span>Open Concept Lineage map</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">x</span><span>Open Visual Atlas (diagrams, tables &amp; outlines)</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">b</span><span>Open Bible &amp; Quran Reader / Verse Lookup</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">d</span><span>Open Dictionary / Double-click any word to define</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">?</span><span>Toggle this shortcut guide</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">Esc</span><span>Close modal / exit Zen / close Fix OCR / close reader</span></div>
       </div>
     </div>
   `;
