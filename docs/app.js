@@ -1361,7 +1361,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
             <option value="II">Volume II</option>
             <option value="III">Volume III</option>
           </select>
-          <input type="search" id="hl-search-input" placeholder="Filter highlighted passages, page #, or date..." style="flex:1;min-width:180px;padding:5px 9px;border-radius:6px;border:1px solid var(--border,#2a3142);background:var(--bg-card,#141822);color:inherit;font-size:0.82rem;" />
+          <input type="search" id="hl-search-input" placeholder="Filter highlighted passages, page #, or date..." style="flex:1;min-width:180px;padding:5px 9px;border-radius:6px;border:1px solid var(--border,#2a3142);background:var(--bg-card,#141822);color:inherit;font-size:16px;" />
           <span id="hl-match-count" style="font-size:0.75rem;color:var(--muted);"></span>
         </div>
         <div id="highlights-list" style="margin-top:10px;display:grid;gap:8px;"></div>
