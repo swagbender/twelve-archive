@@ -587,7 +587,109 @@ def test_notes_meta_badge_and_search_modal():
     print("test_notes_meta_badge_and_search_modal passed.")
 
 
+
+
+def test_arc_map_and_codex_features():
+    """Verify Codex Resonance Map (pin, topic focus, clear, mobile no-zoom, drawer jump) & In Codex Other Texts."""
+    from playwright.sync_api import sync_playwright
+
+    base_url = ensure_server()
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        errors = []
+
+        # 1. Desktop Resonance Map + In Codex Other Texts
+        page = browser.new_page(viewport={"width": 1280, "height": 860})
+        page.on("pageerror", lambda err: errors.append(f"[desktop] {err}"))
+        page.goto(f"{base_url}/search.html", wait_until="domcontentloaded", timeout=25000)
+        page.wait_for_selector("#twelve-arc-canvas", state="visible", timeout=5000)
+
+        dims = page.evaluate("""() => {
+            const c = document.getElementById("twelve-arc-canvas");
+            const r = c.getBoundingClientRect();
+            return { w: c.width, h: c.height, rw: r.width, rh: r.height };
+        }""")
+        assert dims["w"] > 0 and dims["h"] > 0, f"Arc canvas rendered empty: {dims}"
+
+        # Click canvas to pin and verify connections tray opens
+        page.locator("#twelve-arc-canvas").click(position={"x": 260, "y": 140})
+        page.wait_for_selector("#arc-map-connections", state="visible", timeout=3000)
+        assert "📌" in page.locator("#arc-map-hover-right").inner_text()
+
+        # Click a topic chip if present and verify focus input + × Clear button work
+        topic_chip = page.locator("#arc-map-connections [data-arc-topic]").first
+        if topic_chip.count() > 0:
+            topic_name = topic_chip.inner_text().strip()
+            topic_chip.click()
+            page.wait_for_selector("#arc-map-clear-btn", state="visible", timeout=3000)
+            assert page.locator("#arc-map-focus-input").input_value() == topic_name
+            page.locator("#arc-map-clear-btn").click()
+            page.wait_for_selector("#arc-map-clear-btn", state="hidden", timeout=3000)
+
+        # Verify Resonance ↷ button inside reader drawer jumps back & pins map
+        page.goto(f"{base_url}/search.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.wait_for_selector("#peek-drawer.open", timeout=4000)
+        res_btn = page.locator("[data-open-resonance-btn]")
+        if res_btn.count() > 0 and res_btn.is_visible():
+            res_btn.click()
+            page.wait_for_selector("#peek-drawer.open", state="detached", timeout=3000)
+            page.wait_for_selector("#arc-map-connections", state="visible", timeout=3000)
+            assert "📌" in page.locator("#arc-map-hover-right").inner_text()
+
+        # Verify Resonance -> ↑ Back to Search & ?arc= URL sync
+        assert "arc=" in page.url, f"Expected ?arc= param in URL after Resonance jump, got {page.url}"
+        back_search_btn = page.locator("#arc-back-to-search-btn")
+        if back_search_btn.count() > 0 and back_search_btn.is_visible():
+            back_search_btn.click()
+            page.wait_for_selector("#arc-back-to-search-btn", state="hidden", timeout=3000)
+
+        # Verify Scripture Reader ('b') -> In Codex round-trip loops (Chapter & Manuscript Page)
+        page.keyboard.press("b")
+        page.wait_for_selector("#twelve-scripture-reader.open", timeout=3000)
+        codex_tab = page.locator("#twelve-scripture-reader button").filter(has_text="In Codex").first
+        if codex_tab.count() > 0:
+            codex_tab.click()
+            page.wait_for_selector("[data-codex-read]", timeout=4000)
+            bible_filter = page.locator("#twelve-scripture-reader [data-codex-filter='bible']")
+            if bible_filter.count() > 0:
+                bible_filter.click()
+                page.wait_for_selector("[data-codex-read]", timeout=3000)
+            # 1) Passage title -> Bible chapter -> sticky ← Back to In Codex
+            page.locator("[data-codex-read]").first.click()
+            page.wait_for_selector("#scr-inmodal-back-btn", state="visible", timeout=3000)
+            page.locator("#scr-inmodal-back-btn").click()
+            page.wait_for_selector("[data-codex-open-g]", timeout=3000)
+            # 2) Page pill -> Manuscript drawer -> ← Back to Passages
+            page.locator("[data-codex-open-g]").first.click()
+            page.wait_for_selector("#peek-drawer.open", timeout=4000)
+            page.wait_for_selector("[data-back-to-passages]", state="visible", timeout=3000)
+            page.locator("[data-back-to-passages]").click()
+            page.wait_for_selector("#twelve-scripture-reader.open", timeout=3000)
+            # 3) Other Texts filter still renders
+            other_btn = page.locator("#twelve-scripture-reader button").filter(has_text="Other Texts").first
+            if other_btn.count() > 0:
+                other_btn.click()
+                page.wait_for_timeout(150)
+        page.close()
+
+        # 2. Mobile (390x844) tap focus input keeps viewport scale at 1.0
+        m_page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        m_page.on("pageerror", lambda err: errors.append(f"[mobile] {err}"))
+        m_page.goto(f"{base_url}/search.html", wait_until="domcontentloaded", timeout=25000)
+        m_page.wait_for_selector("#arc-map-focus-input", state="visible", timeout=5000)
+        m_page.tap("#arc-map-focus-input")
+        m_page.wait_for_timeout(120)
+        scale = m_page.evaluate("() => (window.visualViewport && window.visualViewport.scale) || 1")
+        assert abs(scale - 1.0) < 0.05, f"Mobile viewport zoomed on arc focus input (scale={scale})"
+        m_page.close()
+
+        assert not errors, f"Errors in test_arc_map_and_codex_features: {errors}"
+        browser.close()
+    print("test_arc_map_and_codex_features passed.")
+
+
 if __name__ == "__main__":
+    test_arc_map_and_codex_features()
     test_cloud_sync_no_reload_loop()
     test_scripture_bar_modes()
     test_reader_core_features()

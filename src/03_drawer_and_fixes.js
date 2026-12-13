@@ -200,7 +200,8 @@
     if (typeof window.__twelveRenderScriptureForPage === "function") {
       window.__twelveRenderScriptureForPage(currentPeekG);
     }
-    peekTitle.textContent = `Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (p. ${p.l})`;
+    const titleVolTot = getVolTotal(p.v);
+    peekTitle.textContent = `Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (p. ${p.l}${titleVolTot ? ` of ${titleVolTot.toLocaleString()}` : ""})`;
     const splitHref = `${PREFIX}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}`;
     const fullHref = p.vf ? `${PREFIX}${encodeURI(p.vf)}#page=${p.l}` : "";
     const backStack = window.__twelveJumpBackStack || (window.__twelveJumpBackStack = []);
@@ -286,9 +287,27 @@
     });
     const term = window.__twelveSuppressHighlight ? "" : (qEl.value || "").trim();
     const re = term.length >= 2 ? new RegExp('(' + escRe(term) + ')', 'gi') : null;
-    const pageHeader = `— Vol ${p.v} p. ${p.l} (Global #${p.g.toLocaleString()}) —\n\n`;
+  function getVolTotal(v) {
+    if (typeof PAGES === "undefined" || !Array.isArray(PAGES)) return null;
+    window.Twelve = window.Twelve || {};
+    if (!window.Twelve._volTotals) {
+      const m = new Map();
+      for (const item of PAGES) {
+        const key = String(item.v);
+        const lNum = Number(item.l) || 0;
+        const prev = m.get(key) || 0;
+        m.set(key, Math.max(prev + 1, lNum));
+      }
+      window.Twelve._volTotals = m;
+    }
+    return window.Twelve._volTotals.get(String(v)) || null;
+  }
+    const volTot3 = getVolTotal(p.v);
+    const volTotStr3 = volTot3 ? ` of ${volTot3.toLocaleString()}` : "";
+    const pageHeader = `— Vol ${p.v} p. ${p.l}${volTotStr3} (Global #${p.g.toLocaleString()}) —\n\n`;
+    const pageFooter = `\n\n— Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} —`;
     const displayTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p.x) : p.x;
-    peekPre.innerHTML = esc(pageHeader) + (re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt));
+    peekPre.innerHTML = esc(pageHeader) + (re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt)) + esc(pageFooter);
     peekPos.textContent = `${p.g.toLocaleString()} / ${p.t.toLocaleString()}`;
     if (prevBtn) prevBtn.disabled = !PAGE_BY_G.has(p.g - 1);
     if (nextBtn) nextBtn.disabled = !PAGE_BY_G.has(p.g + 1);

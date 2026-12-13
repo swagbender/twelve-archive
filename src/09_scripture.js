@@ -118,6 +118,72 @@
   const QURAN_NUM_REGEX = /\b(?:Qu['’]?r['’]?[aeo][nm]|Quraan|Surah|Sura|Q\.?)\s*(\d{1,3})\s*[:.;]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\b/gi;
   const QURAN_NAME_REGEX = /\b(?:Surah\s+|Sura\s+|Al-)?([A-Za-z'’]{3,14})\s+(\d{1,3})\s*[:.;]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\b/gi;
 
+  const OTHER_SCRIPTURES = [
+    ["Upanishads (General)", /\bUpanishads?\b/i, (m, txt) => {
+      const named = txt.slice(Math.max(0, m.index - 24), m.index).match(/\b(Brihadaranyaka|Chandogya|Mandukya|Mundaka|Katha|Taittiriya|Isha|Kena|Prashna|Aitareya|Shvetashvatara)\s*$/i);
+      return named ? `${named[1][0].toUpperCase() + named[1].slice(1).toLowerCase()} Upanishad` : "Upanishads";
+    }],
+    ["Shvetashvatara Upanishad", /\bShvetashvatara\b/i],
+    ["Mundaka Upanishad", /\bMundaka\b/i],
+    ["Katha Upanishad", /\bKatha\s+Upanishad\b/i],
+    ["Kena Upanishad", /\bKena\b(?:\s+Upanishad)?/i],
+    ["Mandukya Upanishad", /\bMandukya\b/i],
+    ["Chandogya Upanishad", /\bChandogya\b/i],
+    ["Aitareya Upanishad / Brahmana", /\bAitareya\b/i],
+    ["Bhagavad Gita", /\bBhagavad[-\s]?Gita\b|\bGita\b/i],
+    ["Rig Veda", /\bRig[-\s]?Vedas?\b/i],
+    ["Vedas", /\bVedas?\b/i],
+    ["Dhammapada", /\bDhammapada\b/i],
+    ["Diamond Sutra", /\bDiamond\s+Sutra\b/i],
+    ["Yoga Sutras / Sutras", /\b(?:Yoga\s+)?Sutras?\b/i],
+    ["Tao Te Ching", /\bTao\s+Te\s+Ching\b/i],
+    ["Zohar", /\bZohar\b/i],
+    ["Talmud", /\bTalmud\b/i],
+    ["Midrash", /\bMidrash(?:\s+Bereshit\s+Rabbah)?\b/i],
+    ["Torah", /\bTorah\b/i],
+    ["Kabbalah", /\bKabbalah\b/i],
+    ["Book of Enoch", /\b(?:Book\s+of\s+)?Enoch\b/i],
+    ["Gospel of Thomas", /\b(?:Infancy\s+)?Gospel\s+of\s+Thomas\b/i],
+    ["Nag Hammadi Library", /\bNag\s+Hammadi\b/i],
+    ["Apocrypha", /\bApocrypha\b/i],
+    ["Avesta / Khordah-Avesta", /\b(?:Khordah[-\s])?Avesta\b/i],
+    ["Egyptian Book of the Dead", /\b(?:Egyptian\s+)?Book\s+of\s+the\s+Dead\b/i],
+    ["The Kybalion", /\bKybalion\b/i],
+  ];
+
+  function extractManuscriptSnippet(txt, matchIdx, matchLen, radius = 260) {
+    const start = Math.max(0, matchIdx - radius);
+    const end = Math.min(txt.length, matchIdx + matchLen + radius);
+    let snip = txt.slice(start, end).replace(/\s+/g, " ").trim();
+    if (start > 0) snip = "…" + snip;
+    if (end < txt.length) snip = snip + "…";
+    return snip;
+  }
+
+  function detectOtherScriptureCitations(text) {
+    if (!text) return [];
+    const found = new Map();
+    for (const [canonLabel, rx, resolver] of OTHER_SCRIPTURES) {
+      const m = rx.exec(text);
+      if (!m) continue;
+      // Skip "Upanishads (General)" if a specific Upanishad already matched on this page
+      const label = resolver ? resolver(m, text) : canonLabel;
+      if (label === "Upanishads" && Array.from(found.keys()).some(k => k.includes("Upanishad") && k !== "other:Upanishads")) {
+        continue;
+      }
+      const key = `other:${label}`;
+      if (!found.has(key)) {
+        found.set(key, {
+          kind: "other",
+          key,
+          label,
+          snippet: extractManuscriptSnippet(text, m.index, m[0].length),
+        });
+      }
+    }
+    return Array.from(found.values());
+  }
+
   function detectScriptureCitations(text) {
     if (!text) return [];
     const found = new Map();
@@ -349,6 +415,75 @@
     return "";
   }
 
+  let scrReturnSnapshot = null;
+  let scrSourceManuscriptG = null;
+  let scrInModalListSnapshot = null;
+
+  function captureInModalListState(fromCorpus, highlightKey) {
+    if (fromCorpus !== "codex" && fromCorpus !== "saved") return;
+    scrInModalListSnapshot = {
+      corpus: fromCorpus,
+      codexFilter: scrState.codexFilter,
+      codexQuery: scrState.codexQuery,
+      savedFilter: scrState.savedFilter,
+      scrollTop: scrBody ? scrBody.scrollTop : 0,
+      highlightKey: highlightKey || "",
+    };
+  }
+
+  function renderInModalBackBar() {
+    if (!scrInModalListSnapshot) return "";
+    const label = scrInModalListSnapshot.corpus === "saved" ? "← Back to ★ Saved" : "← Back to In Codex";
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin-bottom:10px;border-radius:7px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);">
+      <button type="button" id="scr-inmodal-back-btn" class="btn-card-act is-starred" style="padding:2px 10px;font-size:0.74rem;color:#fde68a;">${label}</button>
+      <span style="font-size:0.72rem;color:#a8a29e;">Return to your exact scroll position in the passage list</span>
+    </div>`;
+  }
+
+  function captureScriptureReturnState(targetG, passageKey) {
+    scrReturnSnapshot = {
+      state: Object.assign({}, scrState),
+      scrollTop: scrBody ? scrBody.scrollTop : 0,
+      targetG: Number(targetG) || 0,
+      passageKey: passageKey || "",
+    };
+  }
+
+  window.__twelveHasScriptureReturn = function() {
+    return Boolean(scrReturnSnapshot);
+  };
+
+  window.__twelveReturnToScripturePassages = async function() {
+    const snap = scrReturnSnapshot;
+    if (!snap) {
+      if (typeof window.openScriptureReader === "function") window.openScriptureReader();
+      return;
+    }
+    Object.assign(scrState, snap.state);
+    scReaderBackdrop.classList.add("open");
+    await renderScrView();
+    if (scrBody) {
+      scrBody.scrollTop = snap.scrollTop || 0;
+      requestAnimationFrame(() => {
+        if (scrBody) scrBody.scrollTop = snap.scrollTop || 0;
+        const targetBtn = snap.targetG
+          ? scrBody.querySelector(`[data-codex-open-g="${snap.targetG}"], [data-open-codex-g="${snap.targetG}"]`)
+          : null;
+        const cardEl = targetBtn && targetBtn.closest("div[style*='border-radius:8px']");
+        if (cardEl) {
+          const prevBorder = cardEl.style.borderColor;
+          const prevBg = cardEl.style.background;
+          cardEl.style.borderColor = "rgba(245, 215, 127, 0.85)";
+          cardEl.style.background = "rgba(212, 175, 55, 0.14)";
+          setTimeout(() => {
+            cardEl.style.borderColor = prevBorder;
+            cardEl.style.background = prevBg;
+          }, 1800);
+        }
+      });
+    }
+  };
+
   function renderScriptureBarForPage(g) {
     if (typeof PAGE_BY_G === "undefined" || !peekBodyEl) return;
     const p = PAGE_BY_G.get(Number(g));
@@ -370,14 +505,20 @@
       }
     };
 
+    const gNum = Number(g);
+    const hasResonance = gNum && typeof window.__twelveHasResonanceForPage === "function" && window.__twelveHasResonanceForPage(gNum);
+    const hasScrReturn = Boolean(scrReturnSnapshot);
+    const drawerRet = window.__twelveDrawerReturnTarget || null;
     const citations = detectScriptureCitations(combinedText);
-    if (!citations.length) { repositionZenMeta(); return; }
+    if (!citations.length && !hasResonance && !hasScrReturn && !drawerRet) { repositionZenMeta(); return; }
 
     const bar = document.createElement("div");
     bar.id = "peek-scripture-bar";
     bar.style.cssText =
       "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 12px;margin:0 0 8px 0;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.25);border-radius:8px;font-size:0.74rem;";
-    bar.innerHTML = `<span style="color:#f5d77f;font-weight:600;">Scripture (${citations.length}):</span>`;
+    bar.innerHTML = citations.length
+      ? `<span style="color:#f5d77f;font-weight:600;">Scripture (${citations.length}):</span>`
+      : `<span style="color:#a8a29e;font-size:0.72rem;">Cross-volume threads indexed on this page</span>`;
 
     const card = document.createElement("div");
     card.id = "peek-scripture-card";
@@ -454,6 +595,7 @@
         const openReaderBtn = document.getElementById("peek-sc-open-reader");
         if (openReaderBtn) {
           openReaderBtn.addEventListener("click", () => {
+            scrSourceManuscriptG = Number(g) || (window.Twelve && Number(window.Twelve.activePeekPage)) || null;
             if (window.openScriptureReader) window.openScriptureReader(cite);
           });
         }
@@ -499,6 +641,68 @@
 
     bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 14px;margin:0;background:rgba(212,175,55,0.10);border-bottom:1px solid rgba(212,175,55,0.28);font-size:0.75rem;flex-shrink:0;";
     card.style.cssText = "display:none;margin:0;padding:10px 14px;background:rgba(15,23,42,0.96);border-bottom:1px solid rgba(212,175,55,0.40);font-size:0.82rem;line-height:1.5;color:#f3efe6;flex-shrink:0;max-height:36vh;overflow-y:auto;";
+    const oldResBtn = bar.querySelector("[data-open-resonance-btn]");
+    if (oldResBtn) oldResBtn.remove();
+    if (gNum) {
+      if (bar.style.display === "none") {
+        bar.innerHTML = "";
+        bar.style.display = "flex";
+      }
+      const resBtn = document.createElement("button");
+      resBtn.type = "button";
+      resBtn.setAttribute("data-open-resonance-btn", String(gNum));
+      resBtn.className = "btn-card-act";
+      resBtn.title = "Jump to this page's neighborhood on the Codex Resonance Map";
+      resBtn.style.cssText = "margin-left:auto;padding:2px 8px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.42);white-space:nowrap;";
+      resBtn.textContent = "Resonance ↷";
+      resBtn.addEventListener("click", function(ev) {
+        ev.stopPropagation();
+        if (typeof window.__twelveOpenResonanceAtPage === "function") {
+          window.__twelveOpenResonanceAtPage(gNum);
+        }
+      });
+      bar.appendChild(resBtn);
+    }
+
+    if (scrReturnSnapshot) {
+      const backPassagesBtn = document.createElement("button");
+      backPassagesBtn.type = "button";
+      backPassagesBtn.setAttribute("data-back-to-passages", "1");
+      backPassagesBtn.className = "btn-card-act is-starred";
+      backPassagesBtn.title = "Return to your exact scroll position in the Scripture Reader list";
+      backPassagesBtn.style.cssText = "padding:2px 9px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.55);white-space:nowrap;";
+      backPassagesBtn.textContent = "← Back to Passages";
+      backPassagesBtn.addEventListener("click", function(ev) {
+        ev.stopPropagation();
+        if (typeof window.__twelveReturnToScripturePassages === "function") {
+          window.__twelveReturnToScripturePassages();
+        }
+      });
+      bar.insertBefore(backPassagesBtn, bar.firstChild);
+    }
+
+    if (window.__twelveDrawerReturnTarget) {
+      const retInfo = window.__twelveDrawerReturnTarget;
+      const retBtn = document.createElement("button");
+      retBtn.type = "button";
+      retBtn.setAttribute("data-drawer-return-target", retInfo.kind);
+      retBtn.className = "btn-card-act is-starred";
+      retBtn.style.cssText = "padding:2px 9px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.55);white-space:nowrap;";
+      retBtn.textContent = retInfo.kind === "notes" ? "← Back to Notes" : "← Back to Saved";
+      retBtn.addEventListener("click", function(ev) {
+        ev.stopPropagation();
+        const kind = retInfo.kind;
+        window.__twelveDrawerReturnTarget = null;
+        if (kind === "notes" && typeof window.openNotesIndexModal === "function") {
+          window.openNotesIndexModal();
+        } else if (kind === "saved") {
+          const savedBtn = document.getElementById("saved-menu-btn") || document.querySelector("[data-saved-menu-btn]");
+          if (savedBtn) savedBtn.click();
+        }
+      });
+      bar.insertBefore(retBtn, bar.firstChild);
+    }
+
     if (peekBodyEl && peekBodyEl.parentNode) {
       peekBodyEl.parentNode.insertBefore(bar, peekBodyEl);
       peekBodyEl.parentNode.insertBefore(card, peekBodyEl);
@@ -522,6 +726,8 @@
           <strong style="font-size:0.96rem;color:#f5d77f;">Scripture Reader</strong>
           <button type="button" id="scr-corpus-bible" class="btn-card-act is-starred" style="padding:3px 10px;font-size:0.75rem;">Bible (KJV)</button>
           <button type="button" id="scr-corpus-quran" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">Quran (Sahih + Arabic)</button>
+          <button type="button" id="scr-corpus-codex" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">In Codex</button>
+          <button type="button" id="scr-corpus-saved" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">★ Saved (<span id="scr-saved-count">0</span>)</button>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <input type="text" id="scr-quick-jump" placeholder="Jump (e.g. John 1:1, 6:18) or search text..." style="width:240px;max-width:46vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:0.76rem;" />
@@ -554,6 +760,9 @@
 
   const scrBibleBtn = document.getElementById("scr-corpus-bible");
   const scrQuranBtn = document.getElementById("scr-corpus-quran");
+  const scrCodexBtn = document.getElementById("scr-corpus-codex");
+  const scrSavedBtn = document.getElementById("scr-corpus-saved");
+  const scrSavedCountEl = document.getElementById("scr-saved-count");
   const scrBookSel = document.getElementById("scr-book-sel");
   const scrChapSel = document.getElementById("scr-chap-sel");
   const scrVerseSel = document.getElementById("scr-verse-sel");
@@ -564,23 +773,745 @@
   const scrQuickGo = document.getElementById("scr-quick-go");
   const scrPrevBtn = document.getElementById("scr-prev-chap");
   const scrNextBtn = document.getElementById("scr-next-chap");
+  const scrNavRow = scrBookSel.parentElement.parentElement;
+
+  const SAVED_PASSAGES_KEY = "twelve_saved_passages_v1";
+
+  function loadSavedPassages() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(SAVED_PASSAGES_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  function writeSavedPassages(list) {
+    try {
+      localStorage.setItem(SAVED_PASSAGES_KEY, JSON.stringify(list));
+    } catch (_e) {}
+    if (scrSavedCountEl) scrSavedCountEl.textContent = String(list.length);
+  }
+
+  function makePassageId(item) {
+    if (item.corpus === "bible") {
+      return `bible:${item.book}:${item.chapter}:${item.verse}${item.endVerse && item.endVerse !== item.verse ? "-" + item.endVerse : ""}`;
+    }
+    if (item.corpus === "quran") {
+      return `quran:${item.surah}:${item.verse}${item.endVerse && item.endVerse !== item.verse ? "-" + item.endVerse : ""}`;
+    }
+    return item.id || `custom:${Date.now()}`;
+  }
+
+  function isPassageSaved(id) {
+    return loadSavedPassages().some(p => p.id === id);
+  }
+
+  function toggleSavedPassage(entry) {
+    const list = loadSavedPassages();
+    const id = entry.id || makePassageId(entry);
+    const idx = list.findIndex(p => p.id === id);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+      writeSavedPassages(list);
+      return false;
+    }
+    const activeG = Number((window.Twelve && window.Twelve.activePeekPage) || 0) || null;
+    list.unshift({
+      id,
+      corpus: entry.corpus,
+      ref: entry.ref,
+      book: entry.book || null,
+      chapter: entry.chapter || null,
+      surah: entry.surah || null,
+      verse: entry.verse || null,
+      endVerse: entry.endVerse || null,
+      text: entry.text || "",
+      ar: entry.ar || "",
+      note: entry.note || "",
+      linkedG: entry.linkedG !== undefined ? entry.linkedG : activeG,
+      ts: Date.now(),
+    });
+    writeSavedPassages(list);
+    return true;
+  }
+
+  if (scrSavedCountEl) scrSavedCountEl.textContent = String(loadSavedPassages().length);
 
   let scrState = {
-    corpus: "bible", // "bible" | "quran"
+    corpus: "bible", // "bible" | "quran" | "codex" | "saved"
     book: "Genesis",
     chapter: 1,
     surah: 1,
     highlightVerse: null,
+    savedFilter: "all", // "all" | "bible" | "quran" | "standalone"
+    codexFilter: "all", // "all" | "bible" | "quran" | "other" | "v1" | "v2" | "v3"
+    codexQuery: "",
+    selectedOtherKey: null,
   };
+
+  let cachedCodexCitations = null;
+  function buildCodexCitationIndex() {
+    if (cachedCodexCitations) return cachedCodexCitations;
+    const byKey = new Map();
+    for (const pg of PAGES) {
+      const txt = typeof pg.x === "string" ? pg.x : "";
+      if (!txt) continue;
+      const cites = [...detectScriptureCitations(txt), ...detectOtherScriptureCitations(txt)];
+      if (!cites.length) continue;
+      const g = Number(pg.g);
+      const vol = String(pg.v || "I");
+      const localP = Number(pg.l || g);
+      for (const c of cites) {
+        let entry = byKey.get(c.key);
+        if (!entry) {
+          entry = {
+            key: c.key,
+            kind: c.kind,
+            label: c.label,
+            book: c.book || null,
+            chapter: c.chapter || null,
+            startVerse: c.startVerse || null,
+            endVerse: c.endVerse || null,
+            surah: c.surah || null,
+            startAyah: c.startAyah || null,
+            endAyah: c.endAyah || null,
+            snippets: [],
+            pages: [],
+          };
+          byKey.set(c.key, entry);
+        }
+        if (!entry.pages.some(x => x.g === g)) {
+          entry.pages.push({ g, v: vol, l: localP, snippet: c.snippet || "" });
+          if (c.snippet && entry.snippets.length < 3) {
+            entry.snippets.push({ g, v: vol, l: localP, text: c.snippet });
+          }
+        }
+      }
+    }
+    const list = Array.from(byKey.values());
+    list.sort((a, b) => (b.pages.length - a.pages.length) || a.label.localeCompare(b.label));
+    cachedCodexCitations = list;
+    return list;
+  }
 
   function syncScrCorpusButtons() {
     scrBibleBtn.classList.toggle("is-starred", scrState.corpus === "bible");
     scrQuranBtn.classList.toggle("is-starred", scrState.corpus === "quran");
+    if (scrCodexBtn) scrCodexBtn.classList.toggle("is-starred", scrState.corpus === "codex");
+    if (scrSavedBtn) scrSavedBtn.classList.toggle("is-starred", scrState.corpus === "saved");
     scrArWrap.style.display = scrState.corpus === "quran" ? "inline-flex" : "none";
+    if (scrNavRow) {
+      scrNavRow.style.display = (scrState.corpus === "saved" || scrState.corpus === "codex") ? "none" : "flex";
+      let stickyBack = document.getElementById("scr-inmodal-back-btn");
+      let stickyMsBack = document.getElementById("scr-manuscript-back-btn");
+      if (scrSourceManuscriptG && (scrState.corpus === "bible" || scrState.corpus === "quran")) {
+        const msPg = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(Number(scrSourceManuscriptG)) : null;
+        const msLbl = msPg ? `← Back to Vol ${msPg.v} p. ${msPg.l}` : `← Back to Page ${scrSourceManuscriptG}`;
+        if (!stickyMsBack) {
+          stickyMsBack = document.createElement("button");
+          stickyMsBack.type = "button";
+          stickyMsBack.id = "scr-manuscript-back-btn";
+          stickyMsBack.className = "btn-card-act is-starred";
+          stickyMsBack.style.cssText = "padding:3px 10px;font-size:0.75rem;color:#93c5fd;border-color:rgba(138,180,248,0.55);white-space:nowrap;";
+          scrNavRow.insertBefore(stickyMsBack, scrNavRow.firstChild);
+        }
+        stickyMsBack.textContent = msLbl;
+        stickyMsBack.style.display = "inline-flex";
+      } else if (stickyMsBack) {
+        stickyMsBack.style.display = "none";
+      }
+      if (scrInModalListSnapshot && (scrState.corpus === "bible" || scrState.corpus === "quran")) {
+        const lbl = scrInModalListSnapshot.corpus === "saved" ? "← Back to ★ Saved" : "← Back to In Codex";
+        if (!stickyBack) {
+          stickyBack = document.createElement("button");
+          stickyBack.type = "button";
+          stickyBack.id = "scr-inmodal-back-btn";
+          stickyBack.className = "btn-card-act is-starred";
+          stickyBack.style.cssText = "padding:3px 10px;font-size:0.75rem;color:#fde68a;border-color:rgba(212,175,55,0.55);white-space:nowrap;";
+          scrNavRow.insertBefore(stickyBack, scrNavRow.firstChild);
+        }
+        stickyBack.textContent = lbl;
+        stickyBack.style.display = "inline-flex";
+      } else if (stickyBack) {
+        stickyBack.style.display = "none";
+      }
+    }
+    if (scrSavedCountEl) scrSavedCountEl.textContent = String(loadSavedPassages().length);
+  }
+
+  function renderSavedPassagesView() {
+    const all = loadSavedPassages();
+    const filtered = all.filter(item => {
+      if (scrState.savedFilter === "bible") return item.corpus === "bible";
+      if (scrState.savedFilter === "quran") return item.corpus === "quran";
+      if (scrState.savedFilter === "standalone") return !item.linkedG;
+      return true;
+    });
+
+    const fBtn = (key, label) => `<button type="button" data-saved-filter="${key}" class="btn-card-act ${scrState.savedFilter === key ? "is-starred" : ""}" style="padding:2px 9px;font-size:0.72rem;">${label}</button>`;
+
+    let html = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+          ${fBtn("all", `All (${all.length})`)}
+          ${fBtn("bible", "Bible")}
+          ${fBtn("quran", "Quran")}
+          ${fBtn("standalone", "Not in Codex")}
+        </div>
+        <button type="button" id="scr-add-custom-toggle" class="btn-card-act is-starred" style="padding:3px 10px;font-size:0.74rem;">+ Save Citation or Range</button>
+      </div>
+      <div id="scr-add-custom-box" style="display:none;margin-bottom:12px;padding:10px;border:1px solid rgba(212,175,55,0.3);border-radius:8px;background:rgba(212,175,55,0.05);">
+        <div style="font-size:0.76rem;color:#f5d77f;margin-bottom:6px;font-weight:600;">Save any verse, range, or standalone passage</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <input type="text" id="scr-custom-ref" placeholder="Citation (e.g. Romans 8:28-39 or Quran 2:255)" style="flex:1;min-width:210px;background:rgba(0,0,0,0.35);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:5px 8px;font-size:0.78rem;" />
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.74rem;color:#d6d3d1;">
+            <input type="checkbox" id="scr-custom-link-page" ${window.Twelve && window.Twelve.activePeekPage ? "checked" : "disabled"} />
+            Link to current page${window.Twelve && window.Twelve.activePeekPage ? ` (p. ${window.Twelve.activePeekPage})` : " (none open)"}
+          </label>
+        </div>
+        <textarea id="scr-custom-text" rows="2" placeholder="Optional custom passage text (leave blank to auto-fill from KJV / Quran)..." style="width:100%;box-sizing:border-box;margin-bottom:6px;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:#f3efe6;padding:5px 8px;font-size:0.78rem;font-family:inherit;"></textarea>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="text" id="scr-custom-note" placeholder="Optional reflection / note..." style="flex:1;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:#f3efe6;padding:5px 8px;font-size:0.78rem;" />
+          <button type="button" id="scr-custom-save-btn" class="btn-card-act is-starred" style="padding:5px 12px;font-size:0.76rem;">Save Passage</button>
+        </div>
+        <div id="scr-custom-err" style="color:#fca5a5;font-size:0.74rem;margin-top:4px;"></div>
+      </div>
+    `;
+
+    if (!filtered.length) {
+      html += `<div style="padding:18px 12px;text-align:center;color:#a8a29e;font-size:0.84rem;border:1px dashed rgba(255,255,255,0.12);border-radius:8px;">
+        No saved passages in this view yet. Click <strong style="color:#f5d77f;">☆ Save</strong> beside any verse in Bible or Quran mode, or use <strong style="color:#f5d77f;">+ Save Citation or Range</strong> above.
+      </div>`;
+    } else {
+      for (const item of filtered) {
+        const linkedPg = item.linkedG && typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(Number(item.linkedG)) : null;
+        const pageBadge = item.linkedG
+          ? `<button type="button" data-open-codex-g="${item.linkedG}" class="btn-card-act" style="padding:1px 7px;font-size:0.68rem;">${linkedPg ? `Vol ${linkedPg.v} p. ${linkedPg.l}` : `Page ${item.linkedG}`}</button>`
+          : `<span style="font-size:0.68rem;color:#a8a29e;padding:1px 6px;border:1px solid rgba(255,255,255,0.12);border-radius:999px;">Standalone</span>`;
+
+        html += `
+          <div data-saved-id="${esc(item.id)}" style="padding:9px 11px;margin-bottom:8px;border-radius:8px;background:rgba(255,255,255,0.035);border:1px solid rgba(212,175,55,0.22);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <button type="button" data-jump-saved="${esc(item.id)}" style="background:none;border:none;padding:0;color:#f5d77f;font:inherit;font-weight:600;font-size:0.86rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px;">${esc(item.ref)}</button>
+                ${pageBadge}
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <button type="button" data-copy-saved="${esc(item.id)}" class="btn-card-act" style="padding:1px 7px;font-size:0.69rem;">Copy</button>
+                <button type="button" data-note-saved="${esc(item.id)}" class="btn-card-act" style="padding:1px 7px;font-size:0.69rem;">${item.note ? "Edit Note" : "+ Note"}</button>
+                <button type="button" data-del-saved="${esc(item.id)}" class="btn-card-act" style="padding:1px 7px;font-size:0.69rem;color:#fca5a5;">Remove</button>
+              </div>
+            </div>
+            ${item.ar ? `<div dir="rtl" lang="ar" style="font-size:1.05rem;line-height:1.8;color:#fde68a;margin-bottom:3px;">${esc(item.ar)}</div>` : ""}
+            ${item.text ? `<div style="font-size:0.85rem;color:#e7e5e4;line-height:1.55;">${esc(item.text)}</div>` : ""}
+            ${item.note ? `<div style="margin-top:5px;padding:4px 8px;border-left:2px solid rgba(212,175,55,0.5);background:rgba(212,175,55,0.06);font-size:0.78rem;color:#d6d3d1;">${esc(item.note)}</div>` : ""}
+          </div>
+        `;
+      }
+    }
+
+    scrBody.innerHTML = html;
+
+    scrBody.querySelectorAll("[data-saved-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        scrState.savedFilter = btn.dataset.savedFilter;
+        renderScrView();
+      });
+    });
+
+    const toggleCustomBtn = document.getElementById("scr-add-custom-toggle");
+    const customBox = document.getElementById("scr-add-custom-box");
+    if (toggleCustomBtn && customBox) {
+      toggleCustomBtn.addEventListener("click", () => {
+        customBox.style.display = customBox.style.display === "none" ? "block" : "none";
+      });
+    }
+
+    const customSaveBtn = document.getElementById("scr-custom-save-btn");
+    if (customSaveBtn) {
+      customSaveBtn.addEventListener("click", async () => {
+        const refInput = (document.getElementById("scr-custom-ref").value || "").trim();
+        const manualText = (document.getElementById("scr-custom-text").value || "").trim();
+        const noteVal = (document.getElementById("scr-custom-note").value || "").trim();
+        const linkCheck = document.getElementById("scr-custom-link-page");
+        const errEl = document.getElementById("scr-custom-err");
+        if (!refInput) { errEl.textContent = "Enter a scripture reference (e.g. Psalm 23:1-6 or Quran 2:255)."; return; }
+
+        const cites = detectScriptureCitations(refInput);
+        const linkedG = (linkCheck && linkCheck.checked && window.Twelve && window.Twelve.activePeekPage) ? Number(window.Twelve.activePeekPage) : null;
+
+        if (cites.length) {
+          const c = cites[0];
+          if (c.kind === "bible") {
+            const kjv = await loadLocalKjv();
+            const chObj = (kjv && kjv[c.book] && kjv[c.book][String(c.chapter)]) || {};
+            const sV = c.startVerse || 1;
+            const eV = c.endVerse || c.startVerse || Object.keys(chObj).length;
+            const parts = [];
+            for (let v = sV; v <= eV; v++) {
+              if (chObj[String(v)]) parts.push(`${eV > sV ? `[${v}] ` : ""}${chObj[String(v)]}`);
+            }
+            const refLabel = c.startVerse
+              ? `${c.book} ${c.chapter}:${sV}${eV > sV ? "-" + eV : ""}`
+              : `${c.book} ${c.chapter}`;
+            const entry = {
+              id: `bible:${c.book}:${c.chapter}:${sV}${eV > sV ? "-" + eV : ""}`,
+              corpus: "bible",
+              ref: refLabel,
+              book: c.book,
+              chapter: c.chapter,
+              verse: sV,
+              endVerse: eV,
+              text: manualText || parts.join(" "),
+              note: noteVal,
+              linkedG,
+            };
+            const list = loadSavedPassages().filter(x => x.id !== entry.id);
+            list.unshift(Object.assign(entry, { ts: Date.now() }));
+            writeSavedPassages(list);
+            renderScrView();
+            return;
+          } else if (c.kind === "quran") {
+            const qData = await loadLocalQuran();
+            const sObj = qData && qData[String(c.surah)];
+            const ayahsObj = (sObj && sObj.ayahs) || {};
+            const sA = c.startAyah || 1;
+            const eA = c.endAyah || c.startAyah || Object.keys(ayahsObj).length;
+            const enParts = [];
+            const arParts = [];
+            for (let a = sA; a <= eA; a++) {
+              const ay = ayahsObj[String(a)];
+              if (ay) {
+                if (ay.en) enParts.push(`${eA > sA ? `[${a}] ` : ""}${ay.en}`);
+                if (ay.ar) arParts.push(`${ay.ar} ﴿${a}﴾`);
+              }
+            }
+            const refLabel = `Quran ${c.surah}:${sA}${eA > sA ? "-" + eA : ""}${sObj && sObj.name ? " (" + sObj.name + ")" : ""}`;
+            const entry = {
+              id: `quran:${c.surah}:${sA}${eA > sA ? "-" + eA : ""}`,
+              corpus: "quran",
+              ref: refLabel,
+              surah: c.surah,
+              verse: sA,
+              endVerse: eA,
+              text: manualText || enParts.join(" "),
+              ar: arParts.join(" "),
+              note: noteVal,
+              linkedG,
+            };
+            const list = loadSavedPassages().filter(x => x.id !== entry.id);
+            list.unshift(Object.assign(entry, { ts: Date.now() }));
+            writeSavedPassages(list);
+            renderScrView();
+            return;
+          }
+        }
+
+        // Fallback for custom non-indexed scripture / apocrypha / tradition
+        const entry = {
+          id: `custom:${refInput.toLowerCase()}:${Date.now()}`,
+          corpus: "custom",
+          ref: refInput,
+          text: manualText,
+          note: noteVal,
+          linkedG,
+          ts: Date.now(),
+        };
+        const list = loadSavedPassages();
+        list.unshift(entry);
+        writeSavedPassages(list);
+        renderScrView();
+      });
+    }
+
+    scrBody.querySelectorAll("[data-jump-saved]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const item = loadSavedPassages().find(x => x.id === btn.dataset.jumpSaved);
+        if (!item) return;
+        captureInModalListState("saved", item.id); if (scrBody) scrBody.scrollTop = 0;
+        if (item.corpus === "bible" && item.book) {
+          scrState.corpus = "bible";
+          scrState.book = item.book;
+          scrState.chapter = Number(item.chapter) || 1;
+          scrState.highlightVerse = Number(item.verse) || null;
+          await renderScrView();
+        } else if (item.corpus === "quran" && item.surah) {
+          scrState.corpus = "quran";
+          scrState.surah = Number(item.surah) || 1;
+          scrState.highlightVerse = Number(item.verse) || null;
+          await renderScrView();
+        }
+      });
+    });
+
+    scrBody.querySelectorAll("[data-open-codex-g]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const g = Number(btn.dataset.openCodexG);
+        captureScriptureReturnState(g);
+        scReaderBackdrop.classList.remove("open");
+        if (g && typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
+      });
+    });
+
+    scrBody.querySelectorAll("[data-copy-saved]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const item = loadSavedPassages().find(x => x.id === btn.dataset.copySaved);
+        if (!item) return;
+        const formatted = `${item.ref}${item.text ? " — " + item.text : ""}${item.note ? "\nNote: " + item.note : ""}`;
+        try {
+          await navigator.clipboard.writeText(formatted);
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+        } catch (_e) {}
+      });
+    });
+
+    scrBody.querySelectorAll("[data-note-saved]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const list = loadSavedPassages();
+        const item = list.find(x => x.id === btn.dataset.noteSaved);
+        if (!item) return;
+        const nextNote = window.prompt(`Note for ${item.ref}:`, item.note || "");
+        if (nextNote === null) return;
+        item.note = nextNote.trim();
+        item.ts = Date.now();
+        writeSavedPassages(list);
+        renderScrView();
+      });
+    });
+
+    scrBody.querySelectorAll("[data-del-saved]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const next = loadSavedPassages().filter(x => x.id !== btn.dataset.delSaved);
+        writeSavedPassages(next);
+        renderScrView();
+      });
+    });
+  }
+
+  async function renderCodexCitationsView() {
+    scrBody.innerHTML = `<div style="color:#a8a29e;">Scanning manuscript pages for scripture citations...</div>`;
+    const [kjv, qData] = await Promise.all([loadLocalKjv(), loadLocalQuran()]);
+    const allCites = buildCodexCitationIndex();
+
+    if (scrState.selectedOtherKey) {
+      const work = allCites.find(x => x.key === scrState.selectedOtherKey);
+      if (work) {
+        const savedSet = new Set(loadSavedPassages().map(x => x.id));
+        let detailHtml = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.08);">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="scr-other-back" class="btn-card-act" style="padding:3px 9px;font-size:0.75rem;">&larr; All Citations</button>
+              <strong style="font-size:1.02rem;color:#f5d77f;">${esc(work.label)}</strong>
+              <span style="font-size:0.76rem;color:#a8a29e;">(${work.pages.length} manuscript ${work.pages.length === 1 ? "occurrence" : "occurrences"})</span>
+            </div>
+          </div>
+        `;
+
+        work.pages.forEach((pg, idx) => {
+          const fullPg = PAGE_BY_G.get(Number(pg.g));
+          const fullText = (fullPg && typeof fullPg.x === "string") ? fullPg.x.trim() : (pg.snippet || "");
+          const excerpt = pg.snippet || fullText;
+          const occId = `${work.key}:g${pg.g}`;
+          const isSaved = savedSet.has(occId);
+
+          detailHtml += `
+            <div style="padding:10px 12px;margin-bottom:9px;border-radius:8px;background:rgba(255,255,255,0.035);border:1px solid rgba(212,175,55,0.24);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:0.76rem;color:#f5d77f;font-weight:600;">#${idx + 1} &middot; Vol ${esc(String(pg.v))} p. ${pg.l}</span>
+                  ${fullPg && fullPg.d ? `<span style="font-size:0.72rem;color:#a8a29e;">(${esc(fullPg.d)})</span>` : ""}
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <button type="button" data-toggle-full-ocr="${idx}" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Full Page OCR</button>
+                  <button type="button" data-codex-open-g="${pg.g}" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Open Page &nearr;</button>
+                  <button type="button" data-save-other-occ="${idx}" class="btn-card-act ${isSaved ? "is-starred" : ""}" style="padding:2px 8px;font-size:0.7rem;">${isSaved ? "★ Saved" : "☆ Save"}</button>
+                </div>
+              </div>
+              <div id="scr-other-snip-${idx}" style="font-size:0.85rem;color:#e7e5e4;line-height:1.6;white-space:pre-wrap;">${esc(excerpt)}</div>
+              <div id="scr-other-full-${idx}" style="display:none;font-size:0.83rem;color:#d6d3d1;line-height:1.6;white-space:pre-wrap;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.12);margin-top:6px;">${esc(fullText)}</div>
+            </div>
+          `;
+        });
+
+        scrBody.innerHTML = detailHtml;
+        scrBody.scrollTop = 0;
+
+        const backBtn = document.getElementById("scr-other-back");
+        if (backBtn) {
+          backBtn.addEventListener("click", () => {
+            scrState.selectedOtherKey = null;
+            renderScrView();
+          });
+        }
+
+        scrBody.querySelectorAll("[data-toggle-full-ocr]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = btn.dataset.toggleFullOcr;
+            const snipEl = document.getElementById(`scr-other-snip-${idx}`);
+            const fullEl = document.getElementById(`scr-other-full-${idx}`);
+            if (!snipEl || !fullEl) return;
+            const showingFull = fullEl.style.display !== "none";
+            fullEl.style.display = showingFull ? "none" : "block";
+            snipEl.style.display = showingFull ? "block" : "none";
+            btn.textContent = showingFull ? "Full Page OCR" : "Show Excerpt";
+            btn.classList.toggle("is-starred", !showingFull);
+          });
+        });
+
+        scrBody.querySelectorAll("[data-codex-open-g]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const g = Number(btn.dataset.codexOpenG);
+            captureScriptureReturnState(g);
+            scReaderBackdrop.classList.remove("open");
+            if (g && typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
+          });
+        });
+
+        scrBody.querySelectorAll("[data-save-other-occ]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const pg = work.pages[Number(btn.dataset.saveOtherOcc)];
+            if (!pg) return;
+            const occId = `${work.key}:g${pg.g}`;
+            const nowSaved = toggleSavedPassage({
+              id: occId,
+              corpus: "custom",
+              ref: `${work.label} (Vol ${pg.v} p. ${pg.l})`,
+              text: pg.snippet || "",
+              linkedG: pg.g,
+            });
+            btn.classList.toggle("is-starred", nowSaved);
+            btn.textContent = nowSaved ? "★ Saved" : "☆ Save";
+          });
+        });
+        return;
+      }
+      scrState.selectedOtherKey = null;
+    }
+    const qNeedle = (scrState.codexQuery || "").trim().toLowerCase();
+
+    const filtered = allCites.filter(item => {
+      if (scrState.codexFilter === "bible" && item.kind !== "bible") return false;
+      if (scrState.codexFilter === "quran" && item.kind !== "quran") return false;
+      if (scrState.codexFilter === "other" && item.kind !== "other") return false;
+      if (scrState.codexFilter === "v1" && !item.pages.some(p => p.v === "I" || p.v === 1)) return false;
+      if (scrState.codexFilter === "v2" && !item.pages.some(p => p.v === "II" || p.v === 2)) return false;
+      if (scrState.codexFilter === "v3" && !item.pages.some(p => p.v === "III" || p.v === 3)) return false;
+      if (qNeedle && !item.label.toLowerCase().includes(qNeedle)) return false;
+      return true;
+    });
+
+    const totalMentions = filtered.reduce((acc, x) => acc + x.pages.length, 0);
+    const fBtn = (key, label) => `<button type="button" data-codex-filter="${key}" class="btn-card-act ${scrState.codexFilter === key ? "is-starred" : ""}" style="padding:2px 9px;font-size:0.72rem;">${label}</button>`;
+    const savedSet = new Set(loadSavedPassages().map(x => x.id));
+
+    let html = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+          ${fBtn("all", `All (${allCites.length})`)}
+          ${fBtn("bible", "Bible")}
+          ${fBtn("quran", "Quran")}
+          ${fBtn("other", "Other Texts")}
+          ${fBtn("v1", "Vol I")}
+          ${fBtn("v2", "Vol II")}
+          ${fBtn("v3", "Vol III")}
+        </div>
+        <input type="text" id="scr-codex-filter-input" value="${esc(scrState.codexQuery)}" placeholder="Filter citations (e.g. John, Psalms, Quran 2)..." style="width:230px;max-width:52vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:6px;color:#f3efe6;padding:3px 8px;font-size:0.75rem;" />
+      </div>
+      <div style="font-size:0.75rem;color:#a8a29e;margin-bottom:8px;">
+        Showing <strong style="color:#f5d77f;">${filtered.length}</strong> unique scripture passage${filtered.length === 1 ? "" : "s"} (${totalMentions} manuscript page citation${totalMentions === 1 ? "" : "s"}).
+      </div>
+    `;
+
+    if (!filtered.length) {
+      html += `<div style="padding:16px;text-align:center;color:#a8a29e;border:1px dashed rgba(255,255,255,0.12);border-radius:8px;">No documented scripture citations matched this filter.</div>`;
+    } else {
+      const cap = filtered.slice(0, 250);
+      for (const item of cap) {
+        let versePreview = "";
+        let arPreview = "";
+        let saveId = item.key;
+
+        if (item.kind === "bible" && kjv && kjv[item.book] && kjv[item.book][String(item.chapter)]) {
+          const chObj = kjv[item.book][String(item.chapter)];
+          const sV = item.startVerse || 1;
+          const eV = Math.min(item.endVerse || sV, sV + 4);
+          const parts = [];
+          for (let v = sV; v <= eV; v++) {
+            if (chObj[String(v)]) parts.push(`${(item.endVerse || sV) > sV ? `[${v}] ` : ""}${chObj[String(v)]}`);
+          }
+          versePreview = parts.join(" ");
+          saveId = `bible:${item.book}:${item.chapter}:${sV}${(item.endVerse || sV) > sV ? "-" + item.endVerse : ""}`;
+        } else if (item.kind === "quran" && qData && qData[String(item.surah)]) {
+          const sObj = qData[String(item.surah)];
+          const ayahsObj = sObj.ayahs || {};
+          const sA = item.startAyah || 1;
+          const eA = Math.min(item.endAyah || sA, sA + 3);
+          const enParts = [];
+          const arParts = [];
+          for (let a = sA; a <= eA; a++) {
+            const ay = ayahsObj[String(a)];
+            if (ay) {
+              if (ay.en) enParts.push(`${(item.endAyah || sA) > sA ? `[${a}] ` : ""}${ay.en}`);
+              if (ay.ar) arParts.push(`${ay.ar} ﴿${a}﴾`);
+            }
+          }
+          versePreview = enParts.join(" ");
+          arPreview = arParts.join(" ");
+          saveId = `quran:${item.surah}:${sA}${(item.endAyah || sA) > sA ? "-" + item.endAyah : ""}`;
+        } else if (item.kind === "other") {
+          const snips = item.snippets || [];
+          versePreview = snips.map(s => `[Vol ${s.v} p.${s.l}] ${s.text}`).join("  |  ");
+          saveId = item.key;
+        }
+
+        const isSaved = savedSet.has(saveId);
+        const pagePills = item.pages.map(pg =>
+          `<button type="button" data-codex-open-g="${pg.g}" class="btn-card-act" style="padding:1px 7px;font-size:0.68rem;" title="Open Vol ${pg.v} p. ${pg.l} in manuscript reader">Vol ${pg.v} p. ${pg.l}</button>`
+        ).join(" ");
+
+        html += `
+          <div style="padding:8px 10px;margin-bottom:7px;border-radius:8px;background:rgba(255,255,255,0.035);border:1px solid rgba(212,175,55,0.2);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <button type="button" data-codex-read="${esc(item.key)}" style="background:none;border:none;padding:0;color:#f5d77f;font:inherit;font-weight:600;font-size:0.86rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px;">${esc(item.label)}</button>
+                <span style="font-size:0.69rem;color:#a8a29e;">(${item.pages.length} ${item.pages.length === 1 ? "page" : "pages"})</span>
+              </div>
+              <button type="button" data-codex-save="${esc(item.key)}" class="btn-card-act ${isSaved ? "is-starred" : ""}" style="padding:1px 7px;font-size:0.68rem;">${isSaved ? "★ Saved" : "☆ Save"}</button>
+            </div>
+            ${arPreview ? `<div dir="rtl" lang="ar" style="font-size:1.02rem;line-height:1.75;color:#fde68a;margin-bottom:3px;">${esc(arPreview)}</div>` : ""}
+            ${versePreview ? `<div style="font-size:0.83rem;color:#e7e5e4;line-height:1.5;margin-bottom:5px;">${esc(versePreview)}</div>` : ""}
+            <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${pagePills}</div>
+          </div>
+        `;
+      }
+      if (filtered.length > 250) {
+        html += `<div style="font-size:0.76rem;color:#a8a29e;text-align:center;padding:6px;">Showing first 250 citations — use the filter box above to narrow down.</div>`;
+      }
+    }
+
+    scrBody.innerHTML = html;
+
+    scrBody.querySelectorAll("[data-codex-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        scrState.codexFilter = btn.dataset.codexFilter;
+        renderScrView();
+      });
+    });
+
+    const filterInput = document.getElementById("scr-codex-filter-input");
+    if (filterInput) {
+      filterInput.addEventListener("input", () => {
+        scrState.codexQuery = filterInput.value;
+        renderScrView();
+        const nextInp = document.getElementById("scr-codex-filter-input");
+        if (nextInp) {
+          nextInp.focus();
+          nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length);
+        }
+      });
+    }
+
+    scrBody.querySelectorAll("[data-codex-open-g]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const g = Number(btn.dataset.codexOpenG);
+        captureScriptureReturnState(g);
+        scReaderBackdrop.classList.remove("open");
+        if (g && typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
+      });
+    });
+
+    scrBody.querySelectorAll("[data-codex-read]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const item = allCites.find(x => x.key === btn.dataset.codexRead);
+        if (!item) return;
+        captureInModalListState("codex", item.key); if (scrBody) scrBody.scrollTop = 0;
+        if (item.kind === "other") {
+          scrState.selectedOtherKey = item.key;
+          await renderScrView();
+          return;
+        }
+        if (item.kind === "bible") {
+          scrState.corpus = "bible";
+          scrState.book = item.book;
+          scrState.chapter = Number(item.chapter) || 1;
+          scrState.highlightVerse = Number(item.startVerse) || null;
+        } else {
+          scrState.corpus = "quran";
+          scrState.surah = Number(item.surah) || 1;
+          scrState.highlightVerse = Number(item.startAyah) || null;
+        }
+        await renderScrView();
+      });
+    });
+
+    scrBody.querySelectorAll("[data-codex-save]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = allCites.find(x => x.key === btn.dataset.codexSave);
+        if (!item) return;
+        const firstG = item.pages[0] ? item.pages[0].g : null;
+        let text = "";
+        let ar = "";
+        let id = item.key;
+        if (item.kind === "bible") {
+          const chObj = (kjv && kjv[item.book] && kjv[item.book][String(item.chapter)]) || {};
+          const sV = item.startVerse || 1;
+          const eV = item.endVerse || sV;
+          const parts = [];
+          for (let v = sV; v <= eV; v++) if (chObj[String(v)]) parts.push(`${eV > sV ? `[${v}] ` : ""}${chObj[String(v)]}`);
+          text = parts.join(" ");
+          id = `bible:${item.book}:${item.chapter}:${sV}${eV > sV ? "-" + eV : ""}`;
+        } else if (item.kind === "other") {
+          text = (item.snippets || []).map(s => `[Vol ${s.v} p.${s.l}] ${s.text}`).join(" | ");
+          id = item.key;
+        } else {
+          const sObj = (qData && qData[String(item.surah)]) || {};
+          const ayahsObj = sObj.ayahs || {};
+          const sA = item.startAyah || 1;
+          const eA = item.endAyah || sA;
+          const enP = [];
+          const arP = [];
+          for (let a = sA; a <= eA; a++) {
+            const ay = ayahsObj[String(a)];
+            if (ay) {
+              if (ay.en) enP.push(`${eA > sA ? `[${a}] ` : ""}${ay.en}`);
+              if (ay.ar) arP.push(`${ay.ar} ﴿${a}﴾`);
+            }
+          }
+          text = enP.join(" ");
+          ar = arP.join(" ");
+          id = `quran:${item.surah}:${sA}${eA > sA ? "-" + eA : ""}`;
+        }
+        const nowSaved = toggleSavedPassage({
+          id,
+          corpus: item.kind,
+          ref: item.label,
+          book: item.book,
+          chapter: item.chapter,
+          surah: item.surah,
+          verse: item.startVerse || item.startAyah,
+          endVerse: item.endVerse || item.endAyah,
+          text,
+          ar,
+          linkedG: firstG,
+        });
+        btn.classList.toggle("is-starred", nowSaved);
+        btn.textContent = nowSaved ? "★ Saved" : "☆ Save";
+      });
+    });
   }
 
   async function renderScrView() {
     syncScrCorpusButtons();
+    if (scrState.corpus === "codex") {
+      await renderCodexCitationsView();
+      return;
+    }
+    if (scrState.corpus === "saved") {
+      renderSavedPassagesView();
+      return;
+    }
     scrBody.innerHTML = `<div style="color:#a8a29e;">Loading...</div>`;
 
     if (scrState.corpus === "bible") {
@@ -609,14 +1540,35 @@
         <a href="${extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.74rem;text-decoration:none;">BibleGateway &nearr;</a>
       </div>`;
 
+      const savedSet = new Set(loadSavedPassages().map(x => x.id));
       for (const v of verses) {
         const isHl = scrState.highlightVerse === v;
-        html += `<div id="scr-v-${v}" style="padding:5px 8px;margin-bottom:4px;border-radius:6px;${isHl ? "background:rgba(212,175,55,0.2);border-left:3px solid #f5d77f;" : ""}">
-          <span style="color:#f5d77f;font-family:'JetBrains Mono',monospace;font-size:0.75rem;margin-right:6px;">${v}</span>
-          <span>${esc(chObj[String(v)])}</span>
+        const pid = `bible:${scrState.book}:${scrState.chapter}:${v}`;
+        const isSaved = savedSet.has(pid);
+        html += `<div id="scr-v-${v}" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:5px 8px;margin-bottom:4px;border-radius:6px;${isHl ? "background:rgba(212,175,55,0.2);border-left:3px solid #f5d77f;" : ""}">
+          <div style="flex:1;min-width:0;">
+            <span style="color:#f5d77f;font-family:'JetBrains Mono',monospace;font-size:0.75rem;margin-right:6px;">${v}</span>
+            <span>${esc(chObj[String(v)])}</span>
+          </div>
+          <button type="button" data-save-bible-v="${v}" class="btn-card-act ${isSaved ? "is-starred" : ""}" style="flex-shrink:0;padding:1px 7px;font-size:0.68rem;" title="Save verse to your Saved Passages">${isSaved ? "★ Saved" : "☆ Save"}</button>
         </div>`;
       }
       scrBody.innerHTML = html;
+      scrBody.querySelectorAll("[data-save-bible-v]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const vNum = Number(btn.dataset.saveBibleV);
+          const nowSaved = toggleSavedPassage({
+            corpus: "bible",
+            book: scrState.book,
+            chapter: scrState.chapter,
+            verse: vNum,
+            ref: `${scrState.book} ${scrState.chapter}:${vNum}`,
+            text: chObj[String(vNum)] || "",
+          });
+          btn.classList.toggle("is-starred", nowSaved);
+          btn.textContent = nowSaved ? "★ Saved" : "☆ Save";
+        });
+      });
     } else {
       const qData = await loadLocalQuran();
       if (!qData) {
@@ -644,15 +1596,37 @@
         <a href="${extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.74rem;text-decoration:none;">Quran.com &nearr;</a>
       </div>`;
 
+      const savedSet = new Set(loadSavedPassages().map(x => x.id));
       for (const a of ayahNums) {
         const ay = ayahsObj[String(a)] || {};
         const isHl = scrState.highlightVerse === a;
-        html += `<div id="scr-v-${a}" style="padding:7px 9px;margin-bottom:6px;border-radius:6px;border-bottom:1px solid rgba(255,255,255,0.05);${isHl ? "background:rgba(212,175,55,0.2);border-left:3px solid #f5d77f;" : ""}">
-          ${showAr && ay.ar ? `<div dir="rtl" lang="ar" style="font-size:1.12rem;line-height:1.9;color:#fde68a;margin-bottom:4px;">${esc(ay.ar)} <span style="font-size:0.82rem;color:#f5d77f;">﴿${a}﴾</span></div>` : ""}
-          <div><span style="color:#f5d77f;font-family:'JetBrains Mono',monospace;font-size:0.75rem;margin-right:6px;">${scrState.surah}:${a}</span><span>${esc(ay.en || "")}</span></div>
+        const pid = `quran:${scrState.surah}:${a}`;
+        const isSaved = savedSet.has(pid);
+        html += `<div id="scr-v-${a}" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:7px 9px;margin-bottom:6px;border-radius:6px;border-bottom:1px solid rgba(255,255,255,0.05);${isHl ? "background:rgba(212,175,55,0.2);border-left:3px solid #f5d77f;" : ""}">
+          <div style="flex:1;min-width:0;">
+            ${showAr && ay.ar ? `<div dir="rtl" lang="ar" style="font-size:1.12rem;line-height:1.9;color:#fde68a;margin-bottom:4px;">${esc(ay.ar)} <span style="font-size:0.82rem;color:#f5d77f;">﴿${a}﴾</span></div>` : ""}
+            <div><span style="color:#f5d77f;font-family:'JetBrains Mono',monospace;font-size:0.75rem;margin-right:6px;">${scrState.surah}:${a}</span><span>${esc(ay.en || "")}</span></div>
+          </div>
+          <button type="button" data-save-quran-a="${a}" class="btn-card-act ${isSaved ? "is-starred" : ""}" style="flex-shrink:0;padding:1px 7px;font-size:0.68rem;" title="Save ayah to your Saved Passages">${isSaved ? "★ Saved" : "☆ Save"}</button>
         </div>`;
       }
       scrBody.innerHTML = html;
+      scrBody.querySelectorAll("[data-save-quran-a]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const aNum = Number(btn.dataset.saveQuranA);
+          const ay = ayahsObj[String(aNum)] || {};
+          const nowSaved = toggleSavedPassage({
+            corpus: "quran",
+            surah: scrState.surah,
+            verse: aNum,
+            ref: `Quran ${scrState.surah}:${aNum}${sObj && sObj.name ? " (" + sObj.name + ")" : ""}`,
+            text: ay.en || "",
+            ar: ay.ar || "",
+          });
+          btn.classList.toggle("is-starred", nowSaved);
+          btn.textContent = nowSaved ? "★ Saved" : "☆ Save";
+        });
+      });
     }
 
     if (scrState.highlightVerse) {
@@ -794,6 +1768,8 @@
 
   scrBibleBtn.addEventListener("click", () => { scrState.corpus = "bible"; scrState.highlightVerse = null; renderScrView(); });
   scrQuranBtn.addEventListener("click", () => { scrState.corpus = "quran"; scrState.highlightVerse = null; renderScrView(); });
+  if (scrCodexBtn) scrCodexBtn.addEventListener("click", () => { scrState.corpus = "codex"; scrState.selectedOtherKey = null; scrState.highlightVerse = null; renderScrView(); });
+  if (scrSavedBtn) scrSavedBtn.addEventListener("click", () => { scrState.corpus = "saved"; scrState.highlightVerse = null; renderScrView(); });
   scrBookSel.addEventListener("change", () => {
     scrState.highlightVerse = null;
     if (scrState.corpus === "bible") { scrState.book = scrBookSel.value; scrState.chapter = 1; }
@@ -853,10 +1829,67 @@
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key && e.key.toLowerCase() === "b") {
       e.preventDefault();
+      scrSourceManuscriptG = null;
       window.openScriptureReader();
     }
   });
 
+  scReaderBackdrop.addEventListener("click", async (ev) => {
+    const msBackBtn = ev.target && ev.target.closest("#scr-manuscript-back-btn");
+    if (msBackBtn && scrSourceManuscriptG) {
+      const targetG = Number(scrSourceManuscriptG);
+      scrSourceManuscriptG = null;
+      scReaderBackdrop.classList.remove("open");
+      if (targetG && typeof window.openPeekDrawer === "function") window.openPeekDrawer(targetG);
+      return;
+    }
+    const backBtn = ev.target && ev.target.closest("#scr-inmodal-back-btn");
+    if (!backBtn || !scrInModalListSnapshot) return;
+    const snap = scrInModalListSnapshot;
+    scrInModalListSnapshot = null;
+    scrState.corpus = snap.corpus;
+    scrState.codexFilter = snap.codexFilter;
+    scrState.codexQuery = snap.codexQuery;
+    scrState.savedFilter = snap.savedFilter;
+    scrState.selectedOtherKey = null;
+    await renderScrView();
+    if (scrBody) {
+      scrBody.scrollTop = snap.scrollTop || 0;
+      requestAnimationFrame(() => {
+        if (scrBody) scrBody.scrollTop = snap.scrollTop || 0;
+      });
+    }
+  });
+
+  [scrBibleBtn, scrQuranBtn, scrCodexBtn, scrSavedBtn].forEach(tabBtn => {
+    if (tabBtn) {
+      tabBtn.addEventListener("click", () => {
+        scrInModalListSnapshot = null;
+      });
+    }
+  });
+
+  // Press Alt+Left anywhere (not typing in an input) to trigger the active return-loop pill
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
+    if (!e.altKey || e.metaKey || e.ctrlKey || e.key !== "ArrowLeft") return;
+    const modalOpen = scReaderBackdrop && scReaderBackdrop.classList.contains("open");
+    if (modalOpen) {
+      const msBtn = document.getElementById("scr-manuscript-back-btn");
+      if (msBtn && msBtn.style.display !== "none") { e.preventDefault(); msBtn.click(); return; }
+      const inModalBtn = document.getElementById("scr-inmodal-back-btn");
+      if (inModalBtn && inModalBtn.style.display !== "none") { e.preventDefault(); inModalBtn.click(); return; }
+    }
+    const passagesBtn = document.querySelector("[data-back-to-passages]");
+    if (passagesBtn) { e.preventDefault(); passagesBtn.click(); return; }
+    const drawerRetBtn = document.querySelector("[data-drawer-return-target]");
+    if (drawerRetBtn) { e.preventDefault(); drawerRetBtn.click(); return; }
+    const arcSearchBtn = document.getElementById("arc-back-to-search-btn");
+    if (arcSearchBtn && arcSearchBtn.style.display !== "none") { e.preventDefault(); arcSearchBtn.click(); return; }
+  });
+
+  window.__twelveGetCodexCitations = buildCodexCitationIndex;
   window.__twelveRenderScriptureForPage = renderScriptureBarForPage;
 
   // Render immediately if #peek-drawer was already opened during initial URL state hydration

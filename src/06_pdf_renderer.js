@@ -223,13 +223,16 @@
     }
     const term = window.__twelveSuppressHighlight ? "" : (qEl.value || "").trim();
     const escHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const header = `— Vol ${p2.v} p. ${p2.l} (Global #${p2.g.toLocaleString()}) —\n\n`;
+    const volTot6 = (window.Twelve && window.Twelve._volTotals && window.Twelve._volTotals.get(String(p2.v))) || null;
+    const volTotStr6 = volTot6 ? ` of ${volTot6.toLocaleString()}` : "";
+    const header = `— Vol ${p2.v} p. ${p2.l}${volTotStr6} (Global #${p2.g.toLocaleString()}) —\n\n`;
+    const footer = `\n\n— Page ${p2.g.toLocaleString()} of ${p2.t.toLocaleString()} —`;
     const bodyTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p2.x) : p2.x;
     if (term.length >= 2) {
       const safeRe = typeof escRe === "function" ? escRe(term) : term.replace(/[.*+?^${}()|[\]\\\\]/g, "\\\\$&");
-      peekPre2El.innerHTML = escHtml(header) + escHtml(bodyTxt).replace(new RegExp("(" + safeRe + ")", "gi"), "<mark>$1</mark>");
+      peekPre2El.innerHTML = escHtml(header) + escHtml(bodyTxt).replace(new RegExp("(" + safeRe + ")", "gi"), "<mark>$1</mark>") + escHtml(footer);
     } else {
-      peekPre2El.textContent = header + bodyTxt;
+      peekPre2El.textContent = header + bodyTxt + footer;
     }
   }
 

@@ -457,6 +457,7 @@
         const g = Number(card.dataset.g);
         const modal = document.getElementById("twelve-notes-index-modal");
         if (modal) modal.style.display = "none";
+        window.__twelveDrawerReturnTarget = { kind: "notes" };
         if (typeof window.openCodexReader === "function") {
           window.openCodexReader(g, 0);
         } else if (typeof window.openPeekDrawer === "function") {
@@ -694,6 +695,7 @@
       <div class="shortcut-grid">
         <span class="shortcut-kbd">/</span><span>Focus search box</span>
         <span class="shortcut-kbd">g</span><span>Go to page number (jump input)</span>
+        <span class="shortcut-kbd">y</span><span>Recent pages &amp; saved bookmarks menu</span>
         <span class="shortcut-kbd">&larr; / &rarr;</span><span>Previous / next page (steps by 2 in Spread)</span>
         <span class="shortcut-kbd">z</span><span>Toggle Zen reading mode (hide toolbars)</span>
         <span class="shortcut-kbd">v</span><span>Toggle page Info overlay in Zen Mode</span>

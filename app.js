@@ -739,7 +739,8 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     if (typeof window.__twelveRenderScriptureForPage === "function") {
       window.__twelveRenderScriptureForPage(currentPeekG);
     }
-    peekTitle.textContent = `Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (p. ${p.l})`;
+    const titleVolTot = getVolTotal(p.v);
+    peekTitle.textContent = `Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (p. ${p.l}${titleVolTot ? ` of ${titleVolTot.toLocaleString()}` : ""})`;
     const splitHref = `${PREFIX}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}`;
     const fullHref = p.vf ? `${PREFIX}${encodeURI(p.vf)}#page=${p.l}` : "";
     const backStack = window.__twelveJumpBackStack || (window.__twelveJumpBackStack = []);
@@ -825,9 +826,27 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     });
     const term = window.__twelveSuppressHighlight ? "" : (qEl.value || "").trim();
     const re = term.length >= 2 ? new RegExp('(' + escRe(term) + ')', 'gi') : null;
-    const pageHeader = `— Vol ${p.v} p. ${p.l} (Global #${p.g.toLocaleString()}) —\n\n`;
+  function getVolTotal(v) {
+    if (typeof PAGES === "undefined" || !Array.isArray(PAGES)) return null;
+    window.Twelve = window.Twelve || {};
+    if (!window.Twelve._volTotals) {
+      const m = new Map();
+      for (const item of PAGES) {
+        const key = String(item.v);
+        const lNum = Number(item.l) || 0;
+        const prev = m.get(key) || 0;
+        m.set(key, Math.max(prev + 1, lNum));
+      }
+      window.Twelve._volTotals = m;
+    }
+    return window.Twelve._volTotals.get(String(v)) || null;
+  }
+    const volTot3 = getVolTotal(p.v);
+    const volTotStr3 = volTot3 ? ` of ${volTot3.toLocaleString()}` : "";
+    const pageHeader = `— Vol ${p.v} p. ${p.l}${volTotStr3} (Global #${p.g.toLocaleString()}) —\n\n`;
+    const pageFooter = `\n\n— Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} —`;
     const displayTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p.x) : p.x;
-    peekPre.innerHTML = esc(pageHeader) + (re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt));
+    peekPre.innerHTML = esc(pageHeader) + (re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt)) + esc(pageFooter);
     peekPos.textContent = `${p.g.toLocaleString()} / ${p.t.toLocaleString()}`;
     if (prevBtn) prevBtn.disabled = !PAGE_BY_G.has(p.g - 1);
     if (nextBtn) nextBtn.disabled = !PAGE_BY_G.has(p.g + 1);
@@ -2082,13 +2101,16 @@ document.addEventListener("keydown", (e) => {
     }
     const term = window.__twelveSuppressHighlight ? "" : (qEl.value || "").trim();
     const escHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const header = `— Vol ${p2.v} p. ${p2.l} (Global #${p2.g.toLocaleString()}) —\n\n`;
+    const volTot6 = (window.Twelve && window.Twelve._volTotals && window.Twelve._volTotals.get(String(p2.v))) || null;
+    const volTotStr6 = volTot6 ? ` of ${volTot6.toLocaleString()}` : "";
+    const header = `— Vol ${p2.v} p. ${p2.l}${volTotStr6} (Global #${p2.g.toLocaleString()}) —\n\n`;
+    const footer = `\n\n— Page ${p2.g.toLocaleString()} of ${p2.t.toLocaleString()} —`;
     const bodyTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p2.x) : p2.x;
     if (term.length >= 2) {
       const safeRe = typeof escRe === "function" ? escRe(term) : term.replace(/[.*+?^${}()|[\]\\\\]/g, "\\\\$&");
-      peekPre2El.innerHTML = escHtml(header) + escHtml(bodyTxt).replace(new RegExp("(" + safeRe + ")", "gi"), "<mark>$1</mark>");
+      peekPre2El.innerHTML = escHtml(header) + escHtml(bodyTxt).replace(new RegExp("(" + safeRe + ")", "gi"), "<mark>$1</mark>") + escHtml(footer);
     } else {
-      peekPre2El.textContent = header + bodyTxt;
+      peekPre2El.textContent = header + bodyTxt + footer;
     }
   }
 
@@ -3028,6 +3050,7 @@ document.addEventListener("keydown", (e) => {
         const g = Number(card.dataset.g);
         const modal = document.getElementById("twelve-notes-index-modal");
         if (modal) modal.style.display = "none";
+        window.__twelveDrawerReturnTarget = { kind: "notes" };
         if (typeof window.openCodexReader === "function") {
           window.openCodexReader(g, 0);
         } else if (typeof window.openPeekDrawer === "function") {
@@ -3265,6 +3288,7 @@ document.addEventListener("keydown", (e) => {
       <div class="shortcut-grid">
         <span class="shortcut-kbd">/</span><span>Focus search box</span>
         <span class="shortcut-kbd">g</span><span>Go to page number (jump input)</span>
+        <span class="shortcut-kbd">y</span><span>Recent pages &amp; saved bookmarks menu</span>
         <span class="shortcut-kbd">&larr; / &rarr;</span><span>Previous / next page (steps by 2 in Spread)</span>
         <span class="shortcut-kbd">z</span><span>Toggle Zen reading mode (hide toolbars)</span>
         <span class="shortcut-kbd">v</span><span>Toggle page Info overlay in Zen Mode</span>
@@ -4493,6 +4517,72 @@ document.addEventListener("keydown", (e) => {
   const QURAN_NUM_REGEX = /\b(?:Qu['’]?r['’]?[aeo][nm]|Quraan|Surah|Sura|Q\.?)\s*(\d{1,3})\s*[:.;]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\b/gi;
   const QURAN_NAME_REGEX = /\b(?:Surah\s+|Sura\s+|Al-)?([A-Za-z'’]{3,14})\s+(\d{1,3})\s*[:.;]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\b/gi;
 
+  const OTHER_SCRIPTURES = [
+    ["Upanishads (General)", /\bUpanishads?\b/i, (m, txt) => {
+      const named = txt.slice(Math.max(0, m.index - 24), m.index).match(/\b(Brihadaranyaka|Chandogya|Mandukya|Mundaka|Katha|Taittiriya|Isha|Kena|Prashna|Aitareya|Shvetashvatara)\s*$/i);
+      return named ? `${named[1][0].toUpperCase() + named[1].slice(1).toLowerCase()} Upanishad` : "Upanishads";
+    }],
+    ["Shvetashvatara Upanishad", /\bShvetashvatara\b/i],
+    ["Mundaka Upanishad", /\bMundaka\b/i],
+    ["Katha Upanishad", /\bKatha\s+Upanishad\b/i],
+    ["Kena Upanishad", /\bKena\b(?:\s+Upanishad)?/i],
+    ["Mandukya Upanishad", /\bMandukya\b/i],
+    ["Chandogya Upanishad", /\bChandogya\b/i],
+    ["Aitareya Upanishad / Brahmana", /\bAitareya\b/i],
+    ["Bhagavad Gita", /\bBhagavad[-\s]?Gita\b|\bGita\b/i],
+    ["Rig Veda", /\bRig[-\s]?Vedas?\b/i],
+    ["Vedas", /\bVedas?\b/i],
+    ["Dhammapada", /\bDhammapada\b/i],
+    ["Diamond Sutra", /\bDiamond\s+Sutra\b/i],
+    ["Yoga Sutras / Sutras", /\b(?:Yoga\s+)?Sutras?\b/i],
+    ["Tao Te Ching", /\bTao\s+Te\s+Ching\b/i],
+    ["Zohar", /\bZohar\b/i],
+    ["Talmud", /\bTalmud\b/i],
+    ["Midrash", /\bMidrash(?:\s+Bereshit\s+Rabbah)?\b/i],
+    ["Torah", /\bTorah\b/i],
+    ["Kabbalah", /\bKabbalah\b/i],
+    ["Book of Enoch", /\b(?:Book\s+of\s+)?Enoch\b/i],
+    ["Gospel of Thomas", /\b(?:Infancy\s+)?Gospel\s+of\s+Thomas\b/i],
+    ["Nag Hammadi Library", /\bNag\s+Hammadi\b/i],
+    ["Apocrypha", /\bApocrypha\b/i],
+    ["Avesta / Khordah-Avesta", /\b(?:Khordah[-\s])?Avesta\b/i],
+    ["Egyptian Book of the Dead", /\b(?:Egyptian\s+)?Book\s+of\s+the\s+Dead\b/i],
+    ["The Kybalion", /\bKybalion\b/i],
+  ];
+
+  function extractManuscriptSnippet(txt, matchIdx, matchLen, radius = 260) {
+    const start = Math.max(0, matchIdx - radius);
+    const end = Math.min(txt.length, matchIdx + matchLen + radius);
+    let snip = txt.slice(start, end).replace(/\s+/g, " ").trim();
+    if (start > 0) snip = "…" + snip;
+    if (end < txt.length) snip = snip + "…";
+    return snip;
+  }
+
+  function detectOtherScriptureCitations(text) {
+    if (!text) return [];
+    const found = new Map();
+    for (const [canonLabel, rx, resolver] of OTHER_SCRIPTURES) {
+      const m = rx.exec(text);
+      if (!m) continue;
+      // Skip "Upanishads (General)" if a specific Upanishad already matched on this page
+      const label = resolver ? resolver(m, text) : canonLabel;
+      if (label === "Upanishads" && Array.from(found.keys()).some(k => k.includes("Upanishad") && k !== "other:Upanishads")) {
+        continue;
+      }
+      const key = `other:${label}`;
+      if (!found.has(key)) {
+        found.set(key, {
+          kind: "other",
+          key,
+          label,
+          snippet: extractManuscriptSnippet(text, m.index, m[0].length),
+        });
+      }
+    }
+    return Array.from(found.values());
+  }
+
   function detectScriptureCitations(text) {
     if (!text) return [];
     const found = new Map();
@@ -4724,6 +4814,75 @@ document.addEventListener("keydown", (e) => {
     return "";
   }
 
+  let scrReturnSnapshot = null;
+  let scrSourceManuscriptG = null;
+  let scrInModalListSnapshot = null;
+
+  function captureInModalListState(fromCorpus, highlightKey) {
+    if (fromCorpus !== "codex" && fromCorpus !== "saved") return;
+    scrInModalListSnapshot = {
+      corpus: fromCorpus,
+      codexFilter: scrState.codexFilter,
+      codexQuery: scrState.codexQuery,
+      savedFilter: scrState.savedFilter,
+      scrollTop: scrBody ? scrBody.scrollTop : 0,
+      highlightKey: highlightKey || "",
+    };
+  }
+
+  function renderInModalBackBar() {
+    if (!scrInModalListSnapshot) return "";
+    const label = scrInModalListSnapshot.corpus === "saved" ? "← Back to ★ Saved" : "← Back to In Codex";
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin-bottom:10px;border-radius:7px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);">
+      <button type="button" id="scr-inmodal-back-btn" class="btn-card-act is-starred" style="padding:2px 10px;font-size:0.74rem;color:#fde68a;">${label}</button>
+      <span style="font-size:0.72rem;color:#a8a29e;">Return to your exact scroll position in the passage list</span>
+    </div>`;
+  }
+
+  function captureScriptureReturnState(targetG, passageKey) {
+    scrReturnSnapshot = {
+      state: Object.assign({}, scrState),
+      scrollTop: scrBody ? scrBody.scrollTop : 0,
+      targetG: Number(targetG) || 0,
+      passageKey: passageKey || "",
+    };
+  }
+
+  window.__twelveHasScriptureReturn = function() {
+    return Boolean(scrReturnSnapshot);
+  };
+
+  window.__twelveReturnToScripturePassages = async function() {
+    const snap = scrReturnSnapshot;
+    if (!snap) {
+      if (typeof window.openScriptureReader === "function") window.openScriptureReader();
+      return;
+    }
+    Object.assign(scrState, snap.state);
+    scReaderBackdrop.classList.add("open");
+    await renderScrView();
+    if (scrBody) {
+      scrBody.scrollTop = snap.scrollTop || 0;
+      requestAnimationFrame(() => {
+        if (scrBody) scrBody.scrollTop = snap.scrollTop || 0;
+        const targetBtn = snap.targetG
+          ? scrBody.querySelector(`[data-codex-open-g="${snap.targetG}"], [data-open-codex-g="${snap.targetG}"]`)
+          : null;
+        const cardEl = targetBtn && targetBtn.closest("div[style*='border-radius:8px']");
+        if (cardEl) {
+          const prevBorder = cardEl.style.borderColor;
+          const prevBg = cardEl.style.background;
+          cardEl.style.borderColor = "rgba(245, 215, 127, 0.85)";
+          cardEl.style.background = "rgba(212, 175, 55, 0.14)";
+          setTimeout(() => {
+            cardEl.style.borderColor = prevBorder;
+            cardEl.style.background = prevBg;
+          }, 1800);
+        }
+      });
+    }
+  };
+
   function renderScriptureBarForPage(g) {
     if (typeof PAGE_BY_G === "undefined" || !peekBodyEl) return;
     const p = PAGE_BY_G.get(Number(g));
@@ -4745,14 +4904,20 @@ document.addEventListener("keydown", (e) => {
       }
     };
 
+    const gNum = Number(g);
+    const hasResonance = gNum && typeof window.__twelveHasResonanceForPage === "function" && window.__twelveHasResonanceForPage(gNum);
+    const hasScrReturn = Boolean(scrReturnSnapshot);
+    const drawerRet = window.__twelveDrawerReturnTarget || null;
     const citations = detectScriptureCitations(combinedText);
-    if (!citations.length) { repositionZenMeta(); return; }
+    if (!citations.length && !hasResonance && !hasScrReturn && !drawerRet) { repositionZenMeta(); return; }
 
     const bar = document.createElement("div");
     bar.id = "peek-scripture-bar";
     bar.style.cssText =
       "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 12px;margin:0 0 8px 0;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.25);border-radius:8px;font-size:0.74rem;";
-    bar.innerHTML = `<span style="color:#f5d77f;font-weight:600;">Scripture (${citations.length}):</span>`;
+    bar.innerHTML = citations.length
+      ? `<span style="color:#f5d77f;font-weight:600;">Scripture (${citations.length}):</span>`
+      : `<span style="color:#a8a29e;font-size:0.72rem;">Cross-volume threads indexed on this page</span>`;
 
     const card = document.createElement("div");
     card.id = "peek-scripture-card";
@@ -4829,6 +4994,7 @@ document.addEventListener("keydown", (e) => {
         const openReaderBtn = document.getElementById("peek-sc-open-reader");
         if (openReaderBtn) {
           openReaderBtn.addEventListener("click", () => {
+            scrSourceManuscriptG = Number(g) || (window.Twelve && Number(window.Twelve.activePeekPage)) || null;
             if (window.openScriptureReader) window.openScriptureReader(cite);
           });
         }
@@ -4874,6 +5040,68 @@ document.addEventListener("keydown", (e) => {
 
     bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 14px;margin:0;background:rgba(212,175,55,0.10);border-bottom:1px solid rgba(212,175,55,0.28);font-size:0.75rem;flex-shrink:0;";
     card.style.cssText = "display:none;margin:0;padding:10px 14px;background:rgba(15,23,42,0.96);border-bottom:1px solid rgba(212,175,55,0.40);font-size:0.82rem;line-height:1.5;color:#f3efe6;flex-shrink:0;max-height:36vh;overflow-y:auto;";
+    const oldResBtn = bar.querySelector("[data-open-resonance-btn]");
+    if (oldResBtn) oldResBtn.remove();
+    if (gNum) {
+      if (bar.style.display === "none") {
+        bar.innerHTML = "";
+        bar.style.display = "flex";
+      }
+      const resBtn = document.createElement("button");
+      resBtn.type = "button";
+      resBtn.setAttribute("data-open-resonance-btn", String(gNum));
+      resBtn.className = "btn-card-act";
+      resBtn.title = "Jump to this page's neighborhood on the Codex Resonance Map";
+      resBtn.style.cssText = "margin-left:auto;padding:2px 8px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.42);white-space:nowrap;";
+      resBtn.textContent = "Resonance ↷";
+      resBtn.addEventListener("click", function(ev) {
+        ev.stopPropagation();
+        if (typeof window.__twelveOpenResonanceAtPage === "function") {
+          window.__twelveOpenResonanceAtPage(gNum);
+        }
+      });
+      bar.appendChild(resBtn);
+    }
+
+    if (scrReturnSnapshot) {
+      const backPassagesBtn = document.createElement("button");
+      backPassagesBtn.type = "button";
+      backPassagesBtn.setAttribute("data-back-to-passages", "1");
+      backPassagesBtn.className = "btn-card-act is-starred";
+      backPassagesBtn.title = "Return to your exact scroll position in the Scripture Reader list";
+      backPassagesBtn.style.cssText = "padding:2px 9px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.55);white-space:nowrap;";
+      backPassagesBtn.textContent = "← Back to Passages";
+      backPassagesBtn.addEventListener("click", function(ev) {
+        ev.stopPropagation();
+        if (typeof window.__twelveReturnToScripturePassages === "function") {
+          window.__twelveReturnToScripturePassages();
+        }
+      });
+      bar.insertBefore(backPassagesBtn, bar.firstChild);
+    }
+
+    if (window.__twelveDrawerReturnTarget) {
+      const retInfo = window.__twelveDrawerReturnTarget;
+      const retBtn = document.createElement("button");
+      retBtn.type = "button";
+      retBtn.setAttribute("data-drawer-return-target", retInfo.kind);
+      retBtn.className = "btn-card-act is-starred";
+      retBtn.style.cssText = "padding:2px 9px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.55);white-space:nowrap;";
+      retBtn.textContent = retInfo.kind === "notes" ? "← Back to Notes" : "← Back to Saved";
+      retBtn.addEventListener("click", function(ev) {
+        ev.stopPropagation();
+        const kind = retInfo.kind;
+        window.__twelveDrawerReturnTarget = null;
+        if (kind === "notes" && typeof window.openNotesIndexModal === "function") {
+          window.openNotesIndexModal();
+        } else if (kind === "saved") {
+          const savedBtn = document.getElementById("saved-menu-btn") || document.querySelector("[data-saved-menu-btn]");
+          if (savedBtn) savedBtn.click();
+        }
+      });
+      bar.insertBefore(retBtn, bar.firstChild);
+    }
+
     if (peekBodyEl && peekBodyEl.parentNode) {
       peekBodyEl.parentNode.insertBefore(bar, peekBodyEl);
       peekBodyEl.parentNode.insertBefore(card, peekBodyEl);
@@ -4897,6 +5125,8 @@ document.addEventListener("keydown", (e) => {
           <strong style="font-size:0.96rem;color:#f5d77f;">Scripture Reader</strong>
           <button type="button" id="scr-corpus-bible" class="btn-card-act is-starred" style="padding:3px 10px;font-size:0.75rem;">Bible (KJV)</button>
           <button type="button" id="scr-corpus-quran" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">Quran (Sahih + Arabic)</button>
+          <button type="button" id="scr-corpus-codex" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">In Codex</button>
+          <button type="button" id="scr-corpus-saved" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">★ Saved (<span id="scr-saved-count">0</span>)</button>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <input type="text" id="scr-quick-jump" placeholder="Jump (e.g. John 1:1, 6:18) or search text..." style="width:240px;max-width:46vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:0.76rem;" />
@@ -4929,6 +5159,9 @@ document.addEventListener("keydown", (e) => {
 
   const scrBibleBtn = document.getElementById("scr-corpus-bible");
   const scrQuranBtn = document.getElementById("scr-corpus-quran");
+  const scrCodexBtn = document.getElementById("scr-corpus-codex");
+  const scrSavedBtn = document.getElementById("scr-corpus-saved");
+  const scrSavedCountEl = document.getElementById("scr-saved-count");
   const scrBookSel = document.getElementById("scr-book-sel");
   const scrChapSel = document.getElementById("scr-chap-sel");
   const scrVerseSel = document.getElementById("scr-verse-sel");
@@ -4939,23 +5172,745 @@ document.addEventListener("keydown", (e) => {
   const scrQuickGo = document.getElementById("scr-quick-go");
   const scrPrevBtn = document.getElementById("scr-prev-chap");
   const scrNextBtn = document.getElementById("scr-next-chap");
+  const scrNavRow = scrBookSel.parentElement.parentElement;
+
+  const SAVED_PASSAGES_KEY = "twelve_saved_passages_v1";
+
+  function loadSavedPassages() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(SAVED_PASSAGES_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  function writeSavedPassages(list) {
+    try {
+      localStorage.setItem(SAVED_PASSAGES_KEY, JSON.stringify(list));
+    } catch (_e) {}
+    if (scrSavedCountEl) scrSavedCountEl.textContent = String(list.length);
+  }
+
+  function makePassageId(item) {
+    if (item.corpus === "bible") {
+      return `bible:${item.book}:${item.chapter}:${item.verse}${item.endVerse && item.endVerse !== item.verse ? "-" + item.endVerse : ""}`;
+    }
+    if (item.corpus === "quran") {
+      return `quran:${item.surah}:${item.verse}${item.endVerse && item.endVerse !== item.verse ? "-" + item.endVerse : ""}`;
+    }
+    return item.id || `custom:${Date.now()}`;
+  }
+
+  function isPassageSaved(id) {
+    return loadSavedPassages().some(p => p.id === id);
+  }
+
+  function toggleSavedPassage(entry) {
+    const list = loadSavedPassages();
+    const id = entry.id || makePassageId(entry);
+    const idx = list.findIndex(p => p.id === id);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+      writeSavedPassages(list);
+      return false;
+    }
+    const activeG = Number((window.Twelve && window.Twelve.activePeekPage) || 0) || null;
+    list.unshift({
+      id,
+      corpus: entry.corpus,
+      ref: entry.ref,
+      book: entry.book || null,
+      chapter: entry.chapter || null,
+      surah: entry.surah || null,
+      verse: entry.verse || null,
+      endVerse: entry.endVerse || null,
+      text: entry.text || "",
+      ar: entry.ar || "",
+      note: entry.note || "",
+      linkedG: entry.linkedG !== undefined ? entry.linkedG : activeG,
+      ts: Date.now(),
+    });
+    writeSavedPassages(list);
+    return true;
+  }
+
+  if (scrSavedCountEl) scrSavedCountEl.textContent = String(loadSavedPassages().length);
 
   let scrState = {
-    corpus: "bible", // "bible" | "quran"
+    corpus: "bible", // "bible" | "quran" | "codex" | "saved"
     book: "Genesis",
     chapter: 1,
     surah: 1,
     highlightVerse: null,
+    savedFilter: "all", // "all" | "bible" | "quran" | "standalone"
+    codexFilter: "all", // "all" | "bible" | "quran" | "other" | "v1" | "v2" | "v3"
+    codexQuery: "",
+    selectedOtherKey: null,
   };
+
+  let cachedCodexCitations = null;
+  function buildCodexCitationIndex() {
+    if (cachedCodexCitations) return cachedCodexCitations;
+    const byKey = new Map();
+    for (const pg of PAGES) {
+      const txt = typeof pg.x === "string" ? pg.x : "";
+      if (!txt) continue;
+      const cites = [...detectScriptureCitations(txt), ...detectOtherScriptureCitations(txt)];
+      if (!cites.length) continue;
+      const g = Number(pg.g);
+      const vol = String(pg.v || "I");
+      const localP = Number(pg.l || g);
+      for (const c of cites) {
+        let entry = byKey.get(c.key);
+        if (!entry) {
+          entry = {
+            key: c.key,
+            kind: c.kind,
+            label: c.label,
+            book: c.book || null,
+            chapter: c.chapter || null,
+            startVerse: c.startVerse || null,
+            endVerse: c.endVerse || null,
+            surah: c.surah || null,
+            startAyah: c.startAyah || null,
+            endAyah: c.endAyah || null,
+            snippets: [],
+            pages: [],
+          };
+          byKey.set(c.key, entry);
+        }
+        if (!entry.pages.some(x => x.g === g)) {
+          entry.pages.push({ g, v: vol, l: localP, snippet: c.snippet || "" });
+          if (c.snippet && entry.snippets.length < 3) {
+            entry.snippets.push({ g, v: vol, l: localP, text: c.snippet });
+          }
+        }
+      }
+    }
+    const list = Array.from(byKey.values());
+    list.sort((a, b) => (b.pages.length - a.pages.length) || a.label.localeCompare(b.label));
+    cachedCodexCitations = list;
+    return list;
+  }
 
   function syncScrCorpusButtons() {
     scrBibleBtn.classList.toggle("is-starred", scrState.corpus === "bible");
     scrQuranBtn.classList.toggle("is-starred", scrState.corpus === "quran");
+    if (scrCodexBtn) scrCodexBtn.classList.toggle("is-starred", scrState.corpus === "codex");
+    if (scrSavedBtn) scrSavedBtn.classList.toggle("is-starred", scrState.corpus === "saved");
     scrArWrap.style.display = scrState.corpus === "quran" ? "inline-flex" : "none";
+    if (scrNavRow) {
+      scrNavRow.style.display = (scrState.corpus === "saved" || scrState.corpus === "codex") ? "none" : "flex";
+      let stickyBack = document.getElementById("scr-inmodal-back-btn");
+      let stickyMsBack = document.getElementById("scr-manuscript-back-btn");
+      if (scrSourceManuscriptG && (scrState.corpus === "bible" || scrState.corpus === "quran")) {
+        const msPg = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(Number(scrSourceManuscriptG)) : null;
+        const msLbl = msPg ? `← Back to Vol ${msPg.v} p. ${msPg.l}` : `← Back to Page ${scrSourceManuscriptG}`;
+        if (!stickyMsBack) {
+          stickyMsBack = document.createElement("button");
+          stickyMsBack.type = "button";
+          stickyMsBack.id = "scr-manuscript-back-btn";
+          stickyMsBack.className = "btn-card-act is-starred";
+          stickyMsBack.style.cssText = "padding:3px 10px;font-size:0.75rem;color:#93c5fd;border-color:rgba(138,180,248,0.55);white-space:nowrap;";
+          scrNavRow.insertBefore(stickyMsBack, scrNavRow.firstChild);
+        }
+        stickyMsBack.textContent = msLbl;
+        stickyMsBack.style.display = "inline-flex";
+      } else if (stickyMsBack) {
+        stickyMsBack.style.display = "none";
+      }
+      if (scrInModalListSnapshot && (scrState.corpus === "bible" || scrState.corpus === "quran")) {
+        const lbl = scrInModalListSnapshot.corpus === "saved" ? "← Back to ★ Saved" : "← Back to In Codex";
+        if (!stickyBack) {
+          stickyBack = document.createElement("button");
+          stickyBack.type = "button";
+          stickyBack.id = "scr-inmodal-back-btn";
+          stickyBack.className = "btn-card-act is-starred";
+          stickyBack.style.cssText = "padding:3px 10px;font-size:0.75rem;color:#fde68a;border-color:rgba(212,175,55,0.55);white-space:nowrap;";
+          scrNavRow.insertBefore(stickyBack, scrNavRow.firstChild);
+        }
+        stickyBack.textContent = lbl;
+        stickyBack.style.display = "inline-flex";
+      } else if (stickyBack) {
+        stickyBack.style.display = "none";
+      }
+    }
+    if (scrSavedCountEl) scrSavedCountEl.textContent = String(loadSavedPassages().length);
+  }
+
+  function renderSavedPassagesView() {
+    const all = loadSavedPassages();
+    const filtered = all.filter(item => {
+      if (scrState.savedFilter === "bible") return item.corpus === "bible";
+      if (scrState.savedFilter === "quran") return item.corpus === "quran";
+      if (scrState.savedFilter === "standalone") return !item.linkedG;
+      return true;
+    });
+
+    const fBtn = (key, label) => `<button type="button" data-saved-filter="${key}" class="btn-card-act ${scrState.savedFilter === key ? "is-starred" : ""}" style="padding:2px 9px;font-size:0.72rem;">${label}</button>`;
+
+    let html = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+          ${fBtn("all", `All (${all.length})`)}
+          ${fBtn("bible", "Bible")}
+          ${fBtn("quran", "Quran")}
+          ${fBtn("standalone", "Not in Codex")}
+        </div>
+        <button type="button" id="scr-add-custom-toggle" class="btn-card-act is-starred" style="padding:3px 10px;font-size:0.74rem;">+ Save Citation or Range</button>
+      </div>
+      <div id="scr-add-custom-box" style="display:none;margin-bottom:12px;padding:10px;border:1px solid rgba(212,175,55,0.3);border-radius:8px;background:rgba(212,175,55,0.05);">
+        <div style="font-size:0.76rem;color:#f5d77f;margin-bottom:6px;font-weight:600;">Save any verse, range, or standalone passage</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <input type="text" id="scr-custom-ref" placeholder="Citation (e.g. Romans 8:28-39 or Quran 2:255)" style="flex:1;min-width:210px;background:rgba(0,0,0,0.35);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:5px 8px;font-size:0.78rem;" />
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.74rem;color:#d6d3d1;">
+            <input type="checkbox" id="scr-custom-link-page" ${window.Twelve && window.Twelve.activePeekPage ? "checked" : "disabled"} />
+            Link to current page${window.Twelve && window.Twelve.activePeekPage ? ` (p. ${window.Twelve.activePeekPage})` : " (none open)"}
+          </label>
+        </div>
+        <textarea id="scr-custom-text" rows="2" placeholder="Optional custom passage text (leave blank to auto-fill from KJV / Quran)..." style="width:100%;box-sizing:border-box;margin-bottom:6px;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:#f3efe6;padding:5px 8px;font-size:0.78rem;font-family:inherit;"></textarea>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="text" id="scr-custom-note" placeholder="Optional reflection / note..." style="flex:1;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:#f3efe6;padding:5px 8px;font-size:0.78rem;" />
+          <button type="button" id="scr-custom-save-btn" class="btn-card-act is-starred" style="padding:5px 12px;font-size:0.76rem;">Save Passage</button>
+        </div>
+        <div id="scr-custom-err" style="color:#fca5a5;font-size:0.74rem;margin-top:4px;"></div>
+      </div>
+    `;
+
+    if (!filtered.length) {
+      html += `<div style="padding:18px 12px;text-align:center;color:#a8a29e;font-size:0.84rem;border:1px dashed rgba(255,255,255,0.12);border-radius:8px;">
+        No saved passages in this view yet. Click <strong style="color:#f5d77f;">☆ Save</strong> beside any verse in Bible or Quran mode, or use <strong style="color:#f5d77f;">+ Save Citation or Range</strong> above.
+      </div>`;
+    } else {
+      for (const item of filtered) {
+        const linkedPg = item.linkedG && typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(Number(item.linkedG)) : null;
+        const pageBadge = item.linkedG
+          ? `<button type="button" data-open-codex-g="${item.linkedG}" class="btn-card-act" style="padding:1px 7px;font-size:0.68rem;">${linkedPg ? `Vol ${linkedPg.v} p. ${linkedPg.l}` : `Page ${item.linkedG}`}</button>`
+          : `<span style="font-size:0.68rem;color:#a8a29e;padding:1px 6px;border:1px solid rgba(255,255,255,0.12);border-radius:999px;">Standalone</span>`;
+
+        html += `
+          <div data-saved-id="${esc(item.id)}" style="padding:9px 11px;margin-bottom:8px;border-radius:8px;background:rgba(255,255,255,0.035);border:1px solid rgba(212,175,55,0.22);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <button type="button" data-jump-saved="${esc(item.id)}" style="background:none;border:none;padding:0;color:#f5d77f;font:inherit;font-weight:600;font-size:0.86rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px;">${esc(item.ref)}</button>
+                ${pageBadge}
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <button type="button" data-copy-saved="${esc(item.id)}" class="btn-card-act" style="padding:1px 7px;font-size:0.69rem;">Copy</button>
+                <button type="button" data-note-saved="${esc(item.id)}" class="btn-card-act" style="padding:1px 7px;font-size:0.69rem;">${item.note ? "Edit Note" : "+ Note"}</button>
+                <button type="button" data-del-saved="${esc(item.id)}" class="btn-card-act" style="padding:1px 7px;font-size:0.69rem;color:#fca5a5;">Remove</button>
+              </div>
+            </div>
+            ${item.ar ? `<div dir="rtl" lang="ar" style="font-size:1.05rem;line-height:1.8;color:#fde68a;margin-bottom:3px;">${esc(item.ar)}</div>` : ""}
+            ${item.text ? `<div style="font-size:0.85rem;color:#e7e5e4;line-height:1.55;">${esc(item.text)}</div>` : ""}
+            ${item.note ? `<div style="margin-top:5px;padding:4px 8px;border-left:2px solid rgba(212,175,55,0.5);background:rgba(212,175,55,0.06);font-size:0.78rem;color:#d6d3d1;">${esc(item.note)}</div>` : ""}
+          </div>
+        `;
+      }
+    }
+
+    scrBody.innerHTML = html;
+
+    scrBody.querySelectorAll("[data-saved-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        scrState.savedFilter = btn.dataset.savedFilter;
+        renderScrView();
+      });
+    });
+
+    const toggleCustomBtn = document.getElementById("scr-add-custom-toggle");
+    const customBox = document.getElementById("scr-add-custom-box");
+    if (toggleCustomBtn && customBox) {
+      toggleCustomBtn.addEventListener("click", () => {
+        customBox.style.display = customBox.style.display === "none" ? "block" : "none";
+      });
+    }
+
+    const customSaveBtn = document.getElementById("scr-custom-save-btn");
+    if (customSaveBtn) {
+      customSaveBtn.addEventListener("click", async () => {
+        const refInput = (document.getElementById("scr-custom-ref").value || "").trim();
+        const manualText = (document.getElementById("scr-custom-text").value || "").trim();
+        const noteVal = (document.getElementById("scr-custom-note").value || "").trim();
+        const linkCheck = document.getElementById("scr-custom-link-page");
+        const errEl = document.getElementById("scr-custom-err");
+        if (!refInput) { errEl.textContent = "Enter a scripture reference (e.g. Psalm 23:1-6 or Quran 2:255)."; return; }
+
+        const cites = detectScriptureCitations(refInput);
+        const linkedG = (linkCheck && linkCheck.checked && window.Twelve && window.Twelve.activePeekPage) ? Number(window.Twelve.activePeekPage) : null;
+
+        if (cites.length) {
+          const c = cites[0];
+          if (c.kind === "bible") {
+            const kjv = await loadLocalKjv();
+            const chObj = (kjv && kjv[c.book] && kjv[c.book][String(c.chapter)]) || {};
+            const sV = c.startVerse || 1;
+            const eV = c.endVerse || c.startVerse || Object.keys(chObj).length;
+            const parts = [];
+            for (let v = sV; v <= eV; v++) {
+              if (chObj[String(v)]) parts.push(`${eV > sV ? `[${v}] ` : ""}${chObj[String(v)]}`);
+            }
+            const refLabel = c.startVerse
+              ? `${c.book} ${c.chapter}:${sV}${eV > sV ? "-" + eV : ""}`
+              : `${c.book} ${c.chapter}`;
+            const entry = {
+              id: `bible:${c.book}:${c.chapter}:${sV}${eV > sV ? "-" + eV : ""}`,
+              corpus: "bible",
+              ref: refLabel,
+              book: c.book,
+              chapter: c.chapter,
+              verse: sV,
+              endVerse: eV,
+              text: manualText || parts.join(" "),
+              note: noteVal,
+              linkedG,
+            };
+            const list = loadSavedPassages().filter(x => x.id !== entry.id);
+            list.unshift(Object.assign(entry, { ts: Date.now() }));
+            writeSavedPassages(list);
+            renderScrView();
+            return;
+          } else if (c.kind === "quran") {
+            const qData = await loadLocalQuran();
+            const sObj = qData && qData[String(c.surah)];
+            const ayahsObj = (sObj && sObj.ayahs) || {};
+            const sA = c.startAyah || 1;
+            const eA = c.endAyah || c.startAyah || Object.keys(ayahsObj).length;
+            const enParts = [];
+            const arParts = [];
+            for (let a = sA; a <= eA; a++) {
+              const ay = ayahsObj[String(a)];
+              if (ay) {
+                if (ay.en) enParts.push(`${eA > sA ? `[${a}] ` : ""}${ay.en}`);
+                if (ay.ar) arParts.push(`${ay.ar} ﴿${a}﴾`);
+              }
+            }
+            const refLabel = `Quran ${c.surah}:${sA}${eA > sA ? "-" + eA : ""}${sObj && sObj.name ? " (" + sObj.name + ")" : ""}`;
+            const entry = {
+              id: `quran:${c.surah}:${sA}${eA > sA ? "-" + eA : ""}`,
+              corpus: "quran",
+              ref: refLabel,
+              surah: c.surah,
+              verse: sA,
+              endVerse: eA,
+              text: manualText || enParts.join(" "),
+              ar: arParts.join(" "),
+              note: noteVal,
+              linkedG,
+            };
+            const list = loadSavedPassages().filter(x => x.id !== entry.id);
+            list.unshift(Object.assign(entry, { ts: Date.now() }));
+            writeSavedPassages(list);
+            renderScrView();
+            return;
+          }
+        }
+
+        // Fallback for custom non-indexed scripture / apocrypha / tradition
+        const entry = {
+          id: `custom:${refInput.toLowerCase()}:${Date.now()}`,
+          corpus: "custom",
+          ref: refInput,
+          text: manualText,
+          note: noteVal,
+          linkedG,
+          ts: Date.now(),
+        };
+        const list = loadSavedPassages();
+        list.unshift(entry);
+        writeSavedPassages(list);
+        renderScrView();
+      });
+    }
+
+    scrBody.querySelectorAll("[data-jump-saved]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const item = loadSavedPassages().find(x => x.id === btn.dataset.jumpSaved);
+        if (!item) return;
+        captureInModalListState("saved", item.id); if (scrBody) scrBody.scrollTop = 0;
+        if (item.corpus === "bible" && item.book) {
+          scrState.corpus = "bible";
+          scrState.book = item.book;
+          scrState.chapter = Number(item.chapter) || 1;
+          scrState.highlightVerse = Number(item.verse) || null;
+          await renderScrView();
+        } else if (item.corpus === "quran" && item.surah) {
+          scrState.corpus = "quran";
+          scrState.surah = Number(item.surah) || 1;
+          scrState.highlightVerse = Number(item.verse) || null;
+          await renderScrView();
+        }
+      });
+    });
+
+    scrBody.querySelectorAll("[data-open-codex-g]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const g = Number(btn.dataset.openCodexG);
+        captureScriptureReturnState(g);
+        scReaderBackdrop.classList.remove("open");
+        if (g && typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
+      });
+    });
+
+    scrBody.querySelectorAll("[data-copy-saved]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const item = loadSavedPassages().find(x => x.id === btn.dataset.copySaved);
+        if (!item) return;
+        const formatted = `${item.ref}${item.text ? " — " + item.text : ""}${item.note ? "\nNote: " + item.note : ""}`;
+        try {
+          await navigator.clipboard.writeText(formatted);
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+        } catch (_e) {}
+      });
+    });
+
+    scrBody.querySelectorAll("[data-note-saved]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const list = loadSavedPassages();
+        const item = list.find(x => x.id === btn.dataset.noteSaved);
+        if (!item) return;
+        const nextNote = window.prompt(`Note for ${item.ref}:`, item.note || "");
+        if (nextNote === null) return;
+        item.note = nextNote.trim();
+        item.ts = Date.now();
+        writeSavedPassages(list);
+        renderScrView();
+      });
+    });
+
+    scrBody.querySelectorAll("[data-del-saved]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const next = loadSavedPassages().filter(x => x.id !== btn.dataset.delSaved);
+        writeSavedPassages(next);
+        renderScrView();
+      });
+    });
+  }
+
+  async function renderCodexCitationsView() {
+    scrBody.innerHTML = `<div style="color:#a8a29e;">Scanning manuscript pages for scripture citations...</div>`;
+    const [kjv, qData] = await Promise.all([loadLocalKjv(), loadLocalQuran()]);
+    const allCites = buildCodexCitationIndex();
+
+    if (scrState.selectedOtherKey) {
+      const work = allCites.find(x => x.key === scrState.selectedOtherKey);
+      if (work) {
+        const savedSet = new Set(loadSavedPassages().map(x => x.id));
+        let detailHtml = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.08);">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="scr-other-back" class="btn-card-act" style="padding:3px 9px;font-size:0.75rem;">&larr; All Citations</button>
+              <strong style="font-size:1.02rem;color:#f5d77f;">${esc(work.label)}</strong>
+              <span style="font-size:0.76rem;color:#a8a29e;">(${work.pages.length} manuscript ${work.pages.length === 1 ? "occurrence" : "occurrences"})</span>
+            </div>
+          </div>
+        `;
+
+        work.pages.forEach((pg, idx) => {
+          const fullPg = PAGE_BY_G.get(Number(pg.g));
+          const fullText = (fullPg && typeof fullPg.x === "string") ? fullPg.x.trim() : (pg.snippet || "");
+          const excerpt = pg.snippet || fullText;
+          const occId = `${work.key}:g${pg.g}`;
+          const isSaved = savedSet.has(occId);
+
+          detailHtml += `
+            <div style="padding:10px 12px;margin-bottom:9px;border-radius:8px;background:rgba(255,255,255,0.035);border:1px solid rgba(212,175,55,0.24);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:0.76rem;color:#f5d77f;font-weight:600;">#${idx + 1} &middot; Vol ${esc(String(pg.v))} p. ${pg.l}</span>
+                  ${fullPg && fullPg.d ? `<span style="font-size:0.72rem;color:#a8a29e;">(${esc(fullPg.d)})</span>` : ""}
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <button type="button" data-toggle-full-ocr="${idx}" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Full Page OCR</button>
+                  <button type="button" data-codex-open-g="${pg.g}" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Open Page &nearr;</button>
+                  <button type="button" data-save-other-occ="${idx}" class="btn-card-act ${isSaved ? "is-starred" : ""}" style="padding:2px 8px;font-size:0.7rem;">${isSaved ? "★ Saved" : "☆ Save"}</button>
+                </div>
+              </div>
+              <div id="scr-other-snip-${idx}" style="font-size:0.85rem;color:#e7e5e4;line-height:1.6;white-space:pre-wrap;">${esc(excerpt)}</div>
+              <div id="scr-other-full-${idx}" style="display:none;font-size:0.83rem;color:#d6d3d1;line-height:1.6;white-space:pre-wrap;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.12);margin-top:6px;">${esc(fullText)}</div>
+            </div>
+          `;
+        });
+
+        scrBody.innerHTML = detailHtml;
+        scrBody.scrollTop = 0;
+
+        const backBtn = document.getElementById("scr-other-back");
+        if (backBtn) {
+          backBtn.addEventListener("click", () => {
+            scrState.selectedOtherKey = null;
+            renderScrView();
+          });
+        }
+
+        scrBody.querySelectorAll("[data-toggle-full-ocr]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = btn.dataset.toggleFullOcr;
+            const snipEl = document.getElementById(`scr-other-snip-${idx}`);
+            const fullEl = document.getElementById(`scr-other-full-${idx}`);
+            if (!snipEl || !fullEl) return;
+            const showingFull = fullEl.style.display !== "none";
+            fullEl.style.display = showingFull ? "none" : "block";
+            snipEl.style.display = showingFull ? "block" : "none";
+            btn.textContent = showingFull ? "Full Page OCR" : "Show Excerpt";
+            btn.classList.toggle("is-starred", !showingFull);
+          });
+        });
+
+        scrBody.querySelectorAll("[data-codex-open-g]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const g = Number(btn.dataset.codexOpenG);
+            captureScriptureReturnState(g);
+            scReaderBackdrop.classList.remove("open");
+            if (g && typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
+          });
+        });
+
+        scrBody.querySelectorAll("[data-save-other-occ]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const pg = work.pages[Number(btn.dataset.saveOtherOcc)];
+            if (!pg) return;
+            const occId = `${work.key}:g${pg.g}`;
+            const nowSaved = toggleSavedPassage({
+              id: occId,
+              corpus: "custom",
+              ref: `${work.label} (Vol ${pg.v} p. ${pg.l})`,
+              text: pg.snippet || "",
+              linkedG: pg.g,
+            });
+            btn.classList.toggle("is-starred", nowSaved);
+            btn.textContent = nowSaved ? "★ Saved" : "☆ Save";
+          });
+        });
+        return;
+      }
+      scrState.selectedOtherKey = null;
+    }
+    const qNeedle = (scrState.codexQuery || "").trim().toLowerCase();
+
+    const filtered = allCites.filter(item => {
+      if (scrState.codexFilter === "bible" && item.kind !== "bible") return false;
+      if (scrState.codexFilter === "quran" && item.kind !== "quran") return false;
+      if (scrState.codexFilter === "other" && item.kind !== "other") return false;
+      if (scrState.codexFilter === "v1" && !item.pages.some(p => p.v === "I" || p.v === 1)) return false;
+      if (scrState.codexFilter === "v2" && !item.pages.some(p => p.v === "II" || p.v === 2)) return false;
+      if (scrState.codexFilter === "v3" && !item.pages.some(p => p.v === "III" || p.v === 3)) return false;
+      if (qNeedle && !item.label.toLowerCase().includes(qNeedle)) return false;
+      return true;
+    });
+
+    const totalMentions = filtered.reduce((acc, x) => acc + x.pages.length, 0);
+    const fBtn = (key, label) => `<button type="button" data-codex-filter="${key}" class="btn-card-act ${scrState.codexFilter === key ? "is-starred" : ""}" style="padding:2px 9px;font-size:0.72rem;">${label}</button>`;
+    const savedSet = new Set(loadSavedPassages().map(x => x.id));
+
+    let html = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+          ${fBtn("all", `All (${allCites.length})`)}
+          ${fBtn("bible", "Bible")}
+          ${fBtn("quran", "Quran")}
+          ${fBtn("other", "Other Texts")}
+          ${fBtn("v1", "Vol I")}
+          ${fBtn("v2", "Vol II")}
+          ${fBtn("v3", "Vol III")}
+        </div>
+        <input type="text" id="scr-codex-filter-input" value="${esc(scrState.codexQuery)}" placeholder="Filter citations (e.g. John, Psalms, Quran 2)..." style="width:230px;max-width:52vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:6px;color:#f3efe6;padding:3px 8px;font-size:0.75rem;" />
+      </div>
+      <div style="font-size:0.75rem;color:#a8a29e;margin-bottom:8px;">
+        Showing <strong style="color:#f5d77f;">${filtered.length}</strong> unique scripture passage${filtered.length === 1 ? "" : "s"} (${totalMentions} manuscript page citation${totalMentions === 1 ? "" : "s"}).
+      </div>
+    `;
+
+    if (!filtered.length) {
+      html += `<div style="padding:16px;text-align:center;color:#a8a29e;border:1px dashed rgba(255,255,255,0.12);border-radius:8px;">No documented scripture citations matched this filter.</div>`;
+    } else {
+      const cap = filtered.slice(0, 250);
+      for (const item of cap) {
+        let versePreview = "";
+        let arPreview = "";
+        let saveId = item.key;
+
+        if (item.kind === "bible" && kjv && kjv[item.book] && kjv[item.book][String(item.chapter)]) {
+          const chObj = kjv[item.book][String(item.chapter)];
+          const sV = item.startVerse || 1;
+          const eV = Math.min(item.endVerse || sV, sV + 4);
+          const parts = [];
+          for (let v = sV; v <= eV; v++) {
+            if (chObj[String(v)]) parts.push(`${(item.endVerse || sV) > sV ? `[${v}] ` : ""}${chObj[String(v)]}`);
+          }
+          versePreview = parts.join(" ");
+          saveId = `bible:${item.book}:${item.chapter}:${sV}${(item.endVerse || sV) > sV ? "-" + item.endVerse : ""}`;
+        } else if (item.kind === "quran" && qData && qData[String(item.surah)]) {
+          const sObj = qData[String(item.surah)];
+          const ayahsObj = sObj.ayahs || {};
+          const sA = item.startAyah || 1;
+          const eA = Math.min(item.endAyah || sA, sA + 3);
+          const enParts = [];
+          const arParts = [];
+          for (let a = sA; a <= eA; a++) {
+            const ay = ayahsObj[String(a)];
+            if (ay) {
+              if (ay.en) enParts.push(`${(item.endAyah || sA) > sA ? `[${a}] ` : ""}${ay.en}`);
+              if (ay.ar) arParts.push(`${ay.ar} ﴿${a}﴾`);
+            }
+          }
+          versePreview = enParts.join(" ");
+          arPreview = arParts.join(" ");
+          saveId = `quran:${item.surah}:${sA}${(item.endAyah || sA) > sA ? "-" + item.endAyah : ""}`;
+        } else if (item.kind === "other") {
+          const snips = item.snippets || [];
+          versePreview = snips.map(s => `[Vol ${s.v} p.${s.l}] ${s.text}`).join("  |  ");
+          saveId = item.key;
+        }
+
+        const isSaved = savedSet.has(saveId);
+        const pagePills = item.pages.map(pg =>
+          `<button type="button" data-codex-open-g="${pg.g}" class="btn-card-act" style="padding:1px 7px;font-size:0.68rem;" title="Open Vol ${pg.v} p. ${pg.l} in manuscript reader">Vol ${pg.v} p. ${pg.l}</button>`
+        ).join(" ");
+
+        html += `
+          <div style="padding:8px 10px;margin-bottom:7px;border-radius:8px;background:rgba(255,255,255,0.035);border:1px solid rgba(212,175,55,0.2);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <button type="button" data-codex-read="${esc(item.key)}" style="background:none;border:none;padding:0;color:#f5d77f;font:inherit;font-weight:600;font-size:0.86rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px;">${esc(item.label)}</button>
+                <span style="font-size:0.69rem;color:#a8a29e;">(${item.pages.length} ${item.pages.length === 1 ? "page" : "pages"})</span>
+              </div>
+              <button type="button" data-codex-save="${esc(item.key)}" class="btn-card-act ${isSaved ? "is-starred" : ""}" style="padding:1px 7px;font-size:0.68rem;">${isSaved ? "★ Saved" : "☆ Save"}</button>
+            </div>
+            ${arPreview ? `<div dir="rtl" lang="ar" style="font-size:1.02rem;line-height:1.75;color:#fde68a;margin-bottom:3px;">${esc(arPreview)}</div>` : ""}
+            ${versePreview ? `<div style="font-size:0.83rem;color:#e7e5e4;line-height:1.5;margin-bottom:5px;">${esc(versePreview)}</div>` : ""}
+            <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${pagePills}</div>
+          </div>
+        `;
+      }
+      if (filtered.length > 250) {
+        html += `<div style="font-size:0.76rem;color:#a8a29e;text-align:center;padding:6px;">Showing first 250 citations — use the filter box above to narrow down.</div>`;
+      }
+    }
+
+    scrBody.innerHTML = html;
+
+    scrBody.querySelectorAll("[data-codex-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        scrState.codexFilter = btn.dataset.codexFilter;
+        renderScrView();
+      });
+    });
+
+    const filterInput = document.getElementById("scr-codex-filter-input");
+    if (filterInput) {
+      filterInput.addEventListener("input", () => {
+        scrState.codexQuery = filterInput.value;
+        renderScrView();
+        const nextInp = document.getElementById("scr-codex-filter-input");
+        if (nextInp) {
+          nextInp.focus();
+          nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length);
+        }
+      });
+    }
+
+    scrBody.querySelectorAll("[data-codex-open-g]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const g = Number(btn.dataset.codexOpenG);
+        captureScriptureReturnState(g);
+        scReaderBackdrop.classList.remove("open");
+        if (g && typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
+      });
+    });
+
+    scrBody.querySelectorAll("[data-codex-read]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const item = allCites.find(x => x.key === btn.dataset.codexRead);
+        if (!item) return;
+        captureInModalListState("codex", item.key); if (scrBody) scrBody.scrollTop = 0;
+        if (item.kind === "other") {
+          scrState.selectedOtherKey = item.key;
+          await renderScrView();
+          return;
+        }
+        if (item.kind === "bible") {
+          scrState.corpus = "bible";
+          scrState.book = item.book;
+          scrState.chapter = Number(item.chapter) || 1;
+          scrState.highlightVerse = Number(item.startVerse) || null;
+        } else {
+          scrState.corpus = "quran";
+          scrState.surah = Number(item.surah) || 1;
+          scrState.highlightVerse = Number(item.startAyah) || null;
+        }
+        await renderScrView();
+      });
+    });
+
+    scrBody.querySelectorAll("[data-codex-save]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = allCites.find(x => x.key === btn.dataset.codexSave);
+        if (!item) return;
+        const firstG = item.pages[0] ? item.pages[0].g : null;
+        let text = "";
+        let ar = "";
+        let id = item.key;
+        if (item.kind === "bible") {
+          const chObj = (kjv && kjv[item.book] && kjv[item.book][String(item.chapter)]) || {};
+          const sV = item.startVerse || 1;
+          const eV = item.endVerse || sV;
+          const parts = [];
+          for (let v = sV; v <= eV; v++) if (chObj[String(v)]) parts.push(`${eV > sV ? `[${v}] ` : ""}${chObj[String(v)]}`);
+          text = parts.join(" ");
+          id = `bible:${item.book}:${item.chapter}:${sV}${eV > sV ? "-" + eV : ""}`;
+        } else if (item.kind === "other") {
+          text = (item.snippets || []).map(s => `[Vol ${s.v} p.${s.l}] ${s.text}`).join(" | ");
+          id = item.key;
+        } else {
+          const sObj = (qData && qData[String(item.surah)]) || {};
+          const ayahsObj = sObj.ayahs || {};
+          const sA = item.startAyah || 1;
+          const eA = item.endAyah || sA;
+          const enP = [];
+          const arP = [];
+          for (let a = sA; a <= eA; a++) {
+            const ay = ayahsObj[String(a)];
+            if (ay) {
+              if (ay.en) enP.push(`${eA > sA ? `[${a}] ` : ""}${ay.en}`);
+              if (ay.ar) arP.push(`${ay.ar} ﴿${a}﴾`);
+            }
+          }
+          text = enP.join(" ");
+          ar = arP.join(" ");
+          id = `quran:${item.surah}:${sA}${eA > sA ? "-" + eA : ""}`;
+        }
+        const nowSaved = toggleSavedPassage({
+          id,
+          corpus: item.kind,
+          ref: item.label,
+          book: item.book,
+          chapter: item.chapter,
+          surah: item.surah,
+          verse: item.startVerse || item.startAyah,
+          endVerse: item.endVerse || item.endAyah,
+          text,
+          ar,
+          linkedG: firstG,
+        });
+        btn.classList.toggle("is-starred", nowSaved);
+        btn.textContent = nowSaved ? "★ Saved" : "☆ Save";
+      });
+    });
   }
 
   async function renderScrView() {
     syncScrCorpusButtons();
+    if (scrState.corpus === "codex") {
+      await renderCodexCitationsView();
+      return;
+    }
+    if (scrState.corpus === "saved") {
+      renderSavedPassagesView();
+      return;
+    }
     scrBody.innerHTML = `<div style="color:#a8a29e;">Loading...</div>`;
 
     if (scrState.corpus === "bible") {
@@ -4984,14 +5939,35 @@ document.addEventListener("keydown", (e) => {
         <a href="${extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.74rem;text-decoration:none;">BibleGateway &nearr;</a>
       </div>`;
 
+      const savedSet = new Set(loadSavedPassages().map(x => x.id));
       for (const v of verses) {
         const isHl = scrState.highlightVerse === v;
-        html += `<div id="scr-v-${v}" style="padding:5px 8px;margin-bottom:4px;border-radius:6px;${isHl ? "background:rgba(212,175,55,0.2);border-left:3px solid #f5d77f;" : ""}">
-          <span style="color:#f5d77f;font-family:'JetBrains Mono',monospace;font-size:0.75rem;margin-right:6px;">${v}</span>
-          <span>${esc(chObj[String(v)])}</span>
+        const pid = `bible:${scrState.book}:${scrState.chapter}:${v}`;
+        const isSaved = savedSet.has(pid);
+        html += `<div id="scr-v-${v}" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:5px 8px;margin-bottom:4px;border-radius:6px;${isHl ? "background:rgba(212,175,55,0.2);border-left:3px solid #f5d77f;" : ""}">
+          <div style="flex:1;min-width:0;">
+            <span style="color:#f5d77f;font-family:'JetBrains Mono',monospace;font-size:0.75rem;margin-right:6px;">${v}</span>
+            <span>${esc(chObj[String(v)])}</span>
+          </div>
+          <button type="button" data-save-bible-v="${v}" class="btn-card-act ${isSaved ? "is-starred" : ""}" style="flex-shrink:0;padding:1px 7px;font-size:0.68rem;" title="Save verse to your Saved Passages">${isSaved ? "★ Saved" : "☆ Save"}</button>
         </div>`;
       }
       scrBody.innerHTML = html;
+      scrBody.querySelectorAll("[data-save-bible-v]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const vNum = Number(btn.dataset.saveBibleV);
+          const nowSaved = toggleSavedPassage({
+            corpus: "bible",
+            book: scrState.book,
+            chapter: scrState.chapter,
+            verse: vNum,
+            ref: `${scrState.book} ${scrState.chapter}:${vNum}`,
+            text: chObj[String(vNum)] || "",
+          });
+          btn.classList.toggle("is-starred", nowSaved);
+          btn.textContent = nowSaved ? "★ Saved" : "☆ Save";
+        });
+      });
     } else {
       const qData = await loadLocalQuran();
       if (!qData) {
@@ -5019,15 +5995,37 @@ document.addEventListener("keydown", (e) => {
         <a href="${extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.74rem;text-decoration:none;">Quran.com &nearr;</a>
       </div>`;
 
+      const savedSet = new Set(loadSavedPassages().map(x => x.id));
       for (const a of ayahNums) {
         const ay = ayahsObj[String(a)] || {};
         const isHl = scrState.highlightVerse === a;
-        html += `<div id="scr-v-${a}" style="padding:7px 9px;margin-bottom:6px;border-radius:6px;border-bottom:1px solid rgba(255,255,255,0.05);${isHl ? "background:rgba(212,175,55,0.2);border-left:3px solid #f5d77f;" : ""}">
-          ${showAr && ay.ar ? `<div dir="rtl" lang="ar" style="font-size:1.12rem;line-height:1.9;color:#fde68a;margin-bottom:4px;">${esc(ay.ar)} <span style="font-size:0.82rem;color:#f5d77f;">﴿${a}﴾</span></div>` : ""}
-          <div><span style="color:#f5d77f;font-family:'JetBrains Mono',monospace;font-size:0.75rem;margin-right:6px;">${scrState.surah}:${a}</span><span>${esc(ay.en || "")}</span></div>
+        const pid = `quran:${scrState.surah}:${a}`;
+        const isSaved = savedSet.has(pid);
+        html += `<div id="scr-v-${a}" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:7px 9px;margin-bottom:6px;border-radius:6px;border-bottom:1px solid rgba(255,255,255,0.05);${isHl ? "background:rgba(212,175,55,0.2);border-left:3px solid #f5d77f;" : ""}">
+          <div style="flex:1;min-width:0;">
+            ${showAr && ay.ar ? `<div dir="rtl" lang="ar" style="font-size:1.12rem;line-height:1.9;color:#fde68a;margin-bottom:4px;">${esc(ay.ar)} <span style="font-size:0.82rem;color:#f5d77f;">﴿${a}﴾</span></div>` : ""}
+            <div><span style="color:#f5d77f;font-family:'JetBrains Mono',monospace;font-size:0.75rem;margin-right:6px;">${scrState.surah}:${a}</span><span>${esc(ay.en || "")}</span></div>
+          </div>
+          <button type="button" data-save-quran-a="${a}" class="btn-card-act ${isSaved ? "is-starred" : ""}" style="flex-shrink:0;padding:1px 7px;font-size:0.68rem;" title="Save ayah to your Saved Passages">${isSaved ? "★ Saved" : "☆ Save"}</button>
         </div>`;
       }
       scrBody.innerHTML = html;
+      scrBody.querySelectorAll("[data-save-quran-a]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const aNum = Number(btn.dataset.saveQuranA);
+          const ay = ayahsObj[String(aNum)] || {};
+          const nowSaved = toggleSavedPassage({
+            corpus: "quran",
+            surah: scrState.surah,
+            verse: aNum,
+            ref: `Quran ${scrState.surah}:${aNum}${sObj && sObj.name ? " (" + sObj.name + ")" : ""}`,
+            text: ay.en || "",
+            ar: ay.ar || "",
+          });
+          btn.classList.toggle("is-starred", nowSaved);
+          btn.textContent = nowSaved ? "★ Saved" : "☆ Save";
+        });
+      });
     }
 
     if (scrState.highlightVerse) {
@@ -5169,6 +6167,8 @@ document.addEventListener("keydown", (e) => {
 
   scrBibleBtn.addEventListener("click", () => { scrState.corpus = "bible"; scrState.highlightVerse = null; renderScrView(); });
   scrQuranBtn.addEventListener("click", () => { scrState.corpus = "quran"; scrState.highlightVerse = null; renderScrView(); });
+  if (scrCodexBtn) scrCodexBtn.addEventListener("click", () => { scrState.corpus = "codex"; scrState.selectedOtherKey = null; scrState.highlightVerse = null; renderScrView(); });
+  if (scrSavedBtn) scrSavedBtn.addEventListener("click", () => { scrState.corpus = "saved"; scrState.highlightVerse = null; renderScrView(); });
   scrBookSel.addEventListener("change", () => {
     scrState.highlightVerse = null;
     if (scrState.corpus === "bible") { scrState.book = scrBookSel.value; scrState.chapter = 1; }
@@ -5228,10 +6228,67 @@ document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key && e.key.toLowerCase() === "b") {
       e.preventDefault();
+      scrSourceManuscriptG = null;
       window.openScriptureReader();
     }
   });
 
+  scReaderBackdrop.addEventListener("click", async (ev) => {
+    const msBackBtn = ev.target && ev.target.closest("#scr-manuscript-back-btn");
+    if (msBackBtn && scrSourceManuscriptG) {
+      const targetG = Number(scrSourceManuscriptG);
+      scrSourceManuscriptG = null;
+      scReaderBackdrop.classList.remove("open");
+      if (targetG && typeof window.openPeekDrawer === "function") window.openPeekDrawer(targetG);
+      return;
+    }
+    const backBtn = ev.target && ev.target.closest("#scr-inmodal-back-btn");
+    if (!backBtn || !scrInModalListSnapshot) return;
+    const snap = scrInModalListSnapshot;
+    scrInModalListSnapshot = null;
+    scrState.corpus = snap.corpus;
+    scrState.codexFilter = snap.codexFilter;
+    scrState.codexQuery = snap.codexQuery;
+    scrState.savedFilter = snap.savedFilter;
+    scrState.selectedOtherKey = null;
+    await renderScrView();
+    if (scrBody) {
+      scrBody.scrollTop = snap.scrollTop || 0;
+      requestAnimationFrame(() => {
+        if (scrBody) scrBody.scrollTop = snap.scrollTop || 0;
+      });
+    }
+  });
+
+  [scrBibleBtn, scrQuranBtn, scrCodexBtn, scrSavedBtn].forEach(tabBtn => {
+    if (tabBtn) {
+      tabBtn.addEventListener("click", () => {
+        scrInModalListSnapshot = null;
+      });
+    }
+  });
+
+  // Press Alt+Left anywhere (not typing in an input) to trigger the active return-loop pill
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
+    if (!e.altKey || e.metaKey || e.ctrlKey || e.key !== "ArrowLeft") return;
+    const modalOpen = scReaderBackdrop && scReaderBackdrop.classList.contains("open");
+    if (modalOpen) {
+      const msBtn = document.getElementById("scr-manuscript-back-btn");
+      if (msBtn && msBtn.style.display !== "none") { e.preventDefault(); msBtn.click(); return; }
+      const inModalBtn = document.getElementById("scr-inmodal-back-btn");
+      if (inModalBtn && inModalBtn.style.display !== "none") { e.preventDefault(); inModalBtn.click(); return; }
+    }
+    const passagesBtn = document.querySelector("[data-back-to-passages]");
+    if (passagesBtn) { e.preventDefault(); passagesBtn.click(); return; }
+    const drawerRetBtn = document.querySelector("[data-drawer-return-target]");
+    if (drawerRetBtn) { e.preventDefault(); drawerRetBtn.click(); return; }
+    const arcSearchBtn = document.getElementById("arc-back-to-search-btn");
+    if (arcSearchBtn && arcSearchBtn.style.display !== "none") { e.preventDefault(); arcSearchBtn.click(); return; }
+  });
+
+  window.__twelveGetCodexCitations = buildCodexCitationIndex;
   window.__twelveRenderScriptureForPage = renderScriptureBarForPage;
 
   // Render immediately if #peek-drawer was already opened during initial URL state hydration
@@ -5514,6 +6571,8 @@ document.addEventListener("keydown", (e) => {
     "twelve_peek_fullpage_v1",
     "twelve_peek_spread_v1",
     "twelve_ocr_reflow_v1",
+    "twelve_recent_pages_v1",
+    "twelve_saved_passages_v1",
   ]);
 
   let pushTimer = null;
@@ -5609,6 +6668,30 @@ document.addEventListener("keydown", (e) => {
     return tombs;
   }
 
+  function syncPassageTombstones() {
+    const meta = getMeta();
+    const tombs = Object.assign({}, meta.passageTombstones || {});
+    let list = [];
+    try {
+      list = JSON.parse(localStorage.getItem("twelve_saved_passages_v1") || "[]");
+    } catch (_e) {}
+    if (!Array.isArray(list)) list = [];
+    const now = Date.now();
+    const currentIds = new Set(list.map(x => x && x.id).filter(Boolean));
+    const prevKnown = Array.isArray(meta.knownPassageIds) ? meta.knownPassageIds : [];
+
+    for (const id of currentIds) {
+      delete tombs[id];
+    }
+    for (const oldId of prevKnown) {
+      if (!currentIds.has(oldId) && !tombs[oldId]) {
+        tombs[oldId] = now;
+      }
+    }
+    setMeta({ passageTombstones: tombs, knownPassageIds: Array.from(currentIds) });
+    return tombs;
+  }
+
   function normalizeNoteEntry(val, fallbackTs) {
     if (val && typeof val === "object") {
       return { text: String(val.text ?? val.note ?? ""), ts: Number(val.ts) || fallbackTs };
@@ -5624,12 +6707,14 @@ document.addEventListener("keydown", (e) => {
     }
     const ledger = syncBookmarkLedger();
     const noteTombstones = syncNoteTombstones();
+    const passageTombstones = syncPassageTombstones();
     const meta = getMeta();
     return {
       version: 3,
       updatedAt: meta.localUpdatedAt || Date.now(),
       bookmarkLedger: ledger,
       noteTombstones,
+      passageTombstones,
       data,
     };
   }
@@ -5806,6 +6891,79 @@ document.addEventListener("keydown", (e) => {
         } catch (_e) {}
       }
 
+      // 3b. Recent pages trail: merge local + remote by newest timestamp, keep top 15
+      if (rData.twelve_recent_pages_v1) {
+        try {
+          const rList = JSON.parse(rData.twelve_recent_pages_v1);
+          const lList = JSON.parse(localStorage.getItem("twelve_recent_pages_v1") || "[]");
+          if (forceOverwrite && Array.isArray(rList)) {
+            Storage.prototype.setItem.call(localStorage, "twelve_recent_pages_v1", JSON.stringify(rList.slice(0, 15)));
+            changed = true;
+          } else if (Array.isArray(rList) && Array.isArray(lList)) {
+            const byPage = new Map();
+            for (const item of [...lList, ...rList]) {
+              const g = Number(typeof item === "object" && item !== null ? item.g : item);
+              const ts = typeof item === "object" && item !== null ? Number(item.ts || 0) : 0;
+              if (g > 0 && (!byPage.has(g) || ts > byPage.get(g).ts)) {
+                byPage.set(g, { g, ts });
+              }
+            }
+            const merged = Array.from(byPage.values())
+              .sort((a, b) => b.ts - a.ts)
+              .slice(0, 15);
+            const nextStr = JSON.stringify(merged);
+            if (nextStr !== localStorage.getItem("twelve_recent_pages_v1")) {
+              Storage.prototype.setItem.call(localStorage, "twelve_recent_pages_v1", nextStr);
+              changed = true;
+            }
+          }
+        } catch (_e) {}
+      }
+
+      // 3c. Saved scripture passages: merge by id with deletion tombstones
+      const lPassTombs = syncPassageTombstones();
+      const rPassTombs = (remoteSnap.passageTombstones && typeof remoteSnap.passageTombstones === "object")
+        ? remoteSnap.passageTombstones
+        : {};
+      const mergedPassTombs = Object.assign({}, lPassTombs);
+      for (const [id, ts] of Object.entries(rPassTombs)) {
+        if ((Number(ts) || 0) > (Number(mergedPassTombs[id]) || 0)) {
+          mergedPassTombs[id] = Number(ts);
+        }
+      }
+
+      if (rData.twelve_saved_passages_v1 || Object.keys(mergedPassTombs).length) {
+        try {
+          const rPass = rData.twelve_saved_passages_v1 ? JSON.parse(rData.twelve_saved_passages_v1) : [];
+          const lPass = JSON.parse(localStorage.getItem("twelve_saved_passages_v1") || "[]");
+          if (forceOverwrite && Array.isArray(rPass)) {
+            Storage.prototype.setItem.call(localStorage, "twelve_saved_passages_v1", JSON.stringify(rPass));
+            setMeta({ passageTombstones: mergedPassTombs, knownPassageIds: rPass.map(x => x && x.id).filter(Boolean) });
+            changed = true;
+          } else if (Array.isArray(rPass) && Array.isArray(lPass)) {
+            const byId = new Map();
+            for (const item of [...lPass, ...rPass]) {
+              if (!item || !item.id) continue;
+              const itemTs = Number(item.ts) || 0;
+              const tombTs = Number(mergedPassTombs[item.id]) || 0;
+              if (tombTs >= itemTs) continue;
+              delete mergedPassTombs[item.id];
+              const prev = byId.get(item.id);
+              if (!prev || itemTs > (Number(prev.ts) || 0)) {
+                byId.set(item.id, item);
+              }
+            }
+            const merged = Array.from(byId.values()).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+            const nextStr = JSON.stringify(merged);
+            if (nextStr !== localStorage.getItem("twelve_saved_passages_v1")) {
+              Storage.prototype.setItem.call(localStorage, "twelve_saved_passages_v1", nextStr);
+              changed = true;
+            }
+            setMeta({ passageTombstones: mergedPassTombs, knownPassageIds: merged.map(x => x.id) });
+          }
+        } catch (_e) {}
+      }
+
       // 4. Reader display preferences: adopt remote if remote snapshot is newer
       if (forceOverwrite || remoteTs > localTs) {
         const prefKeys = [
@@ -5976,6 +7134,8 @@ document.addEventListener("keydown", (e) => {
         syncBookmarkLedger();
       } else if (String(key) === "twelve_page_notes_v1") {
         syncNoteTombstones();
+      } else if (String(key) === "twelve_saved_passages_v1") {
+        syncPassageTombstones();
       }
       schedulePush();
     }
@@ -6153,6 +7313,800 @@ document.addEventListener("keydown", (e) => {
     init();
   }
 })();
+// Standalone Codex Idea & Scripture Resonance Arc Map (easy to remove: delete src/12_arc_map.js & rebuild)
+(function initTwelveArcMap() {
+  if (typeof PAGES === "undefined" || !PAGES.length) return;
+
+  const COLLAPSE_KEY = "twelve_arc_map_collapsed_v1";
+  const TOTAL_PAGES = PAGES.reduce((mx, p) => Math.max(mx, Number(p.g) || 0), PAGES.length) || 9610;
+  const PAGE_BY_G = (window.Twelve && window.Twelve.PAGE_BY_G) || new Map(PAGES.map(p => [Number(p.g), p]));
+
+  // Find volume boundaries on the 1..TOTAL_PAGES axis
+  const volBounds = [];
+  let curVol = null;
+  for (const p of PAGES) {
+    const g = Number(p.g);
+    const v = String(p.v || "I");
+    if (v !== curVol) {
+      if (volBounds.length) volBounds[volBounds.length - 1].end = g - 1;
+      volBounds.push({ vol: v, start: g, end: TOTAL_PAGES });
+      curVol = v;
+    }
+  }
+
+  const CURATED_CONCEPTS = [
+    // Thinkers & Figures
+    ["Plato", "thinker", /\bPlato(?:'s)?\b/i],
+    ["Aristotle", "thinker", /\bAristotle(?:'s)?\b/i],
+    ["Socrates", "thinker", /\bSocrates\b/i],
+    ["Immanuel Kant", "thinker", /\bKant(?:'s|ian)?\b/i],
+    ["Hegel", "thinker", /\bHegel(?:'s|ian)?\b/i],
+    ["Nietzsche", "thinker", /\bNietzsche(?:'s|an)?\b/i],
+    ["Kierkegaard", "thinker", /\bKierkegaard(?:'s)?\b/i],
+    ["Spinoza", "thinker", /\bSpinoza(?:'s)?\b/i],
+    ["Thomas Hobbes", "thinker", /\bHobbes(?:'s|ian)?\b/i],
+    ["Descartes", "thinker", /\bDescartes\b|\bCartesian\b/i],
+    ["Schopenhauer", "thinker", /\bSchopenhauer(?:'s)?\b/i],
+    ["Epictetus", "thinker", /\bEpictetus\b/i],
+    ["Marcus Aurelius", "thinker", /\bMarcus\s+Aurelius\b/i],
+    ["Seneca", "thinker", /\bSeneca\b/i],
+    ["Augustine", "thinker", /\bAugustine\b/i],
+    ["Aquinas", "thinker", /\bAquinas\b/i],
+    ["Carl Jung", "thinker", /\bJung(?:'s|ian)?\b/i],
+    ["Freud", "thinker", /\bFreud(?:'s|ian)?\b/i],
+    ["Dostoevsky", "thinker", /\bDostoevsky(?:'s)?\b/i],
+    ["Tolstoy", "thinker", /\bTolstoy(?:'s)?\b/i],
+    ["C.S. Lewis", "thinker", /\bC\.?\s*S\.?\s*Lewis\b/i],
+    ["Simone Weil", "thinker", /\bSimone\s+Weil\b/i],
+    ["Rumi", "thinker", /\bRumi\b/i],
+    ["Ibn Arabi", "thinker", /\bIbn\s+Arabi\b/i],
+    ["Al-Ghazali", "thinker", /\bGhazali\b/i],
+    ["Maimonides", "thinker", /\bMaimonides\b/i],
+    ["Shankara", "thinker", /\bShankara\b/i],
+    ["Patanjali", "thinker", /\bPatanjali\b/i],
+    ["Buddha", "thinker", /\bBuddha\b/i],
+    ["Confucius", "thinker", /\bConfucius\b/i],
+    ["Lao Tzu", "thinker", /\bLao\s*(?:Tzu|Zi)\b/i],
+    ["Emerson", "thinker", /\bEmerson\b/i],
+    ["Thoreau", "thinker", /\bThoreau\b/i],
+    ["William James", "thinker", /\bWilliam\s+James\b/i],
+    ["Wittgenstein", "thinker", /\bWittgenstein\b/i],
+    ["Heidegger", "thinker", /\bHeidegger\b/i],
+    ["Camus", "thinker", /\bCamus\b/i],
+    ["Sartre", "thinker", /\bSartre\b/i],
+
+    // Core Philosophical, Psychological & Spiritual Ideas
+    ["Individuation", "idea", /\bindividuat(?:ion|ed|ing)\b/i],
+    ["Logos", "idea", /\bLogos\b/i],
+    ["Atman / Self", "idea", /\bAtman\b/i],
+    ["Brahman", "idea", /\bBrahman\b/i],
+    ["Moksha / Liberation", "idea", /\bMoksha\b/i],
+    ["Karma", "idea", /\bKarma\b/i],
+    ["Dharma", "idea", /\bDharma\b/i],
+    ["Nirvana", "idea", /\bNirvana\b/i],
+    ["Tao", "idea", /\bTao\b/i],
+    ["Ego & Shadow", "idea", /\b(?:the\s+)?Shadow\b|\bEgo\b/i],
+    ["Archetypes", "idea", /\barchetyp(?:e|es|al)\b/i],
+    ["Consciousness", "idea", /\bconsciousness\b/i],
+    ["Free Will", "idea", /\bfree\s+will\b/i],
+    ["Determinism", "idea", /\bdeterminis(?:m|tic)\b/i],
+    ["Morality & Ethics", "idea", /\bmorality\b|\bethics\b/i],
+    ["Virtue", "idea", /\bvirtue(?:s|ous)?\b/i],
+    ["Suffering & Theodicy", "idea", /\btheodicy\b|\bsuffering\b/i],
+    ["Grace & Redemption", "idea", /\bredemption\b|\bgrace\b/i],
+    ["Mercy & Forgiveness", "idea", /\bforgiveness\b|\bmercy\b/i],
+    ["Covenant", "idea", /\bcovenant\b/i],
+    ["Eschatology", "idea", /\beschatolog(?:y|ical)\b/i],
+    ["Metaphysics", "idea", /\bmetaphysic(?:s|al)\b/i],
+    ["Epistemology", "idea", /\bepistemolog(?:y|ical)\b/i],
+    ["Phenomenology", "idea", /\bphenomenolog(?:y|ical)\b/i],
+    ["Existentialism", "idea", /\bexistential(?:ism|ist)?\b/i],
+    ["Stoicism", "idea", /\bstoic(?:s|ism)?\b/i],
+    ["Gnosticism", "idea", /\bgnostic(?:s|ism)?\b/i],
+    ["Mysticism", "idea", /\bmystic(?:s|ism|al)?\b/i],
+    ["Non-Duality", "idea", /\bnon-?dual(?:ity)?\b|\badvaita\b/i],
+    ["Trinity", "idea", /\bTrinity\b/i],
+    ["Incarnation", "idea", /\bincarnation\b/i],
+    ["Resurrection", "idea", /\bresurrection\b/i],
+    ["Prophecy", "idea", /\bprophec(?:y|ies)\b/i],
+    ["Wisdom / Sophia", "idea", /\bSophia\b|\bwisdom\b/i],
+    ["Aesthetics & Beauty", "idea", /\baesthetic(?:s)?\b/i],
+    ["Etymology & Language", "idea", /\betymolog(?:y|ical)\b/i],
+    ["Identity Politics", "idea", /\bidentity\s+politics\b/i],
+    ["Sovereignty", "idea", /\bsovereign(?:ty)?\b/i],
+  ];
+
+  const STOP_HEADINGS = new Set([
+    "note", "notes", "cont", "continued", "page", "volume", "vol", "part", "book",
+    "chapter", "summary", "introduction", "conclusion", "review", "update", "todo",
+    "search", "question", "questions", "answer", "answers", "example", "examples",
+    "definition", "definitions", "quote", "quotes", "sketch", "star", "date",
+    "and they say"
+  ]);
+
+  let cachedNodes = null;
+  function getCodexIdeaAndScriptureNodes() {
+    if (cachedNodes) return cachedNodes;
+    const nodeMap = new Map();
+
+    const addOccurrence = (key, label, kind, g) => {
+      let node = nodeMap.get(key);
+      if (!node) {
+        node = { key, label, kind, pages: [] };
+        nodeMap.set(key, node);
+      }
+      if (!node.pages.includes(g)) node.pages.push(g);
+    };
+
+    if (typeof window.__twelveGetCodexCitations === "function") {
+      const cites = window.__twelveGetCodexCitations() || [];
+      for (const c of cites) {
+        for (const p of (c.pages || [])) {
+          addOccurrence(`scr:${c.key}`, c.label, "scripture", Number(p.g));
+        }
+      }
+    }
+
+    const bulletHeadingRx = /(?:^|\n)\s*[•●▪▸\-*]\s*([A-Z][A-Za-z0-9'’\-/& ]{2,36})(?=\s*(?:\n|[:\-–—(]|$))/g;
+
+    for (const pg of PAGES) {
+      const txt = typeof pg.x === "string" ? pg.x : "";
+      if (!txt) continue;
+      const g = Number(pg.g);
+
+      for (const [label, kind, rx] of CURATED_CONCEPTS) {
+        if (rx.test(txt)) {
+          addOccurrence(`${kind}:${label}`, label, kind, g);
+        }
+      }
+
+      bulletHeadingRx.lastIndex = 0;
+      let m;
+      while ((m = bulletHeadingRx.exec(txt)) !== null) {
+        const raw = m[1].replace(/\s+/g, " ").trim();
+        const norm = raw.toLowerCase();
+        if (norm.length < 4 || norm.length > 34) continue;
+        if (STOP_HEADINGS.has(norm)) continue;
+        if (/^\d+$/.test(norm)) continue;
+        const titleLabel = raw
+          .split(" ")
+          .map(w => w.length <= 2 ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1).toLowerCase())
+          .join(" ");
+        const key = `theme:${norm}`;
+        if (!nodeMap.has(`idea:${titleLabel}`) && !nodeMap.has(`thinker:${titleLabel}`)) {
+          addOccurrence(key, titleLabel, "idea", g);
+        }
+      }
+    }
+
+    const nodes = [];
+    for (const node of nodeMap.values()) {
+      if (node.pages.length >= 2 && node.pages.length <= 180) {
+        node.pages.sort((a, b) => a - b);
+        nodes.push(node);
+      }
+    }
+    cachedNodes = nodes;
+    return nodes;
+  }
+
+  const mountAnchor = document.getElementById("search-collapsible-wrap") || document.getElementById("search-shell");
+  if (!mountAnchor || !mountAnchor.parentNode) return;
+
+  if (!document.getElementById("twelve-arc-map-touch-css")) {
+    const st = document.createElement("style");
+    st.id = "twelve-arc-map-touch-css";
+    st.textContent = "@media (pointer: coarse) { #arc-map-focus-input { font-size: 16px !important; } }";
+    document.head.appendChild(st);
+  }
+
+  const shell = document.createElement("section");
+  shell.id = "twelve-arc-map-shell";
+  shell.style.cssText = "max-width:1120px;margin:0 auto 14px;padding:10px 14px;border-radius:12px;background:rgba(10,12,18,0.82);border:1px solid rgba(212,175,55,0.24);box-shadow:0 8px 24px rgba(0,0,0,0.28);";
+
+  const isCollapsedInit = localStorage.getItem(COLLAPSE_KEY) === "1";
+
+  shell.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:0.78rem;letter-spacing:0.06em;text-transform:uppercase;color:#f5d77f;font-weight:600;">Codex Resonance Map</span>
+        <span id="arc-map-stats" style="font-size:0.72rem;color:#a8a29e;"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <div id="arc-map-filters" style="display:${isCollapsedInit ? "none" : "inline-flex"};gap:4px;align-items:center;flex-wrap:wrap;">
+          <button type="button" data-arc-filter="all" class="btn-card-act is-starred" style="padding:2px 8px;font-size:0.7rem;">All</button>
+          <button type="button" data-arc-filter="idea" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Ideas &amp; Themes</button>
+          <button type="button" data-arc-filter="thinker" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Thinkers</button>
+          <button type="button" data-arc-filter="scripture" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Scriptures</button>
+          <input type="text" id="arc-map-focus-input" placeholder="Focus idea (e.g. Kant, Grace)..." style="width:165px;max-width:44vw;background:rgba(255,255,255,0.07);border:1px solid rgba(212,175,55,0.28);border-radius:6px;color:#f3efe6;padding:3px 7px;font-size:0.72rem;" />
+          <button type="button" id="arc-map-clear-btn" data-arc-clear-focus="1" class="btn-card-act" style="display:none;padding:2px 8px;font-size:0.7rem;color:#fde68a;border-color:rgba(212,175,55,0.45);">&times; Clear</button>
+        </div>
+        <button type="button" id="arc-map-toggle" class="btn-card-act" style="padding:2px 9px;font-size:0.7rem;">${isCollapsedInit ? "Show Arc Map" : "Hide"}</button>
+      </div>
+    </div>
+    <div id="arc-map-body" style="display:${isCollapsedInit ? "none" : "block"};margin-top:8px;">
+      <div id="arc-map-stage" style="position:relative;width:100%;border-radius:8px;overflow:hidden;background:#050608;border:1px solid rgba(255,255,255,0.07);">
+        <canvas id="twelve-arc-canvas" style="display:block;width:100%;height:205px;cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none;"></canvas>
+        <div id="arc-map-tooltip" style="pointer-events:none;position:absolute;top:7px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:0.73rem;color:#e7e5e4;text-shadow:0 1px 3px #000;">
+          <span id="arc-map-hover-left" style="color:#a8a29e;flex:1;min-width:0;line-height:1.35;">Hover or drag baseline &middot; Click anywhere on map to pin &amp; inspect connections</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span id="arc-map-hover-right" style="color:#f5d77f;font-family:'JetBrains Mono',monospace;"></span>
+            <button type="button" id="arc-map-pin-btn" class="btn-card-act" style="display:none;pointer-events:auto;padding:2px 8px;font-size:0.69rem;background:rgba(15,23,42,0.92);">Unpin</button>
+            <button type="button" id="arc-map-open-btn" class="btn-card-act is-starred" style="display:none;pointer-events:auto;padding:2px 8px;font-size:0.69rem;background:rgba(15,23,42,0.92);">Open &nearr;</button>
+          </div>
+        </div>
+      </div>
+      <div id="arc-map-connections" style="display:none;margin-top:7px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(212,175,55,0.18);font-size:0.74rem;line-height:1.5;"></div>
+    </div>
+  `;
+
+  mountAnchor.parentNode.insertBefore(shell, mountAnchor);
+
+  const bodyEl = document.getElementById("arc-map-body");
+  const stageEl = document.getElementById("arc-map-stage");
+  const filtersEl = document.getElementById("arc-map-filters");
+  const focusInput = document.getElementById("arc-map-focus-input");
+  const clearFocusBtnEl = document.getElementById("arc-map-clear-btn");
+  const toggleBtn = document.getElementById("arc-map-toggle");
+  const statsEl = document.getElementById("arc-map-stats");
+  const canvas = document.getElementById("twelve-arc-canvas");
+  const hoverLeft = document.getElementById("arc-map-hover-left");
+  const hoverRight = document.getElementById("arc-map-hover-right");
+  const pinBtn = document.getElementById("arc-map-pin-btn");
+  const openBtn = document.getElementById("arc-map-open-btn");
+  const connectionsEl = document.getElementById("arc-map-connections");
+
+  let filterKind = "all";
+  let focusQuery = "";
+  let hoverG = null;
+  let pinnedG = null;
+  let activeResolvedG = null;
+  let cachedGraph = null;
+
+  const escArcHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  function buildArcGraph(kind, focusStr) {
+    const nodes = getCodexIdeaAndScriptureNodes();
+    const arcs = [];
+    const pageDensity = new Float32Array(TOTAL_PAGES + 1);
+    const pageTopics = new Map();
+    const needle = (focusStr || "").trim().toLowerCase();
+
+    let activeNodes = 0;
+    for (const n of nodes) {
+      if (kind !== "all" && n.kind !== kind) continue;
+      if (needle && !n.label.toLowerCase().includes(needle)) continue;
+      activeNodes += 1;
+
+      const pgs = n.pages;
+      for (const g of pgs) {
+        if (g >= 1 && g <= TOTAL_PAGES) {
+          pageDensity[g] += 1;
+          if (!pageTopics.has(g)) pageTopics.set(g, []);
+          pageTopics.get(g).push({ label: n.label, kind: n.kind, count: pgs.length, pages: pgs });
+        }
+      }
+      for (let i = 0; i < pgs.length - 1; i++) {
+        arcs.push({ g1: pgs[i], g2: pgs[i + 1], label: n.label, kind: n.kind });
+      }
+      if (pgs.length > 2) {
+        arcs.push({ g1: pgs[0], g2: pgs[pgs.length - 1], label: n.label, kind: n.kind });
+      }
+    }
+    return { arcs, pageDensity, pageTopics, activeNodes };
+  }
+
+  function arcColor(g1, g2, kind, alpha) {
+    const spanRatio = Math.min(1, Math.abs(g2 - g1) / TOTAL_PAGES);
+    let hue;
+    if (kind === "thinker") {
+      hue = Math.round(48 - spanRatio * 24);
+    } else if (kind === "scripture") {
+      hue = Math.round(335 - spanRatio * 45);
+    } else {
+      hue = Math.round(265 - spanRatio * 155);
+    }
+    return `hsla(${hue}, 82%, 60%, ${alpha})`;
+  }
+
+  function renderConnectionsTray(bestG, bestTopics, isPinned) {
+    if (!connectionsEl) return;
+    if (!isPinned) {
+      connectionsEl.style.display = "none";
+      return;
+    }
+    if (!bestTopics || !bestTopics.length) {
+      const p = PAGE_BY_G.get(bestG);
+      const lbl = p ? `Vol ${p.v} p. ${p.l}` : `Page #${bestG}`;
+      connectionsEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="color:#a8a29e;">Pinned at <strong style="color:#f5d77f;">${escArcHtml(lbl)}</strong> &mdash; no recurring theme indexed right on this page.</span>
+        <button type="button" data-arc-open-g="${bestG}" class="btn-card-act is-starred" style="padding:2px 8px;font-size:0.7rem;">Open ${escArcHtml(lbl)} &nearr;</button>
+      </div>`;
+      connectionsEl.style.display = "block";
+      return;
+    }
+
+    const sorted = [...bestTopics].sort((a, b) => a.count - b.count);
+    const seen = new Set();
+    const uniqueTopics = [];
+    for (const t of sorted) {
+      if (!seen.has(t.label)) {
+        seen.add(t.label);
+        uniqueTopics.push(t);
+      }
+    }
+
+    // Collect connected pages grouped by topic
+    let html = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
+      <span style="color:#f5d77f;font-weight:600;">Pinned Connections at ${(() => { const p = PAGE_BY_G.get(bestG); return p ? `Vol ${p.v} p. ${p.l}` : `Page #${bestG}`; })()}</span>
+      <span style="color:#a8a29e;font-size:0.69rem;">Click any topic to isolate its arcs &middot; Click any page badge to open in reader</span>
+    </div>`;
+
+    for (const t of uniqueTopics.slice(0, 8)) {
+      const pagePills = t.pages.map(g => {
+        const p = PAGE_BY_G.get(g);
+        const lbl = p ? `Vol ${p.v} p.${p.l}` : `#${g}`;
+        const isCurrent = g === bestG;
+        return `<button type="button" data-arc-open-g="${g}" class="btn-card-act ${isCurrent ? "is-starred" : ""}" style="padding:1px 6px;font-size:0.67rem;">${escArcHtml(lbl)}</button>`;
+      }).join(" ");
+
+      html += `
+        <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:4px;padding-top:4px;border-top:1px dashed rgba(255,255,255,0.07);">
+          <button type="button" data-arc-topic="${escArcHtml(t.label)}" class="btn-card-act" style="padding:1px 7px;font-size:0.7rem;color:#fde68a;border-color:rgba(212,175,55,0.38);">${escArcHtml(t.label)}</button>
+          <span style="color:#a8a29e;font-size:0.68rem;">&rarr;</span>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${pagePills}</div>
+        </div>
+      `;
+    }
+
+    connectionsEl.innerHTML = html;
+    connectionsEl.style.display = "block";
+  }
+
+  function drawArcMap() {
+    if (!canvas || bodyEl.style.display === "none") return;
+    if (clearFocusBtnEl) {
+      clearFocusBtnEl.style.display = (focusQuery && focusQuery.trim()) ? "inline-block" : "none";
+    }
+    if (!cachedGraph) cachedGraph = buildArcGraph(filterKind, focusQuery);
+    const { arcs, pageDensity, pageTopics, activeNodes } = cachedGraph;
+
+    if (statsEl) {
+      statsEl.textContent = `${arcs.length.toLocaleString()} arcs across ${activeNodes.toLocaleString()} recurring ${filterKind === "all" ? "ideas, thinkers & scriptures" : filterKind + "s"}`;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const W = Math.max(320, Math.floor(rect.width || 900));
+    const H = 205;
+    if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+    }
+
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const padX = 16;
+    const drawW = W - padX * 2;
+    const baseY = H - 34;
+    const maxRadius = baseY - 26;
+    const gToX = (g) => padX + ((g - 1) / Math.max(1, TOTAL_PAGES - 1)) * drawW;
+
+    // 1. Volume segments along baseline
+    for (let i = 0; i < volBounds.length; i++) {
+      const vb = volBounds[i];
+      const x1 = gToX(vb.start);
+      const x2 = gToX(vb.end);
+      ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.14)" : "rgba(212,175,55,0.16)";
+      ctx.fillRect(x1, baseY, Math.max(1, x2 - x1), 2);
+
+      ctx.fillStyle = "rgba(214,211,209,0.55)";
+      ctx.font = "10px 'JetBrains Mono', monospace";
+      ctx.fillText(`Vol ${vb.vol}`, x1 + 4, H - 6);
+    }
+
+    // 2. Density bars below baseline
+    const bins = Math.min(drawW, 480);
+    const binCounts = new Float32Array(bins);
+    let maxBin = 1;
+    for (let g = 1; g <= TOTAL_PAGES; g++) {
+      if (!pageDensity[g]) continue;
+      const b = Math.min(bins - 1, Math.floor(((g - 1) / TOTAL_PAGES) * bins));
+      binCounts[b] += pageDensity[g];
+      if (binCounts[b] > maxBin) maxBin = binCounts[b];
+    }
+    const barW = drawW / bins;
+    ctx.fillStyle = "rgba(245, 215, 127, 0.36)";
+    for (let b = 0; b < bins; b++) {
+      if (!binCounts[b]) continue;
+      const bh = Math.max(2, (binCounts[b] / maxBin) * 18);
+      ctx.fillRect(padX + b * barW, baseY + 3, Math.max(1, barW - 0.5), bh);
+    }
+
+    const inspectG = pinnedG || hoverG;
+
+    // 3. Semicircular arcs
+    ctx.lineWidth = focusQuery ? 1.55 : 0.75;
+    const baseAlpha = inspectG
+      ? (focusQuery ? 0.25 : 0.05)
+      : focusQuery
+        ? Math.max(0.55, Math.min(0.92, 320 / Math.max(1, arcs.length)))
+        : Math.max(0.07, Math.min(0.26, 260 / Math.max(1, arcs.length)));
+
+    for (const a of arcs) {
+      const x1 = gToX(a.g1);
+      const x2 = gToX(a.g2);
+      const midX = (x1 + x2) / 2;
+      const r = Math.min(maxRadius, Math.abs(x2 - x1) / 2);
+      if (r < 1.5) continue;
+      ctx.beginPath();
+      ctx.strokeStyle = arcColor(a.g1, a.g2, a.kind, baseAlpha);
+      ctx.arc(midX, baseY, r, Math.PI, 0, false);
+      ctx.stroke();
+    }
+
+    // 4. Highlight active (pinned or hovered) page & connected arcs
+    if (inspectG && inspectG >= 1 && inspectG <= TOTAL_PAGES) {
+      const win = Math.max(12, Math.round(TOTAL_PAGES / drawW) * (drawW < 640 ? 14 : 4));
+      let bestG = inspectG;
+      let bestTopics = pageTopics.get(inspectG);
+      if (!bestTopics) {
+        for (let d = 1; d <= win; d++) {
+          if (pageTopics.has(inspectG + d)) { bestG = inspectG + d; bestTopics = pageTopics.get(bestG); break; }
+          if (pageTopics.has(inspectG - d)) { bestG = inspectG - d; bestTopics = pageTopics.get(bestG); break; }
+        }
+      }
+      activeResolvedG = bestG;
+
+      const connected = arcs.filter(a => Math.abs(a.g1 - bestG) <= 2 || Math.abs(a.g2 - bestG) <= 2);
+
+      ctx.lineWidth = 1.65;
+      for (const a of connected) {
+        const x1 = gToX(a.g1);
+        const x2 = gToX(a.g2);
+        const midX = (x1 + x2) / 2;
+        const r = Math.min(maxRadius, Math.abs(x2 - x1) / 2);
+        if (r < 1.5) continue;
+        ctx.beginPath();
+        ctx.strokeStyle = arcColor(a.g1, a.g2, a.kind, 0.94);
+        ctx.arc(midX, baseY, r, Math.PI, 0, false);
+        ctx.stroke();
+      }
+
+      const hx = gToX(bestG);
+      ctx.strokeStyle = pinnedG ? "#fde047" : "rgba(245, 215, 127, 0.75)";
+      ctx.lineWidth = pinnedG ? 1.5 : 1;
+      ctx.beginPath();
+      ctx.moveTo(hx, 24);
+      ctx.lineTo(hx, baseY + 20);
+      ctx.stroke();
+
+      const pg = PAGE_BY_G.get(bestG);
+      if (hoverRight) {
+        hoverRight.textContent = `${pinnedG ? "📌 " : ""}${pg ? `Vol ${pg.v} p. ${pg.l} (#${bestG})` : `Page #${bestG}`}`;
+      }
+      if (pinBtn) {
+        pinBtn.style.display = pinnedG ? "inline-block" : "none";
+      }
+      if (openBtn) {
+        openBtn.style.display = "inline-block";
+        openBtn.textContent = pg ? `Open Vol ${pg.v} p.${pg.l} ↗` : `Open #${bestG} ↗`;
+      }
+      if (hoverLeft) {
+        if (bestTopics && bestTopics.length) {
+          const sorted = [...bestTopics].sort((a, b) => a.count - b.count);
+          const labels = Array.from(new Set(sorted.map(t => t.label)));
+          hoverLeft.style.color = "#f3efe6";
+          hoverLeft.innerHTML = labels.slice(0, 5).map(lbl => {
+            return `<button type="button" data-arc-topic="${escArcHtml(lbl)}" style="pointer-events:auto;background:rgba(255,255,255,0.09);border:1px solid rgba(212,175,55,0.34);border-radius:4px;color:#f3efe6;padding:1px 6px;margin:0 3px 2px 0;font:inherit;font-size:0.69rem;cursor:pointer;">${escArcHtml(lbl)}</button>`;
+          }).join("") + (labels.length > 5 ? `<span style="color:#a8a29e;font-size:0.69rem;">+${labels.length - 5} more</span>` : "")
+          + (!pinnedG ? `<span style="color:#a8a29e;font-size:0.68rem;margin-left:4px;">(click map to pin)</span>` : "");
+        } else {
+          hoverLeft.style.color = "#a8a29e";
+          hoverLeft.textContent = pinnedG
+            ? "Pinned — no recurring theme indexed at this page (click map to unpin)"
+            : "No recurring theme indexed at this page";
+        }
+      }
+      renderConnectionsTray(bestG, bestTopics, Boolean(pinnedG));
+    } else {
+      activeResolvedG = null;
+      if (pinBtn) pinBtn.style.display = "none";
+      if (openBtn) openBtn.style.display = "none";
+
+      if (focusQuery && focusQuery.trim()) {
+        const needle = focusQuery.trim().toLowerCase();
+        const matchingNodes = getCodexIdeaAndScriptureNodes().filter(n =>
+          (filterKind === "all" || n.kind === filterKind) && n.label.toLowerCase().includes(needle)
+        );
+        if (hoverLeft) {
+          hoverLeft.style.color = "#fde68a";
+          hoverLeft.innerHTML = `Focused: <strong>${escArcHtml(focusQuery.trim())}</strong> <button type="button" data-arc-clear-focus="1" class="btn-card-act" style="pointer-events:auto;padding:1px 7px;margin-left:6px;font-size:0.68rem;">Clear Focus</button>`;
+        }
+        if (hoverRight) {
+          hoverRight.textContent = `${matchingNodes.length} ${matchingNodes.length === 1 ? "thread" : "threads"}`;
+        }
+        if (connectionsEl && matchingNodes.length) {
+          let fHtml = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span style="color:#f5d77f;font-weight:600;">All Pages for "${escArcHtml(focusQuery.trim())}"</span>
+            <span style="color:#a8a29e;font-size:0.69rem;">Tap any page badge to open in reader</span>
+          </div>`;
+          for (const t of matchingNodes.slice(0, 8)) {
+            const pagePills = t.pages.map(g => {
+              const p = PAGE_BY_G.get(g);
+              const lbl = p ? `Vol ${p.v} p.${p.l}` : `#${g}`;
+              return `<button type="button" data-arc-open-g="${g}" class="btn-card-act" style="padding:1px 6px;font-size:0.67rem;">${escArcHtml(lbl)}</button>`;
+            }).join(" ");
+            fHtml += `<div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:4px;padding-top:4px;border-top:1px dashed rgba(255,255,255,0.07);">
+              <span style="color:#fde68a;font-size:0.7rem;font-weight:600;">${escArcHtml(t.label)}</span>
+              <span style="color:#a8a29e;font-size:0.68rem;">&rarr;</span>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${pagePills}</div>
+            </div>`;
+          }
+          connectionsEl.innerHTML = fHtml;
+          connectionsEl.style.display = "block";
+        } else if (connectionsEl) {
+          connectionsEl.style.display = "none";
+        }
+      } else {
+        if (hoverLeft) {
+          hoverLeft.style.color = "#a8a29e";
+          hoverLeft.textContent = `Hover or drag baseline · Click anywhere on map to pin & inspect connections`;
+        }
+        if (hoverRight) hoverRight.textContent = "";
+        if (connectionsEl) connectionsEl.style.display = "none";
+      }
+    }
+  }
+
+  function clientXToG(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    const padX = 16;
+    const drawW = Math.max(1, rect.width - padX * 2);
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left - padX) / drawW));
+    return Math.round(1 + ratio * (TOTAL_PAGES - 1));
+  }
+
+  // Hover previews only when not pinned!
+  canvas.addEventListener("mousemove", (e) => {
+    if (pinnedG) return;
+    hoverG = clientXToG(e.clientX);
+    drawArcMap();
+  });
+
+  if (stageEl) {
+    stageEl.addEventListener("mouseleave", () => {
+      if (pinnedG) return;
+      hoverG = null;
+      drawArcMap();
+    });
+  }
+
+  // Clicking the canvas pins/freezes the current spot (or unpins if already pinned)
+  canvas.addEventListener("click", (e) => {
+    if (pinnedG) {
+      pinnedG = null;
+      hoverG = clientXToG(e.clientX);
+    } else {
+      pinnedG = activeResolvedG || hoverG || clientXToG(e.clientX);
+    }
+    drawArcMap();
+  });
+
+  // Mobile touch scrubbing + auto-pin on finger lift
+  canvas.addEventListener("touchstart", (e) => {
+    if (!e.touches || !e.touches.length) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    pinnedG = null;
+    hoverG = clientXToG(t.clientX);
+    drawArcMap();
+  }, { passive: false });
+
+  canvas.addEventListener("touchmove", (e) => {
+    if (!e.touches || !e.touches.length) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    pinnedG = null;
+    hoverG = clientXToG(t.clientX);
+    drawArcMap();
+  }, { passive: false });
+
+  canvas.addEventListener("touchend", (e) => {
+    e.preventDefault();
+    pinnedG = activeResolvedG || hoverG;
+    drawArcMap();
+  }, { passive: false });
+
+  if (pinBtn) {
+    pinBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      pinnedG = null;
+      hoverG = null;
+      syncArcUrlParam(null);
+      drawArcMap();
+    });
+  }
+
+  if (openBtn) {
+    openBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const g = Number(activeResolvedG || pinnedG || hoverG);
+      if (g >= 1 && typeof window.openPeekDrawer === "function") {
+        window.openPeekDrawer(g);
+      }
+    });
+  }
+
+  // Handle topic chip clicks & connected page badge clicks in both tooltip and connections tray
+  shell.addEventListener("click", (e) => {
+    const clearFocusBtn = e.target && e.target.closest ? e.target.closest("[data-arc-clear-focus]") : null;
+    if (clearFocusBtn) {
+      e.stopPropagation();
+      if (focusInput) focusInput.value = "";
+      focusQuery = "";
+      cachedGraph = null;
+      drawArcMap();
+      return;
+    }
+
+    const topicBtn = e.target && e.target.closest ? e.target.closest("[data-arc-topic]") : null;
+    if (topicBtn) {
+      e.stopPropagation();
+      const topic = topicBtn.dataset.arcTopic || "";
+      if (focusInput) focusInput.value = topic;
+      focusQuery = topic;
+      pinnedG = null;
+      hoverG = null;
+      cachedGraph = null;
+      drawArcMap();
+      return;
+    }
+
+    const openPageBtn = e.target && e.target.closest ? e.target.closest("[data-arc-open-g]") : null;
+    if (openPageBtn) {
+      e.stopPropagation();
+      const g = Number(openPageBtn.dataset.arcOpenG);
+      if (g >= 1 && typeof window.openPeekDrawer === "function") {
+        window.openPeekDrawer(g);
+      }
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && pinnedG) {
+      pinnedG = null;
+      hoverG = null;
+      syncArcUrlParam(null);
+      drawArcMap();
+    }
+  });
+
+  shell.querySelectorAll("[data-arc-filter]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      filterKind = btn.dataset.arcFilter;
+      pinnedG = null;
+      hoverG = null;
+      cachedGraph = null;
+      shell.querySelectorAll("[data-arc-filter]").forEach(b => b.classList.toggle("is-starred", b === btn));
+      drawArcMap();
+    });
+  });
+
+  if (focusInput) {
+    focusInput.addEventListener("input", () => {
+      focusQuery = focusInput.value;
+      pinnedG = null;
+      hoverG = null;
+      cachedGraph = null;
+      drawArcMap();
+    });
+  }
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      const nextCollapsed = bodyEl.style.display !== "none";
+      bodyEl.style.display = nextCollapsed ? "none" : "block";
+      if (filtersEl) filtersEl.style.display = nextCollapsed ? "none" : "inline-flex";
+      toggleBtn.textContent = nextCollapsed ? "Show Arc Map" : "Hide";
+      try { localStorage.setItem(COLLAPSE_KEY, nextCollapsed ? "1" : "0"); } catch (_e) {}
+      if (!nextCollapsed) drawArcMap();
+    });
+  }
+
+  window.addEventListener("resize", () => {
+    if (bodyEl.style.display !== "none") drawArcMap();
+  });
+
+  window.__twelveHasResonanceForPage = function(g) {
+    const gNum = Number(g);
+    if (!gNum) return false;
+    const nodes = getCodexIdeaAndScriptureNodes();
+    return nodes.some(n => n.pages.includes(gNum));
+  };
+
+  let preResonanceScrollY = null;
+
+  function showBackToSearchPill() {
+    if (!filtersEl || preResonanceScrollY === null) return;
+    let backSearchBtn = document.getElementById("arc-back-to-search-btn");
+    if (!backSearchBtn) {
+      backSearchBtn = document.createElement("button");
+      backSearchBtn.type = "button";
+      backSearchBtn.id = "arc-back-to-search-btn";
+      backSearchBtn.className = "btn-card-act is-starred";
+      backSearchBtn.style.cssText = "padding:3px 10px;font-size:0.74rem;color:#fde68a;border-color:rgba(212,175,55,0.55);white-space:nowrap;";
+      backSearchBtn.textContent = "↑ Back to Search";
+      backSearchBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const targetY = preResonanceScrollY || 0;
+        preResonanceScrollY = null;
+        backSearchBtn.style.display = "none";
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      });
+      filtersEl.insertBefore(backSearchBtn, filtersEl.firstChild);
+    }
+    backSearchBtn.style.display = "inline-flex";
+  }
+
+  window.__twelveOpenResonanceAtPage = function(g) {
+    const gNum = Number(g);
+    if (!gNum) return;
+    preResonanceScrollY = window.scrollY || window.pageYOffset || 0;
+    const closeBtn = document.getElementById("peek-close-btn");
+    const drawer = document.getElementById("peek-drawer");
+    if (drawer && drawer.classList.contains("open") && closeBtn) {
+      closeBtn.click();
+    }
+    showBackToSearchPill();
+    if (bodyEl && bodyEl.style.display === "none" && toggleBtn) {
+      toggleBtn.click();
+    }
+    if (!cachedGraph) cachedGraph = buildArcGraph(filterKind, focusQuery);
+    let targetG = gNum;
+    if (cachedGraph && cachedGraph.pageTopics && !cachedGraph.pageTopics.has(gNum)) {
+      let bestDist = Infinity;
+      for (const k of cachedGraph.pageTopics.keys()) {
+        const d = Math.abs(k - gNum);
+        if (d < bestDist) {
+          bestDist = d;
+          targetG = k;
+        }
+      }
+    }
+    pinnedG = targetG;
+    hoverG = targetG;
+    syncArcUrlParam(targetG);
+    drawArcMap();
+    if (shell && typeof shell.scrollIntoView === "function") {
+      shell.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
+
+  function syncArcUrlParam(gVal) {
+    try {
+      const u = new URL(window.location.href);
+      if (gVal && Number(gVal) >= 1) {
+        u.searchParams.set("arc", String(Number(gVal)));
+      } else {
+        u.searchParams.delete("arc");
+      }
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    } catch (_e) {}
+  }
+
+  setTimeout(() => {
+    drawArcMap();
+    try {
+      const initialArc = Number(new URLSearchParams(window.location.search).get("arc") || 0);
+      if (initialArc >= 1 && typeof window.__twelveOpenResonanceAtPage === "function") {
+        window.__twelveOpenResonanceAtPage(initialArc);
+      }
+    } catch (_e) {}
+  }, 60);
+})();
 (function () {
   "use strict";
 
@@ -6322,7 +8276,7 @@ document.addEventListener("keydown", (e) => {
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = `
-      .enigram-header-btn {
+      .enigram-header-btn { margin-top: 10px;
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -6735,43 +8689,14 @@ document.addEventListener("keydown", (e) => {
     });
   }
 
-  function mountDrawerButton() {
-    if (document.getElementById("enigram-drawer-btn")) return;
-    const drawerAnchor =
-      document.getElementById("peek-more-btn") ||
-      document.getElementById("peek-scroll-btn") ||
-      document.querySelector("#peek-drawer .peek-header, #peek-drawer .drawer-header, .peek-toolbar");
-    if (!drawerAnchor) return;
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "enigram-drawer-btn";
-    btn.className = "enigram-header-btn";
-    btn.style.padding = "4px 10px";
-    btn.style.fontSize = "12px";
-    btn.title = "Read The Enigram — Prologue & Opening Dialogue";
-    btn.innerHTML = "<span>✦</span><span>Prologue</span>";
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openEnigramModal();
-    });
-
-    if (drawerAnchor.id === "peek-more-btn" || drawerAnchor.id === "peek-scroll-btn") {
-      drawerAnchor.parentNode.insertBefore(btn, drawerAnchor);
-    } else {
-      drawerAnchor.appendChild(btn);
-    }
-  }
 
   function init() {
     injectStyles();
     buildModal();
     mountHeaderButton();
-    mountDrawerButton();
     mountIntroBanner();
     const obs = new MutationObserver(() => {
       mountHeaderButton();
-      mountDrawerButton();
     });
     obs.observe(document.body, { childList: true, subtree: true });
     window.Twelve = window.Twelve || {};
@@ -7552,6 +9477,8 @@ document.addEventListener("keydown", (e) => {
 })();
 (function initReaderSavedMenu() {
   const STORAGE_KEY = "twelve_codex_bookmarks_v1";
+  const RECENT_KEY = "twelve_recent_pages_v1";
+  const MAX_RECENT = 15;
   const btn = document.getElementById("peek-saved-menu-btn");
   const menu = document.getElementById("peek-saved-menu");
   if (!btn || !menu) return;
@@ -7574,39 +9501,110 @@ document.addEventListener("keydown", (e) => {
     }
   }
 
+  function getRecentPages() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+      if (!Array.isArray(raw)) return [];
+      const seen = new Set();
+      const out = [];
+      for (const item of raw) {
+        const g = Number(typeof item === "object" && item !== null ? item.g : item);
+        const ts = typeof item === "object" && item !== null ? Number(item.ts || 0) : 0;
+        if (g > 0 && !seen.has(g)) {
+          seen.add(g);
+          out.push({ g, ts });
+        }
+      }
+      return out.slice(0, MAX_RECENT);
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  function recordRecentPage(g) {
+    const pageNum = Number(g);
+    if (!pageNum || pageNum <= 0) return;
+    try {
+      const existing = getRecentPages().filter((item) => item.g !== pageNum);
+      existing.unshift({ g: pageNum, ts: Date.now() });
+      localStorage.setItem(RECENT_KEY, JSON.stringify(existing.slice(0, MAX_RECENT)));
+    } catch (_e) {}
+  }
+
+  function formatAgo(ts) {
+    if (!ts) return "";
+    const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (diffSec < 60) return "just now";
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin}m ago`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${diffHr}h ago`;
+    return `${Math.floor(diffHr / 24)}d ago`;
+  }
+
+  function renderPageRow(g, opts = {}) {
+    const activeG = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
+    const p = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(g) : null;
+    const meta = p ? `Vol ${escHtml(p.v)} (p. ${escHtml(p.l)}) &bull; ${escHtml(p.d || "")}` : "";
+    const snip = p ? (p.x || "").replace(/\s+/g, " ").trim().slice(0, 64) : "";
+    const isCur = g === activeG ? " is-current" : "";
+    const rightSide = opts.removable
+      ? `<button type="button" class="btn-card-act" data-unsave-g="${g}" title="Remove bookmark" style="padding:2px 7px;font-size:0.7rem;flex-shrink:0;">&times;</button>`
+      : opts.ago
+        ? `<span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);flex-shrink:0;">${escHtml(opts.ago)}</span>`
+        : "";
+    return `<div class="peek-saved-item${isCur}" data-jump-g="${g}" role="menuitem" tabindex="0">
+      <div style="min-width:0;flex:1;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#f3d98b;">Page ${g.toLocaleString()}${meta ? ` <span style="color:var(--muted);">&bull; ${meta}</span>` : ""}</div>
+        ${snip ? `<div style="font-size:0.74rem;color:var(--ink);opacity:0.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${escHtml(snip)}</div>` : ""}
+      </div>
+      ${rightSide}
+    </div>`;
+  }
+
   function renderSavedMenu() {
     const saved = getSavedPages();
+    const recent = getRecentPages();
     btn.innerHTML = `Saved (${saved.length}) &#9662;`;
+    btn.title = "Saved bookmarks & recent pages (shortcut: y)";
     btn.classList.toggle("is-starred", saved.length > 0);
     if (!menu.classList.contains("open")) return;
 
-    const activeG = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
-    if (!saved.length) {
-      menu.innerHTML =
-        '<div style="padding:10px 8px;font-size:0.78rem;color:var(--muted);text-align:center;">No saved pages yet. Click <strong>&#9734; Save</strong> on any page to bookmark it here.</div>';
-      return;
+    let html = "";
+
+    // Section 1: Recent Pages (jump trail)
+    const recentHeader = `<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 4px 4px;border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
+      <span>RECENT PAGES (${recent.length})</span>
+      ${recent.length ? '<button type="button" id="peek-clear-recent-btn" class="btn-card-act" style="padding:1px 6px;font-size:0.64rem;">Clear</button>' : "<span>Trail</span>"}
+    </div>`;
+    if (recent.length) {
+      html += recentHeader + recent.map((item) => renderPageRow(item.g, { ago: formatAgo(item.ts) })).join("");
+    } else {
+      html += recentHeader + '<div style="padding:6px 8px;font-size:0.74rem;color:var(--muted);">No recent page history yet.</div>';
     }
 
-    const header = `<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 4px 4px;border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
-      <span>${saved.length} SAVED PAGE${saved.length === 1 ? "" : "S"}</span>
+    // Section 2: Saved Bookmarks
+    const savedHeader = `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px 4px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.12);border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
+      <span>SAVED PAGES (${saved.length})</span>
       <span>Click to jump</span>
     </div>`;
+    if (saved.length) {
+      html += savedHeader + saved.map((g) => renderPageRow(g, { removable: true })).join("");
+    } else {
+      html += savedHeader + '<div style="padding:8px 8px;font-size:0.75rem;color:var(--muted);text-align:center;">Click <strong>&#9734; Save</strong> on any page to bookmark it here.</div>';
+    }
 
-    const rows = saved.map((g) => {
-      const p = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(g) : null;
-      const meta = p ? `Vol ${escHtml(p.v)} (p. ${escHtml(p.l)}) &bull; ${escHtml(p.d || "")}` : "";
-      const snip = p ? (p.x || "").replace(/\s+/g, " ").trim().slice(0, 64) : "";
-      const isCur = g === activeG ? " is-current" : "";
-      return `<div class="peek-saved-item${isCur}" data-jump-g="${g}" role="menuitem" tabindex="0">
-        <div style="min-width:0;flex:1;">
-          <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#f3d98b;">Page ${g.toLocaleString()}${meta ? ` <span style="color:var(--muted);">&bull; ${meta}</span>` : ""}</div>
-          ${snip ? `<div style="font-size:0.74rem;color:var(--ink);opacity:0.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${escHtml(snip)}</div>` : ""}
-        </div>
-        <button type="button" class="btn-card-act" data-unsave-g="${g}" title="Remove bookmark" style="padding:2px 7px;font-size:0.7rem;flex-shrink:0;">&times;</button>
-      </div>`;
-    }).join("");
+    menu.innerHTML = html;
+  }
 
-    menu.innerHTML = header + rows;
+  function openMenu() {
+    const moreMenu = document.getElementById("peek-more-menu");
+    const moreBtn = document.getElementById("peek-more-btn");
+    if (moreMenu) moreMenu.classList.remove("open");
+    if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
+    menu.classList.add("open");
+    btn.setAttribute("aria-expanded", "true");
+    renderSavedMenu();
   }
 
   function closeMenu() {
@@ -7616,22 +9614,17 @@ document.addEventListener("keydown", (e) => {
 
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
-    const opening = !menu.classList.contains("open");
-    const moreMenu = document.getElementById("peek-more-menu");
-    const moreBtn = document.getElementById("peek-more-btn");
-    if (moreMenu) moreMenu.classList.remove("open");
-    if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
-    if (opening) {
-      menu.classList.add("open");
-      btn.setAttribute("aria-expanded", "true");
-      renderSavedMenu();
-    } else {
-      closeMenu();
-    }
+    if (!menu.classList.contains("open")) openMenu();
+    else closeMenu();
   });
 
   menu.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (e.target.closest("#peek-clear-recent-btn")) {
+      try { localStorage.removeItem(RECENT_KEY); } catch (_e) {}
+      renderSavedMenu();
+      return;
+    }
     const unsaveBtn = e.target.closest("[data-unsave-g]");
     if (unsaveBtn) {
       const g = Number(unsaveBtn.dataset.unsaveG);
@@ -7645,6 +9638,7 @@ document.addEventListener("keydown", (e) => {
     if (row) {
       const g = Number(row.dataset.jumpG);
       closeMenu();
+      window.__twelveDrawerReturnTarget = { kind: "saved" };
       if (g && typeof window.openPeekDrawer === "function") {
         window.openPeekDrawer(g);
       }
@@ -7661,6 +9655,18 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && menu.classList.contains("open")) {
       e.stopPropagation();
       closeMenu();
+      return;
+    }
+    const tag = (e.target && e.target.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key && e.key.toLowerCase() === "y") {
+      const drawer = document.getElementById("peek-drawer");
+      if (drawer && drawer.classList.contains("open")) {
+        e.preventDefault();
+        if (menu.classList.contains("open")) closeMenu();
+        else openMenu();
+      }
     }
   }, true);
 
@@ -7670,12 +9676,17 @@ document.addEventListener("keydown", (e) => {
     }
   });
 
-  window.addEventListener("twelve:pagechange", () => {
+  window.addEventListener("twelve:pagechange", (e) => {
+    const g = Number((e && e.detail && e.detail.g) || (window.Twelve && window.Twelve.activePeekPage) || 0);
+    if (g > 0) recordRecentPage(g);
     setTimeout(renderSavedMenu, 0);
   });
+
   window.addEventListener("storage", (e) => {
-    if (e.key === STORAGE_KEY) renderSavedMenu();
+    if (e.key === STORAGE_KEY || e.key === RECENT_KEY) renderSavedMenu();
   });
 
+  const initialG = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
+  if (initialG > 0) recordRecentPage(initialG);
   renderSavedMenu();
 })();

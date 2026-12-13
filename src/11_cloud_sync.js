@@ -13,6 +13,8 @@
     "twelve_peek_fullpage_v1",
     "twelve_peek_spread_v1",
     "twelve_ocr_reflow_v1",
+    "twelve_recent_pages_v1",
+    "twelve_saved_passages_v1",
   ]);
 
   let pushTimer = null;
@@ -108,6 +110,30 @@
     return tombs;
   }
 
+  function syncPassageTombstones() {
+    const meta = getMeta();
+    const tombs = Object.assign({}, meta.passageTombstones || {});
+    let list = [];
+    try {
+      list = JSON.parse(localStorage.getItem("twelve_saved_passages_v1") || "[]");
+    } catch (_e) {}
+    if (!Array.isArray(list)) list = [];
+    const now = Date.now();
+    const currentIds = new Set(list.map(x => x && x.id).filter(Boolean));
+    const prevKnown = Array.isArray(meta.knownPassageIds) ? meta.knownPassageIds : [];
+
+    for (const id of currentIds) {
+      delete tombs[id];
+    }
+    for (const oldId of prevKnown) {
+      if (!currentIds.has(oldId) && !tombs[oldId]) {
+        tombs[oldId] = now;
+      }
+    }
+    setMeta({ passageTombstones: tombs, knownPassageIds: Array.from(currentIds) });
+    return tombs;
+  }
+
   function normalizeNoteEntry(val, fallbackTs) {
     if (val && typeof val === "object") {
       return { text: String(val.text ?? val.note ?? ""), ts: Number(val.ts) || fallbackTs };
@@ -123,12 +149,14 @@
     }
     const ledger = syncBookmarkLedger();
     const noteTombstones = syncNoteTombstones();
+    const passageTombstones = syncPassageTombstones();
     const meta = getMeta();
     return {
       version: 3,
       updatedAt: meta.localUpdatedAt || Date.now(),
       bookmarkLedger: ledger,
       noteTombstones,
+      passageTombstones,
       data,
     };
   }
@@ -305,6 +333,79 @@
         } catch (_e) {}
       }
 
+      // 3b. Recent pages trail: merge local + remote by newest timestamp, keep top 15
+      if (rData.twelve_recent_pages_v1) {
+        try {
+          const rList = JSON.parse(rData.twelve_recent_pages_v1);
+          const lList = JSON.parse(localStorage.getItem("twelve_recent_pages_v1") || "[]");
+          if (forceOverwrite && Array.isArray(rList)) {
+            Storage.prototype.setItem.call(localStorage, "twelve_recent_pages_v1", JSON.stringify(rList.slice(0, 15)));
+            changed = true;
+          } else if (Array.isArray(rList) && Array.isArray(lList)) {
+            const byPage = new Map();
+            for (const item of [...lList, ...rList]) {
+              const g = Number(typeof item === "object" && item !== null ? item.g : item);
+              const ts = typeof item === "object" && item !== null ? Number(item.ts || 0) : 0;
+              if (g > 0 && (!byPage.has(g) || ts > byPage.get(g).ts)) {
+                byPage.set(g, { g, ts });
+              }
+            }
+            const merged = Array.from(byPage.values())
+              .sort((a, b) => b.ts - a.ts)
+              .slice(0, 15);
+            const nextStr = JSON.stringify(merged);
+            if (nextStr !== localStorage.getItem("twelve_recent_pages_v1")) {
+              Storage.prototype.setItem.call(localStorage, "twelve_recent_pages_v1", nextStr);
+              changed = true;
+            }
+          }
+        } catch (_e) {}
+      }
+
+      // 3c. Saved scripture passages: merge by id with deletion tombstones
+      const lPassTombs = syncPassageTombstones();
+      const rPassTombs = (remoteSnap.passageTombstones && typeof remoteSnap.passageTombstones === "object")
+        ? remoteSnap.passageTombstones
+        : {};
+      const mergedPassTombs = Object.assign({}, lPassTombs);
+      for (const [id, ts] of Object.entries(rPassTombs)) {
+        if ((Number(ts) || 0) > (Number(mergedPassTombs[id]) || 0)) {
+          mergedPassTombs[id] = Number(ts);
+        }
+      }
+
+      if (rData.twelve_saved_passages_v1 || Object.keys(mergedPassTombs).length) {
+        try {
+          const rPass = rData.twelve_saved_passages_v1 ? JSON.parse(rData.twelve_saved_passages_v1) : [];
+          const lPass = JSON.parse(localStorage.getItem("twelve_saved_passages_v1") || "[]");
+          if (forceOverwrite && Array.isArray(rPass)) {
+            Storage.prototype.setItem.call(localStorage, "twelve_saved_passages_v1", JSON.stringify(rPass));
+            setMeta({ passageTombstones: mergedPassTombs, knownPassageIds: rPass.map(x => x && x.id).filter(Boolean) });
+            changed = true;
+          } else if (Array.isArray(rPass) && Array.isArray(lPass)) {
+            const byId = new Map();
+            for (const item of [...lPass, ...rPass]) {
+              if (!item || !item.id) continue;
+              const itemTs = Number(item.ts) || 0;
+              const tombTs = Number(mergedPassTombs[item.id]) || 0;
+              if (tombTs >= itemTs) continue;
+              delete mergedPassTombs[item.id];
+              const prev = byId.get(item.id);
+              if (!prev || itemTs > (Number(prev.ts) || 0)) {
+                byId.set(item.id, item);
+              }
+            }
+            const merged = Array.from(byId.values()).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+            const nextStr = JSON.stringify(merged);
+            if (nextStr !== localStorage.getItem("twelve_saved_passages_v1")) {
+              Storage.prototype.setItem.call(localStorage, "twelve_saved_passages_v1", nextStr);
+              changed = true;
+            }
+            setMeta({ passageTombstones: mergedPassTombs, knownPassageIds: merged.map(x => x.id) });
+          }
+        } catch (_e) {}
+      }
+
       // 4. Reader display preferences: adopt remote if remote snapshot is newer
       if (forceOverwrite || remoteTs > localTs) {
         const prefKeys = [
@@ -475,6 +576,8 @@
         syncBookmarkLedger();
       } else if (String(key) === "twelve_page_notes_v1") {
         syncNoteTombstones();
+      } else if (String(key) === "twelve_saved_passages_v1") {
+        syncPassageTombstones();
       }
       schedulePush();
     }
