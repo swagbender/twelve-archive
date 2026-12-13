@@ -7289,7 +7289,7 @@ document.addEventListener("keydown", (e) => {
       </div>
     </div>
     <div id="arc-map-body" style="display:${isCollapsedInit ? "none" : "block"};margin-top:8px;">
-      <div style="position:relative;width:100%;border-radius:8px;overflow:hidden;background:#050608;border:1px solid rgba(255,255,255,0.07);">
+      <div id="arc-map-stage" style="position:relative;width:100%;border-radius:8px;overflow:hidden;background:#050608;border:1px solid rgba(255,255,255,0.07);">
         <canvas id="twelve-arc-canvas" style="display:block;width:100%;height:205px;cursor:crosshair;touch-action:pan-y;-webkit-user-select:none;user-select:none;"></canvas>
         <div id="arc-map-tooltip" style="pointer-events:none;position:absolute;top:7px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:0.73rem;color:#e7e5e4;text-shadow:0 1px 3px #000;">
           <span id="arc-map-hover-left" style="color:#a8a29e;flex:1;min-width:0;line-height:1.35;">Hover or drag across baseline (pp. 1–${TOTAL_PAGES.toLocaleString()}) to trace recurring ideas &amp; citations</span>
@@ -7494,7 +7494,10 @@ document.addEventListener("keydown", (e) => {
           const sorted = [...bestTopics].sort((a, b) => a.count - b.count);
           const labels = Array.from(new Set(sorted.map(t => t.label)));
           hoverLeft.style.color = "#f3efe6";
-          hoverLeft.textContent = `${labels.slice(0, 5).join(" • ")}${labels.length > 5 ? ` (+${labels.length - 5} more)` : ""}`;
+          hoverLeft.innerHTML = labels.slice(0, 5).map(lbl => {
+            const safe = String(lbl).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+            return `<button type="button" data-arc-topic="${safe}" style="pointer-events:auto;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:4px;color:#f3efe6;padding:1px 6px;margin:0 3px 2px 0;font:inherit;font-size:0.69rem;cursor:pointer;">${safe}</button>`;
+          }).join("") + (labels.length > 5 ? `<span style="color:#a8a29e;font-size:0.69rem;">+${labels.length - 5} more</span>` : "");
         } else {
           hoverLeft.style.color = "#a8a29e";
           hoverLeft.textContent = "No recurring theme indexed at this page";
@@ -7515,12 +7518,14 @@ document.addEventListener("keydown", (e) => {
   let touchStartY = 0;
   let touchMoved = false;
 
+  const stageEl = document.getElementById("arc-map-stage") || canvas;
+
   canvas.addEventListener("mousemove", (e) => {
     hoverG = clientXToG(e.clientX);
     drawArcMap();
   });
 
-  canvas.addEventListener("mouseleave", () => {
+  stageEl.addEventListener("mouseleave", () => {
     hoverG = null;
     selectedTouchG = null;
     if (hoverLeft) {
@@ -7531,6 +7536,19 @@ document.addEventListener("keydown", (e) => {
     if (openBtn) openBtn.style.display = "none";
     drawArcMap();
   });
+
+  if (hoverLeft) {
+    hoverLeft.addEventListener("click", (e) => {
+      const topicBtn = e.target && e.target.closest ? e.target.closest("[data-arc-topic]") : null;
+      if (!topicBtn) return;
+      e.stopPropagation();
+      const topic = topicBtn.dataset.arcTopic || "";
+      if (focusInput) focusInput.value = topic;
+      focusQuery = topic;
+      cachedGraph = null;
+      drawArcMap();
+    });
+  }
 
   canvas.addEventListener("touchstart", (e) => {
     if (!e.touches || !e.touches.length) return;
@@ -7561,8 +7579,8 @@ document.addEventListener("keydown", (e) => {
   }, { passive: false });
 
   canvas.addEventListener("click", (e) => {
-    const g = selectedTouchG || clientXToG(e.clientX);
-    if (g && typeof window.openPeekDrawer === "function") {
+    const g = Number(selectedTouchG || hoverG || clientXToG(e.clientX));
+    if (g >= 1 && typeof window.openPeekDrawer === "function") {
       window.openPeekDrawer(g);
     }
   });
