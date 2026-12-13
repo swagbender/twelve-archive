@@ -305,7 +305,38 @@ else
   run_meta_extractors_if_changed
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
-  "$ROOT/ocr_index.py" --reclean
+  RECLEAN_STAMP="$HOME/.cache/twelve/reclean.stamp"
+  RECLEAN_FP=$(python3 - <<'REC_PY'
+import hashlib, os
+from pathlib import Path
+
+root = Path(os.environ["ROOT"])
+db = Path.home() / ".cache/twelve/twelve_search.db"
+h = hashlib.sha256()
+if db.exists():
+    import sqlite3
+    with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as conn:
+        row = conn.execute(
+            "SELECT COUNT(*), COALESCE(MAX(updated_at),''), COALESCE(SUM(LENGTH(ocr_text)),0), COALESCE(SUM(LENGTH(boxes_json)),0) FROM pages"
+        ).fetchone()
+    h.update(f"db:{row[0]}:{row[1]}:{row[2]}:{row[3]}".encode())
+for rel in ["ocr_fixes.json", "vlm_overrides.json"]:
+    f = root / rel
+    if f.exists():
+        h.update(rel.encode())
+        h.update(f.read_bytes())
+ok = (root / "pages_data.js").exists() and (root / "search.html").exists()
+print(h.hexdigest() if ok else "MISSING")
+REC_PY
+)
+  if [ "$RECLEAN_FP" != "MISSING" ] && [ -f "$RECLEAN_STAMP" ] && [ "$(cat "$RECLEAN_STAMP")" = "$RECLEAN_FP" ]; then
+    echo "OCR fixes & VLM overrides unchanged — skipping --reclean (running --ui-only)..."
+    "$ROOT/ocr_index.py" --ui-only
+  else
+    "$ROOT/ocr_index.py" --reclean
+    mkdir -p "$(dirname "$RECLEAN_STAMP")"
+    printf '%s' "$RECLEAN_FP" > "$RECLEAN_STAMP"
+  fi
   if [ -n "${TWELVE_R2_BASE_URL:-}" ]; then
     if [ -f "$ROOT/pages_data.js" ] && ! cmp -s "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"; then
       cp -f "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
