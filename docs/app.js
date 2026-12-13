@@ -7791,7 +7791,6 @@ document.addEventListener("keydown", (e) => {
       html += `
         <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:4px;padding-top:4px;border-top:1px dashed rgba(255,255,255,0.07);">
           <button type="button" data-arc-topic="${escArcHtml(t.label)}" class="btn-card-act" style="padding:1px 7px;font-size:0.7rem;color:#fde68a;border-color:rgba(212,175,55,0.38);">${escArcHtml(t.label)}</button>
-          <button type="button" data-arc-lineage-topic="${escArcHtml(t.label)}" class="btn-card-act" title="Trace Volume I-III lineage for ${escArcHtml(t.label)}" style="padding:1px 6px;font-size:0.66rem;color:#93c5fd;border-color:rgba(138,180,248,0.38);">Lineage &nearr;</button>
           <span style="color:#a8a29e;font-size:0.68rem;">&rarr;</span>
           <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${pagePills}</div>
         </div>
@@ -10212,25 +10211,6 @@ document.addEventListener("keydown", (e) => {
 
   // Mount "Lineage" buttons in top search bar, Resonance Map header, and Reader Tools menu
   setTimeout(() => {
-    const arcShell = document.getElementById("twelve-arc-map-shell");
-    if (arcShell && !document.getElementById("open-lineage-map-btn")) {
-      const toggleBtn = arcShell.querySelector("button");
-      if (toggleBtn && toggleBtn.parentNode) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.id = "open-lineage-map-btn";
-        btn.className = "btn-card-act";
-        btn.style.cssText = "padding:3px 9px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.42);";
-        btn.textContent = "Lineage";
-        btn.title = "Open Cross-Volume Concept & Etymology Lineage (l)";
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          window.openConceptLineageModal();
-        });
-        toggleBtn.parentNode.insertBefore(btn, toggleBtn);
-      }
-    }
-
     // Main top search controls bar (next to clear/search action buttons)
     const topAnchor = document.getElementById("twelve-search-tools-group") || document.getElementById("main-dict-btn") || document.getElementById("main-authors-btn");
     if (topAnchor && topAnchor.parentNode && !document.getElementById("top-lineage-btn")) {
