@@ -4834,14 +4834,18 @@ document.addEventListener("keydown", (e) => {
       }
     };
 
+    const gNum = Number(g);
+    const hasResonance = gNum && typeof window.__twelveHasResonanceForPage === "function" && window.__twelveHasResonanceForPage(gNum);
     const citations = detectScriptureCitations(combinedText);
-    if (!citations.length) { repositionZenMeta(); return; }
+    if (!citations.length && !hasResonance) { repositionZenMeta(); return; }
 
     const bar = document.createElement("div");
     bar.id = "peek-scripture-bar";
     bar.style.cssText =
       "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 12px;margin:0 0 8px 0;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.25);border-radius:8px;font-size:0.74rem;";
-    bar.innerHTML = `<span style="color:#f5d77f;font-weight:600;">Scripture (${citations.length}):</span>`;
+    bar.innerHTML = citations.length
+      ? `<span style="color:#f5d77f;font-weight:600;">Scripture (${citations.length}):</span>`
+      : `<span style="color:#a8a29e;font-size:0.72rem;">Cross-volume threads indexed on this page</span>`;
 
     const card = document.createElement("div");
     card.id = "peek-scripture-card";
@@ -4963,7 +4967,6 @@ document.addEventListener("keydown", (e) => {
 
     bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 14px;margin:0;background:rgba(212,175,55,0.10);border-bottom:1px solid rgba(212,175,55,0.28);font-size:0.75rem;flex-shrink:0;";
     card.style.cssText = "display:none;margin:0;padding:10px 14px;background:rgba(15,23,42,0.96);border-bottom:1px solid rgba(212,175,55,0.40);font-size:0.82rem;line-height:1.5;color:#f3efe6;flex-shrink:0;max-height:36vh;overflow-y:auto;";
-    const gNum = Number(g);
     const oldResBtn = bar.querySelector("[data-open-resonance-btn]");
     if (oldResBtn) oldResBtn.remove();
     if (gNum) {
