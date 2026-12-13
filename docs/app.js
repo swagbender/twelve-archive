@@ -4549,9 +4549,9 @@ document.addEventListener("keydown", (e) => {
     ["The Kybalion", /\bKybalion\b/i],
   ];
 
-  function extractManuscriptSnippet(txt, matchIdx, matchLen) {
-    const start = Math.max(0, matchIdx - 140);
-    const end = Math.min(txt.length, matchIdx + matchLen + 140);
+  function extractManuscriptSnippet(txt, matchIdx, matchLen, radius = 260) {
+    const start = Math.max(0, matchIdx - radius);
+    const end = Math.min(txt.length, matchIdx + matchLen + radius);
     let snip = txt.slice(start, end).replace(/\s+/g, " ").trim();
     if (start > 0) snip = "…" + snip;
     if (end < txt.length) snip = snip + "…";
@@ -5105,8 +5105,9 @@ document.addEventListener("keydown", (e) => {
     surah: 1,
     highlightVerse: null,
     savedFilter: "all", // "all" | "bible" | "quran" | "standalone"
-    codexFilter: "all", // "all" | "bible" | "quran" | "v1" | "v2" | "v3"
+    codexFilter: "all", // "all" | "bible" | "quran" | "other" | "v1" | "v2" | "v3"
     codexQuery: "",
+    selectedOtherKey: null,
   };
 
   let cachedCodexCitations = null;
@@ -5416,6 +5417,100 @@ document.addEventListener("keydown", (e) => {
     scrBody.innerHTML = `<div style="color:#a8a29e;">Scanning manuscript pages for scripture citations...</div>`;
     const [kjv, qData] = await Promise.all([loadLocalKjv(), loadLocalQuran()]);
     const allCites = buildCodexCitationIndex();
+
+    if (scrState.selectedOtherKey) {
+      const work = allCites.find(x => x.key === scrState.selectedOtherKey);
+      if (work) {
+        const savedSet = new Set(loadSavedPassages().map(x => x.id));
+        let detailHtml = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.08);">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="scr-other-back" class="btn-card-act" style="padding:3px 9px;font-size:0.75rem;">&larr; All Citations</button>
+              <strong style="font-size:1.02rem;color:#f5d77f;">${esc(work.label)}</strong>
+              <span style="font-size:0.76rem;color:#a8a29e;">(${work.pages.length} manuscript ${work.pages.length === 1 ? "occurrence" : "occurrences"})</span>
+            </div>
+          </div>
+        `;
+
+        work.pages.forEach((pg, idx) => {
+          const fullPg = PAGE_BY_G.get(Number(pg.g));
+          const fullText = (fullPg && typeof fullPg.x === "string") ? fullPg.x.trim() : (pg.snippet || "");
+          const excerpt = pg.snippet || fullText;
+          const occId = `${work.key}:g${pg.g}`;
+          const isSaved = savedSet.has(occId);
+
+          detailHtml += `
+            <div style="padding:10px 12px;margin-bottom:9px;border-radius:8px;background:rgba(255,255,255,0.035);border:1px solid rgba(212,175,55,0.24);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:0.76rem;color:#f5d77f;font-weight:600;">#${idx + 1} &middot; Vol ${esc(String(pg.v))} p. ${pg.l}</span>
+                  ${fullPg && fullPg.d ? `<span style="font-size:0.72rem;color:#a8a29e;">(${esc(fullPg.d)})</span>` : ""}
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <button type="button" data-toggle-full-ocr="${idx}" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Full Page OCR</button>
+                  <button type="button" data-codex-open-g="${pg.g}" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Open Page &nearr;</button>
+                  <button type="button" data-save-other-occ="${idx}" class="btn-card-act ${isSaved ? "is-starred" : ""}" style="padding:2px 8px;font-size:0.7rem;">${isSaved ? "★ Saved" : "☆ Save"}</button>
+                </div>
+              </div>
+              <div id="scr-other-snip-${idx}" style="font-size:0.85rem;color:#e7e5e4;line-height:1.6;white-space:pre-wrap;">${esc(excerpt)}</div>
+              <div id="scr-other-full-${idx}" style="display:none;font-size:0.83rem;color:#d6d3d1;line-height:1.6;white-space:pre-wrap;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.12);margin-top:6px;">${esc(fullText)}</div>
+            </div>
+          `;
+        });
+
+        scrBody.innerHTML = detailHtml;
+        scrBody.scrollTop = 0;
+
+        const backBtn = document.getElementById("scr-other-back");
+        if (backBtn) {
+          backBtn.addEventListener("click", () => {
+            scrState.selectedOtherKey = null;
+            renderScrView();
+          });
+        }
+
+        scrBody.querySelectorAll("[data-toggle-full-ocr]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = btn.dataset.toggleFullOcr;
+            const snipEl = document.getElementById(`scr-other-snip-${idx}`);
+            const fullEl = document.getElementById(`scr-other-full-${idx}`);
+            if (!snipEl || !fullEl) return;
+            const showingFull = fullEl.style.display !== "none";
+            fullEl.style.display = showingFull ? "none" : "block";
+            snipEl.style.display = showingFull ? "block" : "none";
+            btn.textContent = showingFull ? "Full Page OCR" : "Show Excerpt";
+            btn.classList.toggle("is-starred", !showingFull);
+          });
+        });
+
+        scrBody.querySelectorAll("[data-codex-open-g]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const g = Number(btn.dataset.codexOpenG);
+            scReaderBackdrop.classList.remove("open");
+            if (g && typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
+          });
+        });
+
+        scrBody.querySelectorAll("[data-save-other-occ]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const pg = work.pages[Number(btn.dataset.saveOtherOcc)];
+            if (!pg) return;
+            const occId = `${work.key}:g${pg.g}`;
+            const nowSaved = toggleSavedPassage({
+              id: occId,
+              corpus: "custom",
+              ref: `${work.label} (Vol ${pg.v} p. ${pg.l})`,
+              text: pg.snippet || "",
+              linkedG: pg.g,
+            });
+            btn.classList.toggle("is-starred", nowSaved);
+            btn.textContent = nowSaved ? "★ Saved" : "☆ Save";
+          });
+        });
+        return;
+      }
+      scrState.selectedOtherKey = null;
+    }
     const qNeedle = (scrState.codexQuery || "").trim().toLowerCase();
 
     const filtered = allCites.filter(item => {
@@ -5553,9 +5648,8 @@ document.addEventListener("keydown", (e) => {
         const item = allCites.find(x => x.key === btn.dataset.codexRead);
         if (!item) return;
         if (item.kind === "other") {
-          const firstG = item.pages[0] ? item.pages[0].g : null;
-          scReaderBackdrop.classList.remove("open");
-          if (firstG && typeof window.openPeekDrawer === "function") window.openPeekDrawer(firstG);
+          scrState.selectedOtherKey = item.key;
+          await renderScrView();
           return;
         }
         if (item.kind === "bible") {
@@ -5894,7 +5988,7 @@ document.addEventListener("keydown", (e) => {
 
   scrBibleBtn.addEventListener("click", () => { scrState.corpus = "bible"; scrState.highlightVerse = null; renderScrView(); });
   scrQuranBtn.addEventListener("click", () => { scrState.corpus = "quran"; scrState.highlightVerse = null; renderScrView(); });
-  if (scrCodexBtn) scrCodexBtn.addEventListener("click", () => { scrState.corpus = "codex"; scrState.highlightVerse = null; renderScrView(); });
+  if (scrCodexBtn) scrCodexBtn.addEventListener("click", () => { scrState.corpus = "codex"; scrState.selectedOtherKey = null; scrState.highlightVerse = null; renderScrView(); });
   if (scrSavedBtn) scrSavedBtn.addEventListener("click", () => { scrState.corpus = "saved"; scrState.highlightVerse = null; renderScrView(); });
   scrBookSel.addEventListener("change", () => {
     scrState.highlightVerse = null;
