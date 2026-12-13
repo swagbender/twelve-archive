@@ -4920,6 +4920,7 @@ document.addEventListener("keydown", (e) => {
           <strong style="font-size:0.96rem;color:#f5d77f;">Scripture Reader</strong>
           <button type="button" id="scr-corpus-bible" class="btn-card-act is-starred" style="padding:3px 10px;font-size:0.75rem;">Bible (KJV)</button>
           <button type="button" id="scr-corpus-quran" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">Quran (Sahih + Arabic)</button>
+          <button type="button" id="scr-corpus-saved" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">★ Saved (<span id="scr-saved-count">0</span>)</button>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <input type="text" id="scr-quick-jump" placeholder="Jump (e.g. John 1:1, 6:18) or search text..." style="width:240px;max-width:46vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:0.76rem;" />
@@ -4952,6 +4953,8 @@ document.addEventListener("keydown", (e) => {
 
   const scrBibleBtn = document.getElementById("scr-corpus-bible");
   const scrQuranBtn = document.getElementById("scr-corpus-quran");
+  const scrSavedBtn = document.getElementById("scr-corpus-saved");
+  const scrSavedCountEl = document.getElementById("scr-saved-count");
   const scrBookSel = document.getElementById("scr-book-sel");
   const scrChapSel = document.getElementById("scr-chap-sel");
   const scrVerseSel = document.getElementById("scr-verse-sel");
@@ -4962,23 +4965,343 @@ document.addEventListener("keydown", (e) => {
   const scrQuickGo = document.getElementById("scr-quick-go");
   const scrPrevBtn = document.getElementById("scr-prev-chap");
   const scrNextBtn = document.getElementById("scr-next-chap");
+  const scrNavRow = scrBookSel.parentElement.parentElement;
+
+  const SAVED_PASSAGES_KEY = "twelve_saved_passages_v1";
+
+  function loadSavedPassages() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(SAVED_PASSAGES_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  function writeSavedPassages(list) {
+    try {
+      localStorage.setItem(SAVED_PASSAGES_KEY, JSON.stringify(list));
+    } catch (_e) {}
+    if (scrSavedCountEl) scrSavedCountEl.textContent = String(list.length);
+  }
+
+  function makePassageId(item) {
+    if (item.corpus === "bible") {
+      return `bible:${item.book}:${item.chapter}:${item.verse}${item.endVerse && item.endVerse !== item.verse ? "-" + item.endVerse : ""}`;
+    }
+    if (item.corpus === "quran") {
+      return `quran:${item.surah}:${item.verse}${item.endVerse && item.endVerse !== item.verse ? "-" + item.endVerse : ""}`;
+    }
+    return item.id || `custom:${Date.now()}`;
+  }
+
+  function isPassageSaved(id) {
+    return loadSavedPassages().some(p => p.id === id);
+  }
+
+  function toggleSavedPassage(entry) {
+    const list = loadSavedPassages();
+    const id = entry.id || makePassageId(entry);
+    const idx = list.findIndex(p => p.id === id);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+      writeSavedPassages(list);
+      return false;
+    }
+    const activeG = Number((window.Twelve && window.Twelve.activePeekPage) || 0) || null;
+    list.unshift({
+      id,
+      corpus: entry.corpus,
+      ref: entry.ref,
+      book: entry.book || null,
+      chapter: entry.chapter || null,
+      surah: entry.surah || null,
+      verse: entry.verse || null,
+      endVerse: entry.endVerse || null,
+      text: entry.text || "",
+      ar: entry.ar || "",
+      note: entry.note || "",
+      linkedG: entry.linkedG !== undefined ? entry.linkedG : activeG,
+      ts: Date.now(),
+    });
+    writeSavedPassages(list);
+    return true;
+  }
+
+  if (scrSavedCountEl) scrSavedCountEl.textContent = String(loadSavedPassages().length);
 
   let scrState = {
-    corpus: "bible", // "bible" | "quran"
+    corpus: "bible", // "bible" | "quran" | "saved"
     book: "Genesis",
     chapter: 1,
     surah: 1,
     highlightVerse: null,
+    savedFilter: "all", // "all" | "bible" | "quran" | "standalone"
   };
 
   function syncScrCorpusButtons() {
     scrBibleBtn.classList.toggle("is-starred", scrState.corpus === "bible");
     scrQuranBtn.classList.toggle("is-starred", scrState.corpus === "quran");
+    if (scrSavedBtn) scrSavedBtn.classList.toggle("is-starred", scrState.corpus === "saved");
     scrArWrap.style.display = scrState.corpus === "quran" ? "inline-flex" : "none";
+    if (scrNavRow) scrNavRow.style.display = scrState.corpus === "saved" ? "none" : "flex";
+    if (scrSavedCountEl) scrSavedCountEl.textContent = String(loadSavedPassages().length);
+  }
+
+  function renderSavedPassagesView() {
+    const all = loadSavedPassages();
+    const filtered = all.filter(item => {
+      if (scrState.savedFilter === "bible") return item.corpus === "bible";
+      if (scrState.savedFilter === "quran") return item.corpus === "quran";
+      if (scrState.savedFilter === "standalone") return !item.linkedG;
+      return true;
+    });
+
+    const fBtn = (key, label) => `<button type="button" data-saved-filter="${key}" class="btn-card-act ${scrState.savedFilter === key ? "is-starred" : ""}" style="padding:2px 9px;font-size:0.72rem;">${label}</button>`;
+
+    let html = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+          ${fBtn("all", `All (${all.length})`)}
+          ${fBtn("bible", "Bible")}
+          ${fBtn("quran", "Quran")}
+          ${fBtn("standalone", "Not in Codex")}
+        </div>
+        <button type="button" id="scr-add-custom-toggle" class="btn-card-act is-starred" style="padding:3px 10px;font-size:0.74rem;">+ Save Citation or Range</button>
+      </div>
+      <div id="scr-add-custom-box" style="display:none;margin-bottom:12px;padding:10px;border:1px solid rgba(212,175,55,0.3);border-radius:8px;background:rgba(212,175,55,0.05);">
+        <div style="font-size:0.76rem;color:#f5d77f;margin-bottom:6px;font-weight:600;">Save any verse, range, or standalone passage</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <input type="text" id="scr-custom-ref" placeholder="Citation (e.g. Romans 8:28-39 or Quran 2:255)" style="flex:1;min-width:210px;background:rgba(0,0,0,0.35);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:5px 8px;font-size:0.78rem;" />
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.74rem;color:#d6d3d1;">
+            <input type="checkbox" id="scr-custom-link-page" ${window.Twelve && window.Twelve.activePeekPage ? "checked" : "disabled"} />
+            Link to current page${window.Twelve && window.Twelve.activePeekPage ? ` (p. ${window.Twelve.activePeekPage})` : " (none open)"}
+          </label>
+        </div>
+        <textarea id="scr-custom-text" rows="2" placeholder="Optional custom passage text (leave blank to auto-fill from KJV / Quran)..." style="width:100%;box-sizing:border-box;margin-bottom:6px;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:#f3efe6;padding:5px 8px;font-size:0.78rem;font-family:inherit;"></textarea>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="text" id="scr-custom-note" placeholder="Optional reflection / note..." style="flex:1;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:#f3efe6;padding:5px 8px;font-size:0.78rem;" />
+          <button type="button" id="scr-custom-save-btn" class="btn-card-act is-starred" style="padding:5px 12px;font-size:0.76rem;">Save Passage</button>
+        </div>
+        <div id="scr-custom-err" style="color:#fca5a5;font-size:0.74rem;margin-top:4px;"></div>
+      </div>
+    `;
+
+    if (!filtered.length) {
+      html += `<div style="padding:18px 12px;text-align:center;color:#a8a29e;font-size:0.84rem;border:1px dashed rgba(255,255,255,0.12);border-radius:8px;">
+        No saved passages in this view yet. Click <strong style="color:#f5d77f;">☆ Save</strong> beside any verse in Bible or Quran mode, or use <strong style="color:#f5d77f;">+ Save Citation or Range</strong> above.
+      </div>`;
+    } else {
+      for (const item of filtered) {
+        const linkedPg = item.linkedG && typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(Number(item.linkedG)) : null;
+        const pageBadge = item.linkedG
+          ? `<button type="button" data-open-codex-g="${item.linkedG}" class="btn-card-act" style="padding:1px 7px;font-size:0.68rem;">${linkedPg ? `Vol ${linkedPg.v} p. ${linkedPg.l}` : `Page ${item.linkedG}`}</button>`
+          : `<span style="font-size:0.68rem;color:#a8a29e;padding:1px 6px;border:1px solid rgba(255,255,255,0.12);border-radius:999px;">Standalone</span>`;
+
+        html += `
+          <div data-saved-id="${esc(item.id)}" style="padding:9px 11px;margin-bottom:8px;border-radius:8px;background:rgba(255,255,255,0.035);border:1px solid rgba(212,175,55,0.22);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <button type="button" data-jump-saved="${esc(item.id)}" style="background:none;border:none;padding:0;color:#f5d77f;font:inherit;font-weight:600;font-size:0.86rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px;">${esc(item.ref)}</button>
+                ${pageBadge}
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <button type="button" data-copy-saved="${esc(item.id)}" class="btn-card-act" style="padding:1px 7px;font-size:0.69rem;">Copy</button>
+                <button type="button" data-note-saved="${esc(item.id)}" class="btn-card-act" style="padding:1px 7px;font-size:0.69rem;">${item.note ? "Edit Note" : "+ Note"}</button>
+                <button type="button" data-del-saved="${esc(item.id)}" class="btn-card-act" style="padding:1px 7px;font-size:0.69rem;color:#fca5a5;">Remove</button>
+              </div>
+            </div>
+            ${item.ar ? `<div dir="rtl" lang="ar" style="font-size:1.05rem;line-height:1.8;color:#fde68a;margin-bottom:3px;">${esc(item.ar)}</div>` : ""}
+            ${item.text ? `<div style="font-size:0.85rem;color:#e7e5e4;line-height:1.55;">${esc(item.text)}</div>` : ""}
+            ${item.note ? `<div style="margin-top:5px;padding:4px 8px;border-left:2px solid rgba(212,175,55,0.5);background:rgba(212,175,55,0.06);font-size:0.78rem;color:#d6d3d1;">${esc(item.note)}</div>` : ""}
+          </div>
+        `;
+      }
+    }
+
+    scrBody.innerHTML = html;
+
+    scrBody.querySelectorAll("[data-saved-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        scrState.savedFilter = btn.dataset.savedFilter;
+        renderScrView();
+      });
+    });
+
+    const toggleCustomBtn = document.getElementById("scr-add-custom-toggle");
+    const customBox = document.getElementById("scr-add-custom-box");
+    if (toggleCustomBtn && customBox) {
+      toggleCustomBtn.addEventListener("click", () => {
+        customBox.style.display = customBox.style.display === "none" ? "block" : "none";
+      });
+    }
+
+    const customSaveBtn = document.getElementById("scr-custom-save-btn");
+    if (customSaveBtn) {
+      customSaveBtn.addEventListener("click", async () => {
+        const refInput = (document.getElementById("scr-custom-ref").value || "").trim();
+        const manualText = (document.getElementById("scr-custom-text").value || "").trim();
+        const noteVal = (document.getElementById("scr-custom-note").value || "").trim();
+        const linkCheck = document.getElementById("scr-custom-link-page");
+        const errEl = document.getElementById("scr-custom-err");
+        if (!refInput) { errEl.textContent = "Enter a scripture reference (e.g. Psalm 23:1-6 or Quran 2:255)."; return; }
+
+        const cites = detectScriptureCitations(refInput);
+        const linkedG = (linkCheck && linkCheck.checked && window.Twelve && window.Twelve.activePeekPage) ? Number(window.Twelve.activePeekPage) : null;
+
+        if (cites.length) {
+          const c = cites[0];
+          if (c.kind === "bible") {
+            const kjv = await loadLocalKjv();
+            const chObj = (kjv && kjv[c.book] && kjv[c.book][String(c.chapter)]) || {};
+            const sV = c.startVerse || 1;
+            const eV = c.endVerse || c.startVerse || Object.keys(chObj).length;
+            const parts = [];
+            for (let v = sV; v <= eV; v++) {
+              if (chObj[String(v)]) parts.push(`${eV > sV ? `[${v}] ` : ""}${chObj[String(v)]}`);
+            }
+            const refLabel = c.startVerse
+              ? `${c.book} ${c.chapter}:${sV}${eV > sV ? "-" + eV : ""}`
+              : `${c.book} ${c.chapter}`;
+            const entry = {
+              id: `bible:${c.book}:${c.chapter}:${sV}${eV > sV ? "-" + eV : ""}`,
+              corpus: "bible",
+              ref: refLabel,
+              book: c.book,
+              chapter: c.chapter,
+              verse: sV,
+              endVerse: eV,
+              text: manualText || parts.join(" "),
+              note: noteVal,
+              linkedG,
+            };
+            const list = loadSavedPassages().filter(x => x.id !== entry.id);
+            list.unshift(Object.assign(entry, { ts: Date.now() }));
+            writeSavedPassages(list);
+            renderScrView();
+            return;
+          } else if (c.kind === "quran") {
+            const qData = await loadLocalQuran();
+            const sObj = qData && qData[String(c.surah)];
+            const ayahsObj = (sObj && sObj.ayahs) || {};
+            const sA = c.startAyah || 1;
+            const eA = c.endAyah || c.startAyah || Object.keys(ayahsObj).length;
+            const enParts = [];
+            const arParts = [];
+            for (let a = sA; a <= eA; a++) {
+              const ay = ayahsObj[String(a)];
+              if (ay) {
+                if (ay.en) enParts.push(`${eA > sA ? `[${a}] ` : ""}${ay.en}`);
+                if (ay.ar) arParts.push(`${ay.ar} ﴿${a}﴾`);
+              }
+            }
+            const refLabel = `Quran ${c.surah}:${sA}${eA > sA ? "-" + eA : ""}${sObj && sObj.name ? " (" + sObj.name + ")" : ""}`;
+            const entry = {
+              id: `quran:${c.surah}:${sA}${eA > sA ? "-" + eA : ""}`,
+              corpus: "quran",
+              ref: refLabel,
+              surah: c.surah,
+              verse: sA,
+              endVerse: eA,
+              text: manualText || enParts.join(" "),
+              ar: arParts.join(" "),
+              note: noteVal,
+              linkedG,
+            };
+            const list = loadSavedPassages().filter(x => x.id !== entry.id);
+            list.unshift(Object.assign(entry, { ts: Date.now() }));
+            writeSavedPassages(list);
+            renderScrView();
+            return;
+          }
+        }
+
+        // Fallback for custom non-indexed scripture / apocrypha / tradition
+        const entry = {
+          id: `custom:${refInput.toLowerCase()}:${Date.now()}`,
+          corpus: "custom",
+          ref: refInput,
+          text: manualText,
+          note: noteVal,
+          linkedG,
+          ts: Date.now(),
+        };
+        const list = loadSavedPassages();
+        list.unshift(entry);
+        writeSavedPassages(list);
+        renderScrView();
+      });
+    }
+
+    scrBody.querySelectorAll("[data-jump-saved]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const item = loadSavedPassages().find(x => x.id === btn.dataset.jumpSaved);
+        if (!item) return;
+        if (item.corpus === "bible" && item.book) {
+          scrState.corpus = "bible";
+          scrState.book = item.book;
+          scrState.chapter = Number(item.chapter) || 1;
+          scrState.highlightVerse = Number(item.verse) || null;
+          await renderScrView();
+        } else if (item.corpus === "quran" && item.surah) {
+          scrState.corpus = "quran";
+          scrState.surah = Number(item.surah) || 1;
+          scrState.highlightVerse = Number(item.verse) || null;
+          await renderScrView();
+        }
+      });
+    });
+
+    scrBody.querySelectorAll("[data-open-codex-g]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const g = Number(btn.dataset.openCodexG);
+        scReaderBackdrop.classList.remove("open");
+        if (g && typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
+      });
+    });
+
+    scrBody.querySelectorAll("[data-copy-saved]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const item = loadSavedPassages().find(x => x.id === btn.dataset.copySaved);
+        if (!item) return;
+        const formatted = `${item.ref}${item.text ? " — " + item.text : ""}${item.note ? "\nNote: " + item.note : ""}`;
+        try {
+          await navigator.clipboard.writeText(formatted);
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+        } catch (_e) {}
+      });
+    });
+
+    scrBody.querySelectorAll("[data-note-saved]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const list = loadSavedPassages();
+        const item = list.find(x => x.id === btn.dataset.noteSaved);
+        if (!item) return;
+        const nextNote = window.prompt(`Note for ${item.ref}:`, item.note || "");
+        if (nextNote === null) return;
+        item.note = nextNote.trim();
+        item.ts = Date.now();
+        writeSavedPassages(list);
+        renderScrView();
+      });
+    });
+
+    scrBody.querySelectorAll("[data-del-saved]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const next = loadSavedPassages().filter(x => x.id !== btn.dataset.delSaved);
+        writeSavedPassages(next);
+        renderScrView();
+      });
+    });
   }
 
   async function renderScrView() {
     syncScrCorpusButtons();
+    if (scrState.corpus === "saved") {
+      renderSavedPassagesView();
+      return;
+    }
     scrBody.innerHTML = `<div style="color:#a8a29e;">Loading...</div>`;
 
     if (scrState.corpus === "bible") {
@@ -5007,14 +5330,35 @@ document.addEventListener("keydown", (e) => {
         <a href="${extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.74rem;text-decoration:none;">BibleGateway &nearr;</a>
       </div>`;
 
+      const savedSet = new Set(loadSavedPassages().map(x => x.id));
       for (const v of verses) {
         const isHl = scrState.highlightVerse === v;
-        html += `<div id="scr-v-${v}" style="padding:5px 8px;margin-bottom:4px;border-radius:6px;${isHl ? "background:rgba(212,175,55,0.2);border-left:3px solid #f5d77f;" : ""}">
-          <span style="color:#f5d77f;font-family:'JetBrains Mono',monospace;font-size:0.75rem;margin-right:6px;">${v}</span>
-          <span>${esc(chObj[String(v)])}</span>
+        const pid = `bible:${scrState.book}:${scrState.chapter}:${v}`;
+        const isSaved = savedSet.has(pid);
+        html += `<div id="scr-v-${v}" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:5px 8px;margin-bottom:4px;border-radius:6px;${isHl ? "background:rgba(212,175,55,0.2);border-left:3px solid #f5d77f;" : ""}">
+          <div style="flex:1;min-width:0;">
+            <span style="color:#f5d77f;font-family:'JetBrains Mono',monospace;font-size:0.75rem;margin-right:6px;">${v}</span>
+            <span>${esc(chObj[String(v)])}</span>
+          </div>
+          <button type="button" data-save-bible-v="${v}" class="btn-card-act ${isSaved ? "is-starred" : ""}" style="flex-shrink:0;padding:1px 7px;font-size:0.68rem;" title="Save verse to your Saved Passages">${isSaved ? "★ Saved" : "☆ Save"}</button>
         </div>`;
       }
       scrBody.innerHTML = html;
+      scrBody.querySelectorAll("[data-save-bible-v]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const vNum = Number(btn.dataset.saveBibleV);
+          const nowSaved = toggleSavedPassage({
+            corpus: "bible",
+            book: scrState.book,
+            chapter: scrState.chapter,
+            verse: vNum,
+            ref: `${scrState.book} ${scrState.chapter}:${vNum}`,
+            text: chObj[String(vNum)] || "",
+          });
+          btn.classList.toggle("is-starred", nowSaved);
+          btn.textContent = nowSaved ? "★ Saved" : "☆ Save";
+        });
+      });
     } else {
       const qData = await loadLocalQuran();
       if (!qData) {
@@ -5042,15 +5386,37 @@ document.addEventListener("keydown", (e) => {
         <a href="${extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.74rem;text-decoration:none;">Quran.com &nearr;</a>
       </div>`;
 
+      const savedSet = new Set(loadSavedPassages().map(x => x.id));
       for (const a of ayahNums) {
         const ay = ayahsObj[String(a)] || {};
         const isHl = scrState.highlightVerse === a;
-        html += `<div id="scr-v-${a}" style="padding:7px 9px;margin-bottom:6px;border-radius:6px;border-bottom:1px solid rgba(255,255,255,0.05);${isHl ? "background:rgba(212,175,55,0.2);border-left:3px solid #f5d77f;" : ""}">
-          ${showAr && ay.ar ? `<div dir="rtl" lang="ar" style="font-size:1.12rem;line-height:1.9;color:#fde68a;margin-bottom:4px;">${esc(ay.ar)} <span style="font-size:0.82rem;color:#f5d77f;">﴿${a}﴾</span></div>` : ""}
-          <div><span style="color:#f5d77f;font-family:'JetBrains Mono',monospace;font-size:0.75rem;margin-right:6px;">${scrState.surah}:${a}</span><span>${esc(ay.en || "")}</span></div>
+        const pid = `quran:${scrState.surah}:${a}`;
+        const isSaved = savedSet.has(pid);
+        html += `<div id="scr-v-${a}" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:7px 9px;margin-bottom:6px;border-radius:6px;border-bottom:1px solid rgba(255,255,255,0.05);${isHl ? "background:rgba(212,175,55,0.2);border-left:3px solid #f5d77f;" : ""}">
+          <div style="flex:1;min-width:0;">
+            ${showAr && ay.ar ? `<div dir="rtl" lang="ar" style="font-size:1.12rem;line-height:1.9;color:#fde68a;margin-bottom:4px;">${esc(ay.ar)} <span style="font-size:0.82rem;color:#f5d77f;">﴿${a}﴾</span></div>` : ""}
+            <div><span style="color:#f5d77f;font-family:'JetBrains Mono',monospace;font-size:0.75rem;margin-right:6px;">${scrState.surah}:${a}</span><span>${esc(ay.en || "")}</span></div>
+          </div>
+          <button type="button" data-save-quran-a="${a}" class="btn-card-act ${isSaved ? "is-starred" : ""}" style="flex-shrink:0;padding:1px 7px;font-size:0.68rem;" title="Save ayah to your Saved Passages">${isSaved ? "★ Saved" : "☆ Save"}</button>
         </div>`;
       }
       scrBody.innerHTML = html;
+      scrBody.querySelectorAll("[data-save-quran-a]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const aNum = Number(btn.dataset.saveQuranA);
+          const ay = ayahsObj[String(aNum)] || {};
+          const nowSaved = toggleSavedPassage({
+            corpus: "quran",
+            surah: scrState.surah,
+            verse: aNum,
+            ref: `Quran ${scrState.surah}:${aNum}${sObj && sObj.name ? " (" + sObj.name + ")" : ""}`,
+            text: ay.en || "",
+            ar: ay.ar || "",
+          });
+          btn.classList.toggle("is-starred", nowSaved);
+          btn.textContent = nowSaved ? "★ Saved" : "☆ Save";
+        });
+      });
     }
 
     if (scrState.highlightVerse) {
@@ -5192,6 +5558,7 @@ document.addEventListener("keydown", (e) => {
 
   scrBibleBtn.addEventListener("click", () => { scrState.corpus = "bible"; scrState.highlightVerse = null; renderScrView(); });
   scrQuranBtn.addEventListener("click", () => { scrState.corpus = "quran"; scrState.highlightVerse = null; renderScrView(); });
+  if (scrSavedBtn) scrSavedBtn.addEventListener("click", () => { scrState.corpus = "saved"; scrState.highlightVerse = null; renderScrView(); });
   scrBookSel.addEventListener("change", () => {
     scrState.highlightVerse = null;
     if (scrState.corpus === "bible") { scrState.book = scrBookSel.value; scrState.chapter = 1; }
@@ -5538,6 +5905,7 @@ document.addEventListener("keydown", (e) => {
     "twelve_peek_spread_v1",
     "twelve_ocr_reflow_v1",
     "twelve_recent_pages_v1",
+    "twelve_saved_passages_v1",
   ]);
 
   let pushTimer = null;
@@ -5853,6 +6221,34 @@ document.addEventListener("keydown", (e) => {
             const nextStr = JSON.stringify(merged);
             if (nextStr !== localStorage.getItem("twelve_recent_pages_v1")) {
               Storage.prototype.setItem.call(localStorage, "twelve_recent_pages_v1", nextStr);
+              changed = true;
+            }
+          }
+        } catch (_e) {}
+      }
+
+      // 3c. Saved scripture passages: merge by id, newest timestamp wins
+      if (rData.twelve_saved_passages_v1) {
+        try {
+          const rPass = JSON.parse(rData.twelve_saved_passages_v1);
+          const lPass = JSON.parse(localStorage.getItem("twelve_saved_passages_v1") || "[]");
+          if (forceOverwrite && Array.isArray(rPass)) {
+            Storage.prototype.setItem.call(localStorage, "twelve_saved_passages_v1", JSON.stringify(rPass));
+            changed = true;
+          } else if (Array.isArray(rPass) && Array.isArray(lPass)) {
+            const byId = new Map();
+            for (const item of [...lPass, ...rPass]) {
+              if (item && item.id) {
+                const prev = byId.get(item.id);
+                if (!prev || (Number(item.ts) || 0) > (Number(prev.ts) || 0)) {
+                  byId.set(item.id, item);
+                }
+              }
+            }
+            const merged = Array.from(byId.values()).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+            const nextStr = JSON.stringify(merged);
+            if (nextStr !== localStorage.getItem("twelve_saved_passages_v1")) {
+              Storage.prototype.setItem.call(localStorage, "twelve_saved_passages_v1", nextStr);
               changed = true;
             }
           }
