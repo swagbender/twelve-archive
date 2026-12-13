@@ -24,6 +24,45 @@ for arg in "$@"; do
   esac
 done
 
+
+run_highlights_extractor_if_changed() {
+  local stamp="$HOME/.cache/twelve/highlights_extract.stamp"
+  local fp
+  fp=$(python3 - <<'FP_PY'
+import hashlib, os
+from pathlib import Path
+
+root = Path(os.environ["ROOT"])
+cache = Path.home() / ".cache/twelve"
+db = cache / "twelve_search.db"
+h = hashlib.sha256()
+astamp = cache / "archive_build.stamp"
+if astamp.exists():
+    h.update(astamp.read_bytes())
+if db.exists():
+    import sqlite3
+    with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as conn:
+        row = conn.execute(
+            "SELECT COUNT(*), COALESCE(MAX(updated_at),''), COALESCE(SUM(LENGTH(ocr_text)),0), COALESCE(SUM(LENGTH(boxes_json)),0) FROM pages"
+        ).fetchone()
+    h.update(f"db:{row[0]}:{row[1]}:{row[2]}:{row[3]}".encode())
+for rel in ["ocr_fixes.json", "extract_highlights.py"]:
+    p = root / rel
+    if p.exists():
+        h.update(rel.encode())
+        h.update(p.read_bytes())
+print(h.hexdigest())
+FP_PY
+)
+  if [[ -f "$stamp" && -f "$ROOT/src/00_highlights_data.js" && "$(cat "$stamp")" == "$fp" ]]; then
+    echo "Highlighted passages unchanged — skipped scan."
+    return 0
+  fi
+  python3 "$ROOT/extract_highlights.py"
+  mkdir -p "$(dirname "$stamp")"
+  printf '%s' "$fp" > "$stamp"
+}
+
 run_meta_extractors_if_changed() {
   local stamp="$HOME/.cache/twelve/meta_extract.stamp"
   local fp
@@ -110,6 +149,7 @@ ARC_PY
   fi
 
   run_meta_extractors_if_changed
+run_highlights_extractor_if_changed
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   echo "4/4 Updating incremental Vision OCR & search.html..."
