@@ -2147,6 +2147,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     <span id="site-version-pill" class="pill" title="{_build_version_info()[1]}">{_build_version_info()[0]}</span>
     <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){{m.style.display='flex';m.setAttribute('aria-hidden','false');}}" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About &amp; Colophon</button>
     <button type="button" id="main-notes-index-btn" class="pill" onclick="window.openNotesIndexModal && window.openNotesIndexModal()" style="cursor:pointer;background:rgba(250,204,21,0.08);border-color:rgba(250,204,21,0.35);color:#fde047;font:inherit;">📝 Notes (0)</button>
+    <button type="button" id="main-scripture-reader-btn" class="pill" onclick="window.openScriptureReader && window.openScriptureReader()" title="Open Bible & Quran Reader (shortcut: b)" style="cursor:pointer;background:rgba(212,175,55,0.10);border-color:rgba(212,175,55,0.36);color:#f3d98b;font:inherit;">📖 Scripture (b)</button>
   </div>
 </header>
 
