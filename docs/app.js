@@ -1863,7 +1863,7 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         openOrResumeReader();
       });
-      grp.insertBefore(rBtn, grp.firstChild);
+      const afterExplore = grp.querySelector("button") || null; grp.insertBefore(rBtn, afterExplore);
     }
   }, 220);
 
@@ -10542,7 +10542,7 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         window.openConceptLineageModal();
       });
-      (topAnchor.id === "twelve-search-tools-group" ? topAnchor : topAnchor.parentNode).appendChild(topBtn);
+      const targetBar = (topAnchor.id === "twelve-search-tools-group" ? topAnchor : topAnchor.parentNode); const scBtn = document.getElementById("main-shortcuts-btn"); if (scBtn && scBtn.parentNode === targetBar) targetBar.insertBefore(topBtn, scBtn); else targetBar.appendChild(topBtn);
     }
 
     // Reader drawer "Tools" menu (right after Dictionary (d))
@@ -10958,7 +10958,7 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         window.openDiagramAtlasModal();
       });
-      grp.appendChild(topBtn);
+      const scBtn = document.getElementById("main-shortcuts-btn"); if (scBtn && scBtn.parentNode === grp) grp.insertBefore(topBtn, scBtn); else grp.appendChild(topBtn);
     }
 
     const lineageMenuBtn = document.getElementById("peek-lineage-btn") || document.getElementById("peek-dict-btn");
