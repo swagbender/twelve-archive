@@ -7283,7 +7283,7 @@ document.addEventListener("keydown", (e) => {
     </div>
     <div id="arc-map-body" style="display:${isCollapsedInit ? "none" : "block"};margin-top:8px;">
       <div id="arc-map-stage" style="position:relative;width:100%;border-radius:8px;overflow:hidden;background:#050608;border:1px solid rgba(255,255,255,0.07);">
-        <canvas id="twelve-arc-canvas" style="display:block;width:100%;height:205px;cursor:crosshair;touch-action:pan-y;-webkit-user-select:none;user-select:none;"></canvas>
+        <canvas id="twelve-arc-canvas" style="display:block;width:100%;height:205px;cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none;"></canvas>
         <div id="arc-map-tooltip" style="pointer-events:none;position:absolute;top:7px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:0.73rem;color:#e7e5e4;text-shadow:0 1px 3px #000;">
           <span id="arc-map-hover-left" style="color:#a8a29e;flex:1;min-width:0;line-height:1.35;">Hover or drag baseline &middot; Click anywhere on map to pin &amp; inspect connections</span>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -7367,8 +7367,18 @@ document.addEventListener("keydown", (e) => {
 
   function renderConnectionsTray(bestG, bestTopics, isPinned) {
     if (!connectionsEl) return;
-    if (!isPinned || !bestTopics || !bestTopics.length) {
+    if (!isPinned) {
       connectionsEl.style.display = "none";
+      return;
+    }
+    if (!bestTopics || !bestTopics.length) {
+      const p = PAGE_BY_G.get(bestG);
+      const lbl = p ? `Vol ${p.v} p. ${p.l}` : `Page #${bestG}`;
+      connectionsEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="color:#a8a29e;">Pinned at <strong style="color:#f5d77f;">${escArcHtml(lbl)}</strong> &mdash; no recurring theme indexed right on this page.</span>
+        <button type="button" data-arc-open-g="${bestG}" class="btn-card-act is-starred" style="padding:2px 8px;font-size:0.7rem;">Open ${escArcHtml(lbl)} &nearr;</button>
+      </div>`;
+      connectionsEl.style.display = "block";
       return;
     }
 
@@ -7492,7 +7502,7 @@ document.addEventListener("keydown", (e) => {
 
     // 4. Highlight active (pinned or hovered) page & connected arcs
     if (inspectG && inspectG >= 1 && inspectG <= TOTAL_PAGES) {
-      const win = Math.max(6, Math.round(TOTAL_PAGES / drawW) * 3);
+      const win = Math.max(12, Math.round(TOTAL_PAGES / drawW) * (drawW < 640 ? 14 : 4));
       let bestG = inspectG;
       let bestTopics = pageTopics.get(inspectG);
       if (!bestTopics) {
@@ -7602,33 +7612,23 @@ document.addEventListener("keydown", (e) => {
   });
 
   // Mobile touch scrubbing + auto-pin on finger lift
-  let touchStartX = 0;
-  let touchStartY = 0;
-  let touchScrubbed = false;
-
   canvas.addEventListener("touchstart", (e) => {
     if (!e.touches || !e.touches.length) return;
+    e.preventDefault();
     const t = e.touches[0];
-    touchStartX = t.clientX;
-    touchStartY = t.clientY;
-    touchScrubbed = false;
     pinnedG = null;
     hoverG = clientXToG(t.clientX);
     drawArcMap();
-  }, { passive: true });
+  }, { passive: false });
 
   canvas.addEventListener("touchmove", (e) => {
     if (!e.touches || !e.touches.length) return;
+    e.preventDefault();
     const t = e.touches[0];
-    const dx = Math.abs(t.clientX - touchStartX);
-    const dy = Math.abs(t.clientY - touchStartY);
-    if (dx > 5) touchScrubbed = true;
-    if (dx >= dy) {
-      pinnedG = null;
-      hoverG = clientXToG(t.clientX);
-      drawArcMap();
-    }
-  }, { passive: true });
+    pinnedG = null;
+    hoverG = clientXToG(t.clientX);
+    drawArcMap();
+  }, { passive: false });
 
   canvas.addEventListener("touchend", (e) => {
     e.preventDefault();
