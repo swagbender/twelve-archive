@@ -24,6 +24,39 @@ for arg in "$@"; do
   esac
 done
 
+run_meta_extractors_if_changed() {
+  local stamp="$HOME/.cache/twelve/meta_extract.stamp"
+  local fp
+  fp=$(python3 - <<'FP_PY'
+import hashlib, os
+from pathlib import Path
+
+root = Path(os.environ["ROOT"])
+db = Path.home() / ".cache/twelve/twelve_search.db"
+h = hashlib.sha256()
+if db.exists():
+    st = db.stat()
+    h.update(f"db:{st.st_size}:{st.st_mtime_ns}".encode())
+for rel in ["ocr_fixes.json", "extract_authors.py", "extract_themes.py", "extract_dates.py"]:
+    p = root / rel
+    if p.exists():
+        h.update(rel.encode())
+        h.update(p.read_bytes())
+outputs_ok = all((root / out).exists() for out in ["authors_data.js", "src/00_themes_data.js", "src/00_page_meta.js"])
+print(h.hexdigest() if outputs_ok else "MISSING")
+FP_PY
+)
+  if [ "$fp" != "MISSING" ] && [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$fp" ]; then
+    echo "Authors, themes & dates unchanged — skipped re-extraction."
+  else
+    python3 "$ROOT/extract_authors.py"
+    python3 "$ROOT/extract_themes.py"
+    python3 "$ROOT/extract_dates.py"
+    mkdir -p "$(dirname "$stamp")"
+    printf '%s' "$fp" > "$stamp"
+  fi
+}
+
 if [[ "$FAST" -eq 0 && "$UI_ONLY" -eq 0 ]]; then
   echo "1/4 Building numbered volumes & split PDFs..."
   ./build_global_archive.py
@@ -34,41 +67,79 @@ if [[ "$FAST" -eq 0 && "$UI_ONLY" -eq 0 ]]; then
   echo "3/4 Rebuilding Master Archive Index (INDEX.md)..."
   ./build_index.py
 
-  python3 "$ROOT/extract_authors.py"
-  python3 "$ROOT/extract_themes.py"
-  python3 "$ROOT/extract_dates.py"
+  run_meta_extractors_if_changed
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   echo "4/4 Updating incremental Vision OCR & search.html..."
   ./ocr_index.py
 
-  echo "4.2/5 Rebuilding offline lexicon (ref/dict.json)..."
-  ./build_dictionary.py
+  DICT_STAMP="$HOME/.cache/twelve/dict_build.stamp"
+  DICT_FP=$(python3 - <<'DICT_PY'
+import hashlib, os
+from pathlib import Path
+root = Path(os.environ["ROOT"])
+db = Path.home() / ".cache/twelve/twelve_search.db"
+h = hashlib.sha256()
+if db.exists():
+    st = db.stat()
+    h.update(f"db:{st.st_size}:{st.st_mtime_ns}".encode())
+for rel in ["ocr_fixes.json", "build_dictionary.py"]:
+    p = root / rel
+    if p.exists():
+        h.update(p.read_bytes())
+ok = (root / "ref/dict.json").exists() and (root / "docs/ref/dict.json").exists()
+print(h.hexdigest() if ok else "MISSING")
+DICT_PY
+)
+  if [ "$DICT_FP" != "MISSING" ] && [ -f "$DICT_STAMP" ] && [ "$(cat "$DICT_STAMP")" = "$DICT_FP" ]; then
+    echo "4.2/5 Offline lexicon (ref/dict.json) unchanged — skipped."
+  else
+    echo "4.2/5 Rebuilding offline lexicon (ref/dict.json)..."
+    ./build_dictionary.py
+    mkdir -p "$(dirname "$DICT_STAMP")"
+    printf '%s' "$DICT_FP" > "$DICT_STAMP"
+  fi
 
   echo "All 4 stages complete."
 
   echo "4.5/5 Embedding coordinate-aligned OCR text layer into searchable volumes..."
   "$ROOT/embed_ocr_layer.py" --volumes I II III --splits
   if command -v qpdf >/dev/null 2>&1; then
-    echo "4.6/5 Linearizing PDFs for Fast Web View (qpdf)..."
+    echo "4.6/5 Checking PDF Fast Web View linearization (qpdf)..."
     python3 - <<'PY_LIN'
-import subprocess
+import hashlib, os, subprocess
 from pathlib import Path
 
-import os
 root = Path(os.environ.get("ROOT", ".")) / "web_ready"
+stamp = Path.home() / ".cache/twelve/qpdf_linearize.stamp"
 pdfs = sorted(root.glob("searchable_volumes/*.pdf")) + sorted(root.glob("searchable_pdfs/**/*.pdf"))
-for p in pdfs:
-    tmp = p.with_suffix(".lin.pdf")
-    subprocess.run(["qpdf", "--linearize", str(p), str(tmp)], check=True)
-    tmp.replace(p)
-print(f"Linearized {len(pdfs)} PDFs.")
+
+def compute_fp():
+    h = hashlib.sha256()
+    for p in pdfs:
+        st = p.stat()
+        h.update(f"{p.relative_to(root)}:{st.st_size}:{st.st_mtime_ns}".encode())
+    return h.hexdigest()
+
+fp = compute_fp()
+if pdfs and stamp.exists() and stamp.read_text().strip() == fp:
+    print(f"All {len(pdfs)} PDFs already linearized — skipped qpdf.")
+else:
+    for p in pdfs:
+        tmp = p.with_suffix(".lin.pdf")
+        subprocess.run(["qpdf", "--linearize", str(p), str(tmp)], check=True)
+        tmp.replace(p)
+    stamp.parent.mkdir(parents=True, exist_ok=True)
+    stamp.write_text(compute_fp())
+    print(f"Linearized {len(pdfs)} PDFs.")
 PY_LIN
   fi
 
   echo "5/5 Syncing R2 and one-way to Google Drive..."
   if [ -n "${TWELVE_R2_BASE_URL:-}" ]; then
-    cp -f "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
+    if [ -f "$ROOT/pages_data.js" ] && ! cmp -s "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"; then
+      cp -f "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
+    fi
     "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
     mkdir -p "$ROOT/docs/vendor/pdfjs" && cp -f "$ROOT/vendor/pdfjs/"* "$ROOT/docs/vendor/pdfjs/"
   fi
@@ -96,9 +167,7 @@ PY_LIN
   echo "Google Drive one-way push complete."
 elif [[ "$UI_ONLY" -eq 1 ]]; then
   echo "[--ui] Rebuilding lightweight UI shells (search.html + app.js + docs/)..."
-  python3 "$ROOT/extract_authors.py"
-  python3 "$ROOT/extract_themes.py"
-  python3 "$ROOT/extract_dates.py"
+  run_meta_extractors_if_changed
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   "$ROOT/ocr_index.py" --ui-only
@@ -108,35 +177,7 @@ elif [[ "$UI_ONLY" -eq 1 ]]; then
 else
   echo "[--fast] Rebuilding UI (skipping unchanged OCR & metadata extractors)..."
   python3 "$ROOT/verify_manifest.py" --verify
-  META_STAMP="$HOME/.cache/twelve/meta_extract.stamp"
-  META_FP=$(python3 - <<'FP_PY'
-import hashlib, os
-from pathlib import Path
-
-root = Path(os.environ["ROOT"])
-db = Path.home() / ".cache/twelve/twelve_search.db"
-h = hashlib.sha256()
-if db.exists():
-    st = db.stat()
-    h.update(f"db:{st.st_size}:{st.st_mtime_ns}".encode())
-for rel in ["ocr_fixes.json", "extract_authors.py", "extract_themes.py", "extract_dates.py"]:
-    p = root / rel
-    if p.exists():
-        h.update(rel.encode())
-        h.update(p.read_bytes())
-outputs_ok = all((root / out).exists() for out in ["authors_data.js", "src/00_themes_data.js", "src/00_page_meta.js"])
-print(h.hexdigest() if outputs_ok else "MISSING")
-FP_PY
-)
-  if [ "$META_FP" != "MISSING" ] && [ -f "$META_STAMP" ] && [ "$(cat "$META_STAMP")" = "$META_FP" ]; then
-    echo "Authors, themes & dates unchanged — skipped re-extraction."
-  else
-    python3 "$ROOT/extract_authors.py"
-    python3 "$ROOT/extract_themes.py"
-    python3 "$ROOT/extract_dates.py"
-    mkdir -p "$(dirname "$META_STAMP")"
-    printf '%s' "$META_FP" > "$META_STAMP"
-  fi
+  run_meta_extractors_if_changed
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   "$ROOT/ocr_index.py" --reclean
