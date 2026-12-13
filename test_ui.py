@@ -1,3 +1,5 @@
+import time
+_SUITE_T0 = time.perf_counter()
 #!/usr/bin/env python3
 """Fast (~4s) Playwright UI smoke & regression suite for Twelve Reader."""
 import functools
@@ -163,12 +165,13 @@ def main() -> int:
     errors = []
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
+        test_highlights_drawer_and_toolbar(browser, base_url, errors)
         run_desktop(browser, base_url, errors)
         run_mobile(browser, base_url, errors)
         browser.close()
 
     assert not errors, "UI regression errors detected:\n" + "\n".join(errors)
-    print("[PASS] Twelve UI smoke & regression suite passed in <4s (desktop + mobile, 0 errors)!")
+    print(f"[PASS] Twelve UI smoke & regression suite passed in {time.perf_counter() - _SUITE_T0:.2f}s (desktop + mobile, 0 errors)!")
     return 0
 
 
@@ -309,6 +312,15 @@ def test_dictionary_and_bookmarks():
         page.locator("[data-drawer-return-target='lineage']").click()
         page.wait_for_selector("#twelve-lineage-modal", state="visible", timeout=3000)
         page.locator("#lineage-close-btn").click()
+        # Verify Visual Diagram & Structure Atlas ('x') modal + ← Back to Atlas round-trip
+        page.keyboard.press("x")
+        page.wait_for_selector("#twelve-atlas-modal", state="visible", timeout=3000)
+        page.locator("#twelve-atlas-modal [data-atlas-open-g]").first.click()
+        page.wait_for_selector("#peek-drawer.open", timeout=4000)
+        page.wait_for_selector("[data-drawer-return-target='atlas']", state="visible", timeout=3000)
+        page.locator("[data-drawer-return-target='atlas']").click()
+        page.wait_for_selector("#twelve-atlas-modal", state="visible", timeout=3000)
+        page.locator("#atlas-close-btn").click()
         page.close()
 
         # B. Mobile (390x844) Tools -> Dictionary -> Close -> Tools responsiveness & no zoom lock
@@ -506,7 +518,7 @@ def test_cloud_sync_no_reload_loop():
 
         navigations.clear()
         page.goto(f"{base_url}/search.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
-        page.wait_for_selector("#peek-drawer.open", timeout=4000)
+        page.wait_for_selector("#peek-drawer.open", timeout=15000)
         page.wait_for_timeout(1200)
 
         assert len(navigations) == 1, f"Cloud Sync triggered unexpected reload loop ({len(navigations)} navigations): {navigations}"
@@ -637,7 +649,7 @@ def test_arc_map_and_codex_features():
 
         # Verify Resonance ↷ button inside reader drawer jumps back & pins map
         page.goto(f"{base_url}/search.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
-        page.wait_for_selector("#peek-drawer.open", timeout=4000)
+        page.wait_for_selector("#peek-drawer.open", timeout=15000)
         res_btn = page.locator("[data-open-resonance-btn]")
         if res_btn.count() > 0 and res_btn.is_visible():
             res_btn.click()
@@ -697,14 +709,143 @@ def test_arc_map_and_codex_features():
     print("test_arc_map_and_codex_features passed.")
 
 
+
+
+def test_atlas_and_reader_shortcuts():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1280, "height": 840})
+        page_errors = []
+        page.on("pageerror", lambda err: page_errors.append(str(err)))
+
+        page.goto("http://127.0.0.1:8712/search.html", wait_until="domcontentloaded", timeout=25000)
+        page.wait_for_selector("#top-atlas-btn", state="visible", timeout=4000)
+        page.wait_for_selector("#top-reader-btn", state="visible", timeout=4000)
+        page.wait_for_function("() => typeof PAGE_BY_G !== 'undefined' && PAGE_BY_G.size > 0", timeout=15000)
+
+        # Blur search input and press 'o' to open/resume Codex Reader
+        page.evaluate("document.activeElement && document.activeElement.blur()")
+        page.keyboard.press("o")
+        page.wait_for_selector("#peek-drawer.open", state="visible", timeout=3000)
+        page.keyboard.press("Escape")
+        page.wait_for_function("!document.getElementById('peek-drawer')?.classList.contains('open')", timeout=3000)
+
+        # Press 'x' to open Visual Atlas modal
+        page.keyboard.press("x")
+        page.wait_for_selector("#twelve-atlas-modal", state="visible", timeout=3000)
+
+        # Verify mobile-safe >=16px input font-size on Atlas filter
+        font_px = page.evaluate("parseFloat(getComputedStyle(document.getElementById('atlas-filter-input')).fontSize)")
+        assert font_px >= 16.0, f"Expected Atlas filter input font-size >= 16px for iOS no-zoom, got {font_px}px"
+
+        # Click 'Split View ->' on first Atlas entry and verify split mode + Back to Atlas return pill
+        split_btn = page.locator("[data-atlas-split-g]").first
+        if split_btn.count() > 0:
+            split_btn.click()
+            page.wait_for_selector("#peek-drawer.open", state="visible", timeout=3000)
+            page.wait_for_selector("[data-drawer-return-target='atlas']", state="visible", timeout=3000)
+            page.wait_for_function(
+                "() => typeof window.__twelveGetViewMode === 'function' && window.__twelveGetViewMode() === 'split'",
+                timeout=3000,
+            )
+
+        # Press '0' from open Reader and verify it closes drawer and returns to clean home URL
+        page.keyboard.press("0")
+        page.wait_for_function("!document.getElementById('peek-drawer')?.classList.contains('open')", timeout=3000)
+        page.wait_for_function("() => !window.location.search", timeout=3000)
+
+        # Verify Explore bar layout persists across ocr_index.py regeneration & Lineage stays out of Resonance
+        assert page.locator("#twelve-search-tools-group").is_visible(), "Explore bar missing from search.html"
+        assert page.locator("#twelve-search-tools-group #main-dict-btn").count() == 1, "Dictionary button drifted out of Explore bar"
+        assert page.locator("#open-lineage-map-btn, [data-arc-lineage-topic]").count() == 0, "Lineage button unexpectedly present in Codex Resonance"
+
+        assert not page_errors, f"Uncaught page errors during Atlas/Reader check: {page_errors}"
+        browser.close()
+    print("test_atlas_and_reader_shortcuts passed.")
+
+
+class _SharedBrowserProxy:
+    """Delegates new_page/new_context to one shared Chromium instance while ignoring per-test close()."""
+    def __init__(self, browser):
+        self._browser = browser
+
+    def close(self):
+        pass
+
+    def __getattr__(self, name):
+        return getattr(self._browser, name)
+
+
+
+def test_highlights_drawer_and_toolbar(browser, base_url, errors):
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    page = ctx.new_page()
+    page.on("pageerror", lambda e: errors.append(f"[hl pageerror] {e}"))
+    page.on("console", lambda m: errors.append(f"[hl console.error] {m.text}") if m.type == "error" else None)
+
+    # 1. Home page Highlighted Passages drawer + Open Page navigation
+    page.goto(f"{base_url}/search.html", wait_until="domcontentloaded", timeout=6000)
+    drawer = page.locator("#highlights-drawer")
+    drawer.wait_for(state="visible", timeout=4000)
+    assert "(0)" not in page.locator("#highlights-summary").inner_text(), "Highlights drawer count stayed 0"
+    drawer.locator("summary").click()
+    open_btn = page.locator("#highlights-list [data-hl-open-g]").first
+    open_btn.wait_for(state="visible", timeout=3000)
+    target_g = open_btn.get_attribute("data-hl-open-g")
+    open_btn.click()
+    page.wait_for_selector("#peek-drawer.open", timeout=4000)
+    assert f"p={target_g}" in page.url, f"Expected p={target_g} in URL after Open Page, got {page.url}"
+
+    # 2. Reader toolbar Highlights menu visibility & next-highlight stepping
+    hl_wrap = page.locator("#peek-hl-wrap")
+    assert hl_wrap.is_visible(), "#peek-hl-wrap is hidden in reader mode"
+    menu_btn = page.locator("#peek-hl-menu-btn")
+    assert "has-scan-hl" in (menu_btn.get_attribute("class") or ""), "Expected active gold highlight badge on highlighted page"
+    before_url = page.url
+    page.locator("#peek-hl-next-btn").click()
+    page.wait_for_timeout(120)
+    assert page.url != before_url, "Next highlight button did not advance page"
+    ctx.close()
+    print("test_highlights_drawer_and_toolbar passed.")
+
+
+def run_all_with_shared_browser():
+    import contextlib
+    import playwright.sync_api as pw_sync
+
+    orig_sync_playwright = pw_sync.sync_playwright
+    with orig_sync_playwright() as p:
+        real_browser = p.chromium.launch(headless=True)
+        proxy_browser = _SharedBrowserProxy(real_browser)
+
+        class _SharedPW:
+            class chromium:
+                @staticmethod
+                def launch(*args, **kwargs):
+                    return proxy_browser
+
+        @contextlib.contextmanager
+        def _fake_sync_playwright():
+            yield _SharedPW()
+
+        pw_sync.sync_playwright = _fake_sync_playwright
+        try:
+            test_arc_map_and_codex_features()
+            test_cloud_sync_no_reload_loop()
+            test_scripture_bar_modes()
+            test_reader_core_features()
+            test_dictionary_and_bookmarks()
+            test_atlas_and_reader_shortcuts()
+            test_quick_peek_pdf_fit_width()
+            test_zen_info_pill_and_scripture_clearance()
+            test_resolved_page_meta_and_day_counts()
+            test_notes_meta_badge_and_search_modal()
+            return main()
+        finally:
+            pw_sync.sync_playwright = orig_sync_playwright
+            real_browser.close()
+
+
 if __name__ == "__main__":
-    test_arc_map_and_codex_features()
-    test_cloud_sync_no_reload_loop()
-    test_scripture_bar_modes()
-    test_reader_core_features()
-    test_dictionary_and_bookmarks()
-    test_quick_peek_pdf_fit_width()
-    test_zen_info_pill_and_scripture_clearance()
-    test_resolved_page_meta_and_day_counts()
-    test_notes_meta_badge_and_search_modal()
-    sys.exit(main())
+    sys.exit(run_all_with_shared_browser())

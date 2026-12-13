@@ -379,6 +379,13 @@
     return true;
   };
   window.__twelveGetViewMode = function() { return typeof viewMode === "string" ? viewMode : "ocr"; };
+  window.__twelveSetViewMode = function(nextMode) {
+    if (!["ocr", "pdf", "split"].includes(nextMode)) return;
+    viewMode = nextMode;
+    try { localStorage.setItem(VIEW_MODE_KEY, viewMode); } catch (_e) {}
+    if (typeof syncViewModeUi === "function") syncViewModeUi();
+    if (viewMode !== "ocr" && typeof renderActivePdf === "function") renderActivePdf();
+  };
   window.__twelveIsSpread = function() { return Boolean(typeof isSpread !== "undefined" && isSpread); };
   window.__twelveGetPdfScale = function() { return typeof pdfScale === "number" ? pdfScale : 1.35; };
   window.__twelveAdjustScrollZoom = async function(action, p, slotWidthPx) {

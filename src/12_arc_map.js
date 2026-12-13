@@ -338,7 +338,6 @@
       html += `
         <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:4px;padding-top:4px;border-top:1px dashed rgba(255,255,255,0.07);">
           <button type="button" data-arc-topic="${escArcHtml(t.label)}" class="btn-card-act" style="padding:1px 7px;font-size:0.7rem;color:#fde68a;border-color:rgba(212,175,55,0.38);">${escArcHtml(t.label)}</button>
-          <button type="button" data-arc-lineage-topic="${escArcHtml(t.label)}" class="btn-card-act" title="Trace Volume I-III lineage for ${escArcHtml(t.label)}" style="padding:1px 6px;font-size:0.66rem;color:#93c5fd;border-color:rgba(138,180,248,0.38);">Lineage &nearr;</button>
           <span style="color:#a8a29e;font-size:0.68rem;">&rarr;</span>
           <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">${pagePills}</div>
         </div>

@@ -156,9 +156,48 @@
     }
   }
 
+  function openOrResumeReader() {
+    if (typeof window.openCodexReader === "function") {
+      window.openCodexReader();
+      return;
+    }
+    if (typeof window.openPeekDrawer === "function") {
+      window.openPeekDrawer(1);
+    }
+  }
+  window.openOrResumeReader = openOrResumeReader;
+
+  // Mount "Reader (⌥O)" pill in top toolbar
+  setTimeout(() => {
+    const grp = document.getElementById("twelve-search-tools-group")
+      || (document.getElementById("main-dict-btn") && document.getElementById("main-dict-btn").parentNode);
+    if (grp && !document.getElementById("top-reader-btn")) {
+      const rBtn = document.createElement("button");
+      rBtn.type = "button";
+      rBtn.id = "top-reader-btn";
+      rBtn.className = "btn-card-act is-starred";
+      rBtn.style.cssText = "white-space:nowrap;flex-shrink:0;";
+      rBtn.textContent = "Reader (o)";
+      rBtn.title = "Open / Resume Codex Reader (o)";
+      rBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        openOrResumeReader();
+      });
+      const afterExplore = grp.querySelector("button") || null; grp.insertBefore(rBtn, afterExplore);
+    }
+  }, 220);
+
   document.addEventListener("keydown", (e) => {
     const tag = document.activeElement?.tagName;
-    const isTyping = ["INPUT", "TEXTAREA", "SELECT"].includes(tag);
+    const isTyping = ["INPUT", "TEXTAREA", "SELECT"].includes(tag) || Boolean(document.activeElement && document.activeElement.isContentEditable);
+    if (!isTyping && e.key && e.key.toLowerCase() === "o" && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+      const drawerEl = document.getElementById("peek-drawer");
+      if (!drawerEl || !drawerEl.classList.contains("open")) {
+        e.preventDefault();
+        openOrResumeReader();
+        return;
+      }
+    }
     if (isTyping) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
 

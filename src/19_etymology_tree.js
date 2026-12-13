@@ -352,8 +352,9 @@
         const modal = document.getElementById("twelve-lineage-modal");
         if (modal) modal.style.display = "none";
         window.__twelveDrawerReturnTarget = { kind: "lineage", query: activeQuery };
+        const opener = (typeof openPeekDrawer === "function") ? openPeekDrawer : window.openPeekDrawer;
         if (g && typeof window.openPeekDrawer === "function") {
-          window.openPeekDrawer(g);
+          window.openPeekDrawer(Number(g));
         }
       });
     });
@@ -370,40 +371,21 @@
 
   // Mount "Lineage" buttons in top search bar, Resonance Map header, and Reader Tools menu
   setTimeout(() => {
-    const arcShell = document.getElementById("twelve-arc-map-shell");
-    if (arcShell && !document.getElementById("open-lineage-map-btn")) {
-      const toggleBtn = arcShell.querySelector("button");
-      if (toggleBtn && toggleBtn.parentNode) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.id = "open-lineage-map-btn";
-        btn.className = "btn-card-act";
-        btn.style.cssText = "padding:3px 9px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.42);";
-        btn.textContent = "Lineage";
-        btn.title = "Open Cross-Volume Concept & Etymology Lineage (l)";
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          window.openConceptLineageModal();
-        });
-        toggleBtn.parentNode.insertBefore(btn, toggleBtn);
-      }
-    }
-
     // Main top search controls bar (next to clear/search action buttons)
-    const topAnchor = document.getElementById("clear-btn") || document.getElementById("fuzzy-toggle");
+    const topAnchor = document.getElementById("twelve-search-tools-group") || document.getElementById("main-dict-btn") || document.getElementById("main-authors-btn");
     if (topAnchor && topAnchor.parentNode && !document.getElementById("top-lineage-btn")) {
       const topBtn = document.createElement("button");
       topBtn.type = "button";
       topBtn.id = "top-lineage-btn";
       topBtn.className = "btn-card-act";
-      topBtn.style.cssText = "padding:5px 10px;font-size:0.78rem;color:#fde68a;border-color:rgba(212,175,55,0.42);white-space:nowrap;";
+      topBtn.style.cssText = "color:#fde68a;border-color:rgba(212,175,55,0.42);white-space:nowrap;flex-shrink:0;";
       topBtn.textContent = "Lineage (l)";
       topBtn.title = "Open Cross-Volume Concept & Etymology Lineage (l)";
       topBtn.addEventListener("click", (e) => {
         e.preventDefault();
         window.openConceptLineageModal();
       });
-      topAnchor.parentNode.appendChild(topBtn);
+      const targetBar = (topAnchor.id === "twelve-search-tools-group" ? topAnchor : topAnchor.parentNode); const scBtn = document.getElementById("main-shortcuts-btn"); if (scBtn && scBtn.parentNode === targetBar) targetBar.insertBefore(topBtn, scBtn); else targetBar.appendChild(topBtn);
     }
 
     // Reader drawer "Tools" menu (right after Dictionary (d))

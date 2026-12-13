@@ -688,18 +688,27 @@
       retBtn.setAttribute("data-drawer-return-target", retInfo.kind);
       retBtn.className = "btn-card-act is-starred";
       retBtn.style.cssText = "padding:2px 9px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.55);white-space:nowrap;";
-      retBtn.textContent = retInfo.kind === "notes" ? "← Back to Notes" : (retInfo.kind === "lineage" ? "← Back to Lineage" : "← Back to Saved");
+      retBtn.textContent = retInfo.kind === "notes" ? "← Back to Notes" : (retInfo.kind === "lineage" ? "← Back to Lineage" : (retInfo.kind === "atlas" ? "← Back to Atlas" : "← Back to Saved"));
       retBtn.addEventListener("click", function(ev) {
         ev.stopPropagation();
         const kind = retInfo.kind;
         window.__twelveDrawerReturnTarget = null;
-        if (kind === "lineage" && typeof window.openConceptLineageModal === "function") {
+        if (kind === "atlas" && typeof window.openDiagramAtlasModal === "function") {
+          window.openDiagramAtlasModal(retInfo);
+        } else if (kind === "lineage" && typeof window.openConceptLineageModal === "function") {
           window.openConceptLineageModal(retInfo.query || "");
         } else if (kind === "notes" && typeof window.openNotesIndexModal === "function") {
           window.openNotesIndexModal();
         } else if (kind === "saved") {
-          const savedBtn = document.getElementById("saved-menu-btn") || document.querySelector("[data-saved-menu-btn]");
-          if (savedBtn) savedBtn.click();
+          const peekSavedBtn = document.getElementById("peek-saved-menu-btn");
+          const landingSavedBtn = document.getElementById("saved-menu-btn") || document.querySelector("[data-saved-menu-btn]");
+          if (peekSavedBtn && peekSavedBtn.offsetParent !== null) {
+            peekSavedBtn.click();
+          } else if (landingSavedBtn) {
+            const closeDrawerBtn = document.getElementById("peek-close-btn");
+            if (closeDrawerBtn) closeDrawerBtn.click();
+            setTimeout(() => landingSavedBtn.click(), 60);
+          }
         }
       });
       bar.insertBefore(retBtn, bar.firstChild);
