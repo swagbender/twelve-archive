@@ -7283,17 +7283,20 @@ document.addEventListener("keydown", (e) => {
           <button type="button" data-arc-filter="idea" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Ideas &amp; Themes</button>
           <button type="button" data-arc-filter="thinker" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Thinkers</button>
           <button type="button" data-arc-filter="scripture" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Scriptures</button>
-          <input type="text" id="arc-map-focus-input" placeholder="Focus idea (e.g. Kant, Grace)..." style="width:165px;background:rgba(255,255,255,0.07);border:1px solid rgba(212,175,55,0.28);border-radius:6px;color:#f3efe6;padding:2px 7px;font-size:0.7rem;" />
+          <input type="text" id="arc-map-focus-input" placeholder="Focus idea (e.g. Kant, Grace)..." style="width:165px;max-width:44vw;background:rgba(255,255,255,0.07);border:1px solid rgba(212,175,55,0.28);border-radius:6px;color:#f3efe6;padding:3px 7px;font-size:16px;transform:scale(0.82);transform-origin:left center;" />
         </div>
         <button type="button" id="arc-map-toggle" class="btn-card-act" style="padding:2px 9px;font-size:0.7rem;">${isCollapsedInit ? "Show Arc Map" : "Hide"}</button>
       </div>
     </div>
     <div id="arc-map-body" style="display:${isCollapsedInit ? "none" : "block"};margin-top:8px;">
       <div style="position:relative;width:100%;border-radius:8px;overflow:hidden;background:#050608;border:1px solid rgba(255,255,255,0.07);">
-        <canvas id="twelve-arc-canvas" style="display:block;width:100%;height:205px;cursor:crosshair;"></canvas>
-        <div id="arc-map-tooltip" style="pointer-events:none;position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.73rem;color:#e7e5e4;text-shadow:0 1px 3px #000;">
-          <span id="arc-map-hover-left" style="color:#a8a29e;">Hover across baseline (pp. 1–${TOTAL_PAGES.toLocaleString()}) to trace recurring ideas &amp; citations &middot; Click to open page</span>
-          <span id="arc-map-hover-right" style="color:#f5d77f;font-family:'JetBrains Mono',monospace;"></span>
+        <canvas id="twelve-arc-canvas" style="display:block;width:100%;height:205px;cursor:crosshair;touch-action:pan-y;-webkit-user-select:none;user-select:none;"></canvas>
+        <div id="arc-map-tooltip" style="pointer-events:none;position:absolute;top:7px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:0.73rem;color:#e7e5e4;text-shadow:0 1px 3px #000;">
+          <span id="arc-map-hover-left" style="color:#a8a29e;flex:1;min-width:0;line-height:1.35;">Hover or drag across baseline (pp. 1–${TOTAL_PAGES.toLocaleString()}) to trace recurring ideas &amp; citations</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span id="arc-map-hover-right" style="color:#f5d77f;font-family:'JetBrains Mono',monospace;"></span>
+            <button type="button" id="arc-map-open-btn" class="btn-card-act is-starred" style="display:none;pointer-events:auto;padding:2px 8px;font-size:0.69rem;background:rgba(15,23,42,0.92);">Open &nearr;</button>
+          </div>
         </div>
       </div>
     </div>
@@ -7309,10 +7312,12 @@ document.addEventListener("keydown", (e) => {
   const canvas = document.getElementById("twelve-arc-canvas");
   const hoverLeft = document.getElementById("arc-map-hover-left");
   const hoverRight = document.getElementById("arc-map-hover-right");
+  const openBtn = document.getElementById("arc-map-open-btn");
 
   let filterKind = "all";
   let focusQuery = "";
   let hoverG = null;
+  let selectedTouchG = null;
   let cachedGraph = null;
 
   function buildArcGraph(kind, focusStr) {
@@ -7474,9 +7479,14 @@ document.addEventListener("keydown", (e) => {
           if (pageTopics.has(hoverG - d)) { bestG = hoverG - d; bestTopics = pageTopics.get(bestG); break; }
         }
       }
+      selectedTouchG = bestG;
       const pg = PAGE_BY_G.get(bestG);
       if (hoverRight) {
         hoverRight.textContent = pg ? `Vol ${pg.v} p. ${pg.l} (#${bestG})` : `Page #${bestG}`;
+      }
+      if (openBtn) {
+        openBtn.style.display = "inline-block";
+        openBtn.textContent = pg ? `Open Vol ${pg.v} p.${pg.l} ↗` : `Open #${bestG} ↗`;
       }
       if (hoverLeft) {
         if (bestTopics && bestTopics.length) {
@@ -7501,6 +7511,10 @@ document.addEventListener("keydown", (e) => {
     return Math.round(1 + ratio * (TOTAL_PAGES - 1));
   }
 
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchMoved = false;
+
   canvas.addEventListener("mousemove", (e) => {
     hoverG = clientXToG(e.clientX);
     drawArcMap();
@@ -7508,20 +7522,60 @@ document.addEventListener("keydown", (e) => {
 
   canvas.addEventListener("mouseleave", () => {
     hoverG = null;
+    selectedTouchG = null;
     if (hoverLeft) {
       hoverLeft.style.color = "#a8a29e";
-      hoverLeft.textContent = `Hover across baseline (pp. 1–${TOTAL_PAGES.toLocaleString()}) to trace recurring ideas & citations · Click to open page`;
+      hoverLeft.textContent = `Hover or drag across baseline (pp. 1–${TOTAL_PAGES.toLocaleString()}) to trace recurring ideas & citations`;
     }
     if (hoverRight) hoverRight.textContent = "";
+    if (openBtn) openBtn.style.display = "none";
     drawArcMap();
   });
 
+  canvas.addEventListener("touchstart", (e) => {
+    if (!e.touches || !e.touches.length) return;
+    const t = e.touches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    touchMoved = false;
+    hoverG = clientXToG(t.clientX);
+    drawArcMap();
+  }, { passive: true });
+
+  canvas.addEventListener("touchmove", (e) => {
+    if (!e.touches || !e.touches.length) return;
+    const t = e.touches[0];
+    const dx = Math.abs(t.clientX - touchStartX);
+    const dy = Math.abs(t.clientY - touchStartY);
+    if (dx > 6 || dy > 6) touchMoved = true;
+    // If scrubbing horizontally, lock onto baseline scrubbing
+    if (dx >= dy) {
+      hoverG = clientXToG(t.clientX);
+      drawArcMap();
+    }
+  }, { passive: true });
+
+  canvas.addEventListener("touchend", (e) => {
+    // Keep the inspected page & "Open Vol X p.Y" button visible after lifting finger
+    e.preventDefault();
+  }, { passive: false });
+
   canvas.addEventListener("click", (e) => {
-    const g = clientXToG(e.clientX);
+    const g = selectedTouchG || clientXToG(e.clientX);
     if (g && typeof window.openPeekDrawer === "function") {
       window.openPeekDrawer(g);
     }
   });
+
+  if (openBtn) {
+    openBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const g = selectedTouchG || hoverG;
+      if (g && typeof window.openPeekDrawer === "function") {
+        window.openPeekDrawer(g);
+      }
+    });
+  }
 
   shell.querySelectorAll("[data-arc-filter]").forEach(btn => {
     btn.addEventListener("click", () => {
