@@ -826,8 +826,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const term = window.__twelveSuppressHighlight ? "" : (qEl.value || "").trim();
     const re = term.length >= 2 ? new RegExp('(' + escRe(term) + ')', 'gi') : null;
     const pageHeader = `— Vol ${p.v} p. ${p.l} (Global #${p.g.toLocaleString()}) —\n\n`;
+    const pageFooter = `\n\n— Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} —`;
     const displayTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p.x) : p.x;
-    peekPre.innerHTML = esc(pageHeader) + (re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt));
+    peekPre.innerHTML = esc(pageHeader) + (re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt)) + esc(pageFooter);
     peekPos.textContent = `${p.g.toLocaleString()} / ${p.t.toLocaleString()}`;
     if (prevBtn) prevBtn.disabled = !PAGE_BY_G.has(p.g - 1);
     if (nextBtn) nextBtn.disabled = !PAGE_BY_G.has(p.g + 1);
@@ -2083,12 +2084,13 @@ document.addEventListener("keydown", (e) => {
     const term = window.__twelveSuppressHighlight ? "" : (qEl.value || "").trim();
     const escHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const header = `— Vol ${p2.v} p. ${p2.l} (Global #${p2.g.toLocaleString()}) —\n\n`;
+    const footer = `\n\n— Page ${p2.g.toLocaleString()} of ${p2.t.toLocaleString()} —`;
     const bodyTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p2.x) : p2.x;
     if (term.length >= 2) {
       const safeRe = typeof escRe === "function" ? escRe(term) : term.replace(/[.*+?^${}()|[\]\\\\]/g, "\\\\$&");
-      peekPre2El.innerHTML = escHtml(header) + escHtml(bodyTxt).replace(new RegExp("(" + safeRe + ")", "gi"), "<mark>$1</mark>");
+      peekPre2El.innerHTML = escHtml(header) + escHtml(bodyTxt).replace(new RegExp("(" + safeRe + ")", "gi"), "<mark>$1</mark>") + escHtml(footer);
     } else {
-      peekPre2El.textContent = header + bodyTxt;
+      peekPre2El.textContent = header + bodyTxt + footer;
     }
   }
 
