@@ -7277,6 +7277,7 @@ document.addEventListener("keydown", (e) => {
           <button type="button" data-arc-filter="thinker" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Thinkers</button>
           <button type="button" data-arc-filter="scripture" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Scriptures</button>
           <input type="text" id="arc-map-focus-input" placeholder="Focus idea (e.g. Kant, Grace)..." style="width:165px;max-width:44vw;background:rgba(255,255,255,0.07);border:1px solid rgba(212,175,55,0.28);border-radius:6px;color:#f3efe6;padding:3px 7px;font-size:0.72rem;" />
+          <button type="button" id="arc-map-clear-btn" data-arc-clear-focus="1" class="btn-card-act" style="display:none;padding:2px 8px;font-size:0.7rem;color:#fde68a;border-color:rgba(212,175,55,0.45);">&times; Clear</button>
         </div>
         <button type="button" id="arc-map-toggle" class="btn-card-act" style="padding:2px 9px;font-size:0.7rem;">${isCollapsedInit ? "Show Arc Map" : "Hide"}</button>
       </div>
@@ -7303,6 +7304,7 @@ document.addEventListener("keydown", (e) => {
   const stageEl = document.getElementById("arc-map-stage");
   const filtersEl = document.getElementById("arc-map-filters");
   const focusInput = document.getElementById("arc-map-focus-input");
+  const clearFocusBtnEl = document.getElementById("arc-map-clear-btn");
   const toggleBtn = document.getElementById("arc-map-toggle");
   const statsEl = document.getElementById("arc-map-stats");
   const canvas = document.getElementById("twelve-arc-canvas");
@@ -7421,6 +7423,9 @@ document.addEventListener("keydown", (e) => {
 
   function drawArcMap() {
     if (!canvas || bodyEl.style.display === "none") return;
+    if (clearFocusBtnEl) {
+      clearFocusBtnEl.style.display = (focusQuery && focusQuery.trim()) ? "inline-block" : "none";
+    }
     if (!cachedGraph) cachedGraph = buildArcGraph(filterKind, focusQuery);
     const { arcs, pageDensity, pageTopics, activeNodes } = cachedGraph;
 
