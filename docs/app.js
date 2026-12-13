@@ -825,8 +825,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     });
     const term = window.__twelveSuppressHighlight ? "" : (qEl.value || "").trim();
     const re = term.length >= 2 ? new RegExp('(' + escRe(term) + ')', 'gi') : null;
+    const pageHeader = `— Vol ${p.v} p. ${p.l} (Global #${p.g.toLocaleString()}) —\n\n`;
     const displayTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p.x) : p.x;
-    peekPre.innerHTML = re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt);
+    peekPre.innerHTML = esc(pageHeader) + (re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt));
     peekPos.textContent = `${p.g.toLocaleString()} / ${p.t.toLocaleString()}`;
     if (prevBtn) prevBtn.disabled = !PAGE_BY_G.has(p.g - 1);
     if (nextBtn) nextBtn.disabled = !PAGE_BY_G.has(p.g + 1);
@@ -1928,6 +1929,7 @@ document.addEventListener("keydown", (e) => {
     if (!fitWidthBtn) return;
     fitWidthBtn.classList.toggle("is-starred", fitWidthMode);
     if (pdfCanvasEl) pdfCanvasEl.classList.toggle("is-manual-zoom", !fitWidthMode);
+    if (pdfCanvas2El) pdfCanvas2El.classList.toggle("is-manual-zoom", !fitWidthMode);
   }
   updateFitWidthBtn();
 
@@ -2291,12 +2293,12 @@ document.addEventListener("keydown", (e) => {
     const ctx = canvasEl.getContext("2d");
     canvasEl.width = entry.canvas.width;
     canvasEl.height = entry.canvas.height;
-    const useFit = fitWidthMode && !(isSpread && !(drawer && drawer.classList.contains("is-quick-peek")));
+    const useFit = fitWidthMode && !(isSpread && viewMode !== "split" && !(drawer && drawer.classList.contains("is-quick-peek")));
     canvasEl.classList.toggle("is-manual-zoom", !useFit);
     if (useFit) {
       canvasEl.style.width = "100%";
       canvasEl.style.maxWidth = "100%";
-      canvasEl.style.flex = "1 1 100%";
+      canvasEl.style.flex = "0 0 auto";
       canvasEl.style.height = "auto";
     } else {
       const cssW = Math.floor(entry.canvas.width / entry.dpr);
@@ -2345,12 +2347,13 @@ document.addEventListener("keydown", (e) => {
       ? `Loading Vol ${p1.v} pp. ${p1.l}–${p2.l}...`
       : `Loading Vol ${p1.v} p. ${p1.l}...`;
 
-    let effectiveScale = effectiveSpread ? +(pdfScale * 0.85).toFixed(2) : pdfScale;
+    const sideBySideSpread = effectiveSpread && viewMode !== "split";
+    let effectiveScale = sideBySideSpread ? +(pdfScale * 0.85).toFixed(2) : pdfScale;
     if (fitWidthMode) {
       try {
-        effectiveScale = await computeFitWidthScale(p1, effectiveSpread);
+        effectiveScale = await computeFitWidthScale(p1, sideBySideSpread);
         if (seq !== renderSeq) return;
-        pdfScale = effectiveSpread ? +(effectiveScale / 0.85).toFixed(2) : effectiveScale;
+        pdfScale = sideBySideSpread ? +(effectiveScale / 0.85).toFixed(2) : effectiveScale;
       } catch (_e) {}
     }
 
@@ -2375,17 +2378,35 @@ document.addEventListener("keydown", (e) => {
       if (pdfCanvas2El) pdfCanvas2El.style.opacity = "1";
 
       if (p2 && pdfCanvas2El) {
-        if (pdfCanvasRow) {
-          pdfCanvasRow.style.display = "grid";
-          pdfCanvasRow.style.gridTemplateColumns = "minmax(0,1fr) minmax(0,1fr)";
-          pdfCanvasRow.style.gap = "14px";
-          pdfCanvasRow.style.alignItems = "start";
-          pdfCanvasRow.style.justifyContent = "center";
+        if (viewMode === "split") {
+          if (pdfCanvasRow) {
+            pdfCanvasRow.style.display = "flex";
+            pdfCanvasRow.style.flexDirection = "column";
+            pdfCanvasRow.style.alignSelf = "stretch";
+            pdfCanvasRow.style.width = "100%";
+            pdfCanvasRow.style.gridTemplateColumns = "";
+            pdfCanvasRow.style.gap = "16px";
+            pdfCanvasRow.style.alignItems = fitWidthMode ? "stretch" : "flex-start";
+            pdfCanvasRow.style.justifyContent = "flex-start";
+          }
+          pdfCanvasEl.style.maxWidth = "100%";
+          pdfCanvasEl.style.justifySelf = "";
+          pdfCanvas2El.style.maxWidth = "100%";
+          pdfCanvas2El.style.justifySelf = "";
+        } else {
+          if (pdfCanvasRow) {
+            pdfCanvasRow.style.display = "grid";
+            pdfCanvasRow.style.flexDirection = "";
+            pdfCanvasRow.style.gridTemplateColumns = "minmax(0,1fr) minmax(0,1fr)";
+            pdfCanvasRow.style.gap = "14px";
+            pdfCanvasRow.style.alignItems = "start";
+            pdfCanvasRow.style.justifyContent = "center";
+          }
+          pdfCanvasEl.style.maxWidth = "100%";
+          pdfCanvasEl.style.justifySelf = "end";
+          pdfCanvas2El.style.maxWidth = "100%";
+          pdfCanvas2El.style.justifySelf = "start";
         }
-        pdfCanvasEl.style.maxWidth = "100%";
-        pdfCanvasEl.style.justifySelf = "end";
-        pdfCanvas2El.style.maxWidth = "100%";
-        pdfCanvas2El.style.justifySelf = "start";
         pdfCanvas2El.style.display = "block";
       } else {
         if (pdfPaneEl) {
@@ -2394,6 +2415,7 @@ document.addEventListener("keydown", (e) => {
         }
         if (pdfCanvasRow) {
           pdfCanvasRow.style.display = "flex";
+          pdfCanvasRow.style.flexDirection = "row";
           pdfCanvasRow.style.alignSelf = "stretch";
           pdfCanvasRow.style.width = "100%";
           pdfCanvasRow.style.gridTemplateColumns = "";
