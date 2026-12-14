@@ -716,6 +716,7 @@
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">n</span><span>Toggle margin notes for page</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">h</span><span>Clear / restore search highlights on page</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">a</span><span>Open Authors index</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">e</span><span>Open Figures &amp; Archetypes index</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">l</span><span>Open Concept Lineage map</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">x</span><span>Open Visual Atlas (diagrams, tables &amp; outlines)</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">b</span><span>Open Bible &amp; Quran Reader / Verse Lookup</span></div>
@@ -751,6 +752,7 @@
     });
 
     [
+      "twelve-figures-modal",
       "twelve-atlas-modal",
       "twelve-lineage-modal",
       "twelve-dict-modal",

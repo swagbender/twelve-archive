@@ -171,9 +171,9 @@
         mainBtn.type = "button";
         mainBtn.id = "main-figures-btn";
         mainBtn.className = "btn-card-act";
-        mainBtn.title = "Browse Mythological & Archetypal Figures (f)";
+        mainBtn.title = "Browse Mythological & Archetypal Figures (e)";
         mainBtn.style.cssText = "white-space:nowrap;flex-shrink:0;";
-        mainBtn.textContent = "Figures (f)";
+        mainBtn.textContent = "Figures (e)";
         if (mainThemes && mainThemes.parentNode === targetParent) {
           targetParent.insertBefore(mainBtn, mainThemes.nextSibling);
         } else {
@@ -194,8 +194,8 @@
         toolsBtn.type = "button";
         toolsBtn.id = "peek-figures-btn";
         toolsBtn.className = "btn-card-act";
-        toolsBtn.title = "Browse Mythological & Archetypal Figures (shortcut: f)";
-        toolsBtn.textContent = "Figures (f)";
+        toolsBtn.title = "Browse Mythological & Archetypal Figures (shortcut: e)";
+        toolsBtn.textContent = "Figures (e)";
         peekThemes.parentNode.insertBefore(toolsBtn, peekThemes.nextSibling);
       }
     }
@@ -219,7 +219,7 @@
     }
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
-    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "f") {
+    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "e") {
       e.preventDefault();
       openFiguresModal("");
     }
