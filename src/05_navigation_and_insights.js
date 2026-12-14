@@ -270,6 +270,12 @@
         e.preventDefault();
         window.toggleShortcutModal();
       }
+    } else if (e.key === ".") {
+      const setPlaceBtnEl = document.getElementById("peek-set-place-btn");
+      if (drawer && drawer.classList.contains("open") && setPlaceBtnEl) {
+        e.preventDefault();
+        setPlaceBtnEl.click();
+      }
     } else if (e.key === "h") {
       const hlBtn = document.getElementById("peek-clear-hl-btn");
       if (drawer && drawer.classList.contains("open") && hlBtn && hlBtn.style.display !== "none") {

@@ -1950,6 +1950,12 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         window.toggleShortcutModal();
       }
+    } else if (e.key === ".") {
+      const setPlaceBtnEl = document.getElementById("peek-set-place-btn");
+      if (drawer && drawer.classList.contains("open") && setPlaceBtnEl) {
+        e.preventDefault();
+        setPlaceBtnEl.click();
+      }
     } else if (e.key === "h") {
       const hlBtn = document.getElementById("peek-clear-hl-btn");
       if (drawer && drawer.classList.contains("open") && hlBtn && hlBtn.style.display !== "none") {
@@ -3654,6 +3660,7 @@ document.addEventListener("keydown", (e) => {
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">o</span><span>Open / resume Codex Reader</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">g</span><span>Go to page number (jump input)</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">y</span><span>Recent pages &amp; saved bookmarks menu</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">.</span><span>Set current volume reading place</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">&larr; / &rarr;</span><span>Previous / next page (steps by 2 in Spread)</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">[ / ]</span><span>Previous / next yellow-highlighted page</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">z</span><span>Toggle Zen reading mode (hide toolbars)</span></div>
