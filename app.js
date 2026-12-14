@@ -2323,11 +2323,38 @@ document.addEventListener("keydown", (e) => {
     if (["ocr", "pdf", "split"].includes(savedMode)) viewMode = savedMode;
   } catch (_e) {}
 
-  let pdfScale = 1.35;
-  let fitWidthMode = true;
-  try {
-    localStorage.setItem("twelve_pdf_fit_width_v1", "1");
-  } catch (_e) {}
+  const READER_PDF_STATE_KEY = "twelve_reader_pdf_state_v1";
+  function isQuickPeekDrawer() {
+    return !!(drawer && drawer.classList.contains("is-quick-peek"));
+  }
+  function loadReaderPdfState() {
+    try {
+      const raw = localStorage.getItem(READER_PDF_STATE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        return {
+          fitWidth: typeof parsed.fitWidth === "boolean" ? parsed.fitWidth : true,
+          scale: (typeof parsed.scale === "number" && parsed.scale >= 0.35 && parsed.scale <= 3.0) ? parsed.scale : 1.35
+        };
+      }
+    } catch (_e) {}
+    return null;
+  }
+  function saveReaderPdfState() {
+    if (isQuickPeekDrawer()) return;
+    try {
+      localStorage.setItem(READER_PDF_STATE_KEY, JSON.stringify({
+        fitWidth: !!fitWidthMode,
+        scale: +(Number(pdfScale) || 1.35).toFixed(2)
+      }));
+      localStorage.setItem("twelve_pdf_fit_width_v1", fitWidthMode ? "1" : "0");
+    } catch (_e) {}
+  }
+
+  const _initReaderPdf = loadReaderPdfState();
+  let pdfScale = _initReaderPdf ? _initReaderPdf.scale : 1.35;
+  let fitWidthMode = _initReaderPdf ? _initReaderPdf.fitWidth : true;
 
   function updateFitWidthBtn() {
     if (!fitWidthBtn) return;
@@ -2680,6 +2707,7 @@ document.addEventListener("keydown", (e) => {
       }
     }
     try { localStorage.setItem(PDF_SCALE_KEY, String(pdfScale)); } catch (_e) {}
+    saveReaderPdfState();
     if (zoomResetBtn) zoomResetBtn.textContent = `${Math.round((pdfScale / 1.35) * 100)}%`;
       if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") window.__twelveSyncFloatingToolbarVisibility();
     return pdfScale;
@@ -2884,28 +2912,28 @@ document.addEventListener("keydown", (e) => {
 
   if (zoomInBtn) zoomInBtn.addEventListener("click", () => {
     fitWidthMode = false;
-    try { localStorage.setItem("twelve_pdf_fit_width_v1", "0"); } catch (_e) {}
-    updateFitWidthBtn();
     pdfScale = Math.min(3.0, +(pdfScale + 0.2).toFixed(2));
+    saveReaderPdfState();
+    updateFitWidthBtn();
     if ((window.Twelve && window.Twelve.activePeekPage)) renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
   });
   if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => {
     fitWidthMode = false;
-    try { localStorage.setItem("twelve_pdf_fit_width_v1", "0"); } catch (_e) {}
-    updateFitWidthBtn();
     pdfScale = Math.max(0.6, +(pdfScale - 0.2).toFixed(2));
+    saveReaderPdfState();
+    updateFitWidthBtn();
     if ((window.Twelve && window.Twelve.activePeekPage)) renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
   });
   if (zoomResetBtn) zoomResetBtn.addEventListener("click", () => {
     fitWidthMode = false;
-    try { localStorage.setItem("twelve_pdf_fit_width_v1", "0"); } catch (_e) {}
-    updateFitWidthBtn();
     pdfScale = 1.35;
+    saveReaderPdfState();
+    updateFitWidthBtn();
     if ((window.Twelve && window.Twelve.activePeekPage)) renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
   });
   if (fitWidthBtn) fitWidthBtn.addEventListener("click", () => {
     fitWidthMode = !fitWidthMode;
-    try { localStorage.setItem("twelve_pdf_fit_width_v1", fitWidthMode ? "1" : "0"); } catch (_e) {}
+    saveReaderPdfState();
     updateFitWidthBtn();
     if ((window.Twelve && window.Twelve.activePeekPage)) renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
   });
@@ -2918,10 +2946,18 @@ document.addEventListener("keydown", (e) => {
 
   window.addEventListener("twelve:pagechange", (e) => {
     const g = e.detail && e.detail.g;
-    if (drawer && drawer.classList.contains("is-quick-peek") && !fitWidthMode) {
-      fitWidthMode = true;
-      try { localStorage.setItem("twelve_pdf_fit_width_v1", "1"); } catch (_e) {}
-      updateFitWidthBtn();
+    if (isQuickPeekDrawer()) {
+      if (!fitWidthMode) {
+        fitWidthMode = true;
+        updateFitWidthBtn();
+      }
+    } else {
+      const savedReader = loadReaderPdfState();
+      if (savedReader) {
+        fitWidthMode = savedReader.fitWidth;
+        if (!fitWidthMode) pdfScale = savedReader.scale;
+        updateFitWidthBtn();
+      }
     }
     applyViewModeLayout();
     renderCompanionOcrPage(g);
