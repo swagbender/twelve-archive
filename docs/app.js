@@ -5184,7 +5184,7 @@ document.addEventListener("keydown", (e) => {
 
   function loadLocalAncient() {
     if (!localAncientPromise) {
-      localAncientPromise = fetch("./ref/ancient_texts.json?v=5").then(r => r.ok ? r.json() : null).catch(() => null);
+      localAncientPromise = fetch("./ref/ancient_texts.json?v=d773d803").then(r => r.ok ? r.json() : null).catch(() => null);
     }
     return localAncientPromise;
   }

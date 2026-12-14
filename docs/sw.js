@@ -1,12 +1,13 @@
-const CACHE_NAME = "twelve-codex-8897998e-3c1b";
+const CACHE_NAME = "twelve-codex-47218256-3c1b";
 const ASSETS = [
   "./",
-  "./app.js?v=8897998e",
+  "./app.js?v=47218256",
   "./pages_data.js?v=3c1b03ba",
   "./manifest.webmanifest",
   "./icon.svg",
   "./vendor/pdfjs/pdf.min.js",
-  "./vendor/pdfjs/pdf.worker.min.js"
+  "./vendor/pdfjs/pdf.worker.min.js",
+  "./ref/ancient_texts.json?v=d773d803"
 ];
 
 self.addEventListener("install", (event) => {
@@ -33,6 +34,24 @@ self.addEventListener("fetch", (event) => {
 
   // Cache-first for content-hashed pages_data.js?v=<hash> (never re-download 9.4 MB until hash changes)
   if (url.pathname.endsWith("/pages_data.js") && url.searchParams.has("v")) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request).then((res) => {
+            if (res && res.status === 200) {
+              cache.put(event.request, res.clone());
+            }
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // Cache-first for small versioned reference files (e.g. ancient_texts.json?v=d773d803)
+  if (url.pathname.includes("/ref/") && url.searchParams.has("v")) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(event.request).then((cached) => {
