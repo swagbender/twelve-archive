@@ -149,6 +149,7 @@
     ["Avesta / Khordah-Avesta", /\b(?:Khordah[-\s])?Avesta\b/i],
     ["Enuma Elish", /\bEn[uû]ma\s+Eli[sš]\b|\b(?:Marduk|Tiamat)\b/i],
     ["Egyptian Book of the Dead (Papyrus of Ani)", /\b(?:Egyptian\s+)?Book\s+of\s+(?:the\s+Dead|Going\s+Forth\s+by\s+Day)\b|\bPapyrus\s+of\s+Ani\b|\bOsiris\s+Ani\b/i],
+    ["Book of Gates", /\b(?:Egyptian\s+)?Book\s+of\s+(?:the\s+)?Gates\b/i],
     ["Tabula Smaragdina", /\bTabula\s+Smaragdina\b|\bEmerald\s+Tablet\b/i],
     ["Parmenides — On Nature", /\bParmenides\b|\bWay\s+of\s+(?:Truth|Seeming|Opinion)\b/i],
     ["The Kybalion", /\bKybalion\b/i],
@@ -287,6 +288,12 @@
       extUrl: "https://en.wikisource.org/wiki/The_Egyptian_Book_of_the_Dead_(1901)",
       lexUrl: "https://www.britishmuseum.org/collection/object/Y_EA10470-1",
     },
+    "Book of Gates": {
+      workKey: "Book of Gates (Twelve Hours of the Duat)",
+      subtitle: "New Kingdom Funerary Text (Twelve Gates)",
+      extUrl: "https://www.sacred-texts.com/egy/gate/index.htm",
+      lexUrl: "https://www.ucl.ac.uk/museums-static/digitalegypt/literature/religious/gates.html",
+    },
     "Tabula Smaragdina": {
       workKey: "Tabula Smaragdina (Emerald Tablet)",
       subtitle: "Hermetic Alchemical Tablet",
@@ -309,7 +316,7 @@
 
   function loadLocalAncient() {
     if (!localAncientPromise) {
-      localAncientPromise = fetch("./ref/ancient_texts.json?v=d773d803").then(r => r.ok ? r.json() : null).catch(() => null);
+      localAncientPromise = fetch("./ref/ancient_texts.json?v=05ca4b42").then(r => r.ok ? r.json() : null).catch(() => null);
     }
     return localAncientPromise;
   }

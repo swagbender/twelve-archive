@@ -1,14 +1,14 @@
-const CACHE_NAME = "twelve-codex-85a136e4-1c02";
+const CACHE_NAME = "twelve-codex-9d5b3661-1c02";
 const ASSETS = [
   "./",
-  "./app.js?v=85a136e4",
+  "./app.js?v=9d5b3661",
   "./pages_data.js?v=1c02c5de",
   "./manifest.webmanifest",
   "./icon.svg",
   "./ref/scribe_emblem.jpg",
   "./vendor/pdfjs/pdf.min.js",
   "./vendor/pdfjs/pdf.worker.min.js",
-  "./ref/ancient_texts.json?v=d773d803"
+  "./ref/ancient_texts.json?v=05ca4b42"
 ];
 
 self.addEventListener("install", (event) => {
@@ -51,7 +51,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for small versioned reference files (e.g. ancient_texts.json?v=d773d803)
+  // Cache-first for small versioned reference files (e.g. ancient_texts.json?v=05ca4b42)
   if (url.pathname.includes("/ref/") && url.searchParams.has("v")) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>

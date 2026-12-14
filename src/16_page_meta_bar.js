@@ -54,6 +54,7 @@
     const key = String(g);
     const meta = (window.PAGE_META && window.PAGE_META[key]) || {};
     const authors = (window.AUTHORS_DATA && window.AUTHORS_DATA.byPage && window.AUTHORS_DATA.byPage[key]) || [];
+    const figures = (window.FIGURES_DATA && window.FIGURES_DATA.byPage && window.FIGURES_DATA.byPage[key]) || [];
     const themes = (window.THEMES_DATA && window.THEMES_DATA.byPage && window.THEMES_DATA.byPage[key]) || [];
     const scriptures = meta.sc || [];
     let noteEntry = null;
@@ -91,7 +92,7 @@
     if (oldThemeStrip) oldThemeStrip.remove();
 
     let strip = document.getElementById("twelve-unified-meta-strip");
-    if (!authors.length && !themes.length && !scriptures.length && !noteEntry) {
+    if (!authors.length && !figures.length && !themes.length && !scriptures.length && !noteEntry) {
       if (strip) strip.remove();
       return;
     }
@@ -106,6 +107,12 @@
     const authorHtml = authors.map((nm) =>
       `<button type="button" class="btn-card-act twelve-meta-author" data-val="${escHtml(nm)}" title="Cited Author" style="font-size:0.7rem;padding:2px 7px;border-color:rgba(212,175,55,0.45);color:#f3d98b;">✍ ${escHtml(nm)}</button>`
     ).join("");
+
+    const figureHtml = figures.map((nm) => {
+      const figObj = (window.FIGURES_DATA && Array.isArray(window.FIGURES_DATA.figures)) ? window.FIGURES_DATA.figures.find(x => x.name === nm) : null;
+      const tip = figObj ? `${figObj.name} (${figObj.tradition}): ${figObj.epithet}` : "Mythological / Archetypal Figure";
+      return `<button type="button" class="btn-card-act twelve-meta-figure" data-val="${escHtml(nm)}" title="${escHtml(tip)}" style="font-size:0.7rem;padding:2px 7px;border-color:rgba(244,114,182,0.45);color:#f9a8d4;">✦ ${escHtml(nm)}</button>`;
+    }).join("");
 
     const themeHtml = themes.map((nm) =>
       `<button type="button" class="btn-card-act twelve-meta-theme" data-val="${escHtml(nm)}" title="Active Theme" style="font-size:0.7rem;padding:2px 7px;border-color:rgba(110,203,184,0.42);color:#7ee2ce;">◈ ${escHtml(nm)}</button>`
@@ -128,7 +135,7 @@
       }
     }
 
-    strip.innerHTML = noteHtml + authorHtml + themeHtml + scripHtml;
+    strip.innerHTML = noteHtml + authorHtml + figureHtml + themeHtml + scripHtml;
 
     const notePillBtn = strip.querySelector(".twelve-meta-note");
     if (notePillBtn) {
@@ -144,6 +151,14 @@
         }
       });
     }
+
+    strip.querySelectorAll(".twelve-meta-figure").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (window.Twelve && typeof window.Twelve.openFiguresModal === "function") {
+          window.Twelve.openFiguresModal(btn.dataset.val);
+        }
+      });
+    });
 
     strip.querySelectorAll(".twelve-meta-author").forEach((btn) => {
       btn.addEventListener("click", () => {

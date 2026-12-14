@@ -80,12 +80,12 @@ if db.exists():
             "SELECT COUNT(*), COALESCE(MAX(updated_at),''), COALESCE(SUM(LENGTH(ocr_text)),0), COALESCE(SUM(LENGTH(boxes_json)),0) FROM pages"
         ).fetchone()
     h.update(f"db:{row[0]}:{row[1]}:{row[2]}:{row[3]}".encode())
-for rel in ["ocr_fixes.json", "extract_authors.py", "extract_themes.py", "extract_dates.py"]:
+for rel in ["ocr_fixes.json", "extract_authors.py", "extract_figures.py", "extract_themes.py", "extract_dates.py"]:
     p = root / rel
     if p.exists():
         h.update(rel.encode())
         h.update(p.read_bytes())
-outputs_ok = all((root / out).exists() for out in ["authors_data.js", "src/00_themes_data.js", "src/00_page_meta.js"])
+outputs_ok = all((root / out).exists() for out in ["authors_data.js", "src/00_figures_data.js", "src/00_themes_data.js", "src/00_page_meta.js"])
 print(h.hexdigest() if outputs_ok else "MISSING")
 FP_PY
 )
@@ -93,6 +93,7 @@ FP_PY
     echo "Authors, themes & dates unchanged — skipped re-extraction."
   else
     python3 "$ROOT/extract_authors.py"
+    python3 "$ROOT/extract_figures.py"
     python3 "$ROOT/extract_themes.py"
     python3 "$ROOT/extract_dates.py"
     mkdir -p "$(dirname "$stamp")"

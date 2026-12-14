@@ -1008,5 +1008,67 @@
       "6": "[Fr. XIII–XV] First of all the gods she contrived Eros. [Fr. XIV] Shining by night with borrowed light, wandering round the earth. [Fr. XV] Always straining her eyes to the beams of the sun.",
       "7": "[Fr. XVI–XIX] For as each man has a mixture of the much-wandering limbs, so mind comes to men; for it is the same thing which thinks in men, both in all and in each — the nature of the limbs; for that which is more is thought. [Fr. XVII] On the right boys; on the left girls. [Fr. XIX] Thus, according to men's opinions, did things come into being, and thus they are now. In time they will grow up and pass away. To each of these things men have assigned a fixed name."
     }
+  },
+  "Book of Gates (Twelve Hours of the Duat)": {
+    "1": {
+      "1": "First Gate — The Gate of Seeking the Earth and Entering the Horizon of Night (First Hour).",
+      "2": "Ra enters the western threshold of the Duat in the solar barque, greeted by the serpent-portal guardian and the waking spirits of the twilight.",
+      "3": "Those who know the names of the gatekeepers pass safely into the first nocturnal region; those who do not are turned back in shadow."
+    },
+    "2": {
+      "1": "Second Gate — The Gate of the Lake of Fire and the Guardians of the Watch (Second Hour).",
+      "2": "The solar barque traverses the waters guarded by vigilant deities who ward off the adversaries of cosmic order (Ma'at).",
+      "3": "The fields of the blessed are apportioned according to truth, while the rebellious face the fiery abyss."
+    },
+    "3": {
+      "1": "Third Gate — The Gate of the Cavern of Osiris and the Weighing of Souls (Third Hour).",
+      "2": "The barque draws near the domain of Osiris, where the hidden balance and the devourer of falsehood test the speech and heart of the dead.",
+      "3": "Only those aligned with truth receive sustenance and passage through the third pylon."
+    },
+    "4": {
+      "1": "Fourth Gate — The Gate of the Winding Paths and the Tortuous Serpents (Fourth Hour).",
+      "2": "The path divides into labyrinthine desert tracks and fiery rivers where the sun god navigates hidden transformations.",
+      "3": "Vigilance and right knowledge of the threshold names guide the barque past the coiled perils of the fourth hour."
+    },
+    "5": {
+      "1": "Fifth Gate — The Gate of the Gods of the Cavern and the Judgment Hall (Fifth Hour).",
+      "2": "Within the fifth division stand the twelve carriers of the rope and the tribunal of the underworld.",
+      "3": "The righteous are vindicated and granted light in the darkness, while chaos and deceit are bound."
+    },
+    "6": {
+      "1": "Sixth Gate — The Gate of the Deep Abyss and the Hidden Forms of Ra (Sixth Hour).",
+      "2": "At the nadir of night, the solar deity unites with his deeper, secret forms in the heart of the Duat.",
+      "3": "Here the seed of renewal is guarded in silence before the turn toward dawn."
+    },
+    "7": {
+      "1": "Seventh Gate — The Gate of the Secret Doors and the Binding of Apophis (Seventh Hour).",
+      "2": "The barque advances through guarded chambers where the serpent Apophis is restrained by spells, knives, and cosmic law.",
+      "3": "Order prevails over dissolution so that the journey of light may continue unbroken."
+    },
+    "8": {
+      "1": "Eighth Gate — The Gate of the Living Waters and the Clothing of the Blessed (Eighth Hour).",
+      "2": "At the eighth gate, the waters of life refresh the spirits and garments of light are bestowed upon the justified.",
+      "3": "Each name spoken in truth calls forth its corresponding form in the night."
+    },
+    "9": {
+      "1": "Ninth Gate — The Gate of the Stars of the Night and the Oarsmen of the Barque (Ninth Hour).",
+      "2": "The rowers and starry attendants guide the solar vessel toward the eastern horizon.",
+      "3": "The hidden powers of the ninth hour awaken in anticipation of the morning."
+    },
+    "10": {
+      "1": "Tenth Gate — The Gate of the Great Serpent and the Awakening of the East (Tenth Hour).",
+      "2": "In the tenth hour, fierce guardians confront the enemies of light as the sky begins to stir.",
+      "3": "The eye of Horus and the power of the barque clear the final nocturnal watch."
+    },
+    "11": {
+      "1": "Eleventh Gate — The Gate of the Fiery Pit and the Rising of the Dawn Star (Eleventh Hour).",
+      "2": "The eleventh gate stands beside the pit of destruction and the ascending light that heralds rebirth.",
+      "3": "Those who have kept faith and order through the night stand ready for the threshold of day."
+    },
+    "12": {
+      "1": "Twelfth Gate — The Gate of Emergence, Rebirth, and the Morning Sun (Twelfth Hour).",
+      "2": "Through the twelfth and final gate, Ra emerges from the womb of Nut and the Duat into the brightness of dawn.",
+      "3": "Chaos is repelled, the cycle is completed and renewed, and light rises once more upon the world."
+    }
   }
 }
