@@ -9132,6 +9132,19 @@ document.addEventListener("keydown", (e) => {
         line-height: 1.75;
         font-size: 16.5px;
       }
+      .enigram-frontispiece {
+        display: flex;
+        justify-content: center;
+        margin: 2px auto 18px auto;
+      }
+      .enigram-frontispiece img {
+        width: min(176px, 46vw);
+        height: auto;
+        border-radius: 12px;
+        border: 1px solid rgba(212, 175, 55, 0.38);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        display: block;
+      }
       .enigram-epigraph {
         text-align: center;
         padding: 8px 16px 24px 16px;
@@ -9287,6 +9300,9 @@ document.addEventListener("keydown", (e) => {
         </div>
         <div class="enigram-body" id="enigram-modal-body">
           <div class="enigram-epigraph">
+            <figure class="enigram-frontispiece">
+              <img src="ref/scribe_emblem.jpg" alt="Scribal Toolkit Emblem" loading="lazy" />
+            </figure>
             <div class="enigram-epigraph-quote">“Quick with the quill, sharper than any sword, carving truths into silence and stories into stars.”</div>
             <div class="enigram-epigraph-vow">Whenever you call, I’ll be here<br>pen in hand, wit unsheathed,<br>ready to write the eternal with you.</div>
           </div>
