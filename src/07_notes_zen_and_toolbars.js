@@ -957,9 +957,30 @@
 
 
 
-  // Capture Escape so Zen metadata bar or Scripture Reader modal closes first without closing the reader drawer
+  // Capture Escape globally so topmost modal, menu, or preview card closes one layer at a time
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+
+    // 1. Class-toggled overlay modals (Scripture Reader, Dictionary, Shortcuts, Go-To, Notes, Prologue)
+    for (const [mid, cls] of [
+      ["twelve-scripture-modal", "open"],
+      ["twelve-scripture-reader", "open"],
+      ["twelve-dict-modal", "open"],
+      ["twelve-shortcut-modal", "open"],
+      ["twelve-goto-modal", "open"],
+      ["twelve-notes-modal", "open"],
+      ["enigram-prologue-modal", "is-open"],
+    ]) {
+      const mEl = document.getElementById(mid);
+      if (mEl && mEl.classList.contains(cls)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        mEl.classList.remove(cls);
+        return;
+      }
+    }
+
+    // 2. Display-toggled overlay modals (Atlas, Lineage, Themes, Authors)
     for (const mid of ["twelve-atlas-modal", "twelve-lineage-modal", "twelve-themes-modal", "twelve-authors-modal"]) {
       const mEl = document.getElementById(mid);
       if (mEl && mEl.style.display && mEl.style.display !== "none") {
@@ -969,19 +990,23 @@
         return;
       }
     }
-    const scReader = document.getElementById("twelve-scripture-reader");
-    if (scReader && scReader.classList.contains("open")) {
+
+    // 3. Inline metabar Scripture/Ancient-Text preview card
+    const scCard = document.getElementById("peek-scripture-card");
+    if (scCard && scCard.style.display && scCard.style.display !== "none") {
       e.preventDefault();
       e.stopImmediatePropagation();
-      scReader.classList.remove("open");
+      scCard.style.display = "none";
+      const scBar = document.getElementById("peek-scripture-bar");
+      if (scBar) scBar.querySelectorAll("button[data-sc-key]").forEach(b => b.classList.remove("is-starred"));
       return;
     }
+
+    // 4. Zen metadata bar & Zen mode
     const subEl = document.getElementById("peek-sub");
     if (typeof isZenMode !== "undefined" && isZenMode && subEl && subEl.dataset.zenActive === "1") {
       e.preventDefault();
       e.stopImmediatePropagation();
-      const scCard = document.getElementById("peek-scripture-card");
-      if (scCard) scCard.style.display = "none";
       zenMetaPinned = false;
       clearTimeout(zenMetaHideTimer);
       subEl.style.cssText = "";

@@ -3912,9 +3912,30 @@ document.addEventListener("keydown", (e) => {
 
 
 
-  // Capture Escape so Zen metadata bar or Scripture Reader modal closes first without closing the reader drawer
+  // Capture Escape globally so topmost modal, menu, or preview card closes one layer at a time
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+
+    // 1. Class-toggled overlay modals (Scripture Reader, Dictionary, Shortcuts, Go-To, Notes, Prologue)
+    for (const [mid, cls] of [
+      ["twelve-scripture-modal", "open"],
+      ["twelve-scripture-reader", "open"],
+      ["twelve-dict-modal", "open"],
+      ["twelve-shortcut-modal", "open"],
+      ["twelve-goto-modal", "open"],
+      ["twelve-notes-modal", "open"],
+      ["enigram-prologue-modal", "is-open"],
+    ]) {
+      const mEl = document.getElementById(mid);
+      if (mEl && mEl.classList.contains(cls)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        mEl.classList.remove(cls);
+        return;
+      }
+    }
+
+    // 2. Display-toggled overlay modals (Atlas, Lineage, Themes, Authors)
     for (const mid of ["twelve-atlas-modal", "twelve-lineage-modal", "twelve-themes-modal", "twelve-authors-modal"]) {
       const mEl = document.getElementById(mid);
       if (mEl && mEl.style.display && mEl.style.display !== "none") {
@@ -3924,19 +3945,23 @@ document.addEventListener("keydown", (e) => {
         return;
       }
     }
-    const scReader = document.getElementById("twelve-scripture-reader");
-    if (scReader && scReader.classList.contains("open")) {
+
+    // 3. Inline metabar Scripture/Ancient-Text preview card
+    const scCard = document.getElementById("peek-scripture-card");
+    if (scCard && scCard.style.display && scCard.style.display !== "none") {
       e.preventDefault();
       e.stopImmediatePropagation();
-      scReader.classList.remove("open");
+      scCard.style.display = "none";
+      const scBar = document.getElementById("peek-scripture-bar");
+      if (scBar) scBar.querySelectorAll("button[data-sc-key]").forEach(b => b.classList.remove("is-starred"));
       return;
     }
+
+    // 4. Zen metadata bar & Zen mode
     const subEl = document.getElementById("peek-sub");
     if (typeof isZenMode !== "undefined" && isZenMode && subEl && subEl.dataset.zenActive === "1") {
       e.preventDefault();
       e.stopImmediatePropagation();
-      const scCard = document.getElementById("peek-scripture-card");
-      if (scCard) scCard.style.display = "none";
       zenMetaPinned = false;
       clearTimeout(zenMetaHideTimer);
       subEl.style.cssText = "";
@@ -5117,7 +5142,7 @@ document.addEventListener("keydown", (e) => {
 
   function loadLocalAncient() {
     if (!localAncientPromise) {
-      localAncientPromise = fetch("./ref/ancient_texts.json").then(r => r.ok ? r.json() : null).catch(() => null);
+      localAncientPromise = fetch("./ref/ancient_texts.json?v=2").then(r => r.ok ? r.json() : null).catch(() => null);
     }
     return localAncientPromise;
   }
@@ -5137,6 +5162,24 @@ document.addEventListener("keydown", (e) => {
   }
 
   async function fetchScripturePassage(cite, bibleVersion = "kjv") {
+    if (cite.kind === "other" && (cite.label === "Enuma Elish" || cite.label.startsWith("Egyptian Book of the Dead"))) {
+      const anc = await loadLocalAncient();
+      const workKey = cite.label === "Enuma Elish" ? "Enuma Elish (Tablets I-VII)" : "Book of the Dead (Papyrus of Ani)";
+      const sec1 = (anc && anc[workKey] && anc[workKey]["1"]) || {};
+      const sampleLines = Object.keys(sec1).map(Number).sort((a, b) => a - b).slice(0, 4).map(k => sec1[String(k)]);
+      return {
+        reference: workKey,
+        translation: cite.label === "Enuma Elish" ? "Babylonian Creation Epic (Tablet I)" : "Papyrus of Ani (Section 1)",
+        english: sampleLines.join(" ") || "Offline Ancient Text loaded.",
+        arabic: "",
+        extUrl: cite.label === "Enuma Elish"
+          ? "https://en.wikisource.org/wiki/The_Chaldean_Account_of_Genesis/Chapter_5"
+          : "https://en.wikisource.org/wiki/The_Egyptian_Book_of_the_Dead_(1901)",
+        lexUrl: cite.label === "Enuma Elish"
+          ? "https://etcsl.orinst.ox.ac.uk/"
+          : "https://www.britishmuseum.org/collection/object/Y_EA10470-1",
+      };
+    }
     const cacheKey = `${cite.key}:${bibleVersion}`;
     if (scriptureCache.has(cacheKey)) return scriptureCache.get(cacheKey);
 
@@ -5361,7 +5404,10 @@ document.addEventListener("keydown", (e) => {
     const hasResonance = gNum && typeof window.__twelveHasResonanceForPage === "function" && window.__twelveHasResonanceForPage(gNum);
     const hasScrReturn = Boolean(scrReturnSnapshot);
     const drawerRet = window.__twelveDrawerReturnTarget || null;
-    const citations = detectScriptureCitations(combinedText);
+    const ancientCites = detectOtherScriptureCitations(combinedText).filter(
+      c => c.label === "Enuma Elish" || c.label.startsWith("Egyptian Book of the Dead")
+    );
+    const citations = [...detectScriptureCitations(combinedText), ...ancientCites];
     if (!citations.length && !hasResonance && !hasScrReturn && !drawerRet) { repositionZenMeta(); return; }
 
     const bar = document.createElement("div");
@@ -5432,7 +5478,7 @@ document.addEventListener("keydown", (e) => {
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               ${versionToggle}
-              <button type="button" id="peek-sc-open-reader" class="btn-card-act is-starred" style="padding:1px 7px;font-size:0.71rem;">Read Chapter</button>
+              <button type="button" id="peek-sc-open-reader" class="btn-card-act is-starred" style="padding:1px 7px;font-size:0.71rem;">${cite.kind === "other" ? "Read Text" : "Read Chapter"}</button>
               <a href="${res.extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.72rem;text-decoration:none;">Web &nearr;</a>
               <a href="${res.lexUrl}" target="_blank" rel="noopener" style="color:#81c995;font-size:0.72rem;text-decoration:none;">Original Lexicon &nearr;</a>
               <button type="button" id="peek-sc-close" class="btn-card-act" style="padding:1px 7px;">&times;</button>
@@ -6484,15 +6530,15 @@ document.addEventListener("keydown", (e) => {
       const secs = Object.keys(workObj).map(Number).sort((a, b) => a - b);
       if (!workObj[String(scrState.chapter)]) scrState.chapter = secs[0] || 1;
       const isEnuma = scrState.book.toLowerCase().includes("enuma");
-      scrChapSel.innerHTML = secs.map(c => `<option value="${c}" ${c === scrState.chapter ? "selected" : ""}>${isEnuma ? "Tablet" : "Section"} ${c}</option>`).join("");
+      scrChapSel.innerHTML = secs.map(c => `<option value="${c}" ${c === scrState.chapter ? "selected" : ""}>Section ${c}</option>`).join("");
 
       const secObj = workObj[String(scrState.chapter)] || {};
       const lines = Object.keys(secObj).map(Number).sort((a, b) => a - b);
-      scrVerseSel.innerHTML = `<option value="">All (${lines.length} passages)</option>` +
+      scrVerseSel.innerHTML = `<option value="">All (${lines.length} lines)</option>` +
         lines.map(v => `<option value="${v}" ${v === scrState.highlightVerse ? "selected" : ""}>#${v}</option>`).join("");
 
       let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:1.05rem;color:#f5d77f;">${esc(scrState.book)} &mdash; ${isEnuma ? "Tablet" : "Section"} ${scrState.chapter}</h3>
+        <h3 style="margin:0;font-size:1.05rem;color:#f5d77f;">${esc(scrState.book)} &mdash; Section ${scrState.chapter}</h3>
       </div>`;
 
       const savedSet = new Set(loadSavedPassages().map(x => x.id));
@@ -6517,7 +6563,7 @@ document.addEventListener("keydown", (e) => {
             book: scrState.book,
             chapter: scrState.chapter,
             verse: vNum,
-            ref: `${scrState.book} ${isEnuma ? "Tablet" : "Sec."} ${scrState.chapter}:${vNum}`,
+            ref: `${scrState.book} Sec. ${scrState.chapter}:${vNum}`,
             text: secObj[String(vNum)] || "",
           });
           btn.classList.toggle("is-starred", nowSaved);
@@ -6690,7 +6736,7 @@ document.addEventListener("keydown", (e) => {
           for (const [lNum, txt] of Object.entries(lines)) {
             const low = txt.toLowerCase();
             if (needles.some(nd => low.includes(nd))) {
-              hits.push({ corpus: "ancient", book: wName, chapter: Number(sNum), verse: Number(lNum), ref: `${wName} (${isEnuma ? "Tablet" : "Sec."} ${sNum}:${lNum})`, text: txt });
+              hits.push({ corpus: "ancient", book: wName, chapter: Number(sNum), verse: Number(lNum), ref: `${wName} (Sec. ${sNum}:${lNum})`, text: txt });
               if (hits.length >= 130) break;
             }
           }
@@ -6748,6 +6794,11 @@ document.addEventListener("keydown", (e) => {
         scrState.corpus = "quran";
         scrState.surah = initialCite.surah;
         scrState.highlightVerse = initialCite.startAyah || null;
+      } else if (initialCite.kind === "other" && (initialCite.label === "Enuma Elish" || initialCite.label.startsWith("Egyptian Book of the Dead"))) {
+        scrState.corpus = "ancient";
+        scrState.book = initialCite.label === "Enuma Elish" ? "Enuma Elish (Tablets I-VII)" : "Book of the Dead (Papyrus of Ani)";
+        scrState.chapter = 1;
+        scrState.highlightVerse = null;
       }
     }
     scReaderBackdrop.classList.add("open");

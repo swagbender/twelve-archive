@@ -274,7 +274,7 @@
 
   function loadLocalAncient() {
     if (!localAncientPromise) {
-      localAncientPromise = fetch("./ref/ancient_texts.json").then(r => r.ok ? r.json() : null).catch(() => null);
+      localAncientPromise = fetch("./ref/ancient_texts.json?v=2").then(r => r.ok ? r.json() : null).catch(() => null);
     }
     return localAncientPromise;
   }
@@ -294,6 +294,24 @@
   }
 
   async function fetchScripturePassage(cite, bibleVersion = "kjv") {
+    if (cite.kind === "other" && (cite.label === "Enuma Elish" || cite.label.startsWith("Egyptian Book of the Dead"))) {
+      const anc = await loadLocalAncient();
+      const workKey = cite.label === "Enuma Elish" ? "Enuma Elish (Tablets I-VII)" : "Book of the Dead (Papyrus of Ani)";
+      const sec1 = (anc && anc[workKey] && anc[workKey]["1"]) || {};
+      const sampleLines = Object.keys(sec1).map(Number).sort((a, b) => a - b).slice(0, 4).map(k => sec1[String(k)]);
+      return {
+        reference: workKey,
+        translation: cite.label === "Enuma Elish" ? "Babylonian Creation Epic (Tablet I)" : "Papyrus of Ani (Section 1)",
+        english: sampleLines.join(" ") || "Offline Ancient Text loaded.",
+        arabic: "",
+        extUrl: cite.label === "Enuma Elish"
+          ? "https://en.wikisource.org/wiki/The_Chaldean_Account_of_Genesis/Chapter_5"
+          : "https://en.wikisource.org/wiki/The_Egyptian_Book_of_the_Dead_(1901)",
+        lexUrl: cite.label === "Enuma Elish"
+          ? "https://etcsl.orinst.ox.ac.uk/"
+          : "https://www.britishmuseum.org/collection/object/Y_EA10470-1",
+      };
+    }
     const cacheKey = `${cite.key}:${bibleVersion}`;
     if (scriptureCache.has(cacheKey)) return scriptureCache.get(cacheKey);
 
@@ -518,7 +536,10 @@
     const hasResonance = gNum && typeof window.__twelveHasResonanceForPage === "function" && window.__twelveHasResonanceForPage(gNum);
     const hasScrReturn = Boolean(scrReturnSnapshot);
     const drawerRet = window.__twelveDrawerReturnTarget || null;
-    const citations = detectScriptureCitations(combinedText);
+    const ancientCites = detectOtherScriptureCitations(combinedText).filter(
+      c => c.label === "Enuma Elish" || c.label.startsWith("Egyptian Book of the Dead")
+    );
+    const citations = [...detectScriptureCitations(combinedText), ...ancientCites];
     if (!citations.length && !hasResonance && !hasScrReturn && !drawerRet) { repositionZenMeta(); return; }
 
     const bar = document.createElement("div");
@@ -589,7 +610,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               ${versionToggle}
-              <button type="button" id="peek-sc-open-reader" class="btn-card-act is-starred" style="padding:1px 7px;font-size:0.71rem;">Read Chapter</button>
+              <button type="button" id="peek-sc-open-reader" class="btn-card-act is-starred" style="padding:1px 7px;font-size:0.71rem;">${cite.kind === "other" ? "Read Text" : "Read Chapter"}</button>
               <a href="${res.extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.72rem;text-decoration:none;">Web &nearr;</a>
               <a href="${res.lexUrl}" target="_blank" rel="noopener" style="color:#81c995;font-size:0.72rem;text-decoration:none;">Original Lexicon &nearr;</a>
               <button type="button" id="peek-sc-close" class="btn-card-act" style="padding:1px 7px;">&times;</button>
@@ -1641,15 +1662,15 @@
       const secs = Object.keys(workObj).map(Number).sort((a, b) => a - b);
       if (!workObj[String(scrState.chapter)]) scrState.chapter = secs[0] || 1;
       const isEnuma = scrState.book.toLowerCase().includes("enuma");
-      scrChapSel.innerHTML = secs.map(c => `<option value="${c}" ${c === scrState.chapter ? "selected" : ""}>${isEnuma ? "Tablet" : "Section"} ${c}</option>`).join("");
+      scrChapSel.innerHTML = secs.map(c => `<option value="${c}" ${c === scrState.chapter ? "selected" : ""}>Section ${c}</option>`).join("");
 
       const secObj = workObj[String(scrState.chapter)] || {};
       const lines = Object.keys(secObj).map(Number).sort((a, b) => a - b);
-      scrVerseSel.innerHTML = `<option value="">All (${lines.length} passages)</option>` +
+      scrVerseSel.innerHTML = `<option value="">All (${lines.length} lines)</option>` +
         lines.map(v => `<option value="${v}" ${v === scrState.highlightVerse ? "selected" : ""}>#${v}</option>`).join("");
 
       let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:1.05rem;color:#f5d77f;">${esc(scrState.book)} &mdash; ${isEnuma ? "Tablet" : "Section"} ${scrState.chapter}</h3>
+        <h3 style="margin:0;font-size:1.05rem;color:#f5d77f;">${esc(scrState.book)} &mdash; Section ${scrState.chapter}</h3>
       </div>`;
 
       const savedSet = new Set(loadSavedPassages().map(x => x.id));
@@ -1674,7 +1695,7 @@
             book: scrState.book,
             chapter: scrState.chapter,
             verse: vNum,
-            ref: `${scrState.book} ${isEnuma ? "Tablet" : "Sec."} ${scrState.chapter}:${vNum}`,
+            ref: `${scrState.book} Sec. ${scrState.chapter}:${vNum}`,
             text: secObj[String(vNum)] || "",
           });
           btn.classList.toggle("is-starred", nowSaved);
@@ -1847,7 +1868,7 @@
           for (const [lNum, txt] of Object.entries(lines)) {
             const low = txt.toLowerCase();
             if (needles.some(nd => low.includes(nd))) {
-              hits.push({ corpus: "ancient", book: wName, chapter: Number(sNum), verse: Number(lNum), ref: `${wName} (${isEnuma ? "Tablet" : "Sec."} ${sNum}:${lNum})`, text: txt });
+              hits.push({ corpus: "ancient", book: wName, chapter: Number(sNum), verse: Number(lNum), ref: `${wName} (Sec. ${sNum}:${lNum})`, text: txt });
               if (hits.length >= 130) break;
             }
           }
@@ -1905,6 +1926,11 @@
         scrState.corpus = "quran";
         scrState.surah = initialCite.surah;
         scrState.highlightVerse = initialCite.startAyah || null;
+      } else if (initialCite.kind === "other" && (initialCite.label === "Enuma Elish" || initialCite.label.startsWith("Egyptian Book of the Dead"))) {
+        scrState.corpus = "ancient";
+        scrState.book = initialCite.label === "Enuma Elish" ? "Enuma Elish (Tablets I-VII)" : "Book of the Dead (Papyrus of Ani)";
+        scrState.chapter = 1;
+        scrState.highlightVerse = null;
       }
     }
     scReaderBackdrop.classList.add("open");
