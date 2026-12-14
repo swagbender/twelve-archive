@@ -2137,7 +2137,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   </h1>
   <div class="subtitle">Book of Remembrance &bull; Digital Codex &amp; Full-Text Archive</div>
   <p class="readers-note" style="max-width: 560px; margin: 0.65rem auto 0.25rem; padding: 0.55rem 0.95rem; border: 1px solid rgba(212, 175, 55, 0.22); border-radius: 10px; background: rgba(212, 175, 55, 0.04); color: var(--muted, #b8b2a6); font-size: 0.84rem; line-height: 1.45;">
-    <strong style="color: var(--gold-soft, #f3d98b); font-weight: 600;">Reader’s Note:</strong> Pages 1–282 preserve early fragments and scattered thoughts. Cohesive, continuous prose begins around
+    <strong style="color: var(--gold-soft, #f3d98b); font-weight: 600;">Reader’s Note:</strong> <em>Twelve</em> opens with its conclusion—the first pages carry the destination, while the thousands of pages that follow trace the path that led there. Pages 1–282 preserve early fragments; continuous prose begins around
     <button type="button" onclick="if(window.openCodexReader)window.openCodexReader(283,0);else if(window.openPeekDrawer)window.openPeekDrawer(283);" style="background: none; border: none; padding: 0; color: var(--gold-soft, #f3d98b); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;">Page 283 &rarr;</button>
   </p>
   <div class="pill-row">
@@ -2402,9 +2402,9 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
 <script src="authors_data.js"></script>
 <script src="app.js?v={_app_js_version_tag()}" defer></script>
 
-<div id="twelve-about-modal" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(4,5,8,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1.25rem;">
-  <div role="dialog" aria-modal="true" aria-labelledby="twelve-about-title" style="max-width:540px;width:100%;background:#12151e;border:1px solid rgba(212,175,55,0.32);border-radius:14px;padding:1.5rem 1.6rem;box-shadow:0 24px 64px rgba(0,0,0,0.65);color:#eceef4;font-family:'Inter',-apple-system,sans-serif;line-height:1.6;">
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:0.85rem;">
+<div id="twelve-about-modal" aria-hidden="true" onclick="if(event.target===this){{this.style.display='none';this.setAttribute('aria-hidden','true');}}" onkeydown="if(event.key==='Escape'){{this.style.display='none';this.setAttribute('aria-hidden','true');}}" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(4,5,8,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem;overflow-y:auto;">
+  <div role="dialog" aria-modal="true" aria-labelledby="twelve-about-title" style="max-width:540px;width:100%;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#12151e;border:1px solid rgba(212,175,55,0.32);border-radius:14px;padding:1.35rem 1.4rem;box-shadow:0 24px 64px rgba(0,0,0,0.65);color:#eceef4;font-family:'Inter',-apple-system,sans-serif;line-height:1.6;">
+    <div style="position:sticky;top:-1.35rem;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin:-1.35rem -1.4rem 0.85rem;padding:1.1rem 1.4rem 0.75rem;background:#12151e;border-bottom:1px solid rgba(212,175,55,0.2);">
       <div>
         <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:#d4af37;">About &amp; Colophon</div>
         <h2 id="twelve-about-title" style="margin:0.2rem 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.65rem;font-weight:600;color:#f3d98b;letter-spacing:0.02em;">Twelve &mdash; Book of Remembrance</h2>
@@ -2421,6 +2421,9 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       Each entry pairs the original handwritten manuscript scan alongside an aligned OCR transcription, enabling full-text search, direct page permalinks (<code>?p=</code>), split-screen reading, and integrated scripture and dictionary lookup.
     </p>
     <p style="margin:0 0 0.75rem;font-size:0.83rem;color:#a8b0c4;background:rgba(212,175,55,0.06);border-left:2px solid rgba(212,175,55,0.45);padding:0.55rem 0.75rem;border-radius:0 6px 6px 0;">
+      <strong style="color:#f3d98b;">Reading Order Note:</strong> <em>Twelve</em> is structured inversely&mdash;its conclusion stands at the beginning (in the Enigram Prologue and opening leaves), and the pages that follow document the journey, questions, and fragments that converged into that opening.
+    </p>
+    <p style="margin:0 0 0.75rem;font-size:0.83rem;color:#a8b0c4;background:rgba(212,175,55,0.06);border-left:2px solid rgba(212,175,55,0.45);padding:0.55rem 0.75rem;border-radius:0 6px 6px 0;">
       <strong style="color:#f3d98b;">Structure &amp; Volumes Note:</strong> <em>Twelve</em> is a single continuous manuscript rather than a multi-book series. The division into volumes and smaller downloadable parts is purely logistical&mdash;done to keep PDF file sizes manageable for browser rendering, cloud delivery, and offline reading.
     </p>
     <p style="margin:0 0 0.75rem;font-size:0.83rem;color:#a8b0c4;background:rgba(212,175,55,0.06);border-left:2px solid rgba(212,175,55,0.45);padding:0.55rem 0.75rem;border-radius:0 6px 6px 0;">
@@ -2435,6 +2438,9 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     <p style="margin:0;font-size:0.8rem;color:#9aa3b8;">
       <strong style="color:#d8dce8;">Contact &amp; Updates:</strong> Follow or send a message on Instagram at <a href="https://www.instagram.com/swagbendr/" target="_blank" rel="noopener" style="color:#e7cf86;text-decoration:none;border-bottom:1px solid rgba(231,207,134,0.4);">@swagbendr</a>.
     </p>
+    <div style="margin-top:1.1rem;padding-top:0.85rem;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:flex-end;">
+      <button type="button" class="btn-card-act" onclick="var m=document.getElementById('twelve-about-modal');if(m){{m.style.display='none';m.setAttribute('aria-hidden','true');}}" style="padding:7px 16px;font-size:0.82rem;">Close</button>
+    </div>
     <div style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;font-size:0.78rem;color:#8e96aa;">
       <span>&copy; 2021&ndash;2026 Omar A. Cooley. All rights reserved.</span>
       <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#d4af37;">Digital Codex Edition</span>
@@ -2442,6 +2448,19 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   </div>
 </div>
 
+<script>
+document.addEventListener("keydown", function(e) {{
+  if (e.key === "Escape") {{
+    var m = document.getElementById("twelve-about-modal");
+    if (m && m.style.display !== "none") {{
+      e.preventDefault();
+      e.stopPropagation();
+      m.style.display = "none";
+      m.setAttribute("aria-hidden", "true");
+    }}
+  }}
+}}, true);
+</script>
 </body>
 </html>"""
     target_path = out_path or HTML_PATH

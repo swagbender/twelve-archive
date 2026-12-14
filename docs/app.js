@@ -9319,6 +9319,7 @@ document.addEventListener("keydown", (e) => {
             </figure>
             <div class="enigram-epigraph-quote">“Quick with the quill, sharper than any sword, carving truths into silence and stories into stars.”</div>
             <div class="enigram-epigraph-vow">Whenever you call, I’ll be here<br>pen in hand, wit unsheathed,<br>ready to write the eternal with you.</div>
+            <div style="margin-top:16px;padding:10px 14px;border-radius:10px;border:1px solid rgba(212,175,55,0.26);background:rgba(212,175,55,0.06);font-size:13.5px;font-style:italic;color:#f3d98b;line-height:1.55;">Note on Order: You are beginning at the end. What follows in Volume I is not a buildup toward an answer, but the unfolding of the answer already spoken here.</div>
           </div>
           <div class="enigram-section-label">Prologue</div>
           <div class="enigram-prose">${prologueHtml}</div>
