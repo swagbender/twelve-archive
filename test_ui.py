@@ -26,7 +26,7 @@ class ThreadingServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
 
 def ensure_server():
     try:
-        urllib.request.urlopen("http://127.0.0.1:8712/search.html", timeout=1.0)
+        urllib.request.urlopen("http://127.0.0.1:8712/index.html", timeout=1.0)
         return "http://127.0.0.1:8712"
     except Exception:
         handler = functools.partial(QuietHandler, directory=ROOT)
@@ -61,7 +61,7 @@ def run_desktop(browser, base_url, errors):
     page.on("pageerror", lambda e: errors.append(f"[desktop pageerror] {e}"))
     page.on("console", lambda m: errors.append(f"[desktop console.error] {m.text}") if m.type == "error" else None)
 
-    page.goto(f"{base_url}/search.html?p=3230&mode=reader", wait_until="domcontentloaded", timeout=6000)
+    page.goto(f"{base_url}/index.html?p=3230&mode=reader", wait_until="domcontentloaded", timeout=6000)
     page.wait_for_selector("#peek-drawer.open", timeout=4000)
 
     # 1. Tools menu + Continuous Scroll ('c')
@@ -116,7 +116,7 @@ def run_desktop(browser, base_url, errors):
 
     # 5b. Scripture bar detects citations on pages 3206 (Acts 5:29) & 3208 (Luke 17:21)
     for g_num, cite_lbl in [(3206, "Acts 5:29"), (3208, "Luke 17:21")]:
-        page.goto(f"{base_url}/search.html?p={g_num}&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto(f"{base_url}/index.html?p={g_num}&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-scripture-bar", state="visible", timeout=4000)
         bar_text = page.locator("#peek-scripture-bar").inner_text()
         assert cite_lbl in bar_text, f"Expected {cite_lbl} in Scripture bar on page {g_num}, got {bar_text!r}"
@@ -133,7 +133,7 @@ def run_mobile(browser, base_url, errors):
     page.on("pageerror", lambda e: errors.append(f"[mobile pageerror] {e}"))
     page.on("console", lambda m: errors.append(f"[mobile console.error] {m.text}") if m.type == "error" else None)
 
-    page.goto(f"{base_url}/search.html?p=3230&mode=reader", wait_until="domcontentloaded", timeout=6000)
+    page.goto(f"{base_url}/index.html?p=3230&mode=reader", wait_until="domcontentloaded", timeout=6000)
     page.wait_for_selector("#peek-drawer.open", timeout=4000)
 
     # 1. Dictionary open/close leaves Tools responsive
@@ -186,12 +186,12 @@ def test_scripture_bar_modes():
         page = browser.new_page(viewport={"width": 1280, "height": 800})
 
         # 1. Single-page Reader (p=3206 -> Acts 5:29)
-        page.goto("http://127.0.0.1:8712/search.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto("http://127.0.0.1:8712/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-scripture-bar", state="visible", timeout=4000)
         assert "Acts 5:29" in page.locator("#peek-scripture-bar").inner_text()
 
         # 2. 2-Page Spread + OCR '.' separator (p=3217-3218 -> 5 citations including John 8:58 from 'John 8.58')
-        page.goto("http://127.0.0.1:8712/search.html?p=3217&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto("http://127.0.0.1:8712/index.html?p=3217&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=4000)
         page.keyboard.press("s")
         page.wait_for_selector("#peek-scripture-bar", state="visible", timeout=4000)
@@ -200,7 +200,7 @@ def test_scripture_bar_modes():
             assert ref in spread_txt, f"Missing {ref} in spread Scripture bar: {spread_txt!r}"
 
         # 3. Continuous Scroll mode (p=3205 -> scroll to 3206 -> Acts 5:29)
-        page.goto("http://127.0.0.1:8712/search.html?p=3205&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto("http://127.0.0.1:8712/index.html?p=3205&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=4000)
         page.keyboard.press("c")
         page.wait_for_timeout(200)
@@ -228,7 +228,7 @@ def test_reader_core_features():
         errors = []
         page.on("pageerror", lambda err: errors.append(str(err)))
 
-        page.goto("http://127.0.0.1:8712/search.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto("http://127.0.0.1:8712/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=4000)
 
         # 1. Shortcuts modal ('?') opens and closes via '?' toggle
@@ -277,7 +277,7 @@ def test_dictionary_and_bookmarks():
         # A. Desktop Dictionary ('d' shortcut, lookup, Escape close) + Star persistence
         page = browser.new_page(viewport={"width": 1280, "height": 800})
         page.on("pageerror", lambda err: errors.append(str(err)))
-        page.goto("http://127.0.0.1:8712/search.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto("http://127.0.0.1:8712/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=4000)
 
         page.keyboard.press("d")
@@ -326,7 +326,7 @@ def test_dictionary_and_bookmarks():
         # B. Mobile (390x844) Tools -> Dictionary -> Close -> Tools responsiveness & no zoom lock
         m_page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         m_page.on("pageerror", lambda err: errors.append(str(err)))
-        m_page.goto("http://127.0.0.1:8712/search.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        m_page.goto("http://127.0.0.1:8712/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
         m_page.wait_for_selector("#peek-drawer.open", timeout=4000)
 
         more_btn = m_page.locator("#peek-more-btn")
@@ -362,13 +362,13 @@ def test_quick_peek_pdf_fit_width():
         page = browser.new_page(viewport={"width": 1280, "height": 860})
         page.on("pageerror", lambda err: errors.append(str(err)))
 
-        page.goto("http://127.0.0.1:8712/search.html", wait_until="domcontentloaded", timeout=25000)
+        page.goto("http://127.0.0.1:8712/index.html", wait_until="domcontentloaded", timeout=25000)
         page.evaluate("""() => {
             localStorage.setItem("twelve_peek_view_mode_v1", "pdf");
             localStorage.setItem("twelve_peek_spread_v1", "1");
             localStorage.setItem("twelve_pdf_fit_width_v1", "0");
         }""")
-        page.goto("http://127.0.0.1:8712/search.html?p=8192", wait_until="domcontentloaded", timeout=25000)
+        page.goto("http://127.0.0.1:8712/index.html?p=8192", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=4000)
         page.wait_for_function(
             "() => { const c = document.getElementById('peek-pdf-canvas'); return c && c.width > 0 && c.getBoundingClientRect().width > 0; }",
@@ -393,12 +393,12 @@ def test_quick_peek_pdf_fit_width():
         # Also verify mobile viewport (390x844) defaults to Fit Width
         m_page = browser.new_page(viewport={"width": 390, "height": 844})
         m_page.on("pageerror", lambda err: errors.append(str(err)))
-        m_page.goto("http://127.0.0.1:8712/search.html", wait_until="domcontentloaded", timeout=25000)
+        m_page.goto("http://127.0.0.1:8712/index.html", wait_until="domcontentloaded", timeout=25000)
         m_page.evaluate("""() => {
             localStorage.setItem("twelve_peek_view_mode_v1", "pdf");
             localStorage.setItem("twelve_pdf_fit_width_v1", "0");
         }""")
-        m_page.goto("http://127.0.0.1:8712/search.html?p=8192", wait_until="domcontentloaded", timeout=25000)
+        m_page.goto("http://127.0.0.1:8712/index.html?p=8192", wait_until="domcontentloaded", timeout=25000)
         m_page.wait_for_selector("#peek-drawer.open", timeout=4000)
         m_page.wait_for_function(
             "() => { const c = document.getElementById('peek-pdf-canvas'); return c && c.width > 0 && c.getBoundingClientRect().width > 0; }",
@@ -426,7 +426,7 @@ def test_zen_info_pill_and_scripture_clearance():
         for vw, vh in [(1280, 860), (390, 844)]:
             page = browser.new_page(viewport={"width": vw, "height": vh})
             page.on("pageerror", lambda err: errors.append(f"{vw}x{vh}: {err}"))
-            page.goto("http://127.0.0.1:8712/search.html?p=1", wait_until="domcontentloaded", timeout=25000)
+            page.goto("http://127.0.0.1:8712/index.html?p=1", wait_until="domcontentloaded", timeout=25000)
             page.wait_for_selector("#peek-drawer.open", timeout=4000)
             page.keyboard.press("z")
             page.wait_for_selector("#zen-info-pill", state="visible", timeout=3000)
@@ -508,7 +508,7 @@ def test_cloud_sync_no_reload_loop():
 
         page.route("https://api.github.com/gists/**", handle_gist)
 
-        page.goto(f"{base_url}/search.html", wait_until="domcontentloaded", timeout=25000)
+        page.goto(f"{base_url}/index.html", wait_until="domcontentloaded", timeout=25000)
         page.evaluate("""() => {
             localStorage.setItem("twelve_cloud_sync_cfg_v1", JSON.stringify({
                 gistId: "mockgist123",
@@ -517,7 +517,7 @@ def test_cloud_sync_no_reload_loop():
         }""")
 
         navigations.clear()
-        page.goto(f"{base_url}/search.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto(f"{base_url}/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=15000)
         page.wait_for_timeout(1200)
 
@@ -544,7 +544,7 @@ def test_resolved_page_meta_and_day_counts():
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
             page = browser.new_page(viewport={"width": 1280, "height": 860})
-            page.goto(f"http://127.0.0.1:{port}/search.html?p=7682&mode=reader", wait_until="domcontentloaded", timeout=25000)
+            page.goto(f"http://127.0.0.1:{port}/index.html?p=7682&mode=reader", wait_until="domcontentloaded", timeout=25000)
             page.wait_for_selector("#peek-drawer.open", timeout=6000)
             page.wait_for_function(
                 "() => (document.getElementById('peek-sub')?.textContent || '').includes('Dec 14, 2024')",
@@ -577,14 +577,14 @@ def test_notes_meta_badge_and_search_modal():
             browser = p.chromium.launch(headless=True)
             ctx = browser.new_context(viewport={"width": 1280, "height": 860})
             page = ctx.new_page()
-            page.goto(f"http://127.0.0.1:{port}/search.html", wait_until="domcontentloaded", timeout=25000)
+            page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="domcontentloaded", timeout=25000)
             page.evaluate("""() => {
                 localStorage.setItem('twelve_page_notes_v1', JSON.stringify({
                     "7682": { g: 7682, v: "III", l: 120, d: "Dec 14, 2024", text: "Covenant signpost note", ts: 1700000000000 },
                     "3206": { g: 3206, v: "II", l: 45, d: "Jun 29, 2023", text: "Kingdom witness reflection", ts: 1700000001000 }
                 }));
             }""")
-            page.goto(f"http://127.0.0.1:{port}/search.html?p=7682&mode=reader", wait_until="domcontentloaded", timeout=25000)
+            page.goto(f"http://127.0.0.1:{port}/index.html?p=7682&mode=reader", wait_until="domcontentloaded", timeout=25000)
             page.wait_for_selector("#peek-drawer.open", timeout=6000)
             page.wait_for_selector("#twelve-meta-note-pill", timeout=6000)
             pill_text = page.locator("#twelve-meta-note-pill").inner_text()
@@ -622,7 +622,7 @@ def test_arc_map_and_codex_features():
         # 1. Desktop Resonance Map + In Codex Other Texts
         page = browser.new_page(viewport={"width": 1280, "height": 860})
         page.on("pageerror", lambda err: errors.append(f"[desktop] {err}"))
-        page.goto(f"{base_url}/search.html", wait_until="domcontentloaded", timeout=25000)
+        page.goto(f"{base_url}/index.html", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#twelve-arc-canvas", state="visible", timeout=5000)
 
         dims = page.evaluate("""() => {
@@ -648,7 +648,7 @@ def test_arc_map_and_codex_features():
             page.wait_for_selector("#arc-map-clear-btn", state="hidden", timeout=3000)
 
         # Verify Resonance ↷ button inside reader drawer jumps back & pins map
-        page.goto(f"{base_url}/search.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto(f"{base_url}/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=15000)
         res_btn = page.locator("[data-open-resonance-btn]")
         if res_btn.count() > 0 and res_btn.is_visible():
@@ -696,7 +696,7 @@ def test_arc_map_and_codex_features():
         # 2. Mobile (390x844) tap focus input keeps viewport scale at 1.0
         m_page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         m_page.on("pageerror", lambda err: errors.append(f"[mobile] {err}"))
-        m_page.goto(f"{base_url}/search.html", wait_until="domcontentloaded", timeout=25000)
+        m_page.goto(f"{base_url}/index.html", wait_until="domcontentloaded", timeout=25000)
         m_page.wait_for_selector("#arc-map-focus-input", state="visible", timeout=5000)
         m_page.tap("#arc-map-focus-input")
         m_page.wait_for_timeout(120)
@@ -719,7 +719,7 @@ def test_atlas_and_reader_shortcuts():
         page_errors = []
         page.on("pageerror", lambda err: page_errors.append(str(err)))
 
-        page.goto("http://127.0.0.1:8712/search.html", wait_until="domcontentloaded", timeout=25000)
+        page.goto("http://127.0.0.1:8712/index.html", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#top-atlas-btn", state="visible", timeout=4000)
         page.wait_for_selector("#top-reader-btn", state="visible", timeout=4000)
         page.wait_for_function("() => typeof PAGE_BY_G !== 'undefined' && PAGE_BY_G.size > 0", timeout=15000)
@@ -756,7 +756,7 @@ def test_atlas_and_reader_shortcuts():
         page.wait_for_function("() => !window.location.search", timeout=3000)
 
         # Verify Explore bar layout persists across ocr_index.py regeneration & Lineage stays out of Resonance
-        assert page.locator("#twelve-search-tools-group").is_visible(), "Explore bar missing from search.html"
+        assert page.locator("#twelve-search-tools-group").is_visible(), "Explore bar missing from index.html"
         assert page.locator("#twelve-search-tools-group #main-dict-btn").count() == 1, "Dictionary button drifted out of Explore bar"
         assert page.locator("#open-lineage-map-btn, [data-arc-lineage-topic]").count() == 0, "Lineage button unexpectedly present in Codex Resonance"
 
@@ -785,7 +785,7 @@ def test_highlights_drawer_and_toolbar(browser, base_url, errors):
     page.on("console", lambda m: errors.append(f"[hl console.error] {m.text}") if m.type == "error" else None)
 
     # 1. Home page Highlighted Passages drawer + Open Page navigation
-    page.goto(f"{base_url}/search.html", wait_until="domcontentloaded", timeout=6000)
+    page.goto(f"{base_url}/index.html", wait_until="domcontentloaded", timeout=6000)
     drawer = page.locator("#highlights-drawer")
     drawer.wait_for(state="visible", timeout=4000)
     assert "(0)" not in page.locator("#highlights-summary").inner_text(), "Highlights drawer count stayed 0"
@@ -816,7 +816,7 @@ def test_ancient_texts_and_escape_stack():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": 1280, "height": 840})
-        page.goto("http://127.0.0.1:8712/search.html?p=360&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto("http://127.0.0.1:8712/index.html?p=360&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=8000)
 
         # 1. Metabar surfaces Enuma Elish pill

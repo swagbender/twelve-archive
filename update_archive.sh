@@ -152,7 +152,7 @@ ARC_PY
 run_highlights_extractor_if_changed
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
-  echo "4/4 Updating incremental Vision OCR & search.html..."
+  echo "4/4 Updating incremental Vision OCR & index.html..."
   ./ocr_index.py
 
   DICT_STAMP="$HOME/.cache/twelve/dict_build.stamp"
@@ -291,7 +291,7 @@ PY_LIN
 
   echo "Google Drive one-way push complete."
 elif [[ "$UI_ONLY" -eq 1 ]]; then
-  echo "[--ui] Rebuilding lightweight UI shells (search.html + app.js + docs/)..."
+  echo "[--ui] Rebuilding lightweight UI shells (index.html + app.js + docs/)..."
   run_meta_extractors_if_changed
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
@@ -325,7 +325,7 @@ for rel in ["ocr_fixes.json", "vlm_overrides.json"]:
     if f.exists():
         h.update(rel.encode())
         h.update(f.read_bytes())
-ok = (root / "pages_data.js").exists() and (root / "search.html").exists()
+ok = (root / "pages_data.js").exists() and (root / "index.html").exists()
 print(h.hexdigest() if ok else "MISSING")
 REC_PY
 )
@@ -344,6 +344,8 @@ REC_PY
     "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
   fi
 fi
+
+[ -f "$ROOT/index.html" ] && cp -f "$ROOT/index.html" "$ROOT/search.html"
 
 if [[ "$PUBLISH" -eq 1 ]]; then
   if [ -f "$ROOT/pages_data.js" ] && [ -d "$ROOT/docs" ] && ! cmp -s "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"; then
