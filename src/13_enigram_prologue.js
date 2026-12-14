@@ -321,9 +321,23 @@
         line-height: 1.75;
         font-size: 16.5px;
       }
+      .enigram-hieroglyph {
+        font-family: "Noto Sans Egyptian Hieroglyphs", "Segoe UI Historic", "Apple Symbols", sans-serif;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+        line-height: 1;
+      }
+      .enigram-frontispiece-caption {
+        margin-top: 8px;
+        font-size: 13px;
+        color: #d4af37;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
       .enigram-frontispiece {
         display: flex;
-        justify-content: center;
+        flex-direction: column;
+        align-items: center;
         margin: 2px auto 18px auto;
       }
       .enigram-frontispiece img {
@@ -551,7 +565,7 @@
     btn.id = "enigram-header-btn";
     btn.className = "enigram-header-btn";
     btn.title = "Read The Enigram — Prologue & Opening Dialogue";
-    btn.innerHTML = "<span>✦</span><span>Prologue</span>";
+    btn.innerHTML = '<span class="enigram-hieroglyph" style="font-size:15px;">𓏞𓀀</span><span>Prologue</span>';
     btn.addEventListener("click", openEnigramModal);
 
     if (anchor.id === "tools-btn" || anchor.id === "shortcuts-btn") {
@@ -577,7 +591,7 @@
     banner.className = "enigram-banner";
     banner.innerHTML = `
       <div class="enigram-banner-copy">
-        <div class="enigram-banner-kicker">✦ The Enigram · Prologue</div>
+        <div class="enigram-banner-kicker"><span class="enigram-hieroglyph" style="font-size:14px;">𓏞𓀀</span> The Enigram · Prologue</div>
         <div class="enigram-banner-quote">“In the beginning, God made sense.”</div>
         <div class="enigram-banner-sub">By Swagmartigan — The creation of sense, structured like a day within a year.</div>
       </div>
