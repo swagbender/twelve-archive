@@ -375,5 +375,33 @@
       "Einstein",
       "Einstein's"
     ]
+  },
+  "Socrates": {
+    "era": "c. 470–399 BC",
+    "domain": "Classical Philosophy",
+    "aliases": [
+      "Socrates",
+      "Socrates'",
+      "Socratic"
+    ]
+  },
+  "Lao Tzu": {
+    "era": "c. 6th–4th century BC",
+    "domain": "Taoist Philosophy",
+    "aliases": [
+      "Lao Tzu",
+      "Laozi",
+      "Lao-tzu",
+      "Tao Te Ching"
+    ]
+  },
+  "Confucius": {
+    "era": "551–479 BC",
+    "domain": "Classical Chinese Philosophy",
+    "aliases": [
+      "Confucius",
+      "Confucian",
+      "Analects"
+    ]
   }
 }
