@@ -1774,14 +1774,37 @@
     <span class="pill" title="Twelve is one continuous manuscript; the division into volumes and split parts exists solely to keep PDF file sizes manageable.">Volumes I &ndash; III</span>
     <span class="pill">9,610 Indexed Pages</span>
     <span class="pill">2021 &ndash; 2026</span>
-    <span id="site-version-pill" class="pill" title="Build v2.546 &bull; Commit 8dfe2ed+ &bull; Bundle 47218256 &bull; 2026-12-13">v2.546 &middot; 8dfe2ed+</span>
+    <span id="site-version-pill" class="pill" title="Build v2.547 &bull; Commit f3768aa+ &bull; Bundle 47218256 &bull; 2026-12-13">v2.547 &middot; f3768aa+</span>
     <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){m.style.display='flex';m.setAttribute('aria-hidden','false');}" title="About & Colophon" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About</button>
   </div>
 </header>
 
-<style>#twelve-search-tools-group .btn-card-act{padding:4px 7px;font-size:0.73rem;}@media(max-width:960px){#twelve-search-tools-group{flex-wrap:wrap!important;}}</style>
+<style>
+#twelve-search-tools-group .btn-card-act{padding:4px 7px;font-size:0.73rem;}
+@media(max-width:960px){#twelve-search-tools-group{flex-wrap:wrap!important;}}
+@media(max-width:680px){
+  #twelve-search-tools-group{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px!important;
+    padding:10px!important;
+  }
+  #twelve-search-tools-group > .explore-label{
+    grid-column:1 / -1;
+    margin-bottom:1px;
+  }
+  #twelve-search-tools-group > .btn-card-act{
+    width:100%;
+    margin-left:0!important;
+    padding:8px 10px!important;
+    font-size:0.78rem!important;
+    text-align:center;
+    justify-content:center;
+  }
+}
+</style>
 <nav id="twelve-search-tools-group" aria-label="Archive study tools" style="max-width:1060px;margin:0 auto 12px;padding:7px 10px;display:flex;flex-wrap:nowrap;align-items:center;gap:5px;background:rgba(24,22,19,0.72);border:1px solid rgba(212,175,55,0.26);border-radius:10px;">
-  <span style="font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(243,217,139,0.78);font-weight:600;margin-right:2px;">Explore</span>
+  <span class="explore-label" style="font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(243,217,139,0.78);font-weight:600;margin-right:2px;">Explore</span>
   <button type="button" id="main-scripture-reader-btn" class="btn-card-act" onclick="window.openScriptureReader && window.openScriptureReader()" title="Open Bible & Quran Reader (shortcut: b)" style="white-space:nowrap;flex-shrink:0;">Scripture (b)</button>
   <button type="button" id="main-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d) — or click any word" style="white-space:nowrap;flex-shrink:0;">Dictionary (d)</button>
   <button type="button" id="main-notes-index-btn" class="btn-card-act" onclick="window.openNotesIndexModal && window.openNotesIndexModal()" title="Browse all margin notes" style="white-space:nowrap;flex-shrink:0;">Notes (0)</button>
@@ -2022,7 +2045,7 @@
       <em>Twelve</em> is a continuous handwritten codex and searchable digital archive spanning <strong>Volumes I &ndash; III</strong> (2021&ndash;2026) across more than 9,600 indexed pages.
     </p>
     <div id="twelve-about-version" style="margin:0 0 0.85rem;padding:0.45rem 0.7rem;border-radius:8px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.22);font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#e7cf86;">
-      Build v2.546 &bull; Commit 8dfe2ed+ &bull; Bundle 47218256 &bull; 2026-12-13
+      Build v2.547 &bull; Commit f3768aa+ &bull; Bundle 47218256 &bull; 2026-12-13
     </div>
     <p style="margin:0 0 0.75rem;font-size:0.86rem;color:#a8b0c4;">
       Each entry pairs the original handwritten manuscript scan alongside an aligned OCR transcription, enabling full-text search, direct page permalinks (<code>?p=</code>), split-screen reading, and integrated scripture and dictionary lookup.

@@ -2149,9 +2149,32 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   </div>
 </header>
 
-<style>#twelve-search-tools-group .btn-card-act{{padding:4px 7px;font-size:0.73rem;}}@media(max-width:960px){{#twelve-search-tools-group{{flex-wrap:wrap!important;}}}}</style>
+<style>
+#twelve-search-tools-group .btn-card-act{{padding:4px 7px;font-size:0.73rem;}}
+@media(max-width:960px){{#twelve-search-tools-group{{flex-wrap:wrap!important;}}}}
+@media(max-width:680px){{
+  #twelve-search-tools-group{{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px!important;
+    padding:10px!important;
+  }}
+  #twelve-search-tools-group > .explore-label{{
+    grid-column:1 / -1;
+    margin-bottom:1px;
+  }}
+  #twelve-search-tools-group > .btn-card-act{{
+    width:100%;
+    margin-left:0!important;
+    padding:8px 10px!important;
+    font-size:0.78rem!important;
+    text-align:center;
+    justify-content:center;
+  }}
+}}
+</style>
 <nav id="twelve-search-tools-group" aria-label="Archive study tools" style="max-width:1060px;margin:0 auto 12px;padding:7px 10px;display:flex;flex-wrap:nowrap;align-items:center;gap:5px;background:rgba(24,22,19,0.72);border:1px solid rgba(212,175,55,0.26);border-radius:10px;">
-  <span style="font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(243,217,139,0.78);font-weight:600;margin-right:2px;">Explore</span>
+  <span class="explore-label" style="font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(243,217,139,0.78);font-weight:600;margin-right:2px;">Explore</span>
   <button type="button" id="main-scripture-reader-btn" class="btn-card-act" onclick="window.openScriptureReader && window.openScriptureReader()" title="Open Bible & Quran Reader (shortcut: b)" style="white-space:nowrap;flex-shrink:0;">Scripture (b)</button>
   <button type="button" id="main-dict-btn" class="btn-card-act" title="Dictionary & Etymology Lookup (d) — or click any word" style="white-space:nowrap;flex-shrink:0;">Dictionary (d)</button>
   <button type="button" id="main-notes-index-btn" class="btn-card-act" onclick="window.openNotesIndexModal && window.openNotesIndexModal()" title="Browse all margin notes" style="white-space:nowrap;flex-shrink:0;">Notes (0)</button>
