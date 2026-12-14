@@ -67,8 +67,8 @@
     if (!jumpVolEl || !jumpNumEl || typeof PAGE_BY_G === "undefined") return;
     const p = PAGE_BY_G.get(Number(g));
     if (!p) return;
-    jumpVolEl.value = p.v || "I";
-    jumpNumEl.value = String(p.l || p.g);
+    if (jumpVolEl) jumpVolEl.value = p.v || "I";
+    if (jumpNumEl) jumpNumEl.value = String(p.l || p.g);
   }
 
   function executeJumpToPage() {
@@ -694,6 +694,7 @@
         <button type="button" id="twelve-sc-close" class="btn-card-act">&times; Close</button>
       </div>
       <div class="shortcut-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:4px 16px;align-items:center;font-size:0.77rem;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">&#8984;K / Ctrl+K</span><span>Open Command Palette (jump to pages &amp; tools)</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">0</span><span>Return to home search page</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">/</span><span>Focus search box</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">o</span><span>Open / resume Codex Reader</span></div>
@@ -968,6 +969,7 @@
       ["twelve-scripture-modal", "open"],
       ["twelve-scripture-reader", "open"],
       ["twelve-dict-modal", "open"],
+      ["twelve-cmd-palette", "open"],
       ["twelve-shortcut-modal", "open"],
       ["twelve-goto-modal", "open"],
       ["twelve-notes-modal", "open"],

@@ -263,6 +263,7 @@ def test_reader_core_features():
         page.wait_for_selector("textarea[placeholder*='note' i]", state="visible", timeout=3000)
 
         assert not errors, f"Runtime page errors detected: {errors}"
+        assert not errors, f"Uncaught pageerror(s) in reader core test: {errors}"
         browser.close()
     print("test_reader_core_features passed.")
 
@@ -859,6 +860,36 @@ def test_ancient_texts_and_escape_stack():
         print("test_ancient_texts_and_escape_stack passed.")
 
 
+
+def test_command_palette():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        page.goto("http://127.0.0.1:8712/index.html", wait_until="domcontentloaded")
+        page.wait_for_function("typeof window.openCommandPalette === 'function'", timeout=10000)
+
+        # Open via Control+k (also works for Meta+k on macOS)
+        page.keyboard.press("Control+k")
+        palette = page.locator("#twelve-cmd-palette")
+        assert palette.is_visible(), "Command palette did not open on Ctrl+K"
+
+        # Verify direct global page resolution
+        inp = page.locator("#tcp-input")
+        inp.fill("394")
+        first_item = page.locator("#tcp-list .tcp-item").first
+        assert "Jump to Global Page 394" in first_item.inner_text(), f"Unexpected first item: {first_item.inner_text()}"
+
+        # Verify Escape closes cleanly
+        page.keyboard.press("Escape")
+        assert not palette.is_visible(), "Command palette did not close on Escape"
+        assert not errors, f"Page errors in command palette test: {errors}"
+        browser.close()
+    print("PASS: test_command_palette")
+
+
 def run_all_with_shared_browser():
     import contextlib
     import playwright.sync_api as pw_sync
@@ -891,6 +922,7 @@ def run_all_with_shared_browser():
             test_zen_info_pill_and_scripture_clearance()
             test_resolved_page_meta_and_day_counts()
             test_notes_meta_badge_and_search_modal()
+            test_command_palette()
             return main()
         finally:
             pw_sync.sync_playwright = orig_sync_playwright

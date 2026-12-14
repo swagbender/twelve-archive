@@ -906,7 +906,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     if (window.__twelveDrawerMode !== "peek") return;
     const target = e.target;
     if (!target || drawer.contains(target)) return;
-    if (target.closest("[onclick*='openPeekDrawer'], [data-peek-g], [data-conc-g], #twelve-concordance-modal, #twelve-dict-modal, #twelve-scripture-reader, #twelve-shortcut-modal, #twelve-goto-modal, #twelve-enigram-modal")) return;
+    if (target.closest("[onclick*='openPeekDrawer'], [data-peek-g], [data-conc-g], #twelve-concordance-modal, #twelve-dict-modal, #twelve-scripture-reader, #twelve-cmd-palette, #twelve-shortcut-modal, #twelve-goto-modal, #twelve-enigram-modal")) return;
     closePeekDrawer();
   });
   if (closeBtn) closeBtn.addEventListener("click", closePeekDrawer);
@@ -1738,7 +1738,7 @@ document.addEventListener("keydown", (e) => {
     const params = readUrlParams();
     suppressUrlWrite = true;
     try {
-      qEl.value = params.get("q") || "";
+      if (qEl) qEl.value = params.get("q") || "";
       if (volEl) volEl.value = params.get("v") || "";
       if (fromEl) fromEl.value = params.get("from") || "";
       if (toEl) toEl.value = params.get("to") || "";
@@ -2165,33 +2165,56 @@ document.addEventListener("keydown", (e) => {
     const vols = st.vols || {};
     const volOrder = ["I", "II", "III"];
 
+    const fmtDate = (pageObj, fallbackD) => {
+      if (pageObj && typeof window.formatPageDateDisplay === "function") {
+        const res = window.formatPageDateDisplay(pageObj);
+        if (res && res.text) return res.text;
+      }
+      return fallbackD || "";
+    };
+
     const buttonsHtml = volOrder.map(v => {
       const saved = vols[v];
       if (saved && saved.g) {
-        const pct = Math.min(100, Math.max(1, Math.round((saved.l / (PAGES.filter(x => x.v === v).length || 1)) * 100)));
-        return `<button type="button" class="btn-card-act is-starred" data-resume-g="${saved.g}" data-resume-scroll="${saved.scroll || 0}">Resume Vol ${v} &mdash; p. ${saved.l} (${pct}%)</button>`;
+        const volTotal = PAGES.filter(x => x.v === v).length || 1;
+        const pct = Math.min(100, Math.max(1, Math.round((saved.l / volTotal) * 100)));
+        const pageObj = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(Number(saved.g)) : null;
+        const dt = fmtDate(pageObj, saved.d);
+        const dtPart = dt ? ` &middot; ${dt}` : "";
+        const barBg = `background-image:linear-gradient(90deg, rgba(212,175,55,0.28) ${pct}%, transparent ${pct}%);`;
+        return `<button type="button" class="btn-card-act is-starred" data-resume-g="${saved.g}" data-resume-scroll="${saved.scroll || 0}" style="${barBg}">Vol ${v} &middot; p. ${saved.l}${dtPart} (${pct}%)</button>`;
       }
       const startG = firstPageOfVolume(v);
-      return `<button type="button" class="btn-card-act" data-resume-g="${startG}" data-resume-scroll="0">Start Vol ${v} (p. 1)</button>`;
+      return `<button type="button" class="btn-card-act" data-resume-g="${startG}" data-resume-scroll="0">Start Vol ${v}</button>`;
     }).join("");
 
-    const primaryLabel = st.last && st.last.g
-      ? `Continue Reading &mdash; Vol ${st.last.v}, p. ${st.last.l}`
-      : `Start Reading &mdash; Vol I, p. 1`;
     const primaryG = (st.last && st.last.g) ? st.last.g : firstPageOfVolume("I");
     const primaryScroll = (st.last && st.last.scroll) ? st.last.scroll : 0;
+    const primaryPageObj = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(Number(primaryG)) : null;
+    const primaryDate = fmtDate(primaryPageObj, st.last && st.last.d);
+
+    const primaryLabel = st.last && st.last.g
+      ? `Continue Reading &mdash; Vol ${st.last.v}, p. ${st.last.l}${primaryDate ? ` (${primaryDate})` : ""}`
+      : `Start Reading &mdash; Vol I, p. 1`;
+
+    const rawSnippet = primaryPageObj && primaryPageObj.x
+      ? primaryPageObj.x.replace(/\s+/g, " ").trim().slice(0, 72)
+      : "";
+    const snippetHtml = rawSnippet
+      ? `<div style="font-size:0.7rem;opacity:0.72;margin-top:2px;font-style:italic;">&ldquo;${rawSnippet}${primaryPageObj.x.length > 72 ? "&hellip;" : ""}&rdquo;</div>`
+      : "";
 
     const lastLabel = st.last && st.last.g
-      ? `Codex Reader &bull; Last read: <strong style="color:var(--gold-soft);">Vol ${st.last.v} p. ${st.last.l}</strong> (#${st.last.g.toLocaleString()})`
-      : `Codex Reader &bull; Full-screen reading with notes &amp; progress`;
+      ? `<div>Codex Reader &bull; Last read: <strong style="color:var(--gold-soft);">Vol ${st.last.v} p. ${st.last.l}</strong> (#${st.last.g.toLocaleString()})${snippetHtml}</div>`
+      : `<span>Codex Reader &bull; Full-screen reading with notes &amp; progress</span>`;
 
     resumeBar.style.display = "flex";
     resumeBar.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
         <button type="button" class="btn-card-act is-starred" data-resume-g="${primaryG}" data-resume-scroll="${primaryScroll}" style="font-weight:600;font-size:0.92rem;padding:7px 15px;box-shadow:0 2px 10px rgba(212,175,55,0.22);">${primaryLabel}</button>
-        <span>${lastLabel}</span>
+        ${lastLabel}
       </div>
-      <div class="reader-vol-btns">${buttonsHtml}</div>
+      <div class="reader-vol-btns" style="display:flex;gap:6px;flex-wrap:wrap;">${buttonsHtml}</div>
     `;
 
     resumeBar.querySelectorAll("[data-resume-g]").forEach(btn => {
@@ -3029,8 +3052,8 @@ document.addEventListener("keydown", (e) => {
     if (!jumpVolEl || !jumpNumEl || typeof PAGE_BY_G === "undefined") return;
     const p = PAGE_BY_G.get(Number(g));
     if (!p) return;
-    jumpVolEl.value = p.v || "I";
-    jumpNumEl.value = String(p.l || p.g);
+    if (jumpVolEl) jumpVolEl.value = p.v || "I";
+    if (jumpNumEl) jumpNumEl.value = String(p.l || p.g);
   }
 
   function executeJumpToPage() {
@@ -3656,6 +3679,7 @@ document.addEventListener("keydown", (e) => {
         <button type="button" id="twelve-sc-close" class="btn-card-act">&times; Close</button>
       </div>
       <div class="shortcut-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:4px 16px;align-items:center;font-size:0.77rem;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">&#8984;K / Ctrl+K</span><span>Open Command Palette (jump to pages &amp; tools)</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">0</span><span>Return to home search page</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">/</span><span>Focus search box</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">o</span><span>Open / resume Codex Reader</span></div>
@@ -3930,6 +3954,7 @@ document.addEventListener("keydown", (e) => {
       ["twelve-scripture-modal", "open"],
       ["twelve-scripture-reader", "open"],
       ["twelve-dict-modal", "open"],
+      ["twelve-cmd-palette", "open"],
       ["twelve-shortcut-modal", "open"],
       ["twelve-goto-modal", "open"],
       ["twelve-notes-modal", "open"],
@@ -11935,4 +11960,516 @@ window.__twelveConcordanceUnified = true;
   } else {
     mountConcordanceButtons();
   }
+})();
+(() => {
+  if (window.__twelveCommandPaletteLoaded) return;
+  window.__twelveCommandPaletteLoaded = true;
+
+  const MODAL_ID = "twelve-cmd-palette";
+  let selectedIdx = 0;
+  let activeItems = [];
+  let lastFocusedEl = null;
+
+  function resolveGlobalPage(num) {
+    const g = parseInt(num, 10);
+    if (!Number.isFinite(g) || g < 1) return null;
+    if (typeof PAGE_BY_G !== "undefined" && PAGE_BY_G && PAGE_BY_G[g]) return g;
+    if (typeof PAGES !== "undefined" && Array.isArray(PAGES)) {
+      const hit = PAGES.find((p) => Number(p.g) === g);
+      if (hit) return Number(hit.g);
+    }
+    return g <= 9610 ? g : null;
+  }
+
+  function resolveVolumePage(volNum, volPage) {
+    const v = parseInt(volNum, 10);
+    const vp = parseInt(volPage, 10);
+    if (![1, 2, 3].includes(v) || !Number.isFinite(vp) || vp < 1) return null;
+    if (typeof PAGES !== "undefined" && Array.isArray(PAGES)) {
+      const hit = PAGES.find((p) => Number(p.v) === v && Number(p.p || p.vp) === vp);
+      if (hit) return Number(hit.g);
+      const volPages = PAGES.filter((p) => Number(p.v) === v);
+      if (volPages[vp - 1]) return Number(volPages[vp - 1].g);
+    }
+    return null;
+  }
+
+  function jumpToGlobalPage(g) {
+    const targetG = resolveGlobalPage(g);
+    if (!targetG) return;
+    if (typeof window.openCodexReader === "function") {
+      window.openCodexReader(targetG, 0);
+    } else if (typeof window.openPeekDrawer === "function") {
+      window.openPeekDrawer(targetG);
+    }
+  }
+
+  function clickIfPresent(id) {
+    const el = document.getElementById(id);
+    if (el && typeof el.click === "function") {
+      el.click();
+      return true;
+    }
+    return false;
+  }
+
+  function getStaticCommands() {
+    return [
+      {
+        id: "home",
+        group: "Navigation",
+        label: "Go to Home & Search",
+        hint: "Home",
+        keywords: "home search start index",
+        run: () => { if (typeof window.goToHomeSearchPage === "function") window.goToHomeSearchPage(); }
+      },
+      {
+        id: "resume",
+        group: "Navigation",
+        label: "Resume Last Reading Session",
+        hint: "Reader",
+        keywords: "continue resume reading codex",
+        run: () => { if (typeof window.openOrResumeReader === "function") window.openOrResumeReader(); }
+      },
+      {
+        id: "goto",
+        group: "Navigation",
+        label: "Go to Page Number…",
+        hint: "g",
+        keywords: "jump page number volume",
+        run: () => { if (typeof window.openGotoModal === "function") window.openGotoModal(); }
+      },
+      {
+        id: "scroll-mode",
+        group: "Reader View",
+        label: "Toggle Continuous Scroll / Flip Mode",
+        hint: "c",
+        keywords: "scroll flip continuous mode reader",
+        run: () => { if (typeof window.toggleTwelveScrollMode === "function") window.toggleTwelveScrollMode(); }
+      },
+      {
+        id: "zen-mode",
+        group: "Reader View",
+        label: "Toggle Zen Mode",
+        hint: "z",
+        keywords: "zen fullscreen focus distraction free",
+        run: () => { if (typeof window.toggleZenMode === "function") window.toggleZenMode(); }
+      },
+      {
+        id: "meta-bar",
+        group: "Reader View",
+        label: "Toggle Page Metadata & Resonance Bar",
+        hint: ".",
+        keywords: "metadata bar details info date resonance",
+        run: () => { if (typeof window.togglePeekMeta === "function") window.togglePeekMeta(); }
+      },
+      {
+        id: "authors",
+        group: "Indexes & Atlases",
+        label: "Open Authors Index",
+        hint: "Authors",
+        keywords: "authors philosophers thinkers writers",
+        run: () => { clickIfPresent("peek-authors-btn") || clickIfPresent("main-authors-btn"); }
+      },
+      {
+        id: "themes",
+        group: "Indexes & Atlases",
+        label: "Open Themes Index",
+        hint: "Themes",
+        keywords: "themes topics concepts subjects",
+        run: () => { clickIfPresent("peek-themes-btn") || clickIfPresent("main-themes-btn"); }
+      },
+      {
+        id: "figures",
+        group: "Indexes & Atlases",
+        label: "Open Figures Index",
+        hint: "Figures",
+        keywords: "figures people historical characters",
+        run: () => { clickIfPresent("peek-figures-btn") || clickIfPresent("main-figures-btn"); }
+      },
+      {
+        id: "concordance",
+        group: "Indexes & Atlases",
+        label: "Open Concordance",
+        hint: "Concordance",
+        keywords: "concordance word frequency index",
+        run: () => { if (typeof window.openTwelveConcordance === "function") window.openTwelveConcordance(); }
+      },
+      {
+        id: "diagram-atlas",
+        group: "Indexes & Atlases",
+        label: "Open Diagram Atlas",
+        hint: "Atlas",
+        keywords: "diagrams drawings sketches figures atlas",
+        run: () => { if (typeof window.openDiagramAtlasModal === "function") window.openDiagramAtlasModal(); }
+      },
+      {
+        id: "etymology",
+        group: "Indexes & Atlases",
+        label: "Open Concept Lineage & Etymology Tree",
+        hint: "Lineage",
+        keywords: "etymology tree lineage roots concepts",
+        run: () => { if (typeof window.openConceptLineageModal === "function") window.openConceptLineageModal(); }
+      },
+      {
+        id: "dictionary",
+        group: "Reference",
+        label: "Open Dictionary Lookup",
+        hint: "Dict",
+        keywords: "dictionary definition word lookup",
+        run: () => { if (typeof window.openDictionaryModal === "function") window.openDictionaryModal(""); }
+      },
+      {
+        id: "scripture",
+        group: "Reference",
+        label: "Open Scripture Lookup (Bible & Quran)",
+        hint: "b",
+        keywords: "scripture bible quran verse citation",
+        run: () => { if (typeof window.openScriptureReader === "function") window.openScriptureReader(); }
+      },
+      {
+        id: "notes",
+        group: "Personal",
+        label: "Open Margin Notes Index",
+        hint: "Notes",
+        keywords: "notes annotations marginalia",
+        run: () => { if (typeof window.openNotesIndexModal === "function") window.openNotesIndexModal(""); }
+      },
+      {
+        id: "saved",
+        group: "Personal",
+        label: "Open Saved & Starred Pages",
+        hint: "Saved",
+        keywords: "saved starred bookmarks favorites",
+        run: () => { clickIfPresent("peek-saved-menu-btn"); }
+      },
+      {
+        id: "cloud-sync",
+        group: "Personal",
+        label: "Open Cloud Sync (GitHub Gist)",
+        hint: "Sync",
+        keywords: "sync gist backup cloud restore",
+        run: () => { clickIfPresent("peek-cloud-sync-btn"); }
+      },
+      {
+        id: "shortcuts",
+        group: "Help",
+        label: "Show Keyboard Shortcuts",
+        hint: "?",
+        keywords: "keyboard shortcuts hotkeys help",
+        run: () => { if (typeof window.toggleShortcutModal === "function") window.toggleShortcutModal(true); }
+      }
+    ];
+  }
+
+  function buildFilteredItems(rawQuery) {
+    const q = (rawQuery || "").trim();
+    const dynamicItems = [];
+
+    // Direct global page match: "394" or "p 394" or "page 394"
+    const globalMatch = q.match(/^(?:p(?:age)?\s*)?(\d{1,4})$/i);
+    if (globalMatch) {
+      const g = resolveGlobalPage(globalMatch[1]);
+      if (g) {
+        const meta = typeof PAGE_BY_G !== "undefined" && PAGE_BY_G ? PAGE_BY_G[g] : null;
+        const sub = meta ? `Vol ${meta.v || "?"}${meta.d ? " · " + meta.d : ""}` : "Global page jump";
+        dynamicItems.push({
+          id: `jump-g-${g}`,
+          group: "Direct Jump",
+          label: `Jump to Global Page ${g}`,
+          hint: sub,
+          run: () => jumpToGlobalPage(g)
+        });
+      }
+    }
+
+    // Volume-specific page match: "v2 140" or "vol 2 p 140"
+    const volMatch = q.match(/^v(?:ol(?:ume)?)?\s*([123])(?:\s*[:p.\s]\s*(\d{1,4}))?$/i);
+    if (volMatch) {
+      const v = parseInt(volMatch[1], 10);
+      const vp = volMatch[2] ? parseInt(volMatch[2], 10) : 1;
+      const g = resolveVolumePage(v, vp);
+      if (g) {
+        dynamicItems.push({
+          id: `jump-v${v}-${vp}`,
+          group: "Direct Jump",
+          label: `Jump to Volume ${v}, Page ${vp}`,
+          hint: `Global p. ${g}`,
+          run: () => jumpToGlobalPage(g)
+        });
+      }
+    }
+
+    // Live full-text search trigger when query has 2+ chars
+    if (q.length >= 2 && !globalMatch && !volMatch) {
+      const cleanSearch = q.startsWith("?") ? q.slice(1).trim() : q;
+      if (cleanSearch) {
+        dynamicItems.push({
+          id: "run-search",
+          group: "Archive Search",
+          label: `Search Archive for "${cleanSearch}"`,
+          hint: "FTS5",
+          run: () => {
+            const qInput = document.getElementById("q");
+            if (qInput) {
+              qInput.value = cleanSearch;
+              qInput.dispatchEvent(new Event("input", { bubbles: true }));
+              qInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+            }
+          }
+        });
+      }
+    }
+
+    const commands = getStaticCommands();
+    if (!q) return [...dynamicItems, ...commands];
+
+    const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const matched = commands.filter((item) => {
+      const hay = `${item.label} ${item.group} ${item.keywords || ""}`.toLowerCase();
+      return tokens.every((t) => hay.includes(t));
+    });
+
+    return [...dynamicItems, ...matched];
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function ensureModal() {
+    let modal = document.getElementById(MODAL_ID);
+    if (modal && modal.querySelector("#tcp-input")) return modal;
+
+    const style = document.createElement("style");
+    style.textContent = `
+      #${MODAL_ID} {
+        position: fixed;
+        inset: 0;
+        z-index: 10050;
+        display: none;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: min(14vh, 110px);
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(4px);
+      }
+      #${MODAL_ID}.open { display: flex; }
+      #${MODAL_ID} .tcp-card {
+        width: min(620px, calc(100vw - 24px));
+        background: var(--bg-card, #18181b);
+        color: var(--text-main, #f4f4f5);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 12px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        overflow: hidden;
+        font-family: inherit;
+      }
+      #${MODAL_ID} .tcp-input-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      }
+      #${MODAL_ID} input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: inherit;
+        font-size: 15px;
+      }
+      #${MODAL_ID} .tcp-kbd {
+        font-size: 11px;
+        padding: 2px 6px;
+        border-radius: 5px;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        opacity: 0.75;
+      }
+      #${MODAL_ID} .tcp-list {
+        max-height: min(56vh, 420px);
+        overflow-y: auto;
+        padding: 6px;
+      }
+      #${MODAL_ID} .tcp-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      #${MODAL_ID} .tcp-item.active,
+      #${MODAL_ID} .tcp-item:hover {
+        background: rgba(99, 102, 241, 0.22);
+      }
+      #${MODAL_ID} .tcp-group {
+        font-size: 11px;
+        opacity: 0.6;
+        margin-right: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      #${MODAL_ID} .tcp-hint {
+        font-size: 12px;
+        opacity: 0.7;
+        white-space: nowrap;
+      }
+    `;
+    document.head.appendChild(style);
+
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = MODAL_ID;
+      document.body.appendChild(modal);
+    }
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Command Palette");
+    modal.innerHTML = `
+      <div class="tcp-card">
+        <div class="tcp-input-row">
+          <input id="tcp-input" type="text" placeholder="Type a command, page number (e.g. 394 or v2 140), or search…" autocomplete="off" spellcheck="false" />
+          <span class="tcp-kbd">ESC</span>
+        </div>
+        <div id="tcp-list" class="tcp-list" role="listbox"></div>
+      </div>
+    `;
+
+    modal.addEventListener("mousedown", (e) => {
+      if (e.target === modal) closePalette();
+    });
+
+    const input = modal.querySelector("#tcp-input");
+    input.addEventListener("input", () => {
+      selectedIdx = 0;
+      renderList(input.value);
+    });
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        closePalette();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (activeItems.length > 0) {
+          selectedIdx = (selectedIdx + 1) % activeItems.length;
+          renderList(input.value);
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (activeItems.length > 0) {
+          selectedIdx = (selectedIdx - 1 + activeItems.length) % activeItems.length;
+          renderList(input.value);
+        }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        executeSelected();
+      }
+    });
+
+    return modal;
+  }
+
+  function renderList(queryVal) {
+    const modal = ensureModal();
+    const listEl = modal.querySelector("#tcp-list");
+    activeItems = buildFilteredItems(queryVal);
+    if (selectedIdx >= activeItems.length) selectedIdx = 0;
+
+    if (activeItems.length === 0) {
+      listEl.innerHTML = `<div class="tcp-item" style="opacity:0.65;cursor:default;">No matching commands or pages</div>`;
+      return;
+    }
+
+    listEl.innerHTML = activeItems
+      .map(
+        (item, idx) => `
+        <div class="tcp-item ${idx === selectedIdx ? "active" : ""}" data-idx="${idx}" role="option" aria-selected="${idx === selectedIdx}">
+          <div><span class="tcp-group">${escapeHtml(item.group)}</span><span>${escapeHtml(item.label)}</span></div>
+          <span class="tcp-hint">${escapeHtml(item.hint || "")}</span>
+        </div>`
+      )
+      .join("");
+
+    listEl.querySelectorAll(".tcp-item[data-idx]").forEach((row) => {
+      row.addEventListener("click", () => {
+        selectedIdx = parseInt(row.getAttribute("data-idx"), 10) || 0;
+        executeSelected();
+      });
+    });
+
+    const activeRow = listEl.querySelector(".tcp-item.active");
+    if (activeRow && typeof activeRow.scrollIntoView === "function") {
+      activeRow.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  function executeSelected() {
+    const chosen = activeItems[selectedIdx];
+    closePalette();
+    if (chosen && typeof chosen.run === "function") {
+      chosen.run();
+    }
+  }
+
+  function openPalette(initialQuery = "") {
+    const modal = ensureModal();
+    if (!modal.classList.contains("open")) {
+      lastFocusedEl = document.activeElement;
+    }
+    modal.classList.add("open");
+    const input = modal.querySelector("#tcp-input");
+    input.value = initialQuery;
+    selectedIdx = 0;
+    renderList(initialQuery);
+    requestAnimationFrame(() => input.focus());
+  }
+
+  function closePalette() {
+    const modal = document.getElementById(MODAL_ID);
+    if (!modal) return;
+    modal.classList.remove("open");
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+      lastFocusedEl.focus();
+    }
+  }
+
+  function togglePalette() {
+    const modal = document.getElementById(MODAL_ID);
+    if (modal && modal.classList.contains("open")) {
+      closePalette();
+    } else {
+      openPalette("");
+    }
+  }
+
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      const isCmdK = (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && ((e.key && e.key.toLowerCase() === "k") || e.code === "KeyK");
+      const isCmdShiftP = (e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && ((e.key && e.key.toLowerCase() === "p") || e.code === "KeyP");
+      if (isCmdK || isCmdShiftP) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        const sc = document.getElementById("twelve-shortcut-modal");
+        if (sc) sc.classList.remove("open");
+        togglePalette();
+      }
+    },
+    true
+  );
+
+  window.openCommandPalette = openPalette;
+  window.closeCommandPalette = closePalette;
+  window.toggleCommandPalette = togglePalette;
 })();

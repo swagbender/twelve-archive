@@ -57,7 +57,7 @@
     const params = readUrlParams();
     suppressUrlWrite = true;
     try {
-      qEl.value = params.get("q") || "";
+      if (qEl) qEl.value = params.get("q") || "";
       if (volEl) volEl.value = params.get("v") || "";
       if (fromEl) fromEl.value = params.get("from") || "";
       if (toEl) toEl.value = params.get("to") || "";
@@ -484,33 +484,56 @@
     const vols = st.vols || {};
     const volOrder = ["I", "II", "III"];
 
+    const fmtDate = (pageObj, fallbackD) => {
+      if (pageObj && typeof window.formatPageDateDisplay === "function") {
+        const res = window.formatPageDateDisplay(pageObj);
+        if (res && res.text) return res.text;
+      }
+      return fallbackD || "";
+    };
+
     const buttonsHtml = volOrder.map(v => {
       const saved = vols[v];
       if (saved && saved.g) {
-        const pct = Math.min(100, Math.max(1, Math.round((saved.l / (PAGES.filter(x => x.v === v).length || 1)) * 100)));
-        return `<button type="button" class="btn-card-act is-starred" data-resume-g="${saved.g}" data-resume-scroll="${saved.scroll || 0}">Resume Vol ${v} &mdash; p. ${saved.l} (${pct}%)</button>`;
+        const volTotal = PAGES.filter(x => x.v === v).length || 1;
+        const pct = Math.min(100, Math.max(1, Math.round((saved.l / volTotal) * 100)));
+        const pageObj = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(Number(saved.g)) : null;
+        const dt = fmtDate(pageObj, saved.d);
+        const dtPart = dt ? ` &middot; ${dt}` : "";
+        const barBg = `background-image:linear-gradient(90deg, rgba(212,175,55,0.28) ${pct}%, transparent ${pct}%);`;
+        return `<button type="button" class="btn-card-act is-starred" data-resume-g="${saved.g}" data-resume-scroll="${saved.scroll || 0}" style="${barBg}">Vol ${v} &middot; p. ${saved.l}${dtPart} (${pct}%)</button>`;
       }
       const startG = firstPageOfVolume(v);
-      return `<button type="button" class="btn-card-act" data-resume-g="${startG}" data-resume-scroll="0">Start Vol ${v} (p. 1)</button>`;
+      return `<button type="button" class="btn-card-act" data-resume-g="${startG}" data-resume-scroll="0">Start Vol ${v}</button>`;
     }).join("");
 
-    const primaryLabel = st.last && st.last.g
-      ? `Continue Reading &mdash; Vol ${st.last.v}, p. ${st.last.l}`
-      : `Start Reading &mdash; Vol I, p. 1`;
     const primaryG = (st.last && st.last.g) ? st.last.g : firstPageOfVolume("I");
     const primaryScroll = (st.last && st.last.scroll) ? st.last.scroll : 0;
+    const primaryPageObj = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(Number(primaryG)) : null;
+    const primaryDate = fmtDate(primaryPageObj, st.last && st.last.d);
+
+    const primaryLabel = st.last && st.last.g
+      ? `Continue Reading &mdash; Vol ${st.last.v}, p. ${st.last.l}${primaryDate ? ` (${primaryDate})` : ""}`
+      : `Start Reading &mdash; Vol I, p. 1`;
+
+    const rawSnippet = primaryPageObj && primaryPageObj.x
+      ? primaryPageObj.x.replace(/\s+/g, " ").trim().slice(0, 72)
+      : "";
+    const snippetHtml = rawSnippet
+      ? `<div style="font-size:0.7rem;opacity:0.72;margin-top:2px;font-style:italic;">&ldquo;${rawSnippet}${primaryPageObj.x.length > 72 ? "&hellip;" : ""}&rdquo;</div>`
+      : "";
 
     const lastLabel = st.last && st.last.g
-      ? `Codex Reader &bull; Last read: <strong style="color:var(--gold-soft);">Vol ${st.last.v} p. ${st.last.l}</strong> (#${st.last.g.toLocaleString()})`
-      : `Codex Reader &bull; Full-screen reading with notes &amp; progress`;
+      ? `<div>Codex Reader &bull; Last read: <strong style="color:var(--gold-soft);">Vol ${st.last.v} p. ${st.last.l}</strong> (#${st.last.g.toLocaleString()})${snippetHtml}</div>`
+      : `<span>Codex Reader &bull; Full-screen reading with notes &amp; progress</span>`;
 
     resumeBar.style.display = "flex";
     resumeBar.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
         <button type="button" class="btn-card-act is-starred" data-resume-g="${primaryG}" data-resume-scroll="${primaryScroll}" style="font-weight:600;font-size:0.92rem;padding:7px 15px;box-shadow:0 2px 10px rgba(212,175,55,0.22);">${primaryLabel}</button>
-        <span>${lastLabel}</span>
+        ${lastLabel}
       </div>
-      <div class="reader-vol-btns">${buttonsHtml}</div>
+      <div class="reader-vol-btns" style="display:flex;gap:6px;flex-wrap:wrap;">${buttonsHtml}</div>
     `;
 
     resumeBar.querySelectorAll("[data-resume-g]").forEach(btn => {
