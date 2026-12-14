@@ -365,7 +365,7 @@
     if (window.__twelveDrawerMode !== "peek") return;
     const target = e.target;
     if (!target || drawer.contains(target)) return;
-    if (target.closest("[onclick*='openPeekDrawer'], [data-peek-g], #twelve-dict-modal, #twelve-scripture-reader, #twelve-shortcut-modal, #twelve-goto-modal, #twelve-enigram-modal")) return;
+    if (target.closest("[onclick*='openPeekDrawer'], [data-peek-g], [data-conc-g], #twelve-concordance-modal, #twelve-dict-modal, #twelve-scripture-reader, #twelve-shortcut-modal, #twelve-goto-modal, #twelve-enigram-modal")) return;
     closePeekDrawer();
   });
   if (closeBtn) closeBtn.addEventListener("click", closePeekDrawer);

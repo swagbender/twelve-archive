@@ -168,9 +168,17 @@ window.__twelveConcordanceUnified = true;
   }
 
   function jumpToPage(g) {
+    const pageNum = Number(g);
     closeConcordance();
-    if (typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
-    else if (typeof window.goToGlobalPage === "function") window.goToGlobalPage(g);
+    setTimeout(() => {
+      if (typeof window.openPeekDrawer === "function") {
+        window.openPeekDrawer(pageNum);
+      } else if (typeof window.openCodexReader === "function") {
+        window.openCodexReader(pageNum, 0);
+      } else if (window.Twelve && typeof window.Twelve.openPeekByGlobal === "function") {
+        window.Twelve.openPeekByGlobal(pageNum);
+      }
+    }, 0);
   }
 
   function renderList() {
@@ -234,7 +242,7 @@ window.__twelveConcordanceUnified = true;
           .slice(0, 14)
           .map(
             (p) =>
-              `<button type="button" data-conc-g="${p.g}" style="padding:2px 7px;border-radius:5px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#d7e1f2;font-size:0.71rem;cursor:pointer;">${escapeHtml(
+              `<button type="button" data-conc-g="${p.g}" data-conc-term="${escapeHtml(item.name)}" style="padding:2px 7px;border-radius:5px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#d7e1f2;font-size:0.71rem;cursor:pointer;">${escapeHtml(
                 p.v
               )}:${p.l}</button>`
           )
@@ -279,7 +287,7 @@ window.__twelveConcordanceUnified = true;
       .join("");
 
     listEl.querySelectorAll("button[data-conc-g]").forEach((btn) => {
-      btn.addEventListener("click", () => jumpToPage(Number(btn.dataset.concG)));
+      btn.addEventListener("click", () => jumpToPage(Number(btn.dataset.concG), btn.dataset.concTerm));
     });
     listEl.querySelectorAll("button[data-conc-pin]").forEach((btn) => {
       btn.addEventListener("click", () => {
