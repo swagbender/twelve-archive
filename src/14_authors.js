@@ -257,6 +257,7 @@
   }
 
   function ensureAuthorButtons() {
+    if (window.__twelveConcordanceUnified) return;
     let mainBtn = document.getElementById("main-authors-btn");
     if (!mainBtn) {
       const mainDict = document.getElementById("main-dict-btn");

@@ -161,6 +161,7 @@
   }
 
   function ensureFigureButtons() {
+    if (window.__twelveConcordanceUnified) return;
     const grp = document.getElementById("twelve-search-tools-group");
     let mainBtn = document.getElementById("main-figures-btn");
     if (!mainBtn) {

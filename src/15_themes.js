@@ -177,6 +177,7 @@
   }
 
   function ensureThemeButtons() {
+    if (window.__twelveConcordanceUnified) return;
     let mainBtn = document.getElementById("main-themes-btn");
     if (!mainBtn) {
       const anchor = document.getElementById("main-dict-btn") || document.getElementById("main-authors-btn");
