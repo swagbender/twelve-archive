@@ -149,6 +149,8 @@
     ["Avesta / Khordah-Avesta", /\b(?:Khordah[-\s])?Avesta\b/i],
     ["Enuma Elish", /\bEn[uû]ma\s+Eli[sš]\b|\b(?:Marduk|Tiamat)\b/i],
     ["Egyptian Book of the Dead (Papyrus of Ani)", /\b(?:Egyptian\s+)?Book\s+of\s+(?:the\s+Dead|Going\s+Forth\s+by\s+Day)\b|\bPapyrus\s+of\s+Ani\b|\bOsiris\s+Ani\b/i],
+    ["Tabula Smaragdina", /\bTabula\s+Smaragdina\b|\bEmerald\s+Tablet\b/i],
+    ["Parmenides — On Nature", /\bParmenides\b|\bWay\s+of\s+(?:Truth|Seeming|Opinion)\b/i],
     ["The Kybalion", /\bKybalion\b/i],
   ];
 
@@ -272,9 +274,42 @@
   let localQuranPromise = null;
   let localAncientPromise = null;
 
+  const ANCIENT_WORK_META = {
+    "Enuma Elish": {
+      workKey: "Enuma Elish (Tablets I-VII)",
+      subtitle: "Babylonian Creation Epic (Tablet I)",
+      extUrl: "https://en.wikisource.org/wiki/The_Chaldean_Account_of_Genesis/Chapter_5",
+      lexUrl: "https://etcsl.orinst.ox.ac.uk/",
+    },
+    "Egyptian Book of the Dead (Papyrus of Ani)": {
+      workKey: "Book of the Dead (Papyrus of Ani)",
+      subtitle: "Papyrus of Ani (Section 1)",
+      extUrl: "https://en.wikisource.org/wiki/The_Egyptian_Book_of_the_Dead_(1901)",
+      lexUrl: "https://www.britishmuseum.org/collection/object/Y_EA10470-1",
+    },
+    "Tabula Smaragdina": {
+      workKey: "Tabula Smaragdina (Emerald Tablet)",
+      subtitle: "Hermetic Alchemical Tablet",
+      extUrl: "https://en.wikisource.org/wiki/The_Secret_Teachings_of_All_Ages/The_Hermetic_Axioms",
+      lexUrl: "https://www.sacred-texts.com/alc/emerald.htm",
+    },
+    "Parmenides — On Nature": {
+      workKey: "Parmenides — On Nature (Fragments)",
+      subtitle: "Proem, Way of Truth & Way of Opinion",
+      extUrl: "https://en.wikisource.org/wiki/Early_Greek_Philosophy/Parmenides_of_Elea",
+      lexUrl: "https://www.perseus.tufts.edu/",
+    },
+  };
+  function getAncientMeta(label) {
+    if (!label) return null;
+    if (ANCIENT_WORK_META[label]) return ANCIENT_WORK_META[label];
+    if (label.startsWith("Egyptian Book of the Dead")) return ANCIENT_WORK_META["Egyptian Book of the Dead (Papyrus of Ani)"];
+    return null;
+  }
+
   function loadLocalAncient() {
     if (!localAncientPromise) {
-      localAncientPromise = fetch("./ref/ancient_texts.json?v=2").then(r => r.ok ? r.json() : null).catch(() => null);
+      localAncientPromise = fetch("./ref/ancient_texts.json?v=5").then(r => r.ok ? r.json() : null).catch(() => null);
     }
     return localAncientPromise;
   }
@@ -294,22 +329,19 @@
   }
 
   async function fetchScripturePassage(cite, bibleVersion = "kjv") {
-    if (cite.kind === "other" && (cite.label === "Enuma Elish" || cite.label.startsWith("Egyptian Book of the Dead"))) {
+    const ancMeta = cite.kind === "other" ? getAncientMeta(cite.label) : null;
+    if (ancMeta) {
       const anc = await loadLocalAncient();
-      const workKey = cite.label === "Enuma Elish" ? "Enuma Elish (Tablets I-VII)" : "Book of the Dead (Papyrus of Ani)";
+      const workKey = ancMeta.workKey;
       const sec1 = (anc && anc[workKey] && anc[workKey]["1"]) || {};
       const sampleLines = Object.keys(sec1).map(Number).sort((a, b) => a - b).slice(0, 4).map(k => sec1[String(k)]);
       return {
         reference: workKey,
-        translation: cite.label === "Enuma Elish" ? "Babylonian Creation Epic (Tablet I)" : "Papyrus of Ani (Section 1)",
+        translation: ancMeta.subtitle,
         english: sampleLines.join(" ") || "Offline Ancient Text loaded.",
         arabic: "",
-        extUrl: cite.label === "Enuma Elish"
-          ? "https://en.wikisource.org/wiki/The_Chaldean_Account_of_Genesis/Chapter_5"
-          : "https://en.wikisource.org/wiki/The_Egyptian_Book_of_the_Dead_(1901)",
-        lexUrl: cite.label === "Enuma Elish"
-          ? "https://etcsl.orinst.ox.ac.uk/"
-          : "https://www.britishmuseum.org/collection/object/Y_EA10470-1",
+        extUrl: ancMeta.extUrl,
+        lexUrl: ancMeta.lexUrl,
       };
     }
     const cacheKey = `${cite.key}:${bibleVersion}`;
@@ -537,7 +569,7 @@
     const hasScrReturn = Boolean(scrReturnSnapshot);
     const drawerRet = window.__twelveDrawerReturnTarget || null;
     const ancientCites = detectOtherScriptureCitations(combinedText).filter(
-      c => c.label === "Enuma Elish" || c.label.startsWith("Egyptian Book of the Dead")
+      c => Boolean(getAncientMeta(c.label))
     );
     const citations = [...detectScriptureCitations(combinedText), ...ancientCites];
     if (!citations.length && !hasResonance && !hasScrReturn && !drawerRet) { repositionZenMeta(); return; }
@@ -1263,7 +1295,7 @@
               <strong style="font-size:1.02rem;color:#f5d77f;">${esc(work.label)}</strong>
               <span style="font-size:0.76rem;color:#a8a29e;">(${work.pages.length} manuscript ${work.pages.length === 1 ? "occurrence" : "occurrences"})</span>
             </div>
-            ${(work.label === "Enuma Elish" || work.label.startsWith("Egyptian Book of the Dead"))
+            ${Boolean(getAncientMeta(work.label))
               ? `<button type="button" id="scr-open-ancient-primary" class="btn-card-act is-starred" style="padding:3px 10px;font-size:0.74rem;">Read Primary Text &nearr;</button>`
               : ""}
           </div>
@@ -1310,7 +1342,7 @@
           openPrimaryBtn.addEventListener("click", () => {
             scrState.selectedOtherKey = null;
             scrState.corpus = "ancient";
-            scrState.book = work.label === "Enuma Elish" ? "Enuma Elish (Tablets I-VII)" : "Book of the Dead (Papyrus of Ani)";
+            scrState.book = (getAncientMeta(work.label) || {}).workKey || "Enuma Elish (Tablets I-VII)";
             scrState.chapter = 1;
             scrState.highlightVerse = null;
             renderScrView();
@@ -1363,7 +1395,7 @@
     const qNeedle = (scrState.codexQuery || "").trim().toLowerCase();
 
     const filtered = allCites.filter(item => {
-      const isAncientWork = item.kind === "other" && (item.label === "Enuma Elish" || item.label.startsWith("Egyptian Book of the Dead"));
+      const isAncientWork = item.kind === "other" && Boolean(getAncientMeta(item.label));
       if (scrState.codexFilter === "bible" && item.kind !== "bible") return false;
       if (scrState.codexFilter === "quran" && item.kind !== "quran") return false;
       if (scrState.codexFilter === "ancient" && !isAncientWork) return false;
@@ -1926,9 +1958,9 @@
         scrState.corpus = "quran";
         scrState.surah = initialCite.surah;
         scrState.highlightVerse = initialCite.startAyah || null;
-      } else if (initialCite.kind === "other" && (initialCite.label === "Enuma Elish" || initialCite.label.startsWith("Egyptian Book of the Dead"))) {
+      } else if (initialCite.kind === "other" && getAncientMeta(initialCite.label)) {
         scrState.corpus = "ancient";
-        scrState.book = initialCite.label === "Enuma Elish" ? "Enuma Elish (Tablets I-VII)" : "Book of the Dead (Papyrus of Ani)";
+        scrState.book = getAncientMeta(initialCite.label).workKey;
         scrState.chapter = 1;
         scrState.highlightVerse = null;
       }
