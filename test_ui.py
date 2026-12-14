@@ -810,6 +810,55 @@ def test_highlights_drawer_and_toolbar(browser, base_url, errors):
     print("test_highlights_drawer_and_toolbar passed.")
 
 
+def test_ancient_texts_and_escape_stack():
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        page = browser.new_page(viewport={"width": 1280, "height": 840})
+        page.goto("http://127.0.0.1:8712/search.html?p=360&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.wait_for_selector("#peek-drawer.open", timeout=8000)
+
+        # 1. Metabar surfaces Enuma Elish pill
+        pill = page.locator('#peek-scripture-bar button', has_text="Enuma Elish").first
+        pill.wait_for(state="visible", timeout=5000)
+        pill.click()
+
+        # 2. Inline card shows cleaned text without Wikisource header boilerplate
+        card = page.locator("#peek-scripture-card")
+        card.wait_for(state="visible", timeout=5000)
+        page.locator("#peek-sc-open-reader").wait_for(state="visible", timeout=5000)
+        card_txt = card.inner_text()
+        assert "When above, were not raised the heavens:" in card_txt, f"Unexpected card text: {card_txt[:140]}"
+        assert "Scribner" not in card_txt and "Chapter IV." not in card_txt, "Wikisource boilerplate still present"
+
+        # 3. Read Text routes to Enuma Elish (Section 1), not Genesis
+        read_btn = page.locator("#peek-sc-open-reader")
+        assert read_btn.inner_text().strip() == "Read Text", f"Expected 'Read Text', got {read_btn.inner_text()!r}"
+        read_btn.click()
+
+        modal = page.locator("#twelve-scripture-reader")
+        modal.wait_for(state="visible", timeout=5000)
+        modal_txt = modal.inner_text()
+        heading_txt = modal.locator("#scr-body h3").inner_text()
+        assert "Enuma Elish (Tablets I-VII)" in heading_txt and "Section 1" in heading_txt, f"Unexpected heading: {heading_txt!r}"
+
+        # 4. First Escape closes Scripture modal only; reader stays open
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(120)
+        assert not modal.is_visible(), "Escape did not close Scripture modal"
+        assert page.locator("#peek-drawer.open").is_visible(), "Escape closed reader drawer instead of returning to reader"
+
+        # 5. Second Escape closes inline scripture card; reader still stays open
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(120)
+        assert not card.is_visible(), "Second Escape did not close inline scripture preview card"
+        assert page.locator("#peek-drawer.open").is_visible(), "Second Escape unexpectedly closed reader drawer"
+
+        page.close()
+        print("test_ancient_texts_and_escape_stack passed.")
+
+
 def run_all_with_shared_browser():
     import contextlib
     import playwright.sync_api as pw_sync
@@ -834,6 +883,7 @@ def run_all_with_shared_browser():
             test_arc_map_and_codex_features()
             test_cloud_sync_no_reload_loop()
             test_scripture_bar_modes()
+            test_ancient_texts_and_escape_stack()
             test_reader_core_features()
             test_dictionary_and_bookmarks()
             test_atlas_and_reader_shortcuts()
