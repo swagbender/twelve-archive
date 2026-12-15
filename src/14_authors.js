@@ -65,8 +65,12 @@
     return modal;
   }
 
-  function jumpToAuthorPage(g, matchedTerm) {
+  function jumpToAuthorPage(g, matchedTerm, entityObj, filteredPages) {
     closeAuthorsModal();
+    if (entityObj && window.Twelve && typeof window.Twelve.setActiveEntityStep === "function") {
+      const pageList = Array.isArray(filteredPages) && filteredPages.length ? filteredPages : (entityObj.pages || []);
+      window.Twelve.setActiveEntityStep("author", entityObj.name, pageList);
+    }
     const qInput = document.getElementById("q");
     if (qInput && matchedTerm) {
       qInput.value = matchedTerm;
@@ -107,7 +111,7 @@
     listEl.innerHTML = filtered.map((a) => {
       const pages = vol ? a.pages.filter((p) => p.v === vol) : a.pages;
       const pills = pages.slice(0, 36).map((p) =>
-        `<button type="button" class="btn-card-act twelve-author-page-btn" data-g="${p.g}" data-term="${escHtml(p.m || a.name)}" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;padding:3px 8px;">Vol ${escHtml(p.v)} p.${p.l}${p.d ? ` (${escHtml(p.d)})` : ""}</button>`
+        `<button type="button" class="btn-card-act twelve-author-page-btn" data-author="${escHtml(a.name)}" data-g="${p.g}" data-term="${escHtml(p.m || a.name)}" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;padding:3px 8px;">Vol ${escHtml(p.v)} p.${p.l}${p.d ? ` (${escHtml(p.d)})` : ""}</button>`
       ).join("");
       const extra = pages.length > 36 ? `<span style="font-size:0.74rem;color:#9aa6bd;align-self:center;">+${pages.length - 36} more</span>` : "";
 
@@ -128,9 +132,12 @@
       `;
     }).join("");
 
+    const byName = new Map(filtered.map((item) => [item.name, item]));
     listEl.querySelectorAll(".twelve-author-page-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        jumpToAuthorPage(btn.dataset.g, btn.dataset.term);
+        const ent = byName.get(btn.dataset.author || "") || null;
+        const pList = ent ? (vol ? ent.pages.filter((p) => p.v === vol) : ent.pages) : null;
+        jumpToAuthorPage(btn.dataset.g, btn.dataset.term, ent, pList);
       });
     });
   }

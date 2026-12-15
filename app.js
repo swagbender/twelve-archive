@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261215115817-autofe1e83",
+    "date": "2026-12-15",
+    "time": "11:58 AM",
+    "category": "UI",
+    "summary": "Updated 7 UI & reader components (navigation and insights, notes zen and toolbars, authors, +4 more)",
+    "pages": []
+  },
+  {
     "id": "20261215114538-auto22a890",
     "date": "2026-12-15",
     "time": "11:45 AM",
@@ -2657,6 +2665,20 @@ document.addEventListener("keydown", (e) => {
         e.preventDefault();
         setPlaceBtnEl.click();
       }
+    } else if (e.key === "<") {
+      if (drawer && drawer.classList.contains("open") && window.Twelve && typeof window.Twelve.stepActiveEntity === "function") {
+        if (window.Twelve.stepActiveEntity(-1)) {
+          e.preventDefault();
+          return;
+        }
+      }
+    } else if (e.key === ">") {
+      if (drawer && drawer.classList.contains("open") && window.Twelve && typeof window.Twelve.stepActiveEntity === "function") {
+        if (window.Twelve.stepActiveEntity(1)) {
+          e.preventDefault();
+          return;
+        }
+      }
     } else if (e.key === "h") {
       const hlBtn = document.getElementById("peek-clear-hl-btn");
       if (drawer && drawer.classList.contains("open") && hlBtn && hlBtn.style.display !== "none") {
@@ -4843,6 +4865,7 @@ document.addEventListener("keydown", (e) => {
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">&larr; / &rarr;</span><span>Previous / next page (steps by 2 in Spread)</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">[ / ]</span><span>Previous / next yellow-highlighted page</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">{ / }</span><span>Previous / next scripture-cited page</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">&lt; / &gt;</span><span>Previous / next active Author, Figure, or Theme page</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">z</span><span>Toggle Zen reading mode (hide toolbars)</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">v</span><span>Peek metadata &amp; scripture verses in Zen Mode</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">m</span><span>Toggle Full Page width/height</span></div>
@@ -10934,8 +10957,12 @@ document.addEventListener("keydown", (e) => {
     return modal;
   }
 
-  function jumpToAuthorPage(g, matchedTerm) {
+  function jumpToAuthorPage(g, matchedTerm, entityObj, filteredPages) {
     closeAuthorsModal();
+    if (entityObj && window.Twelve && typeof window.Twelve.setActiveEntityStep === "function") {
+      const pageList = Array.isArray(filteredPages) && filteredPages.length ? filteredPages : (entityObj.pages || []);
+      window.Twelve.setActiveEntityStep("author", entityObj.name, pageList);
+    }
     const qInput = document.getElementById("q");
     if (qInput && matchedTerm) {
       qInput.value = matchedTerm;
@@ -10976,7 +11003,7 @@ document.addEventListener("keydown", (e) => {
     listEl.innerHTML = filtered.map((a) => {
       const pages = vol ? a.pages.filter((p) => p.v === vol) : a.pages;
       const pills = pages.slice(0, 36).map((p) =>
-        `<button type="button" class="btn-card-act twelve-author-page-btn" data-g="${p.g}" data-term="${escHtml(p.m || a.name)}" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;padding:3px 8px;">Vol ${escHtml(p.v)} p.${p.l}${p.d ? ` (${escHtml(p.d)})` : ""}</button>`
+        `<button type="button" class="btn-card-act twelve-author-page-btn" data-author="${escHtml(a.name)}" data-g="${p.g}" data-term="${escHtml(p.m || a.name)}" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;padding:3px 8px;">Vol ${escHtml(p.v)} p.${p.l}${p.d ? ` (${escHtml(p.d)})` : ""}</button>`
       ).join("");
       const extra = pages.length > 36 ? `<span style="font-size:0.74rem;color:#9aa6bd;align-self:center;">+${pages.length - 36} more</span>` : "";
 
@@ -10997,9 +11024,12 @@ document.addEventListener("keydown", (e) => {
       `;
     }).join("");
 
+    const byName = new Map(filtered.map((item) => [item.name, item]));
     listEl.querySelectorAll(".twelve-author-page-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        jumpToAuthorPage(btn.dataset.g, btn.dataset.term);
+        const ent = byName.get(btn.dataset.author || "") || null;
+        const pList = ent ? (vol ? ent.pages.filter((p) => p.v === vol) : ent.pages) : null;
+        jumpToAuthorPage(btn.dataset.g, btn.dataset.term, ent, pList);
       });
     });
   }
@@ -11258,8 +11288,12 @@ document.addEventListener("keydown", (e) => {
     return modal;
   }
 
-  function jumpToThemePage(g, matchedTerm) {
+  function jumpToThemePage(g, matchedTerm, entityObj, filteredPages) {
     closeThemesModal();
+    if (entityObj && window.Twelve && typeof window.Twelve.setActiveEntityStep === "function") {
+      const pageList = Array.isArray(filteredPages) && filteredPages.length ? filteredPages : (entityObj.pages || []);
+      window.Twelve.setActiveEntityStep("theme", entityObj.name, pageList);
+    }
     const qInput = document.getElementById("q");
     if (qInput && matchedTerm) {
       qInput.value = matchedTerm;
@@ -11300,7 +11334,7 @@ document.addEventListener("keydown", (e) => {
     listEl.innerHTML = filtered.map((t) => {
       const pages = vol ? t.pages.filter((p) => p.v === vol) : t.pages;
       const pills = pages.slice(0, 36).map((p) =>
-        `<button type="button" class="btn-card-act twelve-theme-page-btn" data-g="${p.g}" data-term="${escHtml(p.m || t.name)}" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;padding:3px 8px;">Vol ${escHtml(p.v)} p.${p.l}${p.d ? ` (${escHtml(p.d)})` : ""}</button>`
+        `<button type="button" class="btn-card-act twelve-theme-page-btn" data-theme="${escHtml(t.name)}" data-g="${p.g}" data-term="${escHtml(p.m || t.name)}" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;padding:3px 8px;">Vol ${escHtml(p.v)} p.${p.l}${p.d ? ` (${escHtml(p.d)})` : ""}</button>`
       ).join("");
       const extra = pages.length > 36 ? `<span style="font-size:0.74rem;color:#9aa6bd;align-self:center;">+${pages.length - 36} more</span>` : "";
       const termsTag = (t.terms || []).slice(0, 5).map(escHtml).join(" · ");
@@ -11322,9 +11356,12 @@ document.addEventListener("keydown", (e) => {
       `;
     }).join("");
 
+    const byName = new Map(filtered.map((item) => [item.name, item]));
     listEl.querySelectorAll(".twelve-theme-page-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        jumpToThemePage(btn.dataset.g, btn.dataset.term);
+        const ent = byName.get(btn.dataset.theme || "") || null;
+        const pList = ent ? (vol ? ent.pages.filter((p) => p.v === vol) : ent.pages) : null;
+        jumpToThemePage(btn.dataset.g, btn.dataset.term, ent, pList);
       });
     });
   }
@@ -11445,6 +11482,134 @@ document.addEventListener("keydown", (e) => {
   window.Twelve.openThemesModal = openThemesModal;
 })();
 (function () {
+  window.Twelve = window.Twelve || {};
+  let _activeEntity = null;
+  let _steppingEntity = false;
+
+  function findEntityRecord(kind, name) {
+    if (!name) return null;
+    if (kind === "author" && window.AUTHORS_DATA && Array.isArray(window.AUTHORS_DATA.authors)) {
+      return window.AUTHORS_DATA.authors.find((x) => x.name === name) || null;
+    }
+    if (kind === "figure" && window.FIGURES_DATA && Array.isArray(window.FIGURES_DATA.figures)) {
+      return window.FIGURES_DATA.figures.find((x) => x.name === name) || null;
+    }
+    if (kind === "theme" && window.THEMES_DATA && Array.isArray(window.THEMES_DATA.themes)) {
+      return window.THEMES_DATA.themes.find((x) => x.name === name) || null;
+    }
+    return null;
+  }
+
+  function setActiveEntityStep(kind, name, pages) {
+    const rec = findEntityRecord(kind, name);
+    const rawPages = Array.isArray(pages) && pages.length ? pages : (rec && Array.isArray(rec.pages) ? rec.pages : []);
+    const entries = rawPages
+      .map((p) => ({
+        g: Number(p && p.g),
+        v: p && p.v ? String(p.v) : "",
+        l: p && p.l !== undefined ? String(p.l) : "",
+        m: p && p.m ? String(p.m) : name
+      }))
+      .filter((p) => Number.isFinite(p.g) && p.g > 0)
+      .sort((a, b) => a.g - b.g);
+
+    if (!name || !entries.length) {
+      _activeEntity = null;
+    } else {
+      _activeEntity = { kind, name, pages: entries };
+    }
+    renderEntityStepBar();
+  }
+
+  function stepActiveEntity(dir) {
+    if (!_activeEntity || !_activeEntity.pages.length) return false;
+    const list = _activeEntity.pages;
+    const cur = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
+    let idx = list.findIndex((p) => p.g === cur);
+    let targetEntry = null;
+    if (idx >= 0) {
+      const nextIdx = (idx + (dir > 0 ? 1 : -1) + list.length) % list.length;
+      targetEntry = list[nextIdx];
+    } else if (dir > 0) {
+      targetEntry = list.find((p) => p.g > cur) || list[0];
+    } else {
+      for (let i = list.length - 1; i >= 0; i--) {
+        if (list[i].g < cur) { targetEntry = list[i]; break; }
+      }
+      if (!targetEntry) targetEntry = list[list.length - 1];
+    }
+    if (!targetEntry || !targetEntry.g) return false;
+
+    const qInput = document.getElementById("q");
+    if (qInput && targetEntry.m) {
+      qInput.value = targetEntry.m;
+      qInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    _steppingEntity = true;
+    try {
+      if (window.Twelve && typeof window.Twelve.openPeekByGlobal === "function") {
+        window.Twelve.openPeekByGlobal(targetEntry.g);
+      } else if (typeof window.openPeekDrawer === "function") {
+        window.openPeekDrawer(targetEntry.g);
+      }
+    } finally {
+      setTimeout(() => { _steppingEntity = false; }, 60);
+    }
+    return true;
+  }
+
+  function renderEntityStepBar() {
+    const subEl = document.getElementById("peek-sub");
+    if (!subEl) return;
+    let bar = document.getElementById("twelve-entity-step-bar");
+    if (!_activeEntity || !_activeEntity.pages.length) {
+      if (bar) bar.remove();
+      return;
+    }
+    const list = _activeEntity.pages;
+    const cur = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
+    const idx = list.findIndex((p) => p.g === cur);
+    const posLabel = idx >= 0 ? `(${idx + 1}/${list.length})` : `(0/${list.length})`;
+    const kindLabel = _activeEntity.kind === "author"
+      ? "Author"
+      : _activeEntity.kind === "figure"
+        ? "Figure"
+        : "Theme";
+
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "twelve-entity-step-bar";
+      bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;margin-bottom:4px;padding:4px 8px;border-radius:7px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);font-size:0.72rem;";
+      subEl.insertBefore(bar, subEl.firstChild);
+    }
+
+    bar.innerHTML = `
+      <span style="color:#f5d77f;font-weight:600;">${escHtml(kindLabel)}:</span>
+      <strong style="color:#f4f7fc;">${escHtml(_activeEntity.name)}</strong>
+      <button type="button" id="twelve-entity-prev-btn" class="btn-card-act" title="Previous ${escHtml(kindLabel.toLowerCase())} page (<)" style="padding:1px 6px;font-size:0.7rem;">◀</button>
+      <span id="twelve-entity-pos" style="font-family:'JetBrains Mono',monospace;font-size:0.69rem;color:#cbd5e1;">${posLabel}</span>
+      <button type="button" id="twelve-entity-next-btn" class="btn-card-act" title="Next ${escHtml(kindLabel.toLowerCase())} page (>)" style="padding:1px 6px;font-size:0.7rem;">▶</button>
+      <button type="button" id="twelve-entity-clear-btn" class="btn-card-act" title="Exit entity step mode" style="padding:1px 6px;font-size:0.68rem;margin-left:auto;">&times;</button>
+    `;
+
+    const prevBtn = bar.querySelector("#twelve-entity-prev-btn");
+    const nextBtn = bar.querySelector("#twelve-entity-next-btn");
+    const clearBtn = bar.querySelector("#twelve-entity-clear-btn");
+    if (prevBtn) prevBtn.addEventListener("click", (ev) => { ev.stopPropagation(); stepActiveEntity(-1); });
+    if (nextBtn) nextBtn.addEventListener("click", (ev) => { ev.stopPropagation(); stepActiveEntity(1); });
+    if (clearBtn) {
+      clearBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        _activeEntity = null;
+        renderEntityStepBar();
+      });
+    }
+  }
+
+  window.Twelve.setActiveEntityStep = setActiveEntityStep;
+  window.Twelve.stepActiveEntity = stepActiveEntity;
+  window.Twelve.getActiveEntityStep = () => _activeEntity;
+
   function escHtml(s) {
     return String(s || "")
       .replace(/&/g, "&amp;")
@@ -11606,6 +11771,7 @@ document.addEventListener("keydown", (e) => {
 
     strip.querySelectorAll(".twelve-meta-figure").forEach((btn) => {
       btn.addEventListener("click", () => {
+        setActiveEntityStep("figure", btn.dataset.val);
         if (window.Twelve && typeof window.Twelve.openFiguresModal === "function") {
           window.Twelve.openFiguresModal(btn.dataset.val);
         }
@@ -11614,6 +11780,7 @@ document.addEventListener("keydown", (e) => {
 
     strip.querySelectorAll(".twelve-meta-author").forEach((btn) => {
       btn.addEventListener("click", () => {
+        setActiveEntityStep("author", btn.dataset.val);
         if (window.Twelve && typeof window.Twelve.openAuthorsModal === "function") {
           window.Twelve.openAuthorsModal(btn.dataset.val);
         }
@@ -11622,6 +11789,7 @@ document.addEventListener("keydown", (e) => {
 
     strip.querySelectorAll(".twelve-meta-theme").forEach((btn) => {
       btn.addEventListener("click", () => {
+        setActiveEntityStep("theme", btn.dataset.val);
         if (window.Twelve && typeof window.Twelve.openThemesModal === "function") {
           window.Twelve.openThemesModal(btn.dataset.val);
         }
@@ -11641,7 +11809,15 @@ document.addEventListener("keydown", (e) => {
 
   window.addEventListener("twelve:pagechange", (ev) => {
     if (ev && ev.detail && ev.detail.g) {
-      setTimeout(() => updateMetadataBar(ev.detail.g), 0);
+      const pageG = Number(ev.detail.g);
+      if (_activeEntity && !_steppingEntity) {
+        const hasG = _activeEntity.pages.some((p) => p.g === pageG);
+        if (!hasG) _activeEntity = null;
+      }
+      setTimeout(() => {
+        updateMetadataBar(pageG);
+        renderEntityStepBar();
+      }, 0);
     }
   });
 
@@ -12769,8 +12945,12 @@ document.addEventListener("keydown", (e) => {
     return modal;
   }
 
-  function jumpToFigurePage(g, matchedTerm) {
+  function jumpToFigurePage(g, matchedTerm, entityObj, filteredPages) {
     closeFiguresModal();
+    if (entityObj && window.Twelve && typeof window.Twelve.setActiveEntityStep === "function") {
+      const pageList = Array.isArray(filteredPages) && filteredPages.length ? filteredPages : (entityObj.pages || []);
+      window.Twelve.setActiveEntityStep("figure", entityObj.name, pageList);
+    }
     const qInput = document.getElementById("q");
     if (qInput && matchedTerm) {
       qInput.value = matchedTerm;
@@ -12820,7 +13000,7 @@ document.addEventListener("keydown", (e) => {
     listEl.innerHTML = filtered.map((f) => {
       const pages = vol ? f.pages.filter((p) => p.v === vol) : f.pages;
       const pills = pages.slice(0, 36).map((p) =>
-        `<button type="button" class="btn-card-act twelve-figure-page-btn" data-g="${p.g}" data-term="${escHtml(p.m || f.name)}" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;padding:3px 8px;">Vol ${escHtml(p.v)} p.${p.l}${p.d ? ` (${escHtml(p.d)})` : ""}</button>`
+        `<button type="button" class="btn-card-act twelve-figure-page-btn" data-figure="${escHtml(f.name)}" data-g="${p.g}" data-term="${escHtml(p.m || f.name)}" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;padding:3px 8px;">Vol ${escHtml(p.v)} p.${p.l}${p.d ? ` (${escHtml(p.d)})` : ""}</button>`
       ).join("");
       const extra = pages.length > 36 ? `<span style="font-size:0.74rem;color:#9aa6bd;align-self:center;">+${pages.length - 36} more</span>` : "";
 
@@ -12842,9 +13022,12 @@ document.addEventListener("keydown", (e) => {
       `;
     }).join("");
 
+    const byName = new Map(filtered.map((item) => [item.name, item]));
     listEl.querySelectorAll(".twelve-figure-page-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        jumpToFigurePage(btn.dataset.g, btn.dataset.term);
+        const ent = byName.get(btn.dataset.figure || "") || null;
+        const pList = ent ? (vol ? ent.pages.filter((p) => p.v === vol) : ent.pages) : null;
+        jumpToFigurePage(btn.dataset.g, btn.dataset.term, ent, pList);
       });
     });
   }

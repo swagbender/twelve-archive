@@ -276,6 +276,20 @@
         e.preventDefault();
         setPlaceBtnEl.click();
       }
+    } else if (e.key === "<") {
+      if (drawer && drawer.classList.contains("open") && window.Twelve && typeof window.Twelve.stepActiveEntity === "function") {
+        if (window.Twelve.stepActiveEntity(-1)) {
+          e.preventDefault();
+          return;
+        }
+      }
+    } else if (e.key === ">") {
+      if (drawer && drawer.classList.contains("open") && window.Twelve && typeof window.Twelve.stepActiveEntity === "function") {
+        if (window.Twelve.stepActiveEntity(1)) {
+          e.preventDefault();
+          return;
+        }
+      }
     } else if (e.key === "h") {
       const hlBtn = document.getElementById("peek-clear-hl-btn");
       if (drawer && drawer.classList.contains("open") && hlBtn && hlBtn.style.display !== "none") {

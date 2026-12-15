@@ -61,8 +61,12 @@
     return modal;
   }
 
-  function jumpToFigurePage(g, matchedTerm) {
+  function jumpToFigurePage(g, matchedTerm, entityObj, filteredPages) {
     closeFiguresModal();
+    if (entityObj && window.Twelve && typeof window.Twelve.setActiveEntityStep === "function") {
+      const pageList = Array.isArray(filteredPages) && filteredPages.length ? filteredPages : (entityObj.pages || []);
+      window.Twelve.setActiveEntityStep("figure", entityObj.name, pageList);
+    }
     const qInput = document.getElementById("q");
     if (qInput && matchedTerm) {
       qInput.value = matchedTerm;
@@ -112,7 +116,7 @@
     listEl.innerHTML = filtered.map((f) => {
       const pages = vol ? f.pages.filter((p) => p.v === vol) : f.pages;
       const pills = pages.slice(0, 36).map((p) =>
-        `<button type="button" class="btn-card-act twelve-figure-page-btn" data-g="${p.g}" data-term="${escHtml(p.m || f.name)}" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;padding:3px 8px;">Vol ${escHtml(p.v)} p.${p.l}${p.d ? ` (${escHtml(p.d)})` : ""}</button>`
+        `<button type="button" class="btn-card-act twelve-figure-page-btn" data-figure="${escHtml(f.name)}" data-g="${p.g}" data-term="${escHtml(p.m || f.name)}" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;padding:3px 8px;">Vol ${escHtml(p.v)} p.${p.l}${p.d ? ` (${escHtml(p.d)})` : ""}</button>`
       ).join("");
       const extra = pages.length > 36 ? `<span style="font-size:0.74rem;color:#9aa6bd;align-self:center;">+${pages.length - 36} more</span>` : "";
 
@@ -134,9 +138,12 @@
       `;
     }).join("");
 
+    const byName = new Map(filtered.map((item) => [item.name, item]));
     listEl.querySelectorAll(".twelve-figure-page-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        jumpToFigurePage(btn.dataset.g, btn.dataset.term);
+        const ent = byName.get(btn.dataset.figure || "") || null;
+        const pList = ent ? (vol ? ent.pages.filter((p) => p.v === vol) : ent.pages) : null;
+        jumpToFigurePage(btn.dataset.g, btn.dataset.term, ent, pList);
       });
     });
   }

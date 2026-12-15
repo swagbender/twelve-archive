@@ -1,4 +1,132 @@
 (function () {
+  window.Twelve = window.Twelve || {};
+  let _activeEntity = null;
+  let _steppingEntity = false;
+
+  function findEntityRecord(kind, name) {
+    if (!name) return null;
+    if (kind === "author" && window.AUTHORS_DATA && Array.isArray(window.AUTHORS_DATA.authors)) {
+      return window.AUTHORS_DATA.authors.find((x) => x.name === name) || null;
+    }
+    if (kind === "figure" && window.FIGURES_DATA && Array.isArray(window.FIGURES_DATA.figures)) {
+      return window.FIGURES_DATA.figures.find((x) => x.name === name) || null;
+    }
+    if (kind === "theme" && window.THEMES_DATA && Array.isArray(window.THEMES_DATA.themes)) {
+      return window.THEMES_DATA.themes.find((x) => x.name === name) || null;
+    }
+    return null;
+  }
+
+  function setActiveEntityStep(kind, name, pages) {
+    const rec = findEntityRecord(kind, name);
+    const rawPages = Array.isArray(pages) && pages.length ? pages : (rec && Array.isArray(rec.pages) ? rec.pages : []);
+    const entries = rawPages
+      .map((p) => ({
+        g: Number(p && p.g),
+        v: p && p.v ? String(p.v) : "",
+        l: p && p.l !== undefined ? String(p.l) : "",
+        m: p && p.m ? String(p.m) : name
+      }))
+      .filter((p) => Number.isFinite(p.g) && p.g > 0)
+      .sort((a, b) => a.g - b.g);
+
+    if (!name || !entries.length) {
+      _activeEntity = null;
+    } else {
+      _activeEntity = { kind, name, pages: entries };
+    }
+    renderEntityStepBar();
+  }
+
+  function stepActiveEntity(dir) {
+    if (!_activeEntity || !_activeEntity.pages.length) return false;
+    const list = _activeEntity.pages;
+    const cur = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
+    let idx = list.findIndex((p) => p.g === cur);
+    let targetEntry = null;
+    if (idx >= 0) {
+      const nextIdx = (idx + (dir > 0 ? 1 : -1) + list.length) % list.length;
+      targetEntry = list[nextIdx];
+    } else if (dir > 0) {
+      targetEntry = list.find((p) => p.g > cur) || list[0];
+    } else {
+      for (let i = list.length - 1; i >= 0; i--) {
+        if (list[i].g < cur) { targetEntry = list[i]; break; }
+      }
+      if (!targetEntry) targetEntry = list[list.length - 1];
+    }
+    if (!targetEntry || !targetEntry.g) return false;
+
+    const qInput = document.getElementById("q");
+    if (qInput && targetEntry.m) {
+      qInput.value = targetEntry.m;
+      qInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    _steppingEntity = true;
+    try {
+      if (window.Twelve && typeof window.Twelve.openPeekByGlobal === "function") {
+        window.Twelve.openPeekByGlobal(targetEntry.g);
+      } else if (typeof window.openPeekDrawer === "function") {
+        window.openPeekDrawer(targetEntry.g);
+      }
+    } finally {
+      setTimeout(() => { _steppingEntity = false; }, 60);
+    }
+    return true;
+  }
+
+  function renderEntityStepBar() {
+    const subEl = document.getElementById("peek-sub");
+    if (!subEl) return;
+    let bar = document.getElementById("twelve-entity-step-bar");
+    if (!_activeEntity || !_activeEntity.pages.length) {
+      if (bar) bar.remove();
+      return;
+    }
+    const list = _activeEntity.pages;
+    const cur = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
+    const idx = list.findIndex((p) => p.g === cur);
+    const posLabel = idx >= 0 ? `(${idx + 1}/${list.length})` : `(0/${list.length})`;
+    const kindLabel = _activeEntity.kind === "author"
+      ? "Author"
+      : _activeEntity.kind === "figure"
+        ? "Figure"
+        : "Theme";
+
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "twelve-entity-step-bar";
+      bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;margin-bottom:4px;padding:4px 8px;border-radius:7px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);font-size:0.72rem;";
+      subEl.insertBefore(bar, subEl.firstChild);
+    }
+
+    bar.innerHTML = `
+      <span style="color:#f5d77f;font-weight:600;">${escHtml(kindLabel)}:</span>
+      <strong style="color:#f4f7fc;">${escHtml(_activeEntity.name)}</strong>
+      <button type="button" id="twelve-entity-prev-btn" class="btn-card-act" title="Previous ${escHtml(kindLabel.toLowerCase())} page (<)" style="padding:1px 6px;font-size:0.7rem;">◀</button>
+      <span id="twelve-entity-pos" style="font-family:'JetBrains Mono',monospace;font-size:0.69rem;color:#cbd5e1;">${posLabel}</span>
+      <button type="button" id="twelve-entity-next-btn" class="btn-card-act" title="Next ${escHtml(kindLabel.toLowerCase())} page (>)" style="padding:1px 6px;font-size:0.7rem;">▶</button>
+      <button type="button" id="twelve-entity-clear-btn" class="btn-card-act" title="Exit entity step mode" style="padding:1px 6px;font-size:0.68rem;margin-left:auto;">&times;</button>
+    `;
+
+    const prevBtn = bar.querySelector("#twelve-entity-prev-btn");
+    const nextBtn = bar.querySelector("#twelve-entity-next-btn");
+    const clearBtn = bar.querySelector("#twelve-entity-clear-btn");
+    if (prevBtn) prevBtn.addEventListener("click", (ev) => { ev.stopPropagation(); stepActiveEntity(-1); });
+    if (nextBtn) nextBtn.addEventListener("click", (ev) => { ev.stopPropagation(); stepActiveEntity(1); });
+    if (clearBtn) {
+      clearBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        _activeEntity = null;
+        renderEntityStepBar();
+      });
+    }
+  }
+
+  window.Twelve.setActiveEntityStep = setActiveEntityStep;
+  window.Twelve.stepActiveEntity = stepActiveEntity;
+  window.Twelve.getActiveEntityStep = () => _activeEntity;
+
   function escHtml(s) {
     return String(s || "")
       .replace(/&/g, "&amp;")
@@ -160,6 +288,7 @@
 
     strip.querySelectorAll(".twelve-meta-figure").forEach((btn) => {
       btn.addEventListener("click", () => {
+        setActiveEntityStep("figure", btn.dataset.val);
         if (window.Twelve && typeof window.Twelve.openFiguresModal === "function") {
           window.Twelve.openFiguresModal(btn.dataset.val);
         }
@@ -168,6 +297,7 @@
 
     strip.querySelectorAll(".twelve-meta-author").forEach((btn) => {
       btn.addEventListener("click", () => {
+        setActiveEntityStep("author", btn.dataset.val);
         if (window.Twelve && typeof window.Twelve.openAuthorsModal === "function") {
           window.Twelve.openAuthorsModal(btn.dataset.val);
         }
@@ -176,6 +306,7 @@
 
     strip.querySelectorAll(".twelve-meta-theme").forEach((btn) => {
       btn.addEventListener("click", () => {
+        setActiveEntityStep("theme", btn.dataset.val);
         if (window.Twelve && typeof window.Twelve.openThemesModal === "function") {
           window.Twelve.openThemesModal(btn.dataset.val);
         }
@@ -195,7 +326,15 @@
 
   window.addEventListener("twelve:pagechange", (ev) => {
     if (ev && ev.detail && ev.detail.g) {
-      setTimeout(() => updateMetadataBar(ev.detail.g), 0);
+      const pageG = Number(ev.detail.g);
+      if (_activeEntity && !_steppingEntity) {
+        const hasG = _activeEntity.pages.some((p) => p.g === pageG);
+        if (!hasG) _activeEntity = null;
+      }
+      setTimeout(() => {
+        updateMetadataBar(pageG);
+        renderEntityStepBar();
+      }, 0);
     }
   });
 
