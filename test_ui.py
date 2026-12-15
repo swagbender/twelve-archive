@@ -603,50 +603,66 @@ def test_resolved_page_meta_and_day_counts():
 
 
 def test_notes_meta_badge_and_search_modal():
-    import functools
-    import os
-    import threading
-    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
     from playwright.sync_api import sync_playwright
 
-    handler = functools.partial(QuietHandler, directory=os.path.dirname(os.path.abspath(__file__)))
-    srv = ThreadingHTTPServer(("127.0.0.1", 0), handler)
-    port = srv.server_address[1]
-    t = threading.Thread(target=srv.serve_forever, daemon=True)
-    t.start()
-    try:
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            ctx = browser.new_context(viewport={"width": 1280, "height": 860})
-            page = ctx.new_page()
-            page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="domcontentloaded", timeout=25000)
-            page.evaluate("""() => {
-                localStorage.setItem('twelve_page_notes_v1', JSON.stringify({
-                    "7682": { g: 7682, v: "III", l: 120, d: "Dec 14, 2024", text: "Covenant signpost note", ts: 1700000000000 },
-                    "3206": { g: 3206, v: "II", l: 45, d: "Jun 29, 2023", text: "Kingdom witness reflection", ts: 1700000001000 }
-                }));
-            }""")
-            page.goto(f"http://127.0.0.1:{port}/index.html?p=7682&mode=reader", wait_until="domcontentloaded", timeout=25000)
-            page.wait_for_selector("#peek-drawer.open", timeout=6000)
-            page.wait_for_selector("#twelve-meta-note-pill", timeout=6000)
-            pill_text = page.locator("#twelve-meta-note-pill").inner_text()
-            assert "Covenant signpost note" in pill_text, f"Expected note pill in meta bar, got: {pill_text!r}"
+    base_url = ensure_server()
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        ctx = browser.new_context(viewport={"width": 1280, "height": 860})
+        page = ctx.new_page()
+        page.goto(f"{base_url}/index.html", wait_until="domcontentloaded", timeout=25000)
+        page.evaluate("""() => {
+            localStorage.setItem('twelve_page_notes_v1', JSON.stringify({
+                "7682": { g: 7682, v: "III", l: 120, d: "Dec 14, 2024", text: "Covenant signpost note", ts: 1700000000000 },
+                "3206": { g: 3206, v: "II", l: 45, d: "Jun 29, 2023", text: "Kingdom witness reflection", ts: 1700000001000 }
+            }));
+            localStorage.setItem('twelve_commonplace_threads_v1', JSON.stringify([
+                { id: "th_test_1", title: "Covenant & Witness", pages: [7682, 3206], updatedAt: 1700000002000 }
+            ]));
+            localStorage.setItem('twelve_saved_passages_v1', JSON.stringify([
+                { ref: "Romans 8:19", text: "For the earnest expectation of the creature waiteth", linkedG: 7682, note: "Creation groaning" }
+            ]));
+        }""")
+        page.goto(f"{base_url}/index.html?p=7682&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.wait_for_selector("#peek-drawer.open", timeout=6000)
+        page.wait_for_selector("#twelve-meta-note-pill", timeout=6000)
+        pill_text = page.locator("#twelve-meta-note-pill").inner_text()
+        assert "Covenant signpost note" in pill_text, f"Expected note pill in meta bar, got: {pill_text!r}"
 
-            hdr_text = page.locator("#main-notes-index-btn").inner_text()
-            assert "Notes (2)" in hdr_text, f"Expected header badge 'Notes (2)', got: {hdr_text!r}"
+        hdr_text = page.locator("#main-notes-index-btn").inner_text()
+        assert "Notes (2)" in hdr_text, f"Expected header badge 'Notes (2)', got: {hdr_text!r}"
 
-            page.evaluate("() => window.openNotesIndexModal && window.openNotesIndexModal()")
-            page.wait_for_selector("#twelve-notes-index-modal", state="visible", timeout=4000)
-            assert page.locator(".notes-index-card").count() == 2
-            page.fill("#notes-modal-search", "Kingdom witness")
-            assert page.locator(".notes-index-card").count() == 1
-            page.locator(".notes-index-card").first.click()
-            page.wait_for_function("() => window.Twelve && window.Twelve.activePeekPage === 3206", timeout=4000)
-            ctx.close()
-            browser.close()
-    finally:
-        srv.shutdown()
-        srv.server_close()
+        page.evaluate("() => window.openNotesIndexModal && window.openNotesIndexModal()")
+        page.wait_for_selector("#twelve-notes-index-modal", state="visible", timeout=4000)
+        assert page.locator(".notes-index-card").count() == 2
+
+        # Verify Commonplace Threads tab & Enriched Markdown Folio export payload
+        page.locator("#notes-tab-threads").click()
+        page.wait_for_selector("#thread-export-folio-btn", state="visible", timeout=3000)
+        exported_md = page.evaluate("""async () => {
+            let capturedBlob = null;
+            const origCreate = URL.createObjectURL;
+            URL.createObjectURL = (blob) => { capturedBlob = blob; return "blob:test-folio"; };
+            try {
+                document.getElementById("thread-export-folio-btn").click();
+                return capturedBlob ? await capturedBlob.text() : "";
+            } finally {
+                URL.createObjectURL = origCreate;
+            }
+        }""")
+        assert "# Covenant & Witness" in exported_md, f"Missing thread title in export: {exported_md[:200]!r}"
+        assert "**Margin Note:** Covenant signpost note" in exported_md, "Missing margin note in thread export"
+        assert "**Linked Canonical Passages:**" in exported_md and "Romans 8:19" in exported_md, "Missing linked canonical passage in thread export"
+
+        # Switch back to Margin Notes tab, filter, and jump to page 3206
+        page.locator("#notes-tab-notes").click()
+        page.fill("#notes-modal-search", "Kingdom witness")
+        assert page.locator(".notes-index-card").count() == 1
+        page.locator(".notes-index-card").first.click()
+        page.wait_for_function("() => window.Twelve && window.Twelve.activePeekPage === 3206", timeout=4000)
+        page.close()
+        ctx.close()
+        browser.close()
     print("test_notes_meta_badge_and_search_modal passed.")
 
 
@@ -804,7 +820,15 @@ def test_atlas_and_reader_shortcuts():
         assert page.locator("#twelve-search-tools-group #main-dict-btn").count() == 1, "Dictionary button drifted out of Explore bar"
         assert page.locator("#open-lineage-map-btn, [data-arc-lineage-topic]").count() == 0, "Lineage button unexpectedly present in Codex Resonance"
 
+        # Verify prose-heavy pages with continuation markers (514, 523) do NOT trigger Diagram Atlas pill
+        for prose_g in (514, 523):
+            page.evaluate(f"() => window.openPeekDrawer && window.openPeekDrawer({prose_g})")
+            page.wait_for_function(f"() => window.Twelve && window.Twelve.activePeekPage === {prose_g}", timeout=3000)
+            atlas_pill = page.locator("#peek-atlas-meta-badge")
+            assert atlas_pill.count() == 0 or not atlas_pill.is_visible(), f"Prose page {prose_g} falsely triggered Diagram Atlas badge"
+
         assert not page_errors, f"Uncaught page errors during Atlas/Reader check: {page_errors}"
+        page.close()
         browser.close()
     print("test_atlas_and_reader_shortcuts passed.")
 
@@ -1038,8 +1062,23 @@ def test_resonance_and_synoptic_compare():
         page.keyboard.press("Escape")
         page.wait_for_selector("#synoptic-compare-pane", state="hidden", timeout=3000)
         assert page.locator("#peek-drawer.open").is_visible(), "Expected #peek-drawer to stay open after exiting Synoptic Compare"
+
+        # 6. Verify Dock Side-by-Side opens docked scripture and undocks cleanly
+        dock_res = page.evaluate("""() => {
+            if (typeof window.openSynopticScripture !== "function") return "missing";
+            const payload = { reference: "Romans 8:19", translation: "KJV", english: "For the earnest expectation of the creature waiteth", sourceG: 483 };
+            window.openSynopticScripture(payload);
+            const opened = Boolean(window.__twelveIsSynopticOpen && window.__twelveIsSynopticOpen())
+                && Boolean(window.__twelveIsScriptureDocked && window.__twelveIsScriptureDocked("Romans 8:19"));
+            if (typeof window.closeSynopticCompare === "function") window.closeSynopticCompare();
+            const closed = !Boolean(window.__twelveIsSynopticOpen && window.__twelveIsSynopticOpen());
+            return opened && closed ? "ok" : `opened=${opened},closed=${closed}`;
+        }""")
+        assert dock_res == "ok", f"Dock Side-by-Side toggle-undock failed: {dock_res}"
+
         page.keyboard.press("Escape")
         page.wait_for_selector("#peek-drawer.open", state="detached", timeout=3000)
+        page.close()
         browser.close()
     print("PASS: Cross-Corpus Resonance + Synoptic Diptych Compare + layered Escape verified.")
 
