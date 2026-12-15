@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261215155020-auto4bf19b",
+    "date": "2026-12-15",
+    "time": "3:50 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261215154838-094360",
+    "date": "2026-12-15",
+    "time": "3:48 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 548: selfrecognition → self-recognition",
+    "pages": [
+      {
+        "label": "Page 548",
+        "g": 548
+      }
+    ]
+  },
+  {
     "id": "20261215153952-auto4bf19b",
     "date": "2026-12-15",
     "time": "3:39 PM",
