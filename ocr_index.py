@@ -2385,6 +2385,14 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       <span id="page-notes-count" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--muted);margin-left:auto;"></span>
     </div>
   </div>
+    <div id="resonance-panel" class="ocr-fix-panel" style="max-height:46vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--gold-soft);"><strong>Cross-Corpus Resonance</strong></span>
+      <span id="resonance-status" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#7ee2ce;"></span>
+      <button type="button" id="resonance-close" class="btn-card-act" style="padding:3px 9px;font-size:0.74rem;">&times; Close</button>
+    </div>
+    <div id="resonance-list" style="display:grid;gap:7px;margin-top:6px;"></div>
+  </div>
   <div id="peek-body" class="peek-body">
     <div id="peek-pdf-pane" class="pdf-pane">
       <div class="pdf-toolbar">

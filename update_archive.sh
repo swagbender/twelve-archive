@@ -87,7 +87,7 @@ for rel in ["data/ocr_fixes.json", "tools/extract_authors.py", "tools/extract_fi
     if p.exists():
         h.update(rel.encode())
         h.update(p.read_bytes())
-outputs_ok = all((root / out).exists() for out in ["authors_data.js", "src/00_figures_data.js", "src/00_themes_data.js", "src/00_page_meta.js"])
+outputs_ok = all((root / out).exists() for out in ["authors_data.js", "src/00_figures_data.js", "src/00_themes_data.js", "src/00_page_meta.js", "src/00_resonance_data.js"])
 print(h.hexdigest() if outputs_ok else "MISSING")
 FP_PY
 )
@@ -97,6 +97,7 @@ FP_PY
     python3 "$ROOT/tools/extract_authors.py"
     python3 "$ROOT/tools/extract_figures.py"
     python3 "$ROOT/tools/extract_themes.py"
+  python3 "$ROOT/tools/build_resonance.py"
     python3 "$ROOT/tools/extract_dates.py"
     mkdir -p "$(dirname "$stamp")"
     printf '%s' "$fp" > "$stamp"
