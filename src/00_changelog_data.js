@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261215153952-auto4bf19b",
+    "date": "2026-12-15",
+    "time": "3:39 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261215153807-979049",
+    "date": "2026-12-15",
+    "time": "3:38 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 544: selfconsciousness → self-consciousness",
+    "pages": [
+      {
+        "label": "Page 544",
+        "g": 544
+      }
+    ]
+  },
+  {
     "id": "20261215152639-auto4bf19b",
     "date": "2026-12-15",
     "time": "3:26 PM",
