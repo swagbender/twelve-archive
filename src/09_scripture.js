@@ -895,23 +895,23 @@
     <div class="shortcut-modal" role="dialog" aria-modal="true" aria-label="Bible & Quran Reader" style="max-width:860px;width:94vw;max-height:88vh;display:flex;flex-direction:column;padding:14px 16px;">
       <div style="display:flex;flex-direction:column;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.1);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong style="font-size:0.96rem;color:#f5d77f;">Scripture Reader</strong>
-            <button type="button" id="scr-corpus-bible" class="btn-card-act is-starred" style="padding:3px 10px;font-size:0.75rem;">Bible (KJV)</button>
-            <button type="button" id="scr-corpus-quran" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">Quran (Sahih + Arabic)</button>
-            <button type="button" id="scr-corpus-ancient" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">Ancient Texts</button>
-            <button type="button" id="scr-corpus-codex" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">In Codex</button>
-            <button type="button" id="scr-corpus-saved" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">★ Saved (<span id="scr-saved-count">0</span>)</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:0.96rem;color:#f5d77f;margin-right:2px;">Scripture Reader</strong>
+            <button type="button" id="scr-corpus-bible" class="btn-card-act is-starred" style="padding:3px 9px;font-size:0.74rem;">Bible (KJV)</button>
+            <button type="button" id="scr-corpus-quran" class="btn-card-act" style="padding:3px 9px;font-size:0.74rem;">Quran (Sahih + Arabic)</button>
+            <button type="button" id="scr-corpus-ancient" class="btn-card-act" style="padding:3px 9px;font-size:0.74rem;">Ancient Texts</button>
+            <button type="button" id="scr-corpus-codex" class="btn-card-act" style="padding:3px 9px;font-size:0.74rem;">In Codex</button>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
             <button type="button" id="scr-dock-side-by-side" class="btn-card-act" style="padding:3px 9px;font-size:0.74rem;color:#7ee2ce;border-color:rgba(126,226,206,0.45);" title="Dock current passage beside the scanned manuscript page">Dock Side-by-Side</button>
             <button type="button" id="scr-close" class="btn-card-act" style="padding:3px 9px;font-size:0.95rem;line-height:1;" title="Close Scripture Reader">&times;</button>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;">
           <input type="text" id="scr-quick-jump" placeholder="Jump (e.g. John 1:1, 6:18) or search text..." style="width:280px;max-width:65vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:0.76rem;" />
           <button type="button" id="scr-quick-go" class="btn-card-act is-starred" style="padding:4px 9px;font-size:0.75rem;">Go</button>
           <button type="button" id="scr-quick-clear" class="btn-card-act" style="padding:4px 8px;font-size:0.75rem;" title="Clear search text">Clear</button>
+          <button type="button" id="scr-corpus-saved" class="btn-card-act" style="padding:4px 10px;font-size:0.75rem;margin-left:auto;">★ Saved (<span id="scr-saved-count">0</span>)</button>
         </div>
       </div>
 
