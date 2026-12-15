@@ -20,6 +20,7 @@ for arg in "$@"; do
     --fast) FAST=1 ;;
     --ui|--ui-only) UI_ONLY=1 ;;
     --publish) PUBLISH=1 ;;
+    --skip-tests) SKIP_TESTS=1 ;;
     *) echo "Unknown flag: $arg (supported: --fast, --ui, --publish)" >&2; exit 1 ;;
   esac
 done
@@ -514,7 +515,11 @@ if src_files:
     print(f"Cross-module scope lint passed across {len(src_files)} modules (0 cross-module leaks, 0 monkey-patches).")
 LINT_PY
 
-  python3 "$ROOT/test_ui.py"
+  if [ "$SKIP_TESTS" -eq 1 ]; then
+    echo "[--skip-tests] Skipping Playwright browser suite (text/data-only update)."
+  else
+    python3 "$ROOT/test_ui.py"
+  fi
   cp -f "$ROOT/app.js" "$ROOT/docs/app.js"
   [ -f "$ROOT/sw.js" ] && cp -f "$ROOT/sw.js" "$ROOT/docs/sw.js"
   [ -f "$ROOT/manifest.webmanifest" ] && cp -f "$ROOT/manifest.webmanifest" "$ROOT/docs/manifest.webmanifest"
