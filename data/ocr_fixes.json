@@ -875,6 +875,10 @@
     [
       "\\b[Ff]ilus\\b",
       "Filius"
+    ],
+    [
+      "oncesocialized",
+      "once-socialized"
     ]
   ]
 }
