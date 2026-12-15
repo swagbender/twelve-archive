@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261214210211-922234",
+    "date": "2026-12-14",
+    "time": "9:02 PM",
+    "category": "UI",
+    "summary": "Added live word-level Synoptic Diff to Fix OCR panel, multi-year On This Day selector, and expanded UI regression checks",
+    "pages": []
+  },
+  {
     "id": "20261214203851-483836",
     "date": "2026-12-14",
     "time": "8:38 PM",
