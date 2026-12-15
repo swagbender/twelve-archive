@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "id": "20261214185403-670248-vlm",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Applied Gemini Vision VLM transcription override (Vol I p.453)",
+      "pages": [
+        {
+          "label": "Vol I p.453",
+          "g": 453
+        }
+      ]
+    },
+    {
       "id": "20261214184932-selmenu",
       "date": "2026-12-14",
       "category": "UI",

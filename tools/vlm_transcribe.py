@@ -4,7 +4,7 @@ from pathlib import Path
 import Quartz
 from Foundation import NSURL
 
-ROOT = Path(os.environ.get("TWELVE_DIR") or Path(__file__).resolve().parent)
+ROOT = Path(os.environ.get("TWELVE_DIR") or Path(__file__).resolve().parent.parent)
 PAGES_JS = ROOT / "pages_data.js"
 OVERRIDES_PATH = ROOT / "data" / "vlm_overrides.json"
 
@@ -220,21 +220,22 @@ def main():
                     continue
             overrides[str(g)] = vlm_text
             OVERRIDES_PATH.write_text(json.dumps(overrides, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    try:
-        cl_p = ROOT / "data" / "changelog.json"
-        cl_d = json.loads(cl_p.read_text(encoding="utf-8")) if cl_p.exists() else {"entries": []}
-        from datetime import datetime as _dt
-        cl_d.setdefault("entries", []).insert(0, {
-            "id": f"{_dt.now().strftime('%Y%m%d%H%M%S')}-vlm",
-            "date": _dt.now().strftime("%Y-%m-%d"),
-            "category": "OCR Fix",
-            "summary": f"Applied Gemini Vision VLM transcription override ({len(args.pages)} page(s))",
-            "pages": [{"label": f"Global p.{int(pg)}", "g": int(pg)} for pg in args.pages],
-        })
-        cl_p.write_text(json.dumps(cl_d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    except Exception:
-        pass
             print(f"Saved page {g} to {OVERRIDES_PATH.name}.")
+            try:
+                cl_p = ROOT / "data" / "changelog.json"
+                cl_d = json.loads(cl_p.read_text(encoding="utf-8")) if cl_p.exists() else {"entries": []}
+                from datetime import datetime as _dt
+                vol_lbl = f"Vol {p.get('v', '?')} p.{p.get('l', g)}" if isinstance(p, dict) else f"Global p.{int(g)}"
+                cl_d.setdefault("entries", []).insert(0, {
+                    "id": f"{_dt.now().strftime('%Y%m%d%H%M%S-%f')}-vlm",
+                    "date": _dt.now().strftime("%Y-%m-%d"),
+                    "category": "OCR Fix",
+                    "summary": f"Applied Gemini Vision VLM transcription override ({vol_lbl})",
+                    "pages": [{"label": vol_lbl, "g": int(g)}],
+                })
+                cl_p.write_text(json.dumps(cl_d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            except Exception:
+                pass
 
     if recitation_blocked:
         print("\n=== Pages Saved to ~/Desktop/Recitation for Manual Chat Transcription ===")
