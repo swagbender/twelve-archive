@@ -2,6 +2,19 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261214203244-502715",
+    "date": "2026-12-14",
+    "time": "8:32 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 478: reemergent → re-emergent",
+    "pages": [
+      {
+        "label": "Page 478",
+        "g": 478
+      }
+    ]
+  },
+  {
     "id": "20261214203046-825115",
     "date": "2026-12-14",
     "time": "8:30 PM",
@@ -13467,7 +13480,12 @@ window.__twelveConcordanceUnified = true;
       const remoteApp = (html.match(/app\.js\?v=([a-zA-Z0-9_-]+)/) || [])[1] || "";
       const remoteData = (html.match(/pages_data\.js\?v=([a-zA-Z0-9_-]+)/) || [])[1] || "";
       const pillMatch = html.match(/id="site-version-pill"[^>]*>([^<]+)</);
-      const remotePill = pillMatch ? pillMatch[1].trim() : "";
+      let remotePill = pillMatch ? pillMatch[1].trim() : "";
+      if (remotePill) {
+        const dec = document.createElement("textarea");
+        dec.innerHTML = remotePill;
+        remotePill = dec.value.trim();
+      }
 
       const appChanged = Boolean(loaded.appV && remoteApp && loaded.appV !== remoteApp);
       const dataChanged = Boolean(loaded.dataV && remoteData && loaded.dataV !== remoteData);

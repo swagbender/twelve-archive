@@ -92,7 +92,12 @@
       const remoteApp = (html.match(/app\.js\?v=([a-zA-Z0-9_-]+)/) || [])[1] || "";
       const remoteData = (html.match(/pages_data\.js\?v=([a-zA-Z0-9_-]+)/) || [])[1] || "";
       const pillMatch = html.match(/id="site-version-pill"[^>]*>([^<]+)</);
-      const remotePill = pillMatch ? pillMatch[1].trim() : "";
+      let remotePill = pillMatch ? pillMatch[1].trim() : "";
+      if (remotePill) {
+        const dec = document.createElement("textarea");
+        dec.innerHTML = remotePill;
+        remotePill = dec.value.trim();
+      }
 
       const appChanged = Boolean(loaded.appV && remoteApp && loaded.appV !== remoteApp);
       const dataChanged = Boolean(loaded.dataV && remoteData && loaded.dataV !== remoteData);
