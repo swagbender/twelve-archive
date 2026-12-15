@@ -1,6 +1,19 @@
 {
   "entries": [
     {
+      "id": "20261214202008-543853",
+      "date": "2026-12-14",
+      "time": "8:20 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 469: formulate : that life is better than death, happiness better than misery ; health better than sickness, freedom better than bondage, for all people without significant exception. → formulate: that life is better than death, happiness better than misery; health better than sickness, freedom better than bondage, for all people without significant exception.",
+      "pages": [
+        {
+          "label": "Page 469",
+          "g": 469
+        }
+      ]
+    },
+    {
       "id": "20261214193155-265823",
       "date": "2026-12-14",
       "category": "OCR Fix",

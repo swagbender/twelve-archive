@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-14
+- **[OCR Fix]** `8:20 PM` Fixed VLM on Page 469: formulate : that life is better than death, happiness better than misery ; health better than sickness, freedom better than bondage, for all people without significant exception. → formulate: that life is better than death, happiness better than misery; health better than sickness, freedom better than bondage, for all people without significant exception. _(Page 469)_
 - **[OCR Fix]** `7:31 PM` Fixed VLM on Page 465: these → These _(Page 465)_
 - **[OCR Fix]** `7:29 PM` Fixed VLM on Page 464: L. : the → L.: The _(Page 464)_
 - **[OCR Fix]** `7:14 PM` Fixed VLM on Page 460: the → The _(Page 460)_
