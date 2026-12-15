@@ -1,6 +1,19 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261214212332-294949",
+    "date": "2026-12-14",
+    "time": "9:23 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 483: this → This",
+    "pages": [
+      {
+        "label": "Page 483",
+        "g": 483
+      }
+    ]
+  },
+  {
     "id": "20261214211441-auto4bf19b",
     "date": "2026-12-14",
     "time": "9:14 PM",
