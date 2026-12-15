@@ -939,12 +939,43 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    function renderSerendipity(mode = "auto") {
+    let otdIdx = onThisDay.length > 0 ? Math.floor(Math.random() * onThisDay.length) : 0;
+
+    function getPageYear(pageObj) {
+      if (hasPageMeta) {
+        const meta = window.PAGE_META[String(pageObj.g)];
+        const m = meta && meta.dt ? String(meta.dt).match(/\b(20\d{2})\b/) : null;
+        if (m) return m[1];
+      }
+      const m2 = String(pageObj.d || "").match(/\b(20\d{2})\b/);
+      return m2 ? m2[1] : "";
+    }
+
+    function renderSerendipity(mode = "auto", forcedIdx = null) {
       let p = null;
       let label = "";
-      if (mode === "auto" && onThisDay.length > 0) {
-        p = onThisDay[Math.floor(Math.random() * onThisDay.length)];
-        label = `On This Day (${monthLabel}) &bull; ${onThisDay.length} entry page(s) across the archive`;
+      let yearPillsHtml = "";
+      const isOtd = (mode === "auto" || mode === "otd") && onThisDay.length > 0;
+      if (isOtd) {
+        if (typeof forcedIdx === "number" && forcedIdx >= 0 && forcedIdx < onThisDay.length) {
+          otdIdx = forcedIdx;
+        }
+        p = onThisDay[otdIdx];
+        label = `On This Day (${monthLabel}) &bull; ${otdIdx + 1} of ${onThisDay.length}`;
+        if (onThisDay.length > 1) {
+          const seenYears = new Map();
+          onThisDay.forEach((item, idx) => {
+            const yr = getPageYear(item) || `#${item.g}`;
+            if (!seenYears.has(yr)) seenYears.set(yr, idx);
+          });
+          yearPillsHtml = `<div style="display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 8px;">` +
+            Array.from(seenYears.entries()).map(([yr, idx]) => {
+              const active = getPageYear(p) === yr || idx === otdIdx;
+              return `<button type="button" class="btn-card-act${active ? " is-starred" : ""}" data-otd-idx="${idx}" style="font-size:0.7rem;padding:2px 8px;">${yr}</button>`;
+            }).join("") +
+            `<button type="button" class="btn-card-act" id="otd-next-btn" style="font-size:0.7rem;padding:2px 8px;" title="Cycle through all ${onThisDay.length} pages written on ${monthLabel}">Next (${otdIdx + 1}/${onThisDay.length}) &rarr;</button>` +
+            `</div>`;
+        }
       } else {
         p = pickRandomPage();
         label = `Codex Serendipity &bull; Random Passage`;
@@ -952,14 +983,25 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       if (!p) return;
       serenBox.style.display = "block";
       serenBox.innerHTML = `
-        <div class="serendipity-top">
+        <div class="serendipity-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <span class="serendipity-title">${label}</span>
-          <button type="button" id="dice-btn" class="btn-dice">&#127922; Random Passage</button>
+          <div style="display:flex;gap:6px;align-items:center;">
+            ${!isOtd && onThisDay.length > 0 ? `<button type="button" id="otd-back-btn" class="btn-card-act" style="font-size:0.72rem;padding:3px 8px;">On This Day (${onThisDay.length})</button>` : ""}
+            <button type="button" id="dice-btn" class="btn-dice">&#127922; Random Passage</button>
+          </div>
         </div>
+        ${yearPillsHtml}
         ${renderPageCard(p, null, 0)}
       `;
       const diceBtn = document.getElementById("dice-btn");
       if (diceBtn) diceBtn.addEventListener("click", () => renderSerendipity("random"));
+      const otdBackBtn = document.getElementById("otd-back-btn");
+      if (otdBackBtn) otdBackBtn.addEventListener("click", () => renderSerendipity("otd", otdIdx));
+      const otdNextBtn = document.getElementById("otd-next-btn");
+      if (otdNextBtn) otdNextBtn.addEventListener("click", () => renderSerendipity("otd", (otdIdx + 1) % onThisDay.length));
+      serenBox.querySelectorAll("[data-otd-idx]").forEach(btn => {
+        btn.addEventListener("click", () => renderSerendipity("otd", Number(btn.dataset.otdIdx)));
+      });
     }
 
     renderSerendipity("auto");
