@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-14
+- **[UI]** `8:36 PM` Test log
 - **[OCR Fix]** `8:32 PM` Fixed VLM on Page 478: reemergent → re-emergent _(Page 478)_
 - **[OCR Fix]** `8:30 PM` Fixed VLM on Page 478: resurrectinggod → resurrecting-god _(Page 478)_
 - **[OCR Fix]** `8:20 PM` Fixed VLM on Page 469: formulate : that life is better than death, happiness better than misery ; health better than sickness, freedom better than bondage, for all people without significant exception. → formulate: that life is better than death, happiness better than misery; health better than sickness, freedom better than bondage, for all people without significant exception. _(Page 469)_
