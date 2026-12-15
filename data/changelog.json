@@ -1,6 +1,42 @@
 {
   "entries": [
     {
+      "id": "20261214183740-213181",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 450: lin this case, → (in this case,",
+      "pages": [
+        {
+          "label": "Page 450",
+          "g": 450
+        }
+      ]
+    },
+    {
+      "id": "20261214183704-828363",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 450: setone → before",
+      "pages": [
+        {
+          "label": "Page 450",
+          "g": 450
+        }
+      ]
+    },
+    {
+      "id": "20261214183633-519297",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 450: mustbe → must be",
+      "pages": [
+        {
+          "label": "Page 450",
+          "g": 450
+        }
+      ]
+    },
+    {
       "id": "2026-12-14-vlm-448-8",
       "date": "2026-12-14",
       "category": "OCR Fix",
