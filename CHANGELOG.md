@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-14
+- **[OCR Fix]** Fixed VLM on Page 465: these → These _(Page 465)_
+- **[OCR Fix]** Fixed VLM on Page 464: L. : the → L.: The _(Page 464)_
+- **[OCR Fix]** Fixed VLM on Page 460: the → The _(Page 460)_
 - **[OCR Fix]** Fixed VLM on Page 454: means → Means _(Page 454)_
 - **[OCR Fix]** Applied Gemini Vision VLM transcription override (Vol I p.453) _(Vol I p.453)_
 - **[UI]** Double-click text selection now opens the floating Search / Fix OCR / Cite / Dict action menu instead of auto-opening the Dictionary

@@ -296,16 +296,21 @@ PY_LIN
 elif [[ "$UI_ONLY" -eq 1 ]]; then
   echo "[--ui] Rebuilding lightweight UI shells (index.html + app.js + docs/)..."
   run_meta_extractors_if_changed
+  python3 "$ROOT/tools/build_changelog.py"
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   "$ROOT/ocr_index.py" --ui-only
   if [ -n "${TWELVE_R2_BASE_URL:-}" ]; then
+    if [ -f "$ROOT/pages_data.js" ] && ! cmp -s "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"; then
+      cp -f "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
+    fi
     "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
   fi
 else
   echo "[--fast] Rebuilding UI (skipping unchanged OCR & metadata extractors)..."
   python3 "$ROOT/tools/verify_manifest.py" --verify
   run_meta_extractors_if_changed
+  python3 "$ROOT/tools/build_changelog.py"
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
   RECLEAN_STAMP="$HOME/.cache/twelve/reclean.stamp"

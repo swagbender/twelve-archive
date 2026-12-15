@@ -1,6 +1,42 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261214193155-265823",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 465: these → These",
+    "pages": [
+      {
+        "label": "Page 465",
+        "g": 465
+      }
+    ]
+  },
+  {
+    "id": "20261214192959-804944",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 464: L. : the → L.: The",
+    "pages": [
+      {
+        "label": "Page 464",
+        "g": 464
+      }
+    ]
+  },
+  {
+    "id": "20261214191456-622266",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 460: the → The",
+    "pages": [
+      {
+        "label": "Page 460",
+        "g": 460
+      }
+    ]
+  },
+  {
     "id": "20261214190433-684807",
     "date": "2026-12-14",
     "category": "OCR Fix",

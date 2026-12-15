@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "id": "20261214193155-265823",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 465: these → These",
+      "pages": [
+        {
+          "label": "Page 465",
+          "g": 465
+        }
+      ]
+    },
+    {
       "id": "20261214192959-804944",
       "date": "2026-12-14",
       "category": "OCR Fix",
