@@ -96,6 +96,7 @@
     notesBtn.insertAdjacentElement("afterend", btn);
   }
 
+  window.__twelveRenderResonanceForPage = renderResonanceForPage;
   ensureResonanceTriggerButton();
 
   if (closeBtn) {

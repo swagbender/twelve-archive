@@ -2,6 +2,22 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261215071136-autodbe728",
+    "date": "2026-12-15",
+    "time": "7:11 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261214220417-auto62ad68",
+    "date": "2026-12-14",
+    "time": "10:04 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, scripture, resonance, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261214214953-auto69eb75",
     "date": "2026-12-14",
     "time": "9:49 PM",
@@ -1900,6 +1916,11 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopImmediatePropagation();
+      const resPanel = document.getElementById("resonance-panel");
+      if (resPanel && resPanel.classList.contains("open")) {
+        resPanel.classList.remove("open");
+        return;
+      }
       closePeekDrawer();
     }
     else if (e.key === "ArrowLeft" && currentPeekG && PAGE_BY_G.has(currentPeekG - 1)) openPeekDrawer(currentPeekG - 1);
@@ -14211,6 +14232,7 @@ window.__twelveConcordanceUnified = true;
     notesBtn.insertAdjacentElement("afterend", btn);
   }
 
+  window.__twelveRenderResonanceForPage = renderResonanceForPage;
   ensureResonanceTriggerButton();
 
   if (closeBtn) {

@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "20261215071136-autodbe728",
+      "date": "2026-12-15",
+      "time": "7:11 AM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: scripture, sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261214220417-auto62ad68",
+      "date": "2026-12-14",
+      "time": "10:04 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: drawer and fixes, scripture, resonance, sw.js",
+      "pages": []
+    },
+    {
       "id": "20261214214953-auto69eb75",
       "date": "2026-12-14",
       "time": "9:49 PM",
