@@ -4,8 +4,6 @@ Recent site, index, and page-level OCR updates (auto-generated from `data/change
 
 ## 2026-12-14
 - **[UI]** `9:02 PM` Added live word-level Synoptic Diff to Fix OCR panel, multi-year On This Day selector, and expanded UI regression checks
-- **[UI]** `8:38 PM` Test log 2
-- **[UI]** `8:36 PM` Test log
 - **[OCR Fix]** `8:32 PM` Fixed VLM on Page 478: reemergent → re-emergent _(Page 478)_
 - **[OCR Fix]** `8:30 PM` Fixed VLM on Page 478: resurrectinggod → resurrecting-god _(Page 478)_
 - **[OCR Fix]** `8:20 PM` Fixed VLM on Page 469: formulate : that life is better than death, happiness better than misery ; health better than sickness, freedom better than bondage, for all people without significant exception. → formulate: that life is better than death, happiness better than misery; health better than sickness, freedom better than bondage, for all people without significant exception. _(Page 469)_

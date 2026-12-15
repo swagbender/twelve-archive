@@ -10,22 +10,6 @@ window.TWELVE_CHANGELOG = [
     "pages": []
   },
   {
-    "id": "20261214203851-483836",
-    "date": "2026-12-14",
-    "time": "8:38 PM",
-    "category": "UI",
-    "summary": "Test log 2",
-    "pages": []
-  },
-  {
-    "id": "20261214203641-402905",
-    "date": "2026-12-14",
-    "time": "8:36 PM",
-    "category": "UI",
-    "summary": "Test log",
-    "pages": []
-  },
-  {
     "id": "20261214203244-502715",
     "date": "2026-12-14",
     "time": "8:32 PM",
