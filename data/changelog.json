@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "id": "20261214190433-684807",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 454: means → Means",
+      "pages": [
+        {
+          "label": "Page 454",
+          "g": 454
+        }
+      ]
+    },
+    {
       "id": "20261214185403-670248-vlm",
       "date": "2026-12-14",
       "category": "OCR Fix",
