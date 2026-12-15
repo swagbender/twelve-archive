@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261215114538-auto22a890",
+    "date": "2026-12-15",
+    "time": "11:45 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, page meta bar, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261215111925-auto4bf19b",
     "date": "2026-12-15",
     "time": "11:19 AM",
@@ -5138,6 +5146,11 @@ document.addEventListener("keydown", (e) => {
       scCard.style.display = "none";
       const scBar = document.getElementById("peek-scripture-bar");
       if (scBar) scBar.querySelectorAll("button[data-sc-key]").forEach(b => b.classList.remove("is-starred"));
+      try {
+        if (localStorage.getItem("twelve_peek_meta_open_v1") === "1" && typeof window.togglePeekMeta === "function") {
+          window.togglePeekMeta(true);
+        }
+      } catch (_e) {}
       return;
     }
 
@@ -6701,7 +6714,6 @@ document.addEventListener("keydown", (e) => {
             metaBtn.textContent = "Info";
             metaBtn.classList.remove("is-starred");
           }
-          try { localStorage.setItem("twelve_peek_meta_open_v1", "0"); } catch (_e) {}
         }
       card.innerHTML = `<div style="color:#a8a29e;">Verifying <strong>${cite.label}</strong>...</div>`;
 
@@ -6764,6 +6776,11 @@ document.addEventListener("keydown", (e) => {
             card.style.display = "none";
             activeKey = null;
             bar.querySelectorAll("button[data-sc-key]").forEach((b) => b.classList.remove("is-starred"));
+            try {
+              if (localStorage.getItem("twelve_peek_meta_open_v1") === "1" && typeof window.togglePeekMeta === "function") {
+                window.togglePeekMeta(true);
+              }
+            } catch (_e) {}
           });
         }
         const verSel = document.getElementById("peek-sc-ver");
@@ -6791,6 +6808,11 @@ document.addEventListener("keydown", (e) => {
           card.style.display = "none";
           activeKey = null;
           btn.classList.remove("is-starred");
+          try {
+            if (localStorage.getItem("twelve_peek_meta_open_v1") === "1" && typeof window.togglePeekMeta === "function") {
+              window.togglePeekMeta(true);
+            }
+          } catch (_e) {}
         } else {
           showCitation(cite);
         }
@@ -6883,10 +6905,14 @@ document.addEventListener("keydown", (e) => {
       });
       bar.insertBefore(retBtn, bar.firstChild);
     }
-
     if (peekBodyEl && peekBodyEl.parentNode) {
       peekBodyEl.parentNode.insertBefore(bar, peekBodyEl);
       peekBodyEl.parentNode.insertBefore(card, peekBodyEl);
+    }
+
+    if (typeof window.__twelveUpdateMetadataBar === "function") {
+      window.__twelveUpdateMetadataBar(gNum);
+      requestAnimationFrame(() => window.__twelveUpdateMetadataBar(gNum));
     }
   }
 
@@ -8236,7 +8262,7 @@ document.addEventListener("keydown", (e) => {
     const gSet = new Set();
     if (window.PAGE_META && typeof window.PAGE_META === "object") {
       for (const [pgKey, pgMeta] of Object.entries(window.PAGE_META)) {
-        if (pgMeta && Array.isArray(pgMeta.s) && pgMeta.s.length) {
+        if (pgMeta && Array.isArray(pgMeta.sc) && pgMeta.sc.length) {
           const gn = Number(pgKey);
           if (Number.isFinite(gn) && gn >= 1) gSet.add(gn);
         }
@@ -11511,8 +11537,14 @@ document.addEventListener("keydown", (e) => {
     const oldThemeStrip = document.getElementById("twelve-page-themes-strip");
     if (oldThemeStrip) oldThemeStrip.remove();
 
+    const scBarEl = document.getElementById("peek-scripture-bar");
+    const normScBar = scBarEl ? scBarEl.textContent.replace(/[\u2013\u2014]/g, "-").toLowerCase() : "";
+    const visibleScriptures = normScBar
+      ? scriptures.filter((ref) => !normScBar.includes(String(ref).replace(/[\u2013\u2014]/g, "-").toLowerCase()))
+      : scriptures;
+
     let strip = document.getElementById("twelve-unified-meta-strip");
-    if (!authors.length && !figures.length && !themes.length && !scriptures.length && !noteEntry) {
+    if (!authors.length && !figures.length && !themes.length && !visibleScriptures.length && !noteEntry) {
       if (strip) strip.remove();
       return;
     }
@@ -11538,7 +11570,7 @@ document.addEventListener("keydown", (e) => {
       `<button type="button" class="btn-card-act twelve-meta-theme" data-val="${escHtml(nm)}" title="Active Theme" style="font-size:0.7rem;padding:2px 7px;border-color:rgba(110,203,184,0.42);color:#7ee2ce;">◈ ${escHtml(nm)}</button>`
     ).join("");
 
-    const scripHtml = scriptures.map((ref) =>
+    const scripHtml = visibleScriptures.map((ref) =>
       `<button type="button" class="btn-card-act twelve-meta-scrip" data-val="${escHtml(ref)}" title="Scripture Reference" style="font-size:0.7rem;padding:2px 7px;border-color:rgba(167,139,250,0.45);color:#c4b5fd;">📖 ${escHtml(ref)}</button>`
     ).join("");
 
@@ -11604,6 +11636,8 @@ document.addEventListener("keydown", (e) => {
       });
     });
   }
+
+  window.__twelveUpdateMetadataBar = updateMetadataBar;
 
   window.addEventListener("twelve:pagechange", (ev) => {
     if (ev && ev.detail && ev.detail.g) {

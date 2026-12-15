@@ -649,7 +649,6 @@
             metaBtn.textContent = "Info";
             metaBtn.classList.remove("is-starred");
           }
-          try { localStorage.setItem("twelve_peek_meta_open_v1", "0"); } catch (_e) {}
         }
       card.innerHTML = `<div style="color:#a8a29e;">Verifying <strong>${cite.label}</strong>...</div>`;
 
@@ -712,6 +711,11 @@
             card.style.display = "none";
             activeKey = null;
             bar.querySelectorAll("button[data-sc-key]").forEach((b) => b.classList.remove("is-starred"));
+            try {
+              if (localStorage.getItem("twelve_peek_meta_open_v1") === "1" && typeof window.togglePeekMeta === "function") {
+                window.togglePeekMeta(true);
+              }
+            } catch (_e) {}
           });
         }
         const verSel = document.getElementById("peek-sc-ver");
@@ -739,6 +743,11 @@
           card.style.display = "none";
           activeKey = null;
           btn.classList.remove("is-starred");
+          try {
+            if (localStorage.getItem("twelve_peek_meta_open_v1") === "1" && typeof window.togglePeekMeta === "function") {
+              window.togglePeekMeta(true);
+            }
+          } catch (_e) {}
         } else {
           showCitation(cite);
         }
@@ -831,10 +840,14 @@
       });
       bar.insertBefore(retBtn, bar.firstChild);
     }
-
     if (peekBodyEl && peekBodyEl.parentNode) {
       peekBodyEl.parentNode.insertBefore(bar, peekBodyEl);
       peekBodyEl.parentNode.insertBefore(card, peekBodyEl);
+    }
+
+    if (typeof window.__twelveUpdateMetadataBar === "function") {
+      window.__twelveUpdateMetadataBar(gNum);
+      requestAnimationFrame(() => window.__twelveUpdateMetadataBar(gNum));
     }
   }
 
@@ -2184,7 +2197,7 @@
     const gSet = new Set();
     if (window.PAGE_META && typeof window.PAGE_META === "object") {
       for (const [pgKey, pgMeta] of Object.entries(window.PAGE_META)) {
-        if (pgMeta && Array.isArray(pgMeta.s) && pgMeta.s.length) {
+        if (pgMeta && Array.isArray(pgMeta.sc) && pgMeta.sc.length) {
           const gn = Number(pgKey);
           if (Number.isFinite(gn) && gn >= 1) gSet.add(gn);
         }

@@ -91,8 +91,14 @@
     const oldThemeStrip = document.getElementById("twelve-page-themes-strip");
     if (oldThemeStrip) oldThemeStrip.remove();
 
+    const scBarEl = document.getElementById("peek-scripture-bar");
+    const normScBar = scBarEl ? scBarEl.textContent.replace(/[\u2013\u2014]/g, "-").toLowerCase() : "";
+    const visibleScriptures = normScBar
+      ? scriptures.filter((ref) => !normScBar.includes(String(ref).replace(/[\u2013\u2014]/g, "-").toLowerCase()))
+      : scriptures;
+
     let strip = document.getElementById("twelve-unified-meta-strip");
-    if (!authors.length && !figures.length && !themes.length && !scriptures.length && !noteEntry) {
+    if (!authors.length && !figures.length && !themes.length && !visibleScriptures.length && !noteEntry) {
       if (strip) strip.remove();
       return;
     }
@@ -118,7 +124,7 @@
       `<button type="button" class="btn-card-act twelve-meta-theme" data-val="${escHtml(nm)}" title="Active Theme" style="font-size:0.7rem;padding:2px 7px;border-color:rgba(110,203,184,0.42);color:#7ee2ce;">◈ ${escHtml(nm)}</button>`
     ).join("");
 
-    const scripHtml = scriptures.map((ref) =>
+    const scripHtml = visibleScriptures.map((ref) =>
       `<button type="button" class="btn-card-act twelve-meta-scrip" data-val="${escHtml(ref)}" title="Scripture Reference" style="font-size:0.7rem;padding:2px 7px;border-color:rgba(167,139,250,0.45);color:#c4b5fd;">📖 ${escHtml(ref)}</button>`
     ).join("");
 
@@ -184,6 +190,8 @@
       });
     });
   }
+
+  window.__twelveUpdateMetadataBar = updateMetadataBar;
 
   window.addEventListener("twelve:pagechange", (ev) => {
     if (ev && ev.detail && ev.detail.g) {

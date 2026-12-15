@@ -1425,6 +1425,11 @@
       scCard.style.display = "none";
       const scBar = document.getElementById("peek-scripture-bar");
       if (scBar) scBar.querySelectorAll("button[data-sc-key]").forEach(b => b.classList.remove("is-starred"));
+      try {
+        if (localStorage.getItem("twelve_peek_meta_open_v1") === "1" && typeof window.togglePeekMeta === "function") {
+          window.togglePeekMeta(true);
+        }
+      } catch (_e) {}
       return;
     }
 

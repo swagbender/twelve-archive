@@ -219,6 +219,39 @@ def test_scripture_bar_modes():
         page.wait_for_selector("#peek-scripture-bar", state="visible", timeout=4000)
         assert "Acts 5:29" in page.locator("#peek-scripture-bar").inner_text()
 
+        # 4. De-duplication, string-citation jump, and {/} corpus scripture stepping (p=516 -> Genesis 9:20-25)
+        page.goto(f"{ensure_server()}/index.html?p=516&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.wait_for_selector("#peek-scripture-bar", state="visible", timeout=4000)
+        bar_516 = page.locator("#peek-scripture-bar").inner_text()
+        assert "Genesis 9:20-25" in bar_516, f"Expected Genesis 9:20-25 in bar: {bar_516!r}"
+        assert "/" in bar_516, f"Expected (N/Total) scripture counter in bar: {bar_516!r}"
+        assert page.locator("#twelve-unified-meta-strip .twelve-meta-scrip").count() == 0, (
+            "Duplicate .twelve-meta-scrip pill should be suppressed when #peek-scripture-bar shows it"
+        )
+
+        # Verify string-citation parsing opens exact book & chapter (Genesis 9, not Genesis 1)
+        page.evaluate('() => window.openScriptureReader("Genesis 9:20-25")')
+        page.wait_for_selector("#twelve-scripture-reader.open", timeout=4000)
+        page.wait_for_function(
+            "() => (document.getElementById('scr-book-sel')?.value || '') === 'Genesis'",
+            timeout=5000,
+        )
+        sel_state = page.evaluate("""() => ({
+            book: document.getElementById("scr-book-sel")?.value || "",
+            chap: document.getElementById("scr-chap-sel")?.value || ""
+        })""")
+        assert sel_state["book"] == "Genesis" and sel_state["chap"] == "9", f"Unexpected reader target: {sel_state}"
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#twelve-scripture-reader.open", state="detached", timeout=3000)
+
+        # Verify '}' steps forward to next scripture-cited page and '{' steps back to 516
+        page.keyboard.press("}")
+        page.wait_for_function("() => window.Twelve && Number(window.Twelve.activePeekPage) > 516", timeout=4000)
+        next_g = page.evaluate("() => Number(window.Twelve.activePeekPage)")
+        assert next_g > 516
+        page.keyboard.press("{")
+        page.wait_for_function("() => window.Twelve && Number(window.Twelve.activePeekPage) === 516", timeout=4000)
+
         browser.close()
     print("test_scripture_bar_modes passed.")
 
