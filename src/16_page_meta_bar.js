@@ -178,11 +178,8 @@
 
     strip.querySelectorAll(".twelve-meta-scrip").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (window.Twelve && typeof window.Twelve.openScriptureRef === "function") {
-          window.Twelve.openScriptureRef(btn.dataset.val);
-        } else {
-          const scBtn = document.getElementById("peek-scripture-btn") || document.getElementById("main-scripture-btn");
-          if (scBtn) scBtn.click();
+        if (typeof window.openScriptureReader === "function") {
+          window.openScriptureReader(btn.dataset.val);
         }
       });
     });

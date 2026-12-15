@@ -589,6 +589,44 @@
       ? `<span style="color:#f5d77f;font-weight:600;">Scripture (${citations.length}):</span>`
       : `<span style="color:#a8a29e;font-size:0.72rem;">Cross-volume threads indexed on this page</span>`;
 
+    if (citations.length && typeof window.__twelveStepScripturePage === "function") {
+      const navInfo = typeof window.__twelveGetScripturePagePos === "function"
+        ? window.__twelveGetScripturePagePos(gNum)
+        : null;
+      const posLabel = navInfo && navInfo.index >= 0 ? ` (${navInfo.index + 1}/${navInfo.total})` : "";
+      const prevScBtn = document.createElement("button");
+      prevScBtn.type = "button";
+      prevScBtn.className = "btn-card-act";
+      prevScBtn.textContent = "◀";
+      prevScBtn.title = `Previous scripture-cited page ({)${posLabel}`;
+      prevScBtn.style.cssText = "padding:1px 6px;font-size:0.7rem;color:#fde68a;border-color:rgba(212,175,55,0.38);";
+      prevScBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        window.__twelveStepScripturePage(-1);
+      });
+
+      const nextScBtn = document.createElement("button");
+      nextScBtn.type = "button";
+      nextScBtn.className = "btn-card-act";
+      nextScBtn.textContent = "▶";
+      nextScBtn.title = `Next scripture-cited page (})${posLabel}`;
+      nextScBtn.style.cssText = "padding:1px 6px;font-size:0.7rem;color:#fde68a;border-color:rgba(212,175,55,0.38);";
+      nextScBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        window.__twelveStepScripturePage(1);
+      });
+
+      bar.appendChild(prevScBtn);
+      if (navInfo && navInfo.index >= 0) {
+        const posBadge = document.createElement("span");
+        posBadge.style.cssText = "font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#d6d3d1;opacity:0.85;padding:0 2px;";
+        posBadge.textContent = `(${navInfo.index + 1}/${navInfo.total})`;
+        posBadge.title = "Position among scripture-cited pages across the archive";
+        bar.appendChild(posBadge);
+      }
+      bar.appendChild(nextScBtn);
+    }
+
     const card = document.createElement("div");
     card.id = "peek-scripture-card";
     card.style.cssText =
@@ -1966,6 +2004,21 @@
   }
 
   window.openScriptureReader = async function(initialCite = null) {
+    if (typeof initialCite === "string") {
+      const raw = initialCite.trim();
+      if (!scrSourceManuscriptG && window.Twelve && Number(window.Twelve.activePeekPage)) {
+        scrSourceManuscriptG = Number(window.Twelve.activePeekPage);
+      }
+      const qm = raw.match(/^(?:Qur['’]?an|Surah)\s+(\d+)(?:\s*:\s*(\d+))?/i);
+      const bm = raw.match(/^([1-3]?\s*[A-Za-z][A-Za-z\s.'-]+?)\s+(\d+)(?:\s*:\s*(\d+))?/);
+      if (qm) {
+        initialCite = { kind: "quran", surah: Number(qm[1]), startAyah: qm[2] ? Number(qm[2]) : null };
+      } else if (bm) {
+        initialCite = { kind: "bible", book: bm[1].trim(), chapter: Number(bm[2]), startVerse: bm[3] ? Number(bm[3]) : null };
+      } else if (raw) {
+        initialCite = { kind: "other", label: raw };
+      }
+    }
     if (initialCite) {
       if (initialCite.kind === "bible") {
         scrState.corpus = "bible";
@@ -2121,6 +2174,79 @@
     if (drawerRetBtn) { e.preventDefault(); drawerRetBtn.click(); return; }
     const arcSearchBtn = document.getElementById("arc-back-to-search-btn");
     if (arcSearchBtn && arcSearchBtn.style.display !== "none") { e.preventDefault(); arcSearchBtn.click(); return; }
+  });
+
+  let cachedScripturePages = null;
+  function getSortedScripturePages() {
+    if (Array.isArray(cachedScripturePages) && cachedScripturePages.length) {
+      return cachedScripturePages;
+    }
+    const gSet = new Set();
+    if (window.PAGE_META && typeof window.PAGE_META === "object") {
+      for (const [pgKey, pgMeta] of Object.entries(window.PAGE_META)) {
+        if (pgMeta && Array.isArray(pgMeta.s) && pgMeta.s.length) {
+          const gn = Number(pgKey);
+          if (Number.isFinite(gn) && gn >= 1) gSet.add(gn);
+        }
+      }
+    }
+    if (typeof buildCodexCitationIndex === "function") {
+      try {
+        const idx = buildCodexCitationIndex();
+        const entries = Array.isArray(idx) ? idx : (idx && Array.isArray(idx.entries) ? idx.entries : []);
+        for (const item of entries) {
+          if (item && Array.isArray(item.pages)) {
+            for (const pg of item.pages) {
+              const gn = Number(typeof pg === "object" ? pg.g : pg);
+              if (Number.isFinite(gn) && gn >= 1) gSet.add(gn);
+            }
+          }
+          if (item && item.g) {
+            const gn = Number(item.g);
+            if (Number.isFinite(gn) && gn >= 1) gSet.add(gn);
+          }
+        }
+      } catch (_e) {}
+    }
+    cachedScripturePages = Array.from(gSet).sort((a, b) => a - b);
+    return cachedScripturePages;
+  }
+
+  window.__twelveGetScripturePagePos = function(g) {
+    const list = getSortedScripturePages();
+    const cur = Number(g);
+    return { index: list.indexOf(cur), total: list.length };
+  };
+
+  window.__twelveStepScripturePage = function(dir) {
+    const list = getSortedScripturePages();
+    if (!list.length || typeof window.openPeekDrawer !== "function") return;
+    const cur = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
+    let target = null;
+    if (dir > 0) {
+      target = list.find((g) => g > cur) ?? list[0];
+    } else {
+      for (let i = list.length - 1; i >= 0; i--) {
+        if (list[i] < cur) { target = list[i]; break; }
+      }
+      if (target === null) target = list[list.length - 1];
+    }
+    if (target) window.openPeekDrawer(target);
+  };
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const drawer = document.getElementById("peek-drawer");
+    if (!drawer || !drawer.classList.contains("open")) return;
+    if (e.key === "{") {
+      e.preventDefault();
+      window.__twelveStepScripturePage(-1);
+    } else if (e.key === "}") {
+      e.preventDefault();
+      window.__twelveStepScripturePage(1);
+    }
   });
 
   window.__twelveGetCodexCitations = buildCodexCitationIndex;
