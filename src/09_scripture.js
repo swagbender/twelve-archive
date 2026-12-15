@@ -724,10 +724,21 @@
       resBtn.title = "Jump to this page's neighborhood on the Codex Resonance Map";
       resBtn.style.cssText = "margin-left:auto;padding:2px 8px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.42);white-space:nowrap;";
       resBtn.textContent = "Resonance ↷";
+      resBtn.title = "Open Cross-Corpus Resonance neighbors for this page";
+      resBtn.textContent = "Resonance";
       resBtn.addEventListener("click", function(ev) {
+        ev.preventDefault();
         ev.stopPropagation();
-        if (typeof window.__twelveOpenResonanceAtPage === "function") {
-          window.__twelveOpenResonanceAtPage(gNum);
+        const panel = document.getElementById("resonance-panel");
+        if (!panel) return;
+        const opening = !panel.classList.contains("open");
+        if (opening) {
+          panel.classList.add("open");
+          if (typeof window.__twelveRenderResonanceForPage === "function") {
+            window.__twelveRenderResonanceForPage(gNum);
+          }
+        } else {
+          panel.classList.remove("open");
         }
       });
       bar.appendChild(resBtn);

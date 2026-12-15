@@ -99,6 +99,18 @@
   window.__twelveRenderResonanceForPage = renderResonanceForPage;
   ensureResonanceTriggerButton();
 
+  const mapBtn = document.getElementById("resonance-open-map-btn");
+  if (mapBtn && !mapBtn.dataset.bound) {
+    mapBtn.dataset.bound = "1";
+    mapBtn.addEventListener("click", () => {
+      const curG = Number(window.Twelve && window.Twelve.activePeekPage);
+      panel.classList.remove("open");
+      if (curG >= 1 && typeof window.__twelveOpenResonanceAtPage === "function") {
+        window.__twelveOpenResonanceAtPage(curG);
+      }
+    });
+  }
+
   if (closeBtn) {
     closeBtn.addEventListener("click", () => panel.classList.remove("open"));
   }

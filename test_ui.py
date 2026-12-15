@@ -662,6 +662,8 @@ def test_arc_map_and_codex_features():
         res_btn = page.locator("[data-open-resonance-btn]")
         if res_btn.count() > 0 and res_btn.is_visible():
             res_btn.click()
+            page.wait_for_selector("#resonance-panel.open", state="visible", timeout=3000)
+            page.locator("#resonance-open-map-btn").click()
             page.wait_for_selector("#peek-drawer.open", state="detached", timeout=3000)
             page.wait_for_selector("#arc-map-connections", state="visible", timeout=3000)
             assert "📌" in page.locator("#arc-map-hover-right").inner_text()
