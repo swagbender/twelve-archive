@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-15
+- **[OCR Fix]** `2:38 PM` Fixed VLM on Page 530: selfreference → self-reference _(Page 530)_
 - **[UI]** `2:13 PM` Updated UI & reader components: ocr_index.py
 - **[UI]** `2:01 PM` Updated UI & reader components: diagram atlas
 - **[UI]** `1:48 PM` Updated UI & reader components: scripture, synoptic compare, sw.js
