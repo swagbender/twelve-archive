@@ -2,6 +2,19 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261215094649-016032",
+    "date": "2026-12-15",
+    "time": "9:46 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 500: - .. → ...",
+    "pages": [
+      {
+        "label": "Page 500",
+        "g": 500
+      }
+    ]
+  },
+  {
     "id": "20261215085418-autoa3b25f",
     "date": "2026-12-15",
     "time": "8:54 AM",
