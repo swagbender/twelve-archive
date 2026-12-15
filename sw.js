@@ -1,14 +1,11 @@
 const CACHE_NAME = "twelve-codex-a02d4d33-8de5";
+const DATA_CACHE = "twelve-codex-data-v1";
 const ASSETS = [
   "./",
   "./app.js?v=a02d4d33",
-  "./pages_data.js?v=8de5e1ed",
   "./manifest.webmanifest",
   "./icon.svg",
-  "./ref/scribe_emblem.jpg",
-  "./vendor/pdfjs/pdf.min.js",
-  "./vendor/pdfjs/pdf.worker.min.js",
-  "./ref/ancient_texts.json?v=05ca4b42"
+  "./ref/scribe_emblem.jpg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -21,7 +18,9 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys.filter((k) => k !== CACHE_NAME && k !== DATA_CACHE).map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -33,14 +32,19 @@ self.addEventListener("fetch", (event) => {
   if (self.location.hostname === "127.0.0.1" || self.location.hostname === "localhost") return;
   if (url.origin !== self.location.origin) return;
 
-  // Cache-first for content-hashed pages_data.js?v=<hash> (never re-download 9.4 MB until hash changes)
+  // Persistent cache-first for content-hashed pages_data.js?v=<hash> (survives UI-only deploys)
   if (url.pathname.endsWith("/pages_data.js") && url.searchParams.has("v")) {
     event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
+      caches.open(DATA_CACHE).then((cache) =>
         cache.match(event.request).then((cached) => {
           if (cached) return cached;
           return fetch(event.request).then((res) => {
             if (res && res.status === 200) {
+              cache.keys().then((reqs) => {
+                reqs.forEach((r) => {
+                  if (new URL(r.url).pathname.endsWith("/pages_data.js")) cache.delete(r);
+                });
+              });
               cache.put(event.request, res.clone());
             }
             return res;
@@ -51,16 +55,14 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for small versioned reference files (e.g. ancient_texts.json?v=05ca4b42)
-  if (url.pathname.includes("/ref/") && url.searchParams.has("v")) {
+  // Cache-first for content-hashed app.js?v=<hash> (index.html is network-first and pins exact hash)
+  if (url.pathname.endsWith("/app.js") && url.searchParams.has("v")) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(event.request).then((cached) => {
           if (cached) return cached;
           return fetch(event.request).then((res) => {
-            if (res && res.status === 200) {
-              cache.put(event.request, res.clone());
-            }
+            if (res && res.status === 200) cache.put(event.request, res.clone());
             return res;
           });
         })
@@ -69,7 +71,26 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Let browser HTTP cache handle large PDF/lexicon assets natively
+  // Persistent cache-first for versioned reference files & vendored PDF.js runtime
+  if (
+    (url.pathname.includes("/ref/") && url.searchParams.has("v")) ||
+    url.pathname.includes("/vendor/pdfjs/")
+  ) {
+    event.respondWith(
+      caches.open(DATA_CACHE).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request).then((res) => {
+            if (res && res.status === 200) cache.put(event.request, res.clone());
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // Let browser HTTP cache handle large PDFs and unversioned assets natively
   if (
     url.pathname.endsWith(".pdf") ||
     url.pathname.endsWith("/pages_data.js") ||
@@ -78,21 +99,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for vendored PDF.js runtime
-  if (url.pathname.includes("/vendor/pdfjs/")) {
-    event.respondWith(
-      caches.match(event.request).then((cached) => cached || fetch(event.request).then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return res;
-      }))
-    );
-    return;
-  }
-
-  // Network-first for app shell HTML/JS
+  // Network-first for app shell HTML
   event.respondWith(
     fetch(event.request)
       .then((res) => {

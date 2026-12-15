@@ -70,14 +70,14 @@ def sync_sw_bundle_hash() -> None:
         if sw_path.exists():
             sw_txt = sw_path.read_text(encoding="utf-8")
             new_sw = re.sub(
-                r'(const\s+CACHE_NAME\s*=\s*["\']twelve-archive-)[A-Za-z0-9_-]+(["\'])',
+                r'(const\s+CACHE_NAME\s*=\s*["\']twelve-codex-)[A-Za-z0-9_-]+(["\'])',
                 rf'\g<1>{digest}\g<2>',
                 sw_txt,
                 count=1,
             )
             if new_sw != sw_txt:
                 sw_path.write_text(new_sw, encoding="utf-8")
-                print(f"Synced {sw_name} CACHE_NAME -> twelve-archive-{digest}")
+                print(f"Synced {sw_name} CACHE_NAME -> twelve-codex-{digest}")
 
 
 def build() -> Path:
