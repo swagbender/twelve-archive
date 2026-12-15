@@ -248,7 +248,7 @@ PY_LIN
     if [ -f "$ROOT/pages_data.js" ] && ! cmp -s "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"; then
       cp -f "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
     fi
-    "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html docs/robots.txt"
+    "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
     mkdir -p "$ROOT/docs/vendor/pdfjs" && cp -f "$ROOT/vendor/pdfjs/"* "$ROOT/docs/vendor/pdfjs/"
   fi
 
@@ -519,7 +519,7 @@ LINT_PY
   [ -f "$ROOT/sw.js" ] && cp -f "$ROOT/sw.js" "$ROOT/docs/sw.js"
   [ -f "$ROOT/manifest.webmanifest" ] && cp -f "$ROOT/manifest.webmanifest" "$ROOT/docs/manifest.webmanifest"
   [ -f "$ROOT/icon.svg" ] && cp -f "$ROOT/icon.svg" "$ROOT/docs/icon.svg"
-  for req_file in docs/index.html docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js; do
+  for req_file in docs/index.html docs/robots.txt docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js; do
     if [ ! -s "$ROOT/$req_file" ]; then
       echo "ERROR: Missing or empty required publish artifact: $req_file" >&2
       exit 1
