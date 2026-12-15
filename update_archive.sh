@@ -537,12 +537,24 @@ LINT_PY
     fi
   done
   cmp -s "$ROOT/app.js" "$ROOT/docs/app.js" || { echo "ERROR: docs/app.js out of sync with app.js" >&2; exit 1; }
+  cmp -s "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js" || { echo "ERROR: docs/pages_data.js out of sync with pages_data.js" >&2; exit 1; }
   ROOT_DIR="$ROOT" python3 - <<'PY_VERIFY'
-import os
+import hashlib, os, re
 from pathlib import Path
-pd = (Path(os.environ["ROOT_DIR"]) / "docs/pages_data.js").read_text()
+
+root = Path(os.environ["ROOT_DIR"])
+pd_bytes = (root / "docs/pages_data.js").read_bytes()
+pd = pd_bytes.decode("utf-8")
 assert "PAGES =" in pd and len(pd) > 1_000_000, "docs/pages_data.js failed sanity check"
-print(f"Pre-publish check passed (docs/pages_data.js = {len(pd):,} bytes).")
+
+app_h = hashlib.sha256((root / "docs/app.js").read_bytes()).hexdigest()[:8]
+pd_h = hashlib.sha256(pd_bytes).hexdigest()[:8]
+for html_rel in ["index.html", "docs/index.html"]:
+    html = (root / html_rel).read_text(encoding="utf-8")
+    assert f"app.js?v={app_h}" in html, f"{html_rel} missing app.js?v={app_h}"
+    assert f"pages_data.js?v={pd_h}" in html, f"{html_rel} missing pages_data.js?v={pd_h}"
+
+print(f"Pre-publish check passed (docs/pages_data.js = {len(pd):,} bytes, app={app_h}, pages_data={pd_h}).")
 PY_VERIFY
   echo "6/6 Publishing updated index to GitHub Pages..."
   cp -f "$ROOT/app.js" "$ROOT/docs/app.js"
