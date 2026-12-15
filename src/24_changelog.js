@@ -78,6 +78,10 @@
       body.dark-mode #${MODAL_ID} .tcl-badge {
         background: rgba(217, 155, 92, 0.2); color: #e5a96b;
       }
+      #${MODAL_ID} .tcl-time {
+        font-size: 11px; font-variant-numeric: tabular-nums;
+        opacity: 0.65; white-space: nowrap;
+      }
       #${MODAL_ID} .tcl-summary { font-size: 13.5px; line-height: 1.4; }
       #${MODAL_ID} .tcl-pages { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 2px; }
       #${MODAL_ID} .tcl-page-btn {
@@ -129,10 +133,15 @@
           return `<span class="tcl-page-btn" style="cursor:default;">${escapeHtml(label)}</span>`;
         }).join("");
 
+        const timeBadge = it.time
+          ? `<span class="tcl-time">${escapeHtml(it.time)}</span>`
+          : "";
+
         html += `
           <div class="tcl-item">
             <div class="tcl-item-top">
               <span class="tcl-badge">${escapeHtml(it.category || "Update")}</span>
+              ${timeBadge}
               <span class="tcl-summary">${escapeHtml(it.summary || "")}</span>
             </div>
             ${pageBtns ? `<div class="tcl-pages">${pageBtns}</div>` : ""}
@@ -228,7 +237,9 @@
   function wireChangelogTriggers() {
     const list = Array.isArray(window.TWELVE_CHANGELOG) ? window.TWELVE_CHANGELOG : [];
     const latestDate = list.length && list[0].date ? String(list[0].date).slice(5) : "";
-    const badgeLabel = latestDate ? `What's New · ${latestDate}` : "What's New";
+    const latestTime = list.length && list[0].time ? String(list[0].time) : "";
+    const badgeStamp = [latestDate, latestTime].filter(Boolean).join(" · ");
+    const badgeLabel = badgeStamp ? `What's New · ${badgeStamp}` : "What's New";
 
     ["home-changelog-pill", "peek-changelog-btn"].forEach((id) => {
       const btn = document.getElementById(id);

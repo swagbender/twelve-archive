@@ -229,6 +229,7 @@ def main():
                 cl_d.setdefault("entries", []).insert(0, {
                     "id": f"{_dt.now().strftime('%Y%m%d%H%M%S-%f')}-vlm",
                     "date": _dt.now().strftime("%Y-%m-%d"),
+                    "time": _dt.now().strftime("%-I:%M %p"),
                     "category": "OCR Fix",
                     "summary": f"Applied Gemini Vision VLM transcription override ({vol_lbl})",
                     "pages": [{"label": vol_lbl, "g": int(g)}],

@@ -10,7 +10,8 @@
           "label": "Page 465",
           "g": 465
         }
-      ]
+      ],
+      "time": "7:31 PM"
     },
     {
       "id": "20261214192959-804944",
@@ -22,7 +23,8 @@
           "label": "Page 464",
           "g": 464
         }
-      ]
+      ],
+      "time": "7:29 PM"
     },
     {
       "id": "20261214191456-622266",
@@ -34,7 +36,8 @@
           "label": "Page 460",
           "g": 460
         }
-      ]
+      ],
+      "time": "7:14 PM"
     },
     {
       "id": "20261214190433-684807",
@@ -46,7 +49,8 @@
           "label": "Page 454",
           "g": 454
         }
-      ]
+      ],
+      "time": "7:04 PM"
     },
     {
       "id": "20261214185403-670248-vlm",
@@ -58,13 +62,15 @@
           "label": "Vol I p.453",
           "g": 453
         }
-      ]
+      ],
+      "time": "6:54 PM"
     },
     {
       "id": "20261214184932-selmenu",
       "date": "2026-12-14",
       "category": "UI",
-      "summary": "Double-click text selection now opens the floating Search / Fix OCR / Cite / Dict action menu instead of auto-opening the Dictionary"
+      "summary": "Double-click text selection now opens the floating Search / Fix OCR / Cite / Dict action menu instead of auto-opening the Dictionary",
+      "time": "6:49 PM"
     },
     {
       "id": "20261214184654-879912",
@@ -76,7 +82,8 @@
           "label": "Page 452",
           "g": 452
         }
-      ]
+      ],
+      "time": "6:46 PM"
     },
     {
       "id": "20261214184634-748988",
@@ -88,7 +95,8 @@
           "label": "Page 452",
           "g": 452
         }
-      ]
+      ],
+      "time": "6:46 PM"
     },
     {
       "id": "20261214184608-396904",
@@ -100,7 +108,8 @@
           "label": "Page 452",
           "g": 452
         }
-      ]
+      ],
+      "time": "6:46 PM"
     },
     {
       "id": "20261214184131-669473",
@@ -112,7 +121,8 @@
           "label": "Page 451",
           "g": 451
         }
-      ]
+      ],
+      "time": "6:41 PM"
     },
     {
       "id": "20261214184117-490961",
@@ -124,7 +134,8 @@
           "label": "Page 451",
           "g": 451
         }
-      ]
+      ],
+      "time": "6:41 PM"
     },
     {
       "id": "20261214184056-682995",
@@ -136,7 +147,8 @@
           "label": "Page 451",
           "g": 451
         }
-      ]
+      ],
+      "time": "6:40 PM"
     },
     {
       "id": "20261214184040-077345",
@@ -148,7 +160,8 @@
           "label": "Page 451",
           "g": 451
         }
-      ]
+      ],
+      "time": "6:40 PM"
     },
     {
       "id": "20261214183947-335249",
@@ -160,7 +173,8 @@
           "label": "Page 451",
           "g": 451
         }
-      ]
+      ],
+      "time": "6:39 PM"
     },
     {
       "id": "20261214183740-213181",
@@ -172,7 +186,8 @@
           "label": "Page 450",
           "g": 450
         }
-      ]
+      ],
+      "time": "6:37 PM"
     },
     {
       "id": "20261214183704-828363",
@@ -184,7 +199,8 @@
           "label": "Page 450",
           "g": 450
         }
-      ]
+      ],
+      "time": "6:37 PM"
     },
     {
       "id": "20261214183633-519297",
@@ -196,7 +212,8 @@
           "label": "Page 450",
           "g": 450
         }
-      ]
+      ],
+      "time": "6:36 PM"
     },
     {
       "id": "2026-12-14-vlm-448-8",
@@ -311,7 +328,8 @@
       "date": "2026-12-14",
       "category": "OCR Fix",
       "summary": "Fixed OCR: oncesocialized → once-socialized",
-      "pages": []
+      "pages": [],
+      "time": "6:01 PM"
     },
     {
       "id": "2026-12-14-ocr-repeative",
