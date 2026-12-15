@@ -46,7 +46,7 @@ if db.exists():
             "SELECT COUNT(*), COALESCE(MAX(updated_at),''), COALESCE(SUM(LENGTH(ocr_text)),0), COALESCE(SUM(LENGTH(boxes_json)),0) FROM pages"
         ).fetchone()
     h.update(f"db:{row[0]}:{row[1]}:{row[2]}:{row[3]}".encode())
-for rel in ["ocr_fixes.json", "extract_highlights.py"]:
+for rel in ["data/ocr_fixes.json", "tools/extract_highlights.py"]:
     p = root / rel
     if p.exists():
         h.update(rel.encode())
@@ -58,7 +58,7 @@ FP_PY
     echo "Highlighted passages unchanged — skipped scan."
     return 0
   fi
-  python3 "$ROOT/extract_highlights.py"
+  python3 "$ROOT/tools/extract_highlights.py"
   mkdir -p "$(dirname "$stamp")"
   printf '%s' "$fp" > "$stamp"
 }
@@ -80,7 +80,7 @@ if db.exists():
             "SELECT COUNT(*), COALESCE(MAX(updated_at),''), COALESCE(SUM(LENGTH(ocr_text)),0), COALESCE(SUM(LENGTH(boxes_json)),0) FROM pages"
         ).fetchone()
     h.update(f"db:{row[0]}:{row[1]}:{row[2]}:{row[3]}".encode())
-for rel in ["ocr_fixes.json", "extract_authors.py", "extract_figures.py", "extract_themes.py", "extract_dates.py"]:
+for rel in ["data/ocr_fixes.json", "tools/extract_authors.py", "tools/extract_figures.py", "tools/extract_themes.py", "tools/extract_dates.py"]:
     p = root / rel
     if p.exists():
         h.update(rel.encode())
@@ -92,10 +92,10 @@ FP_PY
   if [ "$fp" != "MISSING" ] && [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$fp" ]; then
     echo "Authors, themes & dates unchanged — skipped re-extraction."
   else
-    python3 "$ROOT/extract_authors.py"
-    python3 "$ROOT/extract_figures.py"
-    python3 "$ROOT/extract_themes.py"
-    python3 "$ROOT/extract_dates.py"
+    python3 "$ROOT/tools/extract_authors.py"
+    python3 "$ROOT/tools/extract_figures.py"
+    python3 "$ROOT/tools/extract_themes.py"
+    python3 "$ROOT/tools/extract_dates.py"
     mkdir -p "$(dirname "$stamp")"
     printf '%s' "$fp" > "$stamp"
   fi
@@ -116,7 +116,7 @@ if not origs:
 for p in origs:
     st = p.stat()
     h.update(f"orig:{p.name}:{st.st_size}:{st.st_mtime_ns}".encode())
-for rel in ["build_global_archive.py", "verify_manifest.py", "build_index.py"]:
+for rel in ["tools/build_global_archive.py", "tools/verify_manifest.py", "tools/build_index.py"]:
     p = root / rel
     if p.exists():
         h.update(rel.encode())
@@ -137,13 +137,13 @@ ARC_PY
     echo "1–3/4 Originals, numbered volumes & INDEX.md unchanged — skipped rebuild."
   else
     echo "1/4 Building numbered volumes & split PDFs..."
-    ./build_global_archive.py
+    ./tools/build_global_archive.py
 
     echo "2/4 Generating SHA-256 integrity manifest..."
-    ./verify_manifest.py
+    ./tools/verify_manifest.py
 
     echo "3/4 Rebuilding Master Archive Index (INDEX.md)..."
-    ./build_index.py
+    ./tools/build_index.py
 
     mkdir -p "$(dirname "$ARCHIVE_STAMP")"
     printf '%s' "$ARCHIVE_FP" > "$ARCHIVE_STAMP"
@@ -170,7 +170,7 @@ if db.exists():
             "SELECT COUNT(*), COALESCE(MAX(updated_at),''), COALESCE(SUM(LENGTH(ocr_text)),0), COALESCE(SUM(LENGTH(boxes_json)),0) FROM pages"
         ).fetchone()
     h.update(f"db:{row[0]}:{row[1]}:{row[2]}:{row[3]}".encode())
-for rel in ["ocr_fixes.json", "build_dictionary.py"]:
+for rel in ["data/ocr_fixes.json", "tools/build_dictionary.py"]:
     p = root / rel
     if p.exists():
         h.update(p.read_bytes())
@@ -182,7 +182,7 @@ DICT_PY
     echo "4.2/5 Offline lexicon (ref/dict.json) unchanged — skipped."
   else
     echo "4.2/5 Rebuilding offline lexicon (ref/dict.json)..."
-    ./build_dictionary.py
+    ./tools/build_dictionary.py
     mkdir -p "$(dirname "$DICT_STAMP")"
     printf '%s' "$DICT_FP" > "$DICT_STAMP"
   fi
@@ -207,7 +207,7 @@ if db.exists():
             "SELECT COUNT(*), COALESCE(MAX(updated_at),''), COALESCE(SUM(LENGTH(ocr_text)),0), COALESCE(SUM(LENGTH(boxes_json)),0) FROM pages"
         ).fetchone()
     h.update(f"db:{row[0]}:{row[1]}:{row[2]}:{row[3]}".encode())
-for rel in ["ocr_fixes.json", "embed_ocr_layer.py"]:
+for rel in ["data/ocr_fixes.json", "tools/embed_ocr_layer.py"]:
     p = root / rel
     if p.exists():
         h.update(rel.encode())
@@ -223,7 +223,7 @@ SPDF_PY
     echo "4.5–4.6/5 Searchable OCR PDFs & Fast Web View linearization unchanged — skipped."
   else
     echo "4.5/5 Embedding coordinate-aligned OCR text layer into searchable volumes..."
-    "$ROOT/embed_ocr_layer.py" --volumes I II III --splits
+    "$ROOT/tools/embed_ocr_layer.py" --volumes I II III --splits
     if command -v qpdf >/dev/null 2>&1; then
       echo "4.6/5 Linearizing PDFs for Fast Web View (qpdf)..."
       python3 - <<'PY_LIN'
@@ -302,7 +302,7 @@ elif [[ "$UI_ONLY" -eq 1 ]]; then
   fi
 else
   echo "[--fast] Rebuilding UI (skipping unchanged OCR & metadata extractors)..."
-  python3 "$ROOT/verify_manifest.py" --verify
+  python3 "$ROOT/tools/verify_manifest.py" --verify
   run_meta_extractors_if_changed
   python3 "$ROOT/build_app.py"
   node --check "$ROOT/app.js"
@@ -321,7 +321,7 @@ if db.exists():
             "SELECT COUNT(*), COALESCE(MAX(updated_at),''), COALESCE(SUM(LENGTH(ocr_text)),0), COALESCE(SUM(LENGTH(boxes_json)),0) FROM pages"
         ).fetchone()
     h.update(f"db:{row[0]}:{row[1]}:{row[2]}:{row[3]}".encode())
-for rel in ["ocr_fixes.json", "vlm_overrides.json"]:
+for rel in ["data/ocr_fixes.json", "data/vlm_overrides.json"]:
     f = root / rel
     if f.exists():
         h.update(rel.encode())
@@ -538,7 +538,7 @@ PY_VERIFY
   if [ -d "$ROOT/ref" ]; then
     mkdir -p "$ROOT/docs/ref" && rsync -a --exclude="dict.json" "$ROOT/ref/" "$ROOT/docs/ref/" && rm -f "$ROOT/docs/ref/dict.json"
   fi
-  git -C "$ROOT" add ocr_index.py update_archive.sh build_app.py extract_highlights.py highlights_data.json test_ui.py vlm_transcribe.py vlm_overrides.json INDEX.md manifest.json app.js sw.js src docs/index.html docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js docs/ref
+  git -C "$ROOT" add ocr_index.py update_archive.sh build_app.py tools/ data/ test_ui.py INDEX.md manifest.json app.js sw.js src docs/index.html docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js docs/ref
   if ! git -C "$ROOT" diff --cached --quiet; then
     git -C "$ROOT" commit -m "Update Twelve searchable archive index"
     git -C "$ROOT" push
@@ -548,7 +548,7 @@ PY_VERIFY
   fi
 fi
 
-python3 "$ROOT/backup_gist_state.py"
+python3 "$ROOT/tools/backup_gist_state.py"
 
 typeset -F 2 _up12_sec
 _up12_sec=$(( EPOCHREALTIME - UP12_START_TS ))

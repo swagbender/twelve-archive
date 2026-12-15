@@ -12,8 +12,8 @@ LOCAL_CACHE_DIR = os.path.expanduser("~/.cache/twelve")
 WORK_DB_PATH = os.path.join(LOCAL_CACHE_DIR, "twelve_search.db")
 FINAL_DB_PATH = os.path.join(ROOT, "twelve_search.db")
 HTML_PATH = os.path.join(ROOT, "index.html")
-FIXES_PATH = os.path.join(ROOT, "ocr_fixes.json")
-VLM_OVERRIDES_PATH = os.path.join(ROOT, "vlm_overrides.json")
+FIXES_PATH = os.path.join(ROOT, "data", "ocr_fixes.json")
+VLM_OVERRIDES_PATH = os.path.join(ROOT, "data", "vlm_overrides.json")
 
 VOLUMES = [
     ("I",   "Twelve - Book of Remembrance Volume I.pdf"),
