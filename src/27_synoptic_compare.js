@@ -265,4 +265,13 @@
     }
   });
   obs.observe(drawer, { attributes: true, attributeFilter: ["class"] });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape" || !synopticActive) return;
+    const resPanel = document.getElementById("resonance-panel");
+    if (resPanel && resPanel.classList.contains("open")) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    closeSynopticCompare();
+  }, true);
 })();

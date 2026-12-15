@@ -962,6 +962,55 @@ def test_changelog_reflow_and_update_notifier():
     print("test_changelog_reflow_and_update_notifier passed.")
 
 
+
+def test_resonance_and_synoptic_compare():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        base_url = ensure_server()
+        page.goto(f"{base_url}/index.html?p=483&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.wait_for_selector("#peek-drawer.open", timeout=15000)
+
+        # 1. Open Cross-Corpus Resonance panel in-place via #peek-resonance-btn
+        tools_btn = page.locator("button:has-text('Tools')").first
+        if tools_btn.count() > 0 and tools_btn.is_visible():
+            tools_btn.click()
+        res_btn = page.locator("#peek-resonance-btn")
+        res_btn.wait_for(state="visible", timeout=3000)
+        res_btn.click()
+        page.wait_for_selector("#resonance-panel.open", state="visible", timeout=3000)
+
+        # 2. First Escape closes #resonance-panel without closing #peek-drawer
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#resonance-panel.open", state="detached", timeout=3000)
+        assert page.locator("#peek-drawer.open").is_visible(), "Expected #peek-drawer to stay open after closing #resonance-panel"
+
+        # 3. Reopen Resonance panel and click Compare ⇄ on first hit card
+        if tools_btn.count() > 0 and tools_btn.is_visible():
+            tools_btn.click()
+        res_btn.click()
+        page.wait_for_selector("#resonance-panel.open", state="visible", timeout=3000)
+        cmp_btn = page.locator(".resonance-compare-btn").first
+        cmp_btn.wait_for(state="visible", timeout=3000)
+        cmp_btn.click()
+
+        # 4. Verify Synoptic Compare pane, toolbar, and + Thread Pair button are visible
+        page.wait_for_selector("#synoptic-compare-pane", state="visible", timeout=3000)
+        page.wait_for_selector("#synoptic-compare-toolbar", state="visible", timeout=3000)
+        assert page.locator("#synoptic-thread-pair-btn").is_visible(), "Expected + Thread Pair button to be visible"
+        assert page.locator("#synoptic-swap-btn").is_visible(), "Expected Open Main ⇄ button to be visible"
+
+        # 5. Second Escape exits Synoptic Compare; third Escape closes #peek-drawer
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#synoptic-compare-pane", state="hidden", timeout=3000)
+        assert page.locator("#peek-drawer.open").is_visible(), "Expected #peek-drawer to stay open after exiting Synoptic Compare"
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#peek-drawer.open", state="detached", timeout=3000)
+        browser.close()
+    print("PASS: Cross-Corpus Resonance + Synoptic Diptych Compare + layered Escape verified.")
+
+
 def run_all_with_shared_browser():
     import contextlib
     import playwright.sync_api as pw_sync
@@ -996,6 +1045,7 @@ def run_all_with_shared_browser():
             test_notes_meta_badge_and_search_modal()
             test_command_palette()
             test_changelog_reflow_and_update_notifier()
+            test_resonance_and_synoptic_compare()
             return main()
         finally:
             pw_sync.sync_playwright = orig_sync_playwright

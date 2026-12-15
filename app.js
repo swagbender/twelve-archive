@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261215085418-autoa3b25f",
+    "date": "2026-12-15",
+    "time": "8:54 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: synoptic compare",
+    "pages": []
+  },
+  {
     "id": "20261215072418-autof14f34",
     "date": "2026-12-15",
     "time": "7:24 AM",
@@ -14570,4 +14578,13 @@ window.__twelveConcordanceUnified = true;
     }
   });
   obs.observe(drawer, { attributes: true, attributeFilter: ["class"] });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape" || !synopticActive) return;
+    const resPanel = document.getElementById("resonance-panel");
+    if (resPanel && resPanel.classList.contains("open")) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    closeSynopticCompare();
+  }, true);
 })();
