@@ -11,3 +11,5 @@ vlm_usage.json
 author_candidates.json
 theme_candidates.json
 index.html
+backups/
+*_candidates.json
