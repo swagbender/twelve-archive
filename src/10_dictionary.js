@@ -241,16 +241,6 @@
     return /^[A-Za-z'-]{2,28}$/.test(word) ? word : "";
   }
 
-  document.addEventListener("dblclick", (e) => {
-    if (e.button !== 0) return;
-    if (e.target && e.target.closest && e.target.closest("button, a, input, textarea, select, label, [role='button'], [data-sc-key], #twelve-dict-modal, #twelve-scripture-reader, #twelve-shortcut-modal, #peek-scripture-bar, #peek-scripture-card, .ocr-fix-panel, .peek-head, .peek-sub, .peek-foot, .peek-more-menu, .card-actions")) return;
-    const sel = (window.getSelection ? String(window.getSelection()) : "").trim().replace(/^[^A-Za-z'-]+|[^A-Za-z'-]+$/g, "");
-    const word = (/^[A-Za-z'-]{2,28}$/.test(sel) ? sel : "") || extractWordAtPoint(e.clientX, e.clientY, e.target);
-    if (word) {
-      e.preventDefault();
-      e.stopPropagation();
-      window.openDictionaryModal(word);
-    }
-  }, true);
+  // Double-click now leaves native word selection intact so the 4-action selection popover (Search / Fix / Cite / Dict) opens instead.
 
 })();

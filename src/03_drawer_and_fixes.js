@@ -565,9 +565,10 @@
   const selPill = document.createElement("div");
   selPill.style.cssText = "position:fixed;z-index:2147483647;display:none;gap:5px;align-items:center;padding:4px 6px;border-radius:7px;background:#161b22;border:1px solid #d4af37;box-shadow:0 8px 24px rgba(0,0,0,0.72);";
   selPill.innerHTML = `
-    <button type="button" data-sel-act="fix" class="btn-card-act is-starred" style="font-size:0.72rem;padding:3px 8px;">Fix OCR (f)</button>
     <button type="button" data-sel-act="search" class="btn-card-act" style="font-size:0.72rem;padding:3px 8px;">Search</button>
+    <button type="button" data-sel-act="fix" class="btn-card-act is-starred" style="font-size:0.72rem;padding:3px 8px;">Fix OCR (f)</button>
     <button type="button" data-sel-act="cite" class="btn-card-act" style="font-size:0.72rem;padding:3px 8px;">Cite</button>
+    <button type="button" data-sel-act="dict" class="btn-card-act" style="font-size:0.72rem;padding:3px 8px;">Dict</button>
   `;
   document.body.appendChild(selPill);
   let lastOcrSelection = "";
@@ -610,6 +611,11 @@
       btn.textContent = "Copied!";
       setTimeout(() => { btn.textContent = "Cite"; hideSelPill(); }, 700);
       return;
+    } else if (act === "dict") {
+      const word = sel.replace(/^[^A-Za-z'-]+|[^A-Za-z'-]+$/g, "");
+      if (typeof window.openDictionaryModal === "function") {
+        window.openDictionaryModal(word || sel);
+      }
     }
     hideSelPill();
   });
@@ -638,7 +644,7 @@
       if (fixPanel && !isPanelVisible && selection.rangeCount > 0) {
         const rect = selection.getRangeAt(0).getBoundingClientRect();
         if (rect.width > 0 || rect.height > 0) {
-          selPill.style.left = `${Math.min(window.innerWidth - 250, Math.max(12, rect.left))}px`;
+          selPill.style.left = `${Math.min(window.innerWidth - 295, Math.max(12, rect.left))}px`;
           selPill.style.top = `${Math.max(12, rect.top - 40)}px`;
           selPill.style.display = "inline-flex";
         }

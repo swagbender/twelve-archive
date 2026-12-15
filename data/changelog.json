@@ -1,6 +1,12 @@
 {
   "entries": [
     {
+      "id": "20261214184932-selmenu",
+      "date": "2026-12-14",
+      "category": "UI",
+      "summary": "Double-click text selection now opens the floating Search / Fix OCR / Cite / Dict action menu instead of auto-opening the Dictionary"
+    },
+    {
       "id": "20261214184654-879912",
       "date": "2026-12-14",
       "category": "OCR Fix",
