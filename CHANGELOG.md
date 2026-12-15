@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-15
+- **[UI]** `3:26 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `3:25 PM` Fixed VLM on Page 539: grantedeven → granted - even _(Page 539)_
 - **[UI]** `3:09 PM` Updated UI & reader components: scripture, sw.js
 - **[OCR Fix]** `2:38 PM` Fixed VLM on Page 530: selfreference → self-reference _(Page 530)_
 - **[UI]** `2:13 PM` Updated UI & reader components: ocr_index.py
