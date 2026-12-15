@@ -12006,35 +12006,76 @@ window.__twelveConcordanceUnified = true;
   let activeItems = [];
   let lastFocusedEl = null;
 
+  function getPageMeta(g) {
+    const num = Number(g);
+    if (!Number.isFinite(num) || num < 1) return null;
+    if (typeof PAGE_BY_G !== "undefined" && PAGE_BY_G) {
+      if (typeof PAGE_BY_G.get === "function") return PAGE_BY_G.get(num) || null;
+      if (PAGE_BY_G[num]) return PAGE_BY_G[num];
+    }
+    if (typeof PAGES !== "undefined" && Array.isArray(PAGES)) {
+      return PAGES.find((p) => Number(p.g) === num) || null;
+    }
+    return null;
+  }
+
   function resolveGlobalPage(num) {
     const g = parseInt(num, 10);
     if (!Number.isFinite(g) || g < 1) return null;
-    if (typeof PAGE_BY_G !== "undefined" && PAGE_BY_G && PAGE_BY_G[g]) return g;
-    if (typeof PAGES !== "undefined" && Array.isArray(PAGES)) {
-      const hit = PAGES.find((p) => Number(p.g) === g);
-      if (hit) return Number(hit.g);
-    }
+    if (getPageMeta(g)) return g;
     return g <= 9610 ? g : null;
+  }
+
+  const VOL_ROMAN = { 1: "I", 2: "II", 3: "III" };
+
+  function matchesVol(rawV, volNum) {
+    const s = String(rawV || "").trim().toUpperCase();
+    return s === String(volNum) || s === VOL_ROMAN[volNum];
+  }
+
+  function getReaderVolEntry(v) {
+    try {
+      const st = (window.Twelve && typeof window.Twelve.loadReaderState === "function")
+        ? window.Twelve.loadReaderState()
+        : JSON.parse(localStorage.getItem("twelve_reader_progress_v1") || "{}");
+      const vols = (st && st.vols) || {};
+      const rom = VOL_ROMAN[v];
+      const entry = (rom && vols[rom]) || vols[v] || vols[String(v)];
+      return (entry && Number(entry.g) >= 1) ? entry : null;
+    } catch (_e) {
+      return null;
+    }
   }
 
   function resolveVolumePage(volNum, volPage) {
     const v = parseInt(volNum, 10);
     const vp = parseInt(volPage, 10);
     if (![1, 2, 3].includes(v) || !Number.isFinite(vp) || vp < 1) return null;
-    if (typeof PAGES !== "undefined" && Array.isArray(PAGES)) {
-      const hit = PAGES.find((p) => Number(p.v) === v && Number(p.p || p.vp) === vp);
+    if (typeof PAGES !== "undefined" && Array.isArray(PAGES) && PAGES.length) {
+      const hit = PAGES.find((p) => matchesVol(p.v, v) && Number(p.p || p.l || p.vp) === vp);
       if (hit) return Number(hit.g);
-      const volPages = PAGES.filter((p) => Number(p.v) === v);
+      const volPages = PAGES.filter((p) => matchesVol(p.v, v));
+      if (volPages[vp - 1]) return Number(volPages[vp - 1].g);
+    }
+    if (typeof PAGE_BY_G !== "undefined" && PAGE_BY_G && typeof PAGE_BY_G.values === "function") {
+      const volPages = [];
+      for (const p of PAGE_BY_G.values()) {
+        if (matchesVol(p.v, v)) {
+          if (Number(p.p || p.l || p.vp) === vp) return Number(p.g);
+          volPages.push(p);
+        }
+      }
+      volPages.sort((a, b) => Number(a.g) - Number(b.g));
       if (volPages[vp - 1]) return Number(volPages[vp - 1].g);
     }
     return null;
   }
 
-  function jumpToGlobalPage(g) {
+  function jumpToGlobalPage(g, scrollTop = 0) {
     const targetG = resolveGlobalPage(g);
     if (!targetG) return;
     if (typeof window.openCodexReader === "function") {
-      window.openCodexReader(targetG, 0);
+      window.openCodexReader(targetG, Number(scrollTop) || 0);
     } else if (typeof window.openPeekDrawer === "function") {
       window.openPeekDrawer(targetG);
     }
@@ -12075,6 +12116,43 @@ window.__twelveConcordanceUnified = true;
         keywords: "jump page number volume",
         run: () => { if (typeof window.openGotoModal === "function") window.openGotoModal(); }
       },
+      {
+        id: "set-reading-place",
+        group: "Reading Places",
+        label: "Set Current Page as Volume Reading Place",
+        hint: ".",
+        keywords: "bookmark place mark save position volume dot",
+        run: () => {
+          const curG = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
+          if (curG && typeof window.__twelveSaveReaderPage === "function") {
+            const pb = document.querySelector("#peek-drawer .peek-body") || document.getElementById("peek-text");
+            window.__twelveSaveReaderPage(curG, pb ? (pb.scrollTop || 0) : 0, true);
+          } else {
+            clickIfPresent("peek-set-place-btn");
+          }
+        }
+      },
+      ...[1, 2, 3].map((v) => {
+        const saved = getReaderVolEntry(v);
+        const targetG = saved ? Number(saved.g) : resolveVolumePage(v, 1);
+        const meta = targetG ? getPageMeta(targetG) : null;
+        const posText = saved
+          ? `${saved.l ? "p. " + saved.l + " · " : ""}Global p. ${saved.g}`
+          : (targetG ? `Start · Global p. ${targetG}` : "Start");
+        return {
+          id: `vol-jump-${v}`,
+          group: "Volumes",
+          label: `Jump to Volume ${v}${saved ? " (Last Place)" : " (Start)"}`,
+          hint: `${posText}${meta && meta.d ? " · " + meta.d : ""}`,
+          keywords: `volume ${v} vol ${v} resume last place start jump`,
+          run: () => {
+            const latestSaved = getReaderVolEntry(v);
+            const g = latestSaved ? Number(latestSaved.g) : resolveVolumePage(v, 1);
+            const sc = latestSaved ? (Number(latestSaved.scroll) || 0) : 0;
+            if (g) jumpToGlobalPage(g, sc);
+          }
+        };
+      }),
       {
         id: "scroll-mode",
         group: "Reader View",
@@ -12207,7 +12285,7 @@ window.__twelveConcordanceUnified = true;
     if (globalMatch) {
       const g = resolveGlobalPage(globalMatch[1]);
       if (g) {
-        const meta = typeof PAGE_BY_G !== "undefined" && PAGE_BY_G ? PAGE_BY_G[g] : null;
+        const meta = getPageMeta(g);
         const sub = meta ? `Vol ${meta.v || "?"}${meta.d ? " · " + meta.d : ""}` : "Global page jump";
         dynamicItems.push({
           id: `jump-g-${g}`,
@@ -12257,11 +12335,11 @@ window.__twelveConcordanceUnified = true;
       }
     }
 
-    const commands = getStaticCommands();
-    if (!q) return [...dynamicItems, ...commands];
+    const allCommands = getStaticCommands();
+    if (!q) return [...dynamicItems, ...allCommands];
 
     const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
-    const matched = commands.filter((item) => {
+    const matched = allCommands.filter((item) => {
       const hay = `${item.label} ${item.group} ${item.keywords || ""}`.toLowerCase();
       return tokens.every((t) => hay.includes(t));
     });
@@ -12451,7 +12529,8 @@ window.__twelveConcordanceUnified = true;
 
   function executeSelected() {
     const chosen = activeItems[selectedIdx];
-    closePalette();
+    const modal = document.getElementById(MODAL_ID);
+    if (modal) modal.classList.remove("open");
     if (chosen && typeof chosen.run === "function") {
       chosen.run();
     }
