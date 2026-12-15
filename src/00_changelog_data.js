@@ -1,6 +1,13 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261214180146-005255",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: oncesocialized → once-socialized",
+    "pages": []
+  },
+  {
     "id": "2026-12-14-ocr-repeative",
     "date": "2026-12-14",
     "category": "OCR Fix",
