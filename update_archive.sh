@@ -13,6 +13,7 @@ set -euo pipefail
 cd "$ROOT"
 
 FAST=0
+SKIP_TESTS=0
 UI_ONLY=0
 PUBLISH=0
 for arg in "$@"; do

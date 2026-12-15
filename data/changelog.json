@@ -1,6 +1,114 @@
 {
   "entries": [
     {
+      "id": "2026-12-14-vlm-448-8",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Vol I p.448: utilitywith → utility - with",
+      "pages": [
+        {
+          "label": "Vol I p.448",
+          "g": 448
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-vlm-448-7",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Vol I p.448: movement. of → movement. Of",
+      "pages": [
+        {
+          "label": "Vol I p.448",
+          "g": 448
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-vlm-449-6",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Vol I p.449: -. constitutes → ... constitutes",
+      "pages": [
+        {
+          "label": "Vol I p.449",
+          "g": 449
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-vlm-449-5",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Vol I p.449: tact, → fact,",
+      "pages": [
+        {
+          "label": "Vol I p.449",
+          "g": 449
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-vlm-449-4",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Vol I p.449: ithe → \"the",
+      "pages": [
+        {
+          "label": "Vol I p.449",
+          "g": 449
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-vlm-449-3",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Vol I p.449: So to Speak → so to speak",
+      "pages": [
+        {
+          "label": "Vol I p.449",
+          "g": 449
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-vlm-449-2",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Vol I p.449: shiftS/ as → shifts, as",
+      "pages": [
+        {
+          "label": "Vol I p.449",
+          "g": 449
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-vlm-449-1",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Vol I p.449: that shift constitutes, in fact, time's progression) → (that shift constitutes, in fact, time's progression)",
+      "pages": [
+        {
+          "label": "Vol I p.449",
+          "g": 449
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-vlm-449-0",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Vol I p.449: progression) - → progression).",
+      "pages": [
+        {
+          "label": "Vol I p.449",
+          "g": 449
+        }
+      ]
+    },
+    {
       "id": "20261214180146-005255",
       "date": "2026-12-14",
       "category": "OCR Fix",
