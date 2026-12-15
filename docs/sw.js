@@ -1,4 +1,4 @@
-const CACHE_NAME = "twelve-codex-52098e98-80c9";
+const CACHE_NAME = "twelve-codex-52098e98-76a9";
 const DATA_CACHE = "twelve-codex-data-v1";
 const ASSETS = [
   "./",

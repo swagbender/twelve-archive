@@ -1,6 +1,66 @@
 {
   "entries": [
     {
+      "id": "20261214184131-669473",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 451: 3 it → 3) it",
+      "pages": [
+        {
+          "label": "Page 451",
+          "g": 451
+        }
+      ]
+    },
+    {
+      "id": "20261214184117-490961",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 451: Shifting → shifting",
+      "pages": [
+        {
+          "label": "Page 451",
+          "g": 451
+        }
+      ]
+    },
+    {
+      "id": "20261214184056-682995",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 451: tor → for",
+      "pages": [
+        {
+          "label": "Page 451",
+          "g": 451
+        }
+      ]
+    },
+    {
+      "id": "20261214184040-077345",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 451: it must be self- Cin that it promotes activities that allow it to retain its central form) → it must be self-maintaining (in that it promotes activities that allow it to retain its central form)",
+      "pages": [
+        {
+          "label": "Page 451",
+          "g": 451
+        }
+      ]
+    },
+    {
+      "id": "20261214183947-335249",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 451: -.. → ...",
+      "pages": [
+        {
+          "label": "Page 451",
+          "g": 451
+        }
+      ]
+    },
+    {
       "id": "20261214183740-213181",
       "date": "2026-12-14",
       "category": "OCR Fix",
