@@ -2596,7 +2596,8 @@ def main():
     if args.ui_only:
         export_search_html(conn, base_url=args.base_url, out_path=args.out or None, write_data=False)
         conn.close()
-        print("Updated UI shell (HTML + app.js) in sub-second mode.")
+        target_label = args.out or "search.html"
+        print(f"Updated UI shell ({target_label} + app.js) in sub-second mode.")
         return
 
     if args.reclean:
