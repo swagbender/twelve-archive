@@ -230,6 +230,16 @@ def reclean_all(conn, rules):
     if os.path.exists(VLM_OVERRIDES_PATH):
         try:
             vlm_overrides = json.loads(open(VLM_OVERRIDES_PATH, "r", encoding="utf-8").read())
+        except Exception as e:
+            raise RuntimeError(f"Refusing reclean_all: failed to parse {VLM_OVERRIDES_PATH}: {e}")
+    if len(vlm_overrides) < 9600 and os.environ.get("ALLOW_PARTIAL_VLM") != "1":
+        raise RuntimeError(
+            f"Refusing reclean_all: {VLM_OVERRIDES_PATH} has only {len(vlm_overrides):,} entries "
+            "(expected >= 9,600; set ALLOW_PARTIAL_VLM=1 to override)."
+        )
+    if False:
+        try:
+            pass
         except Exception:
             vlm_overrides = {}
     rows = conn.execute("SELECT global_page, raw_ocr_text, boxes_json FROM pages").fetchall()
