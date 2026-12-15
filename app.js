@@ -3910,8 +3910,11 @@ document.addEventListener("keydown", (e) => {
   // --- I. Smart OCR Paragraph Reflow Toggle ('r') ---
   const REFLOW_KEY = "twelve_ocr_reflow_v1";
   const reflowBtn = document.getElementById("peek-reflow-btn");
-  let isReflow = false;
-  try { isReflow = localStorage.getItem(REFLOW_KEY) === "1"; } catch (_e) {}
+  let isReflow = true;
+  try {
+    const savedReflow = localStorage.getItem(REFLOW_KEY);
+    isReflow = savedReflow === null ? true : savedReflow === "1";
+  } catch (_e) {}
 
   function reflowOcrText(raw) {
     if (!raw) return "";
@@ -3942,22 +3945,32 @@ document.addEventListener("keydown", (e) => {
     return isReflow ? reflowOcrText(raw) : raw;
   };
 
+  function rerenderActivePageForReflow() {
+    const activeG = window.Twelve && window.Twelve.activePeekPage;
+    const drawerEl = document.getElementById("peek-drawer");
+    if (activeG && drawerEl && drawerEl.classList.contains("open") && typeof window.openPeekDrawer === "function") {
+      window.__twelveSuppressPush = true;
+      try { window.openPeekDrawer(activeG); } finally { window.__twelveSuppressPush = false; }
+    }
+  }
+
   function updateReflowBtn() {
     if (!reflowBtn) return;
     reflowBtn.textContent = isReflow ? "Reflow: On" : "Reflow";
     reflowBtn.classList.toggle("is-starred", isReflow);
   }
   updateReflowBtn();
+  // Re-apply reflow immediately if a page already opened before 07_notes_zen_and_toolbars.js loaded
+  if (isReflow) {
+    setTimeout(rerenderActivePageForReflow, 0);
+  }
 
   if (reflowBtn) {
     reflowBtn.addEventListener("click", () => {
       isReflow = !isReflow;
       try { localStorage.setItem(REFLOW_KEY, isReflow ? "1" : "0"); } catch (_e) {}
       updateReflowBtn();
-      if ((window.Twelve && window.Twelve.activePeekPage) && typeof window.openPeekDrawer === "function") {
-        window.__twelveSuppressPush = true;
-        try { window.openPeekDrawer((window.Twelve && window.Twelve.activePeekPage)); } finally { window.__twelveSuppressPush = false; }
-      }
+      rerenderActivePageForReflow();
     });
   }
 
