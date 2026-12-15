@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Compile data/changelog.json into src/00_changelog_data.js and CHANGELOG.md."""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CL_JSON = ROOT / "data" / "changelog.json"
+OUT_JS = ROOT / "src" / "00_changelog_data.js"
+OUT_MD = ROOT / "CHANGELOG.md"
+
+
+def main() -> None:
+    if CL_JSON.exists():
+        raw = json.loads(CL_JSON.read_text(encoding="utf-8"))
+        entries = raw.get("entries", []) if isinstance(raw, dict) else raw
+    else:
+        entries = []
+
+    entries_sorted = sorted(entries, key=lambda e: str(e.get("date", "")), reverse=True)
+
+    js_payload = json.dumps(entries_sorted, ensure_ascii=False, indent=2)
+    OUT_JS.write_text(
+        "// Auto-generated from data/changelog.json by tools/build_changelog.py\n"
+        f"window.TWELVE_CHANGELOG = {js_payload};\n",
+        encoding="utf-8",
+    )
+
+    lines = [
+        "# Twelve Archive Changelog",
+        "",
+        "Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).",
+        "",
+    ]
+    by_date = {}
+    for item in entries_sorted:
+        d = str(item.get("date") or "Undated")
+        by_date.setdefault(d, []).append(item)
+
+    for d, items in by_date.items():
+        lines.append(f"## {d}")
+        for it in items:
+            cat = it.get("category", "Update")
+            summary = it.get("summary", "").strip()
+            pages = it.get("pages") or []
+            page_str = ""
+            if pages:
+                labels = [p["label"] if isinstance(p, dict) else str(p) for p in pages]
+                page_str = f" _({', '.join(labels)})_"
+            lines.append(f"- **[{cat}]** {summary}{page_str}")
+        lines.append("")
+
+    OUT_MD.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    print(f"Built changelog ({len(entries_sorted)} entries) -> {OUT_JS.name} & {OUT_MD.name}")
+
+
+if __name__ == "__main__":
+    main()
