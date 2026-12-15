@@ -1,6 +1,6 @@
 # Twelve — Book of Remembrance: Master Archive Index
 
-- **Generated:** 2026-12-13T10:35:38-08:00
+- **Generated:** 2026-12-14T19:09:59-08:00
 - **Grand Total:** 9,610 pages across 3 volumes and 36 split parts
 
 ## Monolithic Volumes (`numbered_originals/`)

@@ -2,6 +2,168 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261214190433-684807",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 454: means → Means",
+    "pages": [
+      {
+        "label": "Page 454",
+        "g": 454
+      }
+    ]
+  },
+  {
+    "id": "20261214185403-670248-vlm",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Applied Gemini Vision VLM transcription override (Vol I p.453)",
+    "pages": [
+      {
+        "label": "Vol I p.453",
+        "g": 453
+      }
+    ]
+  },
+  {
+    "id": "20261214184932-selmenu",
+    "date": "2026-12-14",
+    "category": "UI",
+    "summary": "Double-click text selection now opens the floating Search / Fix OCR / Cite / Dict action menu instead of auto-opening the Dictionary"
+  },
+  {
+    "id": "20261214184654-879912",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 452: mast → must",
+    "pages": [
+      {
+        "label": "Page 452",
+        "g": 452
+      }
+    ]
+  },
+  {
+    "id": "20261214184634-748988",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 452: mone → more",
+    "pages": [
+      {
+        "label": "Page 452",
+        "g": 452
+      }
+    ]
+  },
+  {
+    "id": "20261214184608-396904",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 452: requirementflexibility → requirement - flexibility",
+    "pages": [
+      {
+        "label": "Page 452",
+        "g": 452
+      }
+    ]
+  },
+  {
+    "id": "20261214184131-669473",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 451: 3 it → 3) it",
+    "pages": [
+      {
+        "label": "Page 451",
+        "g": 451
+      }
+    ]
+  },
+  {
+    "id": "20261214184117-490961",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 451: Shifting → shifting",
+    "pages": [
+      {
+        "label": "Page 451",
+        "g": 451
+      }
+    ]
+  },
+  {
+    "id": "20261214184056-682995",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 451: tor → for",
+    "pages": [
+      {
+        "label": "Page 451",
+        "g": 451
+      }
+    ]
+  },
+  {
+    "id": "20261214184040-077345",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 451: it must be self- Cin that it promotes activities that allow it to retain its central form) → it must be self-maintaining (in that it promotes activities that allow it to retain its central form)",
+    "pages": [
+      {
+        "label": "Page 451",
+        "g": 451
+      }
+    ]
+  },
+  {
+    "id": "20261214183947-335249",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 451: -.. → ...",
+    "pages": [
+      {
+        "label": "Page 451",
+        "g": 451
+      }
+    ]
+  },
+  {
+    "id": "20261214183740-213181",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 450: lin this case, → (in this case,",
+    "pages": [
+      {
+        "label": "Page 450",
+        "g": 450
+      }
+    ]
+  },
+  {
+    "id": "20261214183704-828363",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 450: setone → before",
+    "pages": [
+      {
+        "label": "Page 450",
+        "g": 450
+      }
+    ]
+  },
+  {
+    "id": "20261214183633-519297",
+    "date": "2026-12-14",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 450: mustbe → must be",
+    "pages": [
+      {
+        "label": "Page 450",
+        "g": 450
+      }
+    ]
+  },
+  {
     "id": "2026-12-14-vlm-448-8",
     "date": "2026-12-14",
     "category": "OCR Fix",
