@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-14
+- **[UI]** `8:38 PM` Test log 2
 - **[UI]** `8:36 PM` Test log
 - **[OCR Fix]** `8:32 PM` Fixed VLM on Page 478: reemergent → re-emergent _(Page 478)_
 - **[OCR Fix]** `8:30 PM` Fixed VLM on Page 478: resurrectinggod → resurrecting-god _(Page 478)_
