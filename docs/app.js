@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261214214953-auto69eb75",
+    "date": "2026-12-14",
+    "time": "9:49 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: notes zen and toolbars, ocr_index.py, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261214212332-294949",
     "date": "2026-12-14",
     "time": "9:23 PM",
@@ -3813,6 +3821,47 @@ document.addEventListener("keydown", (e) => {
     }
     if (notesLabel) notesLabel.textContent = `Vol ${p.v} p. ${p.l} (Global #${p.g})`;
     if (notesTextarea) notesTextarea.value = entry ? (entry.text || "") : "";
+    const thSel = document.getElementById("page-notes-thread-select");
+    const thBadges = document.getElementById("page-notes-thread-badges");
+    const threads = typeof loadCommonplaceThreads === "function" ? loadCommonplaceThreads() : [];
+    if (thSel) {
+      thSel.innerHTML = `<option value="">+ Add to Thread...</option>` +
+        threads.map((t) => `<option value="${escNoteHtml(t.id)}">${escNoteHtml(t.title)}</option>`).join("") +
+        `<option value="__new__">+ New Thread...</option>`;
+      thSel.value = "";
+    }
+    if (thBadges) {
+      const gNum = Number(p.g);
+      const hits = threads.filter((t) => Array.isArray(t.pages) && t.pages.includes(gNum));
+      thBadges.innerHTML = hits.map((t) =>
+        `<span style="font-size:0.68rem;padding:2px 7px;border-radius:999px;background:rgba(212,175,55,0.16);color:#f3d98b;border:1px solid rgba(212,175,55,0.34);">🧵 ${escNoteHtml(t.title)}</span>`
+      ).join("");
+    }
+  }
+
+  const pageThreadSel = document.getElementById("page-notes-thread-select");
+  if (pageThreadSel) {
+    pageThreadSel.addEventListener("change", () => {
+      const val = pageThreadSel.value;
+      const gNum = Number(window.Twelve && window.Twelve.activePeekPage);
+      if (!val || !Number.isFinite(gNum) || gNum < 1) {
+        pageThreadSel.value = "";
+        return;
+      }
+      if (val === "__new__") {
+        const title = window.prompt("New Commonplace Thread name:");
+        if (title && title.trim() && typeof saveCommonplaceThreads === "function" && typeof loadCommonplaceThreads === "function") {
+          const list = loadCommonplaceThreads();
+          const id = `th_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          list.unshift({ id, title: title.trim(), pages: [gNum], updatedAt: Date.now() });
+          saveCommonplaceThreads(list);
+          if (typeof activeThreadId !== "undefined") activeThreadId = id;
+        }
+      } else if (typeof assignPageToThread === "function") {
+        assignPageToThread(val, gNum);
+      }
+      syncNotesUiForPage(gNum);
+    });
   }
 
   if (notesTextarea) {

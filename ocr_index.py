@@ -2369,6 +2369,13 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       <span id="page-notes-status" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#81c995;"></span>
       <button type="button" id="page-notes-close" class="btn-card-act" aria-label="Close Margin Notes">&times; Close</button>
     </div>
+    <div id="page-notes-threads-row" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <select id="page-notes-thread-select" aria-label="Add page to Commonplace Thread" style="background:#0b0e16;border:1px solid rgba(212,175,55,0.35);border-radius:7px;color:#f3d98b;padding:4px 8px;font-size:0.74rem;max-width:230px;">
+        <option value="">+ Add to Thread...</option>
+        <option value="__new__">+ New Thread...</option>
+      </select>
+      <div id="page-notes-thread-badges" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;"></div>
+    </div>
     <textarea id="page-notes-textarea" rows="3" placeholder="Jot transcription notes, date estimates, symbols, or cross-references for this page..."></textarea>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <button type="button" id="page-notes-search-all" class="btn-card-act is-starred">Search All Notes</button>
