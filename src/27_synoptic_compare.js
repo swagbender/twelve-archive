@@ -6,6 +6,7 @@
 
   let synopticActive = false;
   let compareG = null;
+  let dockedScripture = null;
   let savedPdfDisplay = "";
 
   function escHtml(s) {
@@ -158,13 +159,21 @@
   function renderComparePage(gNum) {
     const p = findPageObj(gNum);
     if (!p) return;
+    dockedScripture = null;
     compareG = Number(p.g);
+    const swapBtn = document.getElementById("synoptic-swap-btn");
+    const prevBtn = document.getElementById("synoptic-prev-btn");
+    const nextBtn = document.getElementById("synoptic-next-btn");
+    const jumpIn = document.getElementById("synoptic-jump-input");
+    if (swapBtn) swapBtn.style.display = "";
+    if (prevBtn) prevBtn.style.display = "";
+    if (nextBtn) nextBtn.style.display = "";
+    if (jumpIn) jumpIn.style.display = "";
 
     const pane = ensureComparePane();
     const metaEl = pane.querySelector("#synoptic-compare-meta");
     const motifsEl = pane.querySelector("#synoptic-compare-motifs");
     const preEl = pane.querySelector("#synoptic-compare-pre");
-    const jumpIn = pane.querySelector("#synoptic-jump-input");
     const prevB = pane.querySelector("#synoptic-prev-btn");
     const nextB = pane.querySelector("#synoptic-next-btn");
 
@@ -223,6 +232,72 @@
     renderComparePage(destG);
   }
 
+  function openSynopticScripture(payload) {
+    if (!payload || (!payload.english && !payload.arabic)) return;
+    const anchorG = Number(payload.sourceG) || Number(window.Twelve && window.Twelve.activePeekPage) || 1;
+    if (!drawer.classList.contains("open")) {
+      if (window.Twelve && typeof window.Twelve.openPeekByGlobal === "function") {
+        window.Twelve.openPeekByGlobal(anchorG);
+      } else if (typeof window.openPeekDrawer === "function") {
+        window.openPeekDrawer(anchorG);
+      }
+    }
+
+    const pane = ensureComparePane();
+    if (!synopticActive) {
+      savedPdfDisplay = pdfPane.style.display || "";
+      pdfPane.style.display = "none";
+      pane.style.display = "flex";
+      drawer.classList.add("is-synoptic-compare");
+      synopticActive = true;
+    }
+
+    dockedScripture = {
+      reference: String(payload.reference || "Scripture Passage"),
+      translation: String(payload.translation || ""),
+      arabic: String(payload.arabic || ""),
+      english: String(payload.english || ""),
+      sourceG: anchorG
+    };
+    compareG = null;
+
+    const metaEl = pane.querySelector("#synoptic-compare-meta");
+    const motifsEl = pane.querySelector("#synoptic-compare-motifs");
+    const scrollEl = pane.querySelector("#synoptic-compare-scroll");
+    const swapBtn = pane.querySelector("#synoptic-swap-btn");
+    const prevBtn = pane.querySelector("#synoptic-prev-btn");
+    const nextBtn = pane.querySelector("#synoptic-next-btn");
+    const jumpIn = pane.querySelector("#synoptic-jump-input");
+
+    if (metaEl) {
+      metaEl.textContent = `${dockedScripture.reference}${dockedScripture.translation ? " · " + dockedScripture.translation : ""}`;
+    }
+    if (swapBtn) swapBtn.style.display = "none";
+    if (prevBtn) prevBtn.style.display = "none";
+    if (nextBtn) nextBtn.style.display = "none";
+    if (jumpIn) jumpIn.style.display = "none";
+
+    if (motifsEl) {
+      motifsEl.style.display = "flex";
+      motifsEl.innerHTML = `<span style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;padding:1px 7px;border-radius:999px;background:rgba(212,175,55,0.16);color:#fde68a;border:1px solid rgba(212,175,55,0.34);">Docked Scripture · Scan p. #${anchorG}</span>`;
+    }
+
+    if (scrollEl) {
+      const arBlock = dockedScripture.arabic
+        ? `<div dir="rtl" lang="ar" style="font-size:1.18rem;line-height:1.95;color:#fde68a;margin-bottom:12px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.22);">${escHtml(dockedScripture.arabic)}</div>`
+        : "";
+      scrollEl.innerHTML = `
+        <div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(212,175,55,0.22);">
+          <div style="font-size:1rem;font-weight:700;color:#f5d77f;">${escHtml(dockedScripture.reference)}</div>
+          ${dockedScripture.translation ? `<div style="font-size:0.74rem;color:#a8a29e;margin-top:2px;">${escHtml(dockedScripture.translation)}</div>` : ""}
+        </div>
+        ${arBlock}
+        <div style="white-space:pre-wrap;word-break:break-word;font-family:Georgia,'Times New Roman',serif;font-size:0.98rem;line-height:1.72;color:#eceef4;">${escHtml(dockedScripture.english)}</div>
+      `;
+      scrollEl.scrollTop = 0;
+    }
+  }
+
   function closeSynopticCompare() {
     const pane = document.getElementById("synoptic-compare-pane");
     if (pane) pane.style.display = "none";
@@ -232,11 +307,19 @@
       synopticActive = false;
     }
     compareG = null;
+    dockedScripture = null;
   }
 
   window.openSynopticCompare = openSynopticCompare;
+  window.openSynopticScripture = openSynopticScripture;
   window.closeSynopticCompare = closeSynopticCompare;
   window.__twelveIsSynopticOpen = () => synopticActive;
+  window.__twelveIsScriptureDocked = (ref) => {
+    if (!synopticActive || !dockedScripture) return false;
+    if (!ref) return true;
+    const norm = (s) => String(s || "").trim().toLowerCase();
+    return norm(dockedScripture.reference) === norm(ref);
+  };
 
   // Mount "Synoptic Compare" button in Tools menu beside Resonance
   function ensureSynopticToolsButton() {

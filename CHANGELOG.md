@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-15
+- **[UI]** `2:01 PM` Updated UI & reader components: diagram atlas
+- **[UI]** `1:48 PM` Updated UI & reader components: scripture, synoptic compare, sw.js
 - **[OCR Fix]** `12:15 PM` Fixed VLM on Page 523: comprehendedwhat → comprehended - what _(Page 523)_
 - **[UI]** `11:58 AM` Updated 7 UI & reader components (navigation and insights, notes zen and toolbars, authors, +4 more)
 - **[UI]** `11:45 AM` Updated UI & reader components: scripture, page meta bar, sw.js

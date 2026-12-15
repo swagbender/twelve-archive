@@ -686,6 +686,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               ${versionToggle}
+              <button type="button" id="peek-sc-dock-split" class="btn-card-act" style="padding:1px 7px;font-size:0.71rem;color:#7ee2ce;border-color:rgba(126,226,206,0.42);" title="Dock this canonical passage beside the scanned page">Dock Side-by-Side</button>
               <button type="button" id="peek-sc-open-reader" class="btn-card-act is-starred" style="padding:1px 7px;font-size:0.71rem;">${cite.kind === "other" ? "Read Text" : "Read Chapter"}</button>
               <a href="${res.extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.72rem;text-decoration:none;">Web &nearr;</a>
               <a href="${res.lexUrl}" target="_blank" rel="noopener" style="color:#81c995;font-size:0.72rem;text-decoration:none;">Original Lexicon &nearr;</a>
@@ -698,6 +699,35 @@
           ${missingHtml}
         `;
 
+        const dockSplitBtn = document.getElementById("peek-sc-dock-split");
+        if (dockSplitBtn) {
+          const syncDockBtn = () => {
+            const isDocked = typeof window.__twelveIsScriptureDocked === "function" && window.__twelveIsScriptureDocked(res.reference);
+            dockSplitBtn.classList.toggle("is-starred", isDocked);
+            dockSplitBtn.textContent = isDocked ? "Undock Side-by-Side" : "Dock Side-by-Side";
+          };
+          syncDockBtn();
+          dockSplitBtn.addEventListener("click", () => {
+            if (typeof window.__twelveIsScriptureDocked === "function" && window.__twelveIsScriptureDocked(res.reference)) {
+              if (typeof window.closeSynopticCompare === "function") {
+                window.closeSynopticCompare();
+              }
+              syncDockBtn();
+              return;
+            }
+            const srcG = Number(g) || (window.Twelve && Number(window.Twelve.activePeekPage)) || null;
+            if (typeof window.openSynopticScripture === "function") {
+              window.openSynopticScripture({
+                reference: res.reference,
+                translation: res.translation,
+                arabic: res.arabic || "",
+                english: res.english || "",
+                sourceG: srcG
+              });
+              syncDockBtn();
+            }
+          });
+        }
         const openReaderBtn = document.getElementById("peek-sc-open-reader");
         if (openReaderBtn) {
           openReaderBtn.addEventListener("click", () => {
@@ -873,7 +903,10 @@
             <button type="button" id="scr-corpus-codex" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">In Codex</button>
             <button type="button" id="scr-corpus-saved" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">★ Saved (<span id="scr-saved-count">0</span>)</button>
           </div>
-          <button type="button" id="scr-close" class="btn-card-act" style="padding:3px 9px;font-size:0.95rem;line-height:1;flex-shrink:0;align-self:flex-start;" title="Close Scripture Reader">&times;</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button type="button" id="scr-dock-side-by-side" class="btn-card-act" style="padding:3px 9px;font-size:0.74rem;color:#7ee2ce;border-color:rgba(126,226,206,0.45);" title="Dock current passage beside the scanned manuscript page">Dock Side-by-Side</button>
+            <button type="button" id="scr-close" class="btn-card-act" style="padding:3px 9px;font-size:0.95rem;line-height:1;" title="Close Scripture Reader">&times;</button>
+          </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <input type="text" id="scr-quick-jump" placeholder="Jump (e.g. John 1:1, 6:18) or search text..." style="width:280px;max-width:65vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:0.76rem;" />
@@ -2108,7 +2141,76 @@
   scrQuickJump.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); runScrQuickQuery(scrQuickJump.value); }
   });
-  scReaderBackdrop.addEventListener("click", (e) => {
+    const scrDockBtn = document.getElementById("scr-dock-side-by-side");
+  if (scrDockBtn) {
+    scrDockBtn.addEventListener("click", async () => {
+      const srcG = scrSourceManuscriptG || (window.Twelve && Number(window.Twelve.activePeekPage)) || null;
+      let payload = null;
+      if (scrState.corpus === "bible") {
+        const kjv = await loadLocalKjv();
+        const chObj = kjv && kjv[scrState.book] && kjv[scrState.book][String(scrState.chapter)];
+        if (chObj) {
+          const vNums = Object.keys(chObj).map(Number).sort((a, b) => a - b);
+          const chosen = scrState.highlightVerse && chObj[String(scrState.highlightVerse)]
+            ? [scrState.highlightVerse]
+            : vNums;
+          payload = {
+            reference: `${scrState.book} ${scrState.chapter}${scrState.highlightVerse ? ":" + scrState.highlightVerse : ""}`,
+            translation: "King James Version (KJV)",
+            english: chosen.map(v => `${v}. ${chObj[String(v)]}`).join("\n"),
+            sourceG: srcG
+          };
+        }
+      } else if (scrState.corpus === "quran") {
+        const qData = await loadLocalQuran();
+        const sObj = qData && qData[String(scrState.surah)];
+        const ayahsObj = sObj && sObj.ayahs;
+        if (ayahsObj) {
+          const aNums = Object.keys(ayahsObj).map(Number).sort((a, b) => a - b);
+          const chosen = scrState.highlightVerse && ayahsObj[String(scrState.highlightVerse)]
+            ? [scrState.highlightVerse]
+            : aNums;
+          const showAr = scrShowAr && scrShowAr.checked;
+          payload = {
+            reference: `Quran ${scrState.surah}${scrState.highlightVerse ? ":" + scrState.highlightVerse : ""}${sObj.name ? " (" + sObj.name + ")" : ""}`,
+            translation: showAr ? "Sahih International + Uthmani Arabic" : "Sahih International",
+            arabic: showAr ? chosen.map(a => `${ayahsObj[String(a)].ar || ""} ﴿${a}﴾`).filter(Boolean).join(" ") : "",
+            english: chosen.map(a => `${scrState.surah}:${a} ${ayahsObj[String(a)].en || ""}`).join("\n"),
+            sourceG: srcG
+          };
+        }
+      } else if (scrState.corpus === "ancient") {
+        const anc = await loadLocalAncient();
+        const secObj = anc && anc[scrState.book] && anc[scrState.book][String(scrState.chapter)];
+        if (secObj) {
+          const lNums = Object.keys(secObj).map(Number).sort((a, b) => a - b);
+          const chosen = scrState.highlightVerse && secObj[String(scrState.highlightVerse)]
+            ? [scrState.highlightVerse]
+            : lNums;
+          payload = {
+            reference: `${scrState.book} — Sec. ${scrState.chapter}${scrState.highlightVerse ? ":" + scrState.highlightVerse : ""}`,
+            translation: "Archive Ancient Texts",
+            english: chosen.map(l => `${l}. ${secObj[String(l)]}`).join("\n"),
+            sourceG: srcG
+          };
+        }
+      }
+      if (payload) {
+        if (typeof window.__twelveIsScriptureDocked === "function" && window.__twelveIsScriptureDocked(payload.reference)) {
+          scReaderBackdrop.classList.remove("open");
+          if (typeof window.closeSynopticCompare === "function") {
+            window.closeSynopticCompare();
+          }
+          return;
+        }
+        if (typeof window.openSynopticScripture === "function") {
+          scReaderBackdrop.classList.remove("open");
+          window.openSynopticScripture(payload);
+        }
+      }
+    });
+  }
+scReaderBackdrop.addEventListener("click", (e) => {
     if (e.target === scReaderBackdrop || e.target.id === "scr-close") scReaderBackdrop.classList.remove("open");
   });
 

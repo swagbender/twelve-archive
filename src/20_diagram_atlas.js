@@ -38,7 +38,8 @@
       hubs: [],
     };
 
-    const diagramWordRe = /\b(?:diagram|figure|fig\.|sketch|chart|matrix|axis|axes|triangle|circle|pyramid|hierarchy|spectrum|continuum|quadrant|flow|cycle|tree|map)\b/i;
+    const explicitDiagramRe = /(?:\b(?:diagram|sketch|chart|quadrant|flow\s*chart|flowchart)\b|\bfig\.?\s*\d+|\bfigure\s*(?:\d+|[IVX]+|:|-))/i;
+    const structuralWordRe = /\b(?:matrix|pyramid|axis|axes|triangle|circle|hierarchy|spectrum|continuum|cycle|tree|map)\b/i;
     const arrowSymRe = /(?:->|=>|<->|←|→|↔|↑|↓|⇒|⇔)/g;
     const eqSymRe = /(?:[=≠≈≡≤≥∴∵∀∃∈∉⊂⊃∧∨¬]|\b(?:iff|ergo|therefore|premise|conclusion)\b)/gi;
     const enumLineRe = /^(?:\s*(?:[0-9]{1,2}[.)]|[IVX]{1,4}[.)]|[-*•])\s+)/gm;
@@ -55,11 +56,12 @@
       const scriptures = Array.isArray(meta.sc) ? meta.sc : [];
       const relCount = Array.isArray(p.rel) ? p.rel.length : 0;
 
-      // 1. Sketches & Diagrams
-      const arrows = (txt.match(arrowSymRe) || []).length;
-      const hasDiagWord = diagramWordRe.test(txt);
+      // 1. Sketches & Diagrams (ignore page continuation markers like -> cont. or → cont)
+      const diagramScanTxt = txt.replace(/(?:<->|<--|-->|->|=>|<-|<=|←|→|↔|⇒|⇔|>|<)\s*cont(?:\.|inued)?(?=\s|$|[,;:)\]])/gi, " ");
+      const arrows = (diagramScanTxt.match(arrowSymRe) || []).length;
       const shortSparse = charLen > 12 && charLen < 210 && lines.length <= 12;
-      if (hasDiagWord || arrows >= 2 || (shortSparse && (arrows >= 1 || /[|/\\+\[\]]/.test(txt)))) {
+      const hasDiagWord = explicitDiagramRe.test(diagramScanTxt) || (structuralWordRe.test(diagramScanTxt) && (arrows >= 1 || shortSparse));
+      if (hasDiagWord || arrows >= 2 || (shortSparse && (arrows >= 1 || /[|/\\+\[\]]/.test(diagramScanTxt)))) {
         const score = (hasDiagWord ? 4 : 0) + arrows * 2 + (shortSparse ? 3 : 0);
         const badges = [];
         if (hasDiagWord) badges.push("Figure / Diagram Cue");

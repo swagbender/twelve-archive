@@ -2,6 +2,22 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261215140110-autod0e977",
+    "date": "2026-12-15",
+    "time": "2:01 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: diagram atlas",
+    "pages": []
+  },
+  {
+    "id": "20261215134853-autoc4c655",
+    "date": "2026-12-15",
+    "time": "1:48 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, synoptic compare, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261215121507-743267",
     "date": "2026-12-15",
     "time": "12:15 PM",
@@ -6787,6 +6803,7 @@ document.addEventListener("keydown", (e) => {
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               ${versionToggle}
+              <button type="button" id="peek-sc-dock-split" class="btn-card-act" style="padding:1px 7px;font-size:0.71rem;color:#7ee2ce;border-color:rgba(126,226,206,0.42);" title="Dock this canonical passage beside the scanned page">Dock Side-by-Side</button>
               <button type="button" id="peek-sc-open-reader" class="btn-card-act is-starred" style="padding:1px 7px;font-size:0.71rem;">${cite.kind === "other" ? "Read Text" : "Read Chapter"}</button>
               <a href="${res.extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.72rem;text-decoration:none;">Web &nearr;</a>
               <a href="${res.lexUrl}" target="_blank" rel="noopener" style="color:#81c995;font-size:0.72rem;text-decoration:none;">Original Lexicon &nearr;</a>
@@ -6799,6 +6816,35 @@ document.addEventListener("keydown", (e) => {
           ${missingHtml}
         `;
 
+        const dockSplitBtn = document.getElementById("peek-sc-dock-split");
+        if (dockSplitBtn) {
+          const syncDockBtn = () => {
+            const isDocked = typeof window.__twelveIsScriptureDocked === "function" && window.__twelveIsScriptureDocked(res.reference);
+            dockSplitBtn.classList.toggle("is-starred", isDocked);
+            dockSplitBtn.textContent = isDocked ? "Undock Side-by-Side" : "Dock Side-by-Side";
+          };
+          syncDockBtn();
+          dockSplitBtn.addEventListener("click", () => {
+            if (typeof window.__twelveIsScriptureDocked === "function" && window.__twelveIsScriptureDocked(res.reference)) {
+              if (typeof window.closeSynopticCompare === "function") {
+                window.closeSynopticCompare();
+              }
+              syncDockBtn();
+              return;
+            }
+            const srcG = Number(g) || (window.Twelve && Number(window.Twelve.activePeekPage)) || null;
+            if (typeof window.openSynopticScripture === "function") {
+              window.openSynopticScripture({
+                reference: res.reference,
+                translation: res.translation,
+                arabic: res.arabic || "",
+                english: res.english || "",
+                sourceG: srcG
+              });
+              syncDockBtn();
+            }
+          });
+        }
         const openReaderBtn = document.getElementById("peek-sc-open-reader");
         if (openReaderBtn) {
           openReaderBtn.addEventListener("click", () => {
@@ -6974,7 +7020,10 @@ document.addEventListener("keydown", (e) => {
             <button type="button" id="scr-corpus-codex" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">In Codex</button>
             <button type="button" id="scr-corpus-saved" class="btn-card-act" style="padding:3px 10px;font-size:0.75rem;">★ Saved (<span id="scr-saved-count">0</span>)</button>
           </div>
-          <button type="button" id="scr-close" class="btn-card-act" style="padding:3px 9px;font-size:0.95rem;line-height:1;flex-shrink:0;align-self:flex-start;" title="Close Scripture Reader">&times;</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button type="button" id="scr-dock-side-by-side" class="btn-card-act" style="padding:3px 9px;font-size:0.74rem;color:#7ee2ce;border-color:rgba(126,226,206,0.45);" title="Dock current passage beside the scanned manuscript page">Dock Side-by-Side</button>
+            <button type="button" id="scr-close" class="btn-card-act" style="padding:3px 9px;font-size:0.95rem;line-height:1;" title="Close Scripture Reader">&times;</button>
+          </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <input type="text" id="scr-quick-jump" placeholder="Jump (e.g. John 1:1, 6:18) or search text..." style="width:280px;max-width:65vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:4px 9px;font-family:'JetBrains Mono',monospace;font-size:0.76rem;" />
@@ -8209,7 +8258,76 @@ document.addEventListener("keydown", (e) => {
   scrQuickJump.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); runScrQuickQuery(scrQuickJump.value); }
   });
-  scReaderBackdrop.addEventListener("click", (e) => {
+    const scrDockBtn = document.getElementById("scr-dock-side-by-side");
+  if (scrDockBtn) {
+    scrDockBtn.addEventListener("click", async () => {
+      const srcG = scrSourceManuscriptG || (window.Twelve && Number(window.Twelve.activePeekPage)) || null;
+      let payload = null;
+      if (scrState.corpus === "bible") {
+        const kjv = await loadLocalKjv();
+        const chObj = kjv && kjv[scrState.book] && kjv[scrState.book][String(scrState.chapter)];
+        if (chObj) {
+          const vNums = Object.keys(chObj).map(Number).sort((a, b) => a - b);
+          const chosen = scrState.highlightVerse && chObj[String(scrState.highlightVerse)]
+            ? [scrState.highlightVerse]
+            : vNums;
+          payload = {
+            reference: `${scrState.book} ${scrState.chapter}${scrState.highlightVerse ? ":" + scrState.highlightVerse : ""}`,
+            translation: "King James Version (KJV)",
+            english: chosen.map(v => `${v}. ${chObj[String(v)]}`).join("\n"),
+            sourceG: srcG
+          };
+        }
+      } else if (scrState.corpus === "quran") {
+        const qData = await loadLocalQuran();
+        const sObj = qData && qData[String(scrState.surah)];
+        const ayahsObj = sObj && sObj.ayahs;
+        if (ayahsObj) {
+          const aNums = Object.keys(ayahsObj).map(Number).sort((a, b) => a - b);
+          const chosen = scrState.highlightVerse && ayahsObj[String(scrState.highlightVerse)]
+            ? [scrState.highlightVerse]
+            : aNums;
+          const showAr = scrShowAr && scrShowAr.checked;
+          payload = {
+            reference: `Quran ${scrState.surah}${scrState.highlightVerse ? ":" + scrState.highlightVerse : ""}${sObj.name ? " (" + sObj.name + ")" : ""}`,
+            translation: showAr ? "Sahih International + Uthmani Arabic" : "Sahih International",
+            arabic: showAr ? chosen.map(a => `${ayahsObj[String(a)].ar || ""} ﴿${a}﴾`).filter(Boolean).join(" ") : "",
+            english: chosen.map(a => `${scrState.surah}:${a} ${ayahsObj[String(a)].en || ""}`).join("\n"),
+            sourceG: srcG
+          };
+        }
+      } else if (scrState.corpus === "ancient") {
+        const anc = await loadLocalAncient();
+        const secObj = anc && anc[scrState.book] && anc[scrState.book][String(scrState.chapter)];
+        if (secObj) {
+          const lNums = Object.keys(secObj).map(Number).sort((a, b) => a - b);
+          const chosen = scrState.highlightVerse && secObj[String(scrState.highlightVerse)]
+            ? [scrState.highlightVerse]
+            : lNums;
+          payload = {
+            reference: `${scrState.book} — Sec. ${scrState.chapter}${scrState.highlightVerse ? ":" + scrState.highlightVerse : ""}`,
+            translation: "Archive Ancient Texts",
+            english: chosen.map(l => `${l}. ${secObj[String(l)]}`).join("\n"),
+            sourceG: srcG
+          };
+        }
+      }
+      if (payload) {
+        if (typeof window.__twelveIsScriptureDocked === "function" && window.__twelveIsScriptureDocked(payload.reference)) {
+          scReaderBackdrop.classList.remove("open");
+          if (typeof window.closeSynopticCompare === "function") {
+            window.closeSynopticCompare();
+          }
+          return;
+        }
+        if (typeof window.openSynopticScripture === "function") {
+          scReaderBackdrop.classList.remove("open");
+          window.openSynopticScripture(payload);
+        }
+      }
+    });
+  }
+scReaderBackdrop.addEventListener("click", (e) => {
     if (e.target === scReaderBackdrop || e.target.id === "scr-close") scReaderBackdrop.classList.remove("open");
   });
 
@@ -12518,7 +12636,8 @@ document.addEventListener("keydown", (e) => {
       hubs: [],
     };
 
-    const diagramWordRe = /\b(?:diagram|figure|fig\.|sketch|chart|matrix|axis|axes|triangle|circle|pyramid|hierarchy|spectrum|continuum|quadrant|flow|cycle|tree|map)\b/i;
+    const explicitDiagramRe = /(?:\b(?:diagram|sketch|chart|quadrant|flow\s*chart|flowchart)\b|\bfig\.?\s*\d+|\bfigure\s*(?:\d+|[IVX]+|:|-))/i;
+    const structuralWordRe = /\b(?:matrix|pyramid|axis|axes|triangle|circle|hierarchy|spectrum|continuum|cycle|tree|map)\b/i;
     const arrowSymRe = /(?:->|=>|<->|←|→|↔|↑|↓|⇒|⇔)/g;
     const eqSymRe = /(?:[=≠≈≡≤≥∴∵∀∃∈∉⊂⊃∧∨¬]|\b(?:iff|ergo|therefore|premise|conclusion)\b)/gi;
     const enumLineRe = /^(?:\s*(?:[0-9]{1,2}[.)]|[IVX]{1,4}[.)]|[-*•])\s+)/gm;
@@ -12535,11 +12654,12 @@ document.addEventListener("keydown", (e) => {
       const scriptures = Array.isArray(meta.sc) ? meta.sc : [];
       const relCount = Array.isArray(p.rel) ? p.rel.length : 0;
 
-      // 1. Sketches & Diagrams
-      const arrows = (txt.match(arrowSymRe) || []).length;
-      const hasDiagWord = diagramWordRe.test(txt);
+      // 1. Sketches & Diagrams (ignore page continuation markers like -> cont. or → cont)
+      const diagramScanTxt = txt.replace(/(?:<->|<--|-->|->|=>|<-|<=|←|→|↔|⇒|⇔|>|<)\s*cont(?:\.|inued)?(?=\s|$|[,;:)\]])/gi, " ");
+      const arrows = (diagramScanTxt.match(arrowSymRe) || []).length;
       const shortSparse = charLen > 12 && charLen < 210 && lines.length <= 12;
-      if (hasDiagWord || arrows >= 2 || (shortSparse && (arrows >= 1 || /[|/\\+\[\]]/.test(txt)))) {
+      const hasDiagWord = explicitDiagramRe.test(diagramScanTxt) || (structuralWordRe.test(diagramScanTxt) && (arrows >= 1 || shortSparse));
+      if (hasDiagWord || arrows >= 2 || (shortSparse && (arrows >= 1 || /[|/\\+\[\]]/.test(diagramScanTxt)))) {
         const score = (hasDiagWord ? 4 : 0) + arrows * 2 + (shortSparse ? 3 : 0);
         const badges = [];
         if (hasDiagWord) badges.push("Figure / Diagram Cue");
@@ -14738,6 +14858,7 @@ window.__twelveConcordanceUnified = true;
 
   let synopticActive = false;
   let compareG = null;
+  let dockedScripture = null;
   let savedPdfDisplay = "";
 
   function escHtml(s) {
@@ -14890,13 +15011,21 @@ window.__twelveConcordanceUnified = true;
   function renderComparePage(gNum) {
     const p = findPageObj(gNum);
     if (!p) return;
+    dockedScripture = null;
     compareG = Number(p.g);
+    const swapBtn = document.getElementById("synoptic-swap-btn");
+    const prevBtn = document.getElementById("synoptic-prev-btn");
+    const nextBtn = document.getElementById("synoptic-next-btn");
+    const jumpIn = document.getElementById("synoptic-jump-input");
+    if (swapBtn) swapBtn.style.display = "";
+    if (prevBtn) prevBtn.style.display = "";
+    if (nextBtn) nextBtn.style.display = "";
+    if (jumpIn) jumpIn.style.display = "";
 
     const pane = ensureComparePane();
     const metaEl = pane.querySelector("#synoptic-compare-meta");
     const motifsEl = pane.querySelector("#synoptic-compare-motifs");
     const preEl = pane.querySelector("#synoptic-compare-pre");
-    const jumpIn = pane.querySelector("#synoptic-jump-input");
     const prevB = pane.querySelector("#synoptic-prev-btn");
     const nextB = pane.querySelector("#synoptic-next-btn");
 
@@ -14955,6 +15084,72 @@ window.__twelveConcordanceUnified = true;
     renderComparePage(destG);
   }
 
+  function openSynopticScripture(payload) {
+    if (!payload || (!payload.english && !payload.arabic)) return;
+    const anchorG = Number(payload.sourceG) || Number(window.Twelve && window.Twelve.activePeekPage) || 1;
+    if (!drawer.classList.contains("open")) {
+      if (window.Twelve && typeof window.Twelve.openPeekByGlobal === "function") {
+        window.Twelve.openPeekByGlobal(anchorG);
+      } else if (typeof window.openPeekDrawer === "function") {
+        window.openPeekDrawer(anchorG);
+      }
+    }
+
+    const pane = ensureComparePane();
+    if (!synopticActive) {
+      savedPdfDisplay = pdfPane.style.display || "";
+      pdfPane.style.display = "none";
+      pane.style.display = "flex";
+      drawer.classList.add("is-synoptic-compare");
+      synopticActive = true;
+    }
+
+    dockedScripture = {
+      reference: String(payload.reference || "Scripture Passage"),
+      translation: String(payload.translation || ""),
+      arabic: String(payload.arabic || ""),
+      english: String(payload.english || ""),
+      sourceG: anchorG
+    };
+    compareG = null;
+
+    const metaEl = pane.querySelector("#synoptic-compare-meta");
+    const motifsEl = pane.querySelector("#synoptic-compare-motifs");
+    const scrollEl = pane.querySelector("#synoptic-compare-scroll");
+    const swapBtn = pane.querySelector("#synoptic-swap-btn");
+    const prevBtn = pane.querySelector("#synoptic-prev-btn");
+    const nextBtn = pane.querySelector("#synoptic-next-btn");
+    const jumpIn = pane.querySelector("#synoptic-jump-input");
+
+    if (metaEl) {
+      metaEl.textContent = `${dockedScripture.reference}${dockedScripture.translation ? " · " + dockedScripture.translation : ""}`;
+    }
+    if (swapBtn) swapBtn.style.display = "none";
+    if (prevBtn) prevBtn.style.display = "none";
+    if (nextBtn) nextBtn.style.display = "none";
+    if (jumpIn) jumpIn.style.display = "none";
+
+    if (motifsEl) {
+      motifsEl.style.display = "flex";
+      motifsEl.innerHTML = `<span style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;padding:1px 7px;border-radius:999px;background:rgba(212,175,55,0.16);color:#fde68a;border:1px solid rgba(212,175,55,0.34);">Docked Scripture · Scan p. #${anchorG}</span>`;
+    }
+
+    if (scrollEl) {
+      const arBlock = dockedScripture.arabic
+        ? `<div dir="rtl" lang="ar" style="font-size:1.18rem;line-height:1.95;color:#fde68a;margin-bottom:12px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.22);">${escHtml(dockedScripture.arabic)}</div>`
+        : "";
+      scrollEl.innerHTML = `
+        <div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(212,175,55,0.22);">
+          <div style="font-size:1rem;font-weight:700;color:#f5d77f;">${escHtml(dockedScripture.reference)}</div>
+          ${dockedScripture.translation ? `<div style="font-size:0.74rem;color:#a8a29e;margin-top:2px;">${escHtml(dockedScripture.translation)}</div>` : ""}
+        </div>
+        ${arBlock}
+        <div style="white-space:pre-wrap;word-break:break-word;font-family:Georgia,'Times New Roman',serif;font-size:0.98rem;line-height:1.72;color:#eceef4;">${escHtml(dockedScripture.english)}</div>
+      `;
+      scrollEl.scrollTop = 0;
+    }
+  }
+
   function closeSynopticCompare() {
     const pane = document.getElementById("synoptic-compare-pane");
     if (pane) pane.style.display = "none";
@@ -14964,11 +15159,19 @@ window.__twelveConcordanceUnified = true;
       synopticActive = false;
     }
     compareG = null;
+    dockedScripture = null;
   }
 
   window.openSynopticCompare = openSynopticCompare;
+  window.openSynopticScripture = openSynopticScripture;
   window.closeSynopticCompare = closeSynopticCompare;
   window.__twelveIsSynopticOpen = () => synopticActive;
+  window.__twelveIsScriptureDocked = (ref) => {
+    if (!synopticActive || !dockedScripture) return false;
+    if (!ref) return true;
+    const norm = (s) => String(s || "").trim().toLowerCase();
+    return norm(dockedScripture.reference) === norm(ref);
+  };
 
   // Mount "Synoptic Compare" button in Tools menu beside Resonance
   function ensureSynopticToolsButton() {
