@@ -431,16 +431,38 @@
     return null;
   }
 
+  function getSavedPassagesForPage(gNum) {
+    try {
+      const raw = JSON.parse(localStorage.getItem("twelve_saved_passages_v1") || "[]");
+      if (!Array.isArray(raw)) return [];
+      return raw.filter((item) => Number(item && item.linkedG) === Number(gNum));
+    } catch (_e) {
+      return [];
+    }
+  }
+
   function formatThreadPageCitation(gNum) {
     const g = Number(gNum);
+    const key = String(g);
     const notes = loadAllPageNotes();
-    const note = notes[String(g)];
+    const note = notes[key];
     const rec = getPageRecordByGlobal(g);
+    const meta = (window.PAGE_META && window.PAGE_META[key]) || {};
     const v = (note && note.v) || (rec && rec.v) || "?";
     const l = (note && note.l) || (rec && rec.l) || g;
-    const metaDt = (window.PAGE_META && window.PAGE_META[String(g)] && window.PAGE_META[String(g)].dt) || (note && note.d) || (rec && rec.d) || "";
-    const snippet = rec && rec.x ? String(rec.x).replace(/\s+/g, " ").trim().slice(0, 260) : "";
-    return { g, v, l, metaDt, noteText: note ? String(note.text || "").trim() : "", snippet };
+    const metaDt = meta.dt || (note && note.d) || (rec && rec.d) || "";
+    const rawAuthors = Array.isArray(meta.au)
+      ? meta.au
+      : (window.AUTHORS_DATA && window.AUTHORS_DATA.byPage && Array.isArray(window.AUTHORS_DATA.byPage[key]) ? window.AUTHORS_DATA.byPage[key] : []);
+    const rawThemes = Array.isArray(meta.th)
+      ? meta.th
+      : (window.THEMES_DATA && window.THEMES_DATA.byPage && Array.isArray(window.THEMES_DATA.byPage[key]) ? window.THEMES_DATA.byPage[key] : []);
+    const authors = rawAuthors.map((a) => String(a || "").replace(/\s*\([^)]*\)/g, "").trim()).filter(Boolean);
+    const themes = rawThemes.map((t) => String(t || "").replace(/\s*\([^)]*\)/g, "").trim()).filter(Boolean);
+    const scriptures = Array.isArray(meta.sc) ? meta.sc.map((s) => String(s || "").trim()).filter(Boolean) : [];
+    const savedPassages = getSavedPassagesForPage(g);
+    const snippet = rec && rec.x ? String(rec.x).replace(/\s+/g, " ").trim().slice(0, 420) : "";
+    return { g, v, l, metaDt, authors, themes, scriptures, savedPassages, noteText: note ? String(note.text || "").trim() : "", snippet };
   }
 
   function assignPageToThread(threadId, gNum) {
@@ -461,29 +483,61 @@
   function exportThreadMarkdown(thread) {
     if (!thread) return;
     const pages = Array.isArray(thread.pages) ? thread.pages : [];
-    const lines = [
-      `# ${thread.title || "Commonplace Thread"}`,
-      "",
-      `_Exported from Twelve Archive (${pages.length} passage${pages.length === 1 ? "" : "s"})_`,
-      ""
-    ];
-    pages.forEach((gNum, idx) => {
+    const exportedOn = new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    const allAuthors = new Set();
+    const allThemes = new Set();
+    const allScriptures = new Set();
+    const renderedEntries = pages.map((gNum, idx) => {
       const info = formatThreadPageCitation(gNum);
-      lines.push(`## ${idx + 1}. Vol ${info.v}, p. ${info.l} (Global #${info.g})${info.metaDt ? ` — ${info.metaDt}` : ""}`);
-      lines.push("");
+      info.authors.forEach((a) => allAuthors.add(a));
+      info.themes.forEach((t) => allThemes.add(t));
+      info.scriptures.forEach((s) => allScriptures.add(s));
+      const sec = [];
+      sec.push(`## ${idx + 1}. Vol ${info.v}, p. ${info.l} (Global #${info.g})${info.metaDt ? ` — ${info.metaDt}` : ""}`);
+      sec.push("");
+      const metaBullets = [];
+      if (info.authors.length) metaBullets.push(`- **Thinkers / Authors:** ${info.authors.join(", ")}`);
+      if (info.themes.length) metaBullets.push(`- **Themes:** ${info.themes.join(", ")}`);
+      if (info.scriptures.length) metaBullets.push(`- **Citations:** ${info.scriptures.join("; ")}`);
+      if (metaBullets.length) {
+        sec.push(...metaBullets);
+        sec.push("");
+      }
       if (info.noteText) {
-        lines.push(`**Margin Note:** ${info.noteText}`);
-        lines.push("");
+        sec.push(`**Margin Note:** ${info.noteText}`);
+        sec.push("");
+      }
+      if (info.savedPassages.length) {
+        sec.push("**Linked Canonical Passages:**");
+        info.savedPassages.forEach((sp) => {
+          const quote = sp.text ? ` — _"${String(sp.text).replace(/\s+/g, " ").trim()}"_` : "";
+          const userNote = sp.note ? ` (Note: ${String(sp.note).trim()})` : "";
+          sec.push(`- **${sp.ref || "Passage"}**${quote}${userNote}`);
+        });
+        sec.push("");
       }
       if (info.snippet) {
-        lines.push(`> ${info.snippet}${info.snippet.length >= 260 ? "…" : ""}`);
-        lines.push("");
+        sec.push(`> ${info.snippet}${info.snippet.length >= 420 ? "…" : ""}`);
+        sec.push("");
       }
-      lines.push("---");
-      lines.push("");
+      sec.push("---");
+      sec.push("");
+      return sec.join("\n");
     });
+
+    const header = [
+      `# ${thread.title || "Commonplace Thread"}`,
+      "",
+      `_Exported from Twelve Archive on ${exportedOn} (${pages.length} passage${pages.length === 1 ? "" : "s"})_`,
+      ""
+    ];
+    if (allAuthors.size) header.push(`- **Thread Thinkers:** ${Array.from(allAuthors).join(", ")}`);
+    if (allThemes.size) header.push(`- **Thread Themes:** ${Array.from(allThemes).join(", ")}`);
+    if (allScriptures.size) header.push(`- **Thread Citations:** ${Array.from(allScriptures).join("; ")}`);
+    if (allAuthors.size || allThemes.size || allScriptures.size) header.push("");
+
     const slug = String(thread.title || "commonplace-thread").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "commonplace-thread";
-    downloadTextFile(`${slug}.md`, lines.join("\n"), "text/markdown;charset=utf-8");
+    downloadTextFile(`${slug}.md`, header.concat(renderedEntries).join("\n"), "text/markdown;charset=utf-8");
   }
 
   function ensureNotesIndexModal() {
@@ -1416,6 +1470,15 @@
         mEl.style.display = "none";
         return;
       }
+    }
+
+    // 2b. Cross-Corpus Resonance panel inside #peek-drawer
+    const resPanel = document.getElementById("resonance-panel");
+    if (resPanel && resPanel.classList.contains("open")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      resPanel.classList.remove("open");
+      return;
     }
 
     // 3. Inline metabar Scripture/Ancient-Text preview card
