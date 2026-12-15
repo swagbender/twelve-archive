@@ -540,7 +540,7 @@ def test_cloud_sync_no_reload_loop():
 def test_resolved_page_meta_and_day_counts():
     import functools
     import threading
-    from http.server import QuietHandler, ThreadingHTTPServer
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
     from playwright.sync_api import sync_playwright
 
     import os
@@ -573,7 +573,7 @@ def test_notes_meta_badge_and_search_modal():
     import functools
     import os
     import threading
-    from http.server import QuietHandler, ThreadingHTTPServer
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
     from playwright.sync_api import sync_playwright
 
     handler = functools.partial(QuietHandler, directory=os.path.dirname(os.path.abspath(__file__)))

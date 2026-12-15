@@ -15,6 +15,7 @@
     "twelve_ocr_reflow_v1",
     "twelve_recent_pages_v1",
     "twelve_saved_passages_v1",
+    "twelve_commonplace_threads_v1",
   ]);
 
   let pushTimer = null;

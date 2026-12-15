@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261214211441-auto4bf19b",
+    "date": "2026-12-14",
+    "time": "9:14 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
     "id": "20261214210211-922234",
     "date": "2026-12-14",
     "time": "9:02 PM",
@@ -3945,6 +3953,89 @@ document.addEventListener("keydown", (e) => {
       .replace(/"/g, "&quot;");
   }
 
+  const THREADS_KEY = "twelve_commonplace_threads_v1";
+  let notesModalTab = "notes";
+  let activeThreadId = null;
+
+  function loadCommonplaceThreads() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(THREADS_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  function saveCommonplaceThreads(threads) {
+    try {
+      localStorage.setItem(THREADS_KEY, JSON.stringify(threads));
+    } catch (_e) {}
+  }
+
+  function getPageRecordByGlobal(gNum) {
+    const g = Number(gNum);
+    if (!Number.isFinite(g) || g < 1) return null;
+    if (typeof PAGES !== "undefined" && Array.isArray(PAGES)) {
+      return PAGES.find((p) => Number(p.g) === g) || null;
+    }
+    return null;
+  }
+
+  function formatThreadPageCitation(gNum) {
+    const g = Number(gNum);
+    const notes = loadAllPageNotes();
+    const note = notes[String(g)];
+    const rec = getPageRecordByGlobal(g);
+    const v = (note && note.v) || (rec && rec.v) || "?";
+    const l = (note && note.l) || (rec && rec.l) || g;
+    const metaDt = (window.PAGE_META && window.PAGE_META[String(g)] && window.PAGE_META[String(g)].dt) || (note && note.d) || (rec && rec.d) || "";
+    const snippet = rec && rec.x ? String(rec.x).replace(/\s+/g, " ").trim().slice(0, 260) : "";
+    return { g, v, l, metaDt, noteText: note ? String(note.text || "").trim() : "", snippet };
+  }
+
+  function assignPageToThread(threadId, gNum) {
+    const g = Number(gNum);
+    if (!threadId || !Number.isFinite(g) || g < 1) return false;
+    const threads = loadCommonplaceThreads();
+    const th = threads.find((t) => t.id === threadId);
+    if (!th) return false;
+    if (!Array.isArray(th.pages)) th.pages = [];
+    if (!th.pages.includes(g)) {
+      th.pages.push(g);
+      th.updatedAt = Date.now();
+      saveCommonplaceThreads(threads);
+    }
+    return true;
+  }
+
+  function exportThreadMarkdown(thread) {
+    if (!thread) return;
+    const pages = Array.isArray(thread.pages) ? thread.pages : [];
+    const lines = [
+      `# ${thread.title || "Commonplace Thread"}`,
+      "",
+      `_Exported from Twelve Archive (${pages.length} passage${pages.length === 1 ? "" : "s"})_`,
+      ""
+    ];
+    pages.forEach((gNum, idx) => {
+      const info = formatThreadPageCitation(gNum);
+      lines.push(`## ${idx + 1}. Vol ${info.v}, p. ${info.l} (Global #${info.g})${info.metaDt ? ` — ${info.metaDt}` : ""}`);
+      lines.push("");
+      if (info.noteText) {
+        lines.push(`**Margin Note:** ${info.noteText}`);
+        lines.push("");
+      }
+      if (info.snippet) {
+        lines.push(`> ${info.snippet}${info.snippet.length >= 260 ? "…" : ""}`);
+        lines.push("");
+      }
+      lines.push("---");
+      lines.push("");
+    });
+    const slug = String(thread.title || "commonplace-thread").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "commonplace-thread";
+    downloadTextFile(`${slug}.md`, lines.join("\n"), "text/markdown;charset=utf-8");
+  }
+
   function ensureNotesIndexModal() {
     let modal = document.getElementById("twelve-notes-index-modal");
     if (modal) return modal;
@@ -3952,19 +4043,23 @@ document.addEventListener("keydown", (e) => {
     modal.id = "twelve-notes-index-modal";
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
-    modal.setAttribute("aria-label", "Margin Notes Index and Search");
+    modal.setAttribute("aria-label", "Margin Notes and Commonplace Threads");
     modal.style.cssText = "display:none;position:fixed;inset:0;z-index:10050;background:rgba(5,7,13,0.78);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;";
     modal.innerHTML = `
-      <div style="width:min(740px,96vw);max-height:86vh;display:flex;flex-direction:column;background:#111625;border:1px solid rgba(212,175,55,0.38);border-radius:14px;box-shadow:0 24px 64px rgba(0,0,0,0.65);overflow:hidden;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.08);">
-          <div style="display:flex;align-items:center;gap:8px;">
+      <div style="width:min(780px,96vw);max-height:88vh;display:flex;flex-direction:column;background:#111625;border:1px solid rgba(212,175,55,0.38);border-radius:14px;box-shadow:0 24px 64px rgba(0,0,0,0.65);overflow:hidden;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.08);flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span style="font-size:1.05rem;">📝</span>
-            <strong style="color:#f3d98b;font-size:0.98rem;">Margin Notes Index</strong>
+            <strong style="color:#f3d98b;font-size:0.98rem;">Notes &amp; Commonplace Threads</strong>
             <span id="notes-modal-total" style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#94a3b8;"></span>
           </div>
-          <button type="button" id="notes-modal-close" class="btn-card-act" style="padding:4px 10px;">&times; Close</button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" id="notes-tab-notes" class="btn-card-act is-starred" style="padding:4px 10px;font-size:0.76rem;">Margin Notes</button>
+            <button type="button" id="notes-tab-threads" class="btn-card-act" style="padding:4px 10px;font-size:0.76rem;">Commonplace Threads</button>
+            <button type="button" id="notes-modal-close" class="btn-card-act" style="padding:4px 10px;">&times; Close</button>
+          </div>
         </div>
-        <div style="padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;gap:8px;align-items:center;">
+        <div id="notes-modal-search-bar" style="padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;gap:8px;align-items:center;">
           <input id="notes-modal-search" type="search" placeholder="Search notes by keyword, date, volume, or page number..." style="flex:1;background:#0b0e16;border:1px solid rgba(212,175,55,0.35);border-radius:8px;color:#f1f5f9;padding:8px 12px;font-size:0.9rem;outline:none;" />
         </div>
         <div id="notes-modal-list" style="padding:14px 18px;overflow-y:auto;display:grid;gap:10px;flex:1;"></div>
@@ -3980,6 +4075,23 @@ document.addEventListener("keydown", (e) => {
     });
     const closeBtn = document.getElementById("notes-modal-close");
     if (closeBtn) closeBtn.addEventListener("click", closeModal);
+
+    const tabNotes = document.getElementById("notes-tab-notes");
+    const tabThreads = document.getElementById("notes-tab-threads");
+    if (tabNotes) {
+      tabNotes.addEventListener("click", () => {
+        notesModalTab = "notes";
+        const s = document.getElementById("notes-modal-search");
+        renderNotesIndexList(s ? s.value : "");
+      });
+    }
+    if (tabThreads) {
+      tabThreads.addEventListener("click", () => {
+        notesModalTab = "threads";
+        renderNotesIndexList("");
+      });
+    }
+
     const searchInput = document.getElementById("notes-modal-search");
     if (searchInput) {
       searchInput.addEventListener("input", () => renderNotesIndexList(searchInput.value));
@@ -3993,11 +4105,246 @@ document.addEventListener("keydown", (e) => {
     return modal;
   }
 
+  function syncNotesModalTabsUi() {
+    const tabNotes = document.getElementById("notes-tab-notes");
+    const tabThreads = document.getElementById("notes-tab-threads");
+    const searchBar = document.getElementById("notes-modal-search-bar");
+    const threads = loadCommonplaceThreads();
+    if (tabNotes) tabNotes.classList.toggle("is-starred", notesModalTab === "notes");
+    if (tabThreads) {
+      tabThreads.classList.toggle("is-starred", notesModalTab === "threads");
+      tabThreads.textContent = `Commonplace Threads (${threads.length})`;
+    }
+    if (searchBar) {
+      searchBar.style.display = notesModalTab === "notes" ? "flex" : "none";
+    }
+  }
+
+  function renderCommonplaceThreadsView(listEl, totalEl) {
+    const threads = loadCommonplaceThreads();
+    if (totalEl) {
+      totalEl.textContent = `(${threads.length} thread${threads.length === 1 ? "" : "s"})`;
+    }
+    if (!activeThreadId || !threads.some((t) => t.id === activeThreadId)) {
+      activeThreadId = threads.length ? threads[0].id : null;
+    }
+    const current = threads.find((t) => t.id === activeThreadId) || null;
+
+    let bookmarks = [];
+    try {
+      const bmRaw = JSON.parse(localStorage.getItem("twelve_codex_bookmarks_v1") || "[]");
+      if (Array.isArray(bmRaw)) bookmarks = bmRaw.map(Number).filter((n) => Number.isFinite(n) && n > 0);
+    } catch (_e) {}
+
+    const threadChipsHtml = threads.map((t) => {
+      const isSel = current && t.id === current.id;
+      const cnt = Array.isArray(t.pages) ? t.pages.length : 0;
+      return `<button type="button" class="btn-card-act${isSel ? " is-starred" : ""}" data-select-thread="${escNoteHtml(t.id)}" style="font-size:0.78rem;padding:5px 10px;">${escNoteHtml(t.title)} (${cnt})</button>`;
+    }).join("");
+
+    let detailHtml = "";
+    if (!current) {
+      detailHtml = `<div style="padding:26px 14px;text-align:center;color:#94a3b8;font-size:0.88rem;">Create your first <strong>Commonplace Thread</strong> above (e.g., <em>"Covenant &amp; Memory"</em> or <em>"Melchizedek"</em>) to group related pages and export a cited Markdown folio.</div>`;
+    } else {
+      const pages = Array.isArray(current.pages) ? current.pages : [];
+      const bmOptions = bookmarks
+        .filter((g) => !pages.includes(g))
+        .map((g) => {
+          const info = formatThreadPageCitation(g);
+          return `<option value="${g}">Saved: Vol ${info.v}, p. ${info.l} (#${g})</option>`;
+        }).join("");
+
+      const entriesHtml = !pages.length
+        ? `<div style="padding:18px 12px;text-align:center;color:#94a3b8;font-size:0.84rem;border:1px dashed rgba(212,175,55,0.25);border-radius:10px;">No pages in this thread yet. Add a saved bookmark, enter a Global page # below, or click <strong>+ Thread</strong> on any Margin Note.</div>`
+        : pages.map((gNum, idx) => {
+            const info = formatThreadPageCitation(gNum);
+            return `
+              <div style="padding:11px 14px;border:1px solid rgba(212,175,55,0.24);border-radius:10px;background:rgba(255,255,255,0.025);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+                  <button type="button" class="thread-jump-page" data-g="${info.g}" style="background:none;border:none;padding:0;color:#f3d98b;font-weight:700;font-size:0.84rem;cursor:pointer;text-align:left;">
+                    ${idx + 1}. Vol ${escNoteHtml(info.v)}, p. ${escNoteHtml(info.l)} <span style="color:#94a3b8;font-weight:400;">(Global #${info.g.toLocaleString()})</span> &rarr;
+                  </button>
+                  <div style="display:flex;align-items:center;gap:4px;">
+                    <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#7ee2ce;margin-right:4px;">${escNoteHtml(info.metaDt)}</span>
+                    <button type="button" class="btn-card-act" data-thread-move="-1" data-idx="${idx}" ${idx === 0 ? "disabled" : ""} style="padding:2px 6px;font-size:0.7rem;" title="Move up">&uarr;</button>
+                    <button type="button" class="btn-card-act" data-thread-move="1" data-idx="${idx}" ${idx === pages.length - 1 ? "disabled" : ""} style="padding:2px 6px;font-size:0.7rem;" title="Move down">&darr;</button>
+                    <button type="button" class="btn-card-act" data-thread-remove="${info.g}" style="padding:2px 7px;font-size:0.7rem;color:#fca5a5;" title="Remove from thread">&times;</button>
+                  </div>
+                </div>
+                ${info.noteText ? `<div style="color:#e2e8f0;font-size:0.85rem;line-height:1.45;margin-bottom:5px;white-space:pre-wrap;">${escNoteHtml(info.noteText)}</div>` : ""}
+                ${info.snippet ? `<div style="color:#94a3b8;font-family:Georgia,serif;font-size:0.82rem;line-height:1.45;border-left:2px solid rgba(212,175,55,0.35);padding-left:9px;">“${escNoteHtml(info.snippet)}${info.snippet.length >= 260 ? "…" : ""}”</div>` : ""}
+              </div>
+            `;
+          }).join("");
+
+      detailHtml = `
+        <div style="padding:12px 14px;border:1px solid rgba(212,175,55,0.32);border-radius:10px;background:rgba(13,17,23,0.65);display:grid;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="color:#f3d98b;font-size:0.95rem;">🧵 ${escNoteHtml(current.title)}</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="thread-export-folio-btn" class="btn-card-act is-starred" style="font-size:0.75rem;padding:4px 10px;">Export Folio (.md)</button>
+              <button type="button" id="thread-rename-btn" class="btn-card-act" style="font-size:0.75rem;padding:4px 9px;">Rename</button>
+              <button type="button" id="thread-delete-btn" class="btn-card-act" style="font-size:0.75rem;padding:4px 9px;color:#fca5a5;">Delete</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input id="thread-add-page-num" type="number" min="1" max="9610" placeholder="Global page # (e.g. 3206)" style="width:185px;background:#0b0e16;border:1px solid rgba(212,175,55,0.32);border-radius:7px;color:#f1f5f9;padding:6px 10px;font-size:0.82rem;" />
+            <button type="button" id="thread-add-page-btn" class="btn-card-act" style="font-size:0.76rem;padding:5px 10px;">+ Add Page</button>
+            ${bmOptions ? `<select id="thread-add-bookmark-sel" style="background:#0b0e16;border:1px solid rgba(212,175,55,0.32);border-radius:7px;color:#f1f5f9;padding:6px 8px;font-size:0.8rem;max-width:240px;"><option value="">+ Add from Saved Bookmarks...</option>${bmOptions}</select>` : ""}
+          </div>
+        </div>
+        <div style="display:grid;gap:9px;">${entriesHtml}</div>
+      `;
+    }
+
+    listEl.innerHTML = `
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input id="new-thread-title-input" type="text" placeholder="New thread name (e.g., Covenant & Memory)..." style="flex:1;min-width:200px;background:#0b0e16;border:1px solid rgba(212,175,55,0.35);border-radius:8px;color:#f1f5f9;padding:7px 11px;font-size:0.85rem;outline:none;" />
+        <button type="button" id="create-thread-btn" class="btn-card-act is-starred" style="padding:7px 12px;font-size:0.8rem;">+ New Thread</button>
+      </div>
+      ${threads.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${threadChipsHtml}</div>` : ""}
+      ${detailHtml}
+    `;
+
+    const createBtn = document.getElementById("create-thread-btn");
+    const titleInput = document.getElementById("new-thread-title-input");
+    const handleCreateThread = () => {
+      const title = titleInput ? titleInput.value.trim() : "";
+      if (!title) return;
+      const list = loadCommonplaceThreads();
+      const id = `th_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      list.unshift({ id, title, pages: [], updatedAt: Date.now() });
+      saveCommonplaceThreads(list);
+      activeThreadId = id;
+      renderNotesIndexList("");
+    };
+    if (createBtn) createBtn.addEventListener("click", handleCreateThread);
+    if (titleInput) {
+      titleInput.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          handleCreateThread();
+        }
+      });
+    }
+
+    listEl.querySelectorAll("[data-select-thread]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeThreadId = btn.dataset.selectThread;
+        renderNotesIndexList("");
+      });
+    });
+
+    if (current) {
+      const expBtn = document.getElementById("thread-export-folio-btn");
+      if (expBtn) expBtn.addEventListener("click", () => exportThreadMarkdown(current));
+
+      const renBtn = document.getElementById("thread-rename-btn");
+      if (renBtn) {
+        renBtn.addEventListener("click", () => {
+          const next = window.prompt("Rename Commonplace Thread:", current.title);
+          if (!next || !next.trim()) return;
+          const list = loadCommonplaceThreads();
+          const target = list.find((t) => t.id === current.id);
+          if (target) {
+            target.title = next.trim();
+            target.updatedAt = Date.now();
+            saveCommonplaceThreads(list);
+            renderNotesIndexList("");
+          }
+        });
+      }
+
+      const delBtn = document.getElementById("thread-delete-btn");
+      if (delBtn) {
+        delBtn.addEventListener("click", () => {
+          const list = loadCommonplaceThreads().filter((t) => t.id !== current.id);
+          saveCommonplaceThreads(list);
+          activeThreadId = list.length ? list[0].id : null;
+          renderNotesIndexList("");
+        });
+      }
+
+      const addPageBtn = document.getElementById("thread-add-page-btn");
+      const addPageInput = document.getElementById("thread-add-page-num");
+      if (addPageBtn && addPageInput) {
+        addPageBtn.addEventListener("click", () => {
+          const g = Number(addPageInput.value);
+          if (assignPageToThread(current.id, g)) {
+            renderNotesIndexList("");
+          }
+        });
+      }
+
+      const addBmSel = document.getElementById("thread-add-bookmark-sel");
+      if (addBmSel) {
+        addBmSel.addEventListener("change", () => {
+          const g = Number(addBmSel.value);
+          if (assignPageToThread(current.id, g)) {
+            renderNotesIndexList("");
+          }
+        });
+      }
+
+      listEl.querySelectorAll("[data-thread-move]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.idx);
+          const dir = Number(btn.dataset.threadMove);
+          const list = loadCommonplaceThreads();
+          const target = list.find((t) => t.id === current.id);
+          if (!target || !Array.isArray(target.pages)) return;
+          const swapIdx = idx + dir;
+          if (swapIdx < 0 || swapIdx >= target.pages.length) return;
+          const tmp = target.pages[idx];
+          target.pages[idx] = target.pages[swapIdx];
+          target.pages[swapIdx] = tmp;
+          target.updatedAt = Date.now();
+          saveCommonplaceThreads(list);
+          renderNotesIndexList("");
+        });
+      });
+
+      listEl.querySelectorAll("[data-thread-remove]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const g = Number(btn.dataset.threadRemove);
+          const list = loadCommonplaceThreads();
+          const target = list.find((t) => t.id === current.id);
+          if (!target || !Array.isArray(target.pages)) return;
+          target.pages = target.pages.filter((x) => Number(x) !== g);
+          target.updatedAt = Date.now();
+          saveCommonplaceThreads(list);
+          renderNotesIndexList("");
+        });
+      });
+
+      listEl.querySelectorAll(".thread-jump-page").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const g = Number(btn.dataset.g);
+          const modal = document.getElementById("twelve-notes-index-modal");
+          if (modal) modal.style.display = "none";
+          window.__twelveDrawerReturnTarget = { kind: "notes" };
+          if (typeof window.openCodexReader === "function") {
+            window.openCodexReader(g, 0);
+          } else if (typeof window.openPeekDrawer === "function") {
+            window.openPeekDrawer(g);
+          }
+        });
+      });
+    }
+  }
+
   function renderNotesIndexList(query) {
     const listEl = document.getElementById("notes-modal-list");
     const totalEl = document.getElementById("notes-modal-total");
     if (!listEl) return;
+    syncNotesModalTabsUi();
+    if (notesModalTab === "threads") {
+      renderCommonplaceThreadsView(listEl, totalEl);
+      return;
+    }
+
     const all = loadAllPageNotes();
+    const threads = loadCommonplaceThreads();
     const items = Object.values(all).sort((a, b) => Number(a.g) - Number(b.g));
     const q = String(query || "").trim().toLowerCase();
 
@@ -4013,7 +4360,7 @@ document.addEventListener("keydown", (e) => {
     }
 
     if (!items.length) {
-      listEl.innerHTML = `<div style="padding:24px 12px;text-align:center;color:#94a3b8;font-size:0.88rem;">No margin notes saved yet. Open any page in the Reader and click <strong>Notes</strong> to add one.</div>`;
+      listEl.innerHTML = `<div style="padding:24px 12px;text-align:center;color:#94a3b8;font-size:0.88rem;">No margin notes saved yet. Open any page in the Reader and click <strong>Notes</strong> to add one—or switch to <strong>Commonplace Threads</strong> above to group saved pages.</div>`;
       return;
     }
 
@@ -4023,17 +4370,39 @@ document.addEventListener("keydown", (e) => {
     }
 
     listEl.innerHTML = filtered.map((it) => {
-      const metaDt = (window.PAGE_META && window.PAGE_META[String(it.g)] && window.PAGE_META[String(it.g)].dt) || it.d || "";
+      const gNum = Number(it.g);
+      const metaDt = (window.PAGE_META && window.PAGE_META[String(gNum)] && window.PAGE_META[String(gNum)].dt) || it.d || "";
+      const memberThreads = threads.filter((t) => Array.isArray(t.pages) && t.pages.includes(gNum));
+      const threadBadges = memberThreads.map((t) => `<span style="font-size:0.68rem;padding:1px 6px;border-radius:999px;background:rgba(212,175,55,0.16);color:#f3d98b;border:1px solid rgba(212,175,55,0.32);">🧵 ${escNoteHtml(t.title)}</span>`).join(" ");
+      const threadSelect = threads.length
+        ? `<select class="note-assign-thread-sel" data-g="${gNum}" style="background:#0b0e16;border:1px solid rgba(212,175,55,0.3);border-radius:6px;color:#f3d98b;padding:2px 6px;font-size:0.72rem;"><option value="">+ Thread...</option>${threads.map((t) => `<option value="${escNoteHtml(t.id)}">${escNoteHtml(t.title)}</option>`).join("")}</select>`
+        : "";
       return `
-        <div class="notes-index-card" data-g="${Number(it.g)}" style="padding:11px 14px;border:1px solid rgba(212,175,55,0.24);border-radius:10px;background:rgba(255,255,255,0.025);cursor:pointer;transition:border-color 0.15s,background 0.15s;">
+        <div class="notes-index-card" data-g="${gNum}" style="padding:11px 14px;border:1px solid rgba(212,175,55,0.24);border-radius:10px;background:rgba(255,255,255,0.025);cursor:pointer;transition:border-color 0.15s,background 0.15s;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap;">
-            <strong style="color:#f3d98b;font-size:0.84rem;">Vol ${escNoteHtml(it.v)}, p. ${escNoteHtml(it.l)} <span style="color:#94a3b8;font-weight:400;">(Global #${Number(it.g).toLocaleString()})</span></strong>
-            <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#7ee2ce;">${escNoteHtml(metaDt)}</span>
+            <strong style="color:#f3d98b;font-size:0.84rem;">Vol ${escNoteHtml(it.v)}, p. ${escNoteHtml(it.l)} <span style="color:#94a3b8;font-weight:400;">(Global #${gNum.toLocaleString()})</span></strong>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              ${threadBadges}
+              ${threadSelect}
+              <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#7ee2ce;">${escNoteHtml(metaDt)}</span>
+            </div>
           </div>
           <div style="color:#e2e8f0;font-size:0.86rem;line-height:1.45;white-space:pre-wrap;">${escNoteHtml(String(it.text || "").trim())}</div>
         </div>
       `;
     }).join("");
+
+    listEl.querySelectorAll(".note-assign-thread-sel").forEach((sel) => {
+      sel.addEventListener("click", (ev) => ev.stopPropagation());
+      sel.addEventListener("change", (ev) => {
+        ev.stopPropagation();
+        const tid = sel.value;
+        const gNum = Number(sel.dataset.g);
+        if (tid && assignPageToThread(tid, gNum)) {
+          renderNotesIndexList(query);
+        }
+      });
+    });
 
     listEl.querySelectorAll(".notes-index-card").forEach((card) => {
       card.addEventListener("click", () => {
@@ -4050,14 +4419,17 @@ document.addEventListener("keydown", (e) => {
     });
   }
 
-  window.openNotesIndexModal = function(initialQuery) {
+  window.openNotesIndexModal = function(initialQuery, initialTab) {
     const modal = ensureNotesIndexModal();
+    if (initialTab === "threads" || initialTab === "notes") {
+      notesModalTab = initialTab;
+    }
     modal.style.display = "flex";
     const searchInput = document.getElementById("notes-modal-search");
     if (searchInput) {
       searchInput.value = typeof initialQuery === "string" ? initialQuery : "";
       renderNotesIndexList(searchInput.value);
-      setTimeout(() => searchInput.focus(), 20);
+      if (notesModalTab === "notes") setTimeout(() => searchInput.focus(), 20);
     } else {
       renderNotesIndexList("");
     }
@@ -7903,6 +8275,7 @@ document.addEventListener("keydown", (e) => {
     "twelve_ocr_reflow_v1",
     "twelve_recent_pages_v1",
     "twelve_saved_passages_v1",
+    "twelve_commonplace_threads_v1",
   ]);
 
   let pushTimer = null;

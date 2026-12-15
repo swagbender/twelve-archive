@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-14
+- **[UI]** `9:14 PM` Updated UI & reader components: sw.js
 - **[UI]** `9:02 PM` Added live word-level Synoptic Diff to Fix OCR panel, multi-year On This Day selector, and expanded UI regression checks
 - **[OCR Fix]** `8:32 PM` Fixed VLM on Page 478: reemergent → re-emergent _(Page 478)_
 - **[OCR Fix]** `8:30 PM` Fixed VLM on Page 478: resurrectinggod → resurrecting-god _(Page 478)_
