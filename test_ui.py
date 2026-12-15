@@ -1,3 +1,4 @@
+from pathlib import Path
 import time
 _SUITE_T0 = time.perf_counter()
 #!/usr/bin/env python3
@@ -23,10 +24,17 @@ class ThreadingServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
     daemon_threads = True
     allow_reuse_address = True
 
+    def handle_error(self, request, client_address):
+        import sys
+        exc = sys.exc_info()[1]
+        if isinstance(exc, (BrokenPipeError, ConnectionResetError)):
+            return
+        super().handle_error(request, client_address)
+
 
 def ensure_server():
     try:
-        urllib.request.urlopen("http://127.0.0.1:8712/index.html", timeout=1.0)
+        urllib.request.urlopen(f"{ensure_server()}/index.html", timeout=1.0)
         return "http://127.0.0.1:8712"
     except Exception:
         handler = functools.partial(QuietHandler, directory=ROOT)
@@ -186,12 +194,12 @@ def test_scripture_bar_modes():
         page = browser.new_page(viewport={"width": 1280, "height": 800})
 
         # 1. Single-page Reader (p=3206 -> Acts 5:29)
-        page.goto("http://127.0.0.1:8712/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto(f"{ensure_server()}/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-scripture-bar", state="visible", timeout=4000)
         assert "Acts 5:29" in page.locator("#peek-scripture-bar").inner_text()
 
         # 2. 2-Page Spread + OCR '.' separator (p=3217-3218 -> 5 citations including John 8:58 from 'John 8.58')
-        page.goto("http://127.0.0.1:8712/index.html?p=3217&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto(f"{ensure_server()}/index.html?p=3217&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=4000)
         page.keyboard.press("s")
         page.wait_for_selector("#peek-scripture-bar", state="visible", timeout=4000)
@@ -200,7 +208,7 @@ def test_scripture_bar_modes():
             assert ref in spread_txt, f"Missing {ref} in spread Scripture bar: {spread_txt!r}"
 
         # 3. Continuous Scroll mode (p=3205 -> scroll to 3206 -> Acts 5:29)
-        page.goto("http://127.0.0.1:8712/index.html?p=3205&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto(f"{ensure_server()}/index.html?p=3205&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=4000)
         page.keyboard.press("c")
         page.wait_for_timeout(200)
@@ -228,7 +236,7 @@ def test_reader_core_features():
         errors = []
         page.on("pageerror", lambda err: errors.append(str(err)))
 
-        page.goto("http://127.0.0.1:8712/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto(f"{ensure_server()}/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=4000)
 
         # 1. Shortcuts modal ('?') opens and closes via '?' toggle
@@ -278,7 +286,7 @@ def test_dictionary_and_bookmarks():
         # A. Desktop Dictionary ('d' shortcut, lookup, Escape close) + Star persistence
         page = browser.new_page(viewport={"width": 1280, "height": 800})
         page.on("pageerror", lambda err: errors.append(str(err)))
-        page.goto("http://127.0.0.1:8712/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto(f"{ensure_server()}/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=4000)
 
         page.keyboard.press("d")
@@ -327,7 +335,7 @@ def test_dictionary_and_bookmarks():
         # B. Mobile (390x844) Tools -> Dictionary -> Close -> Tools responsiveness & no zoom lock
         m_page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         m_page.on("pageerror", lambda err: errors.append(str(err)))
-        m_page.goto("http://127.0.0.1:8712/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        m_page.goto(f"{ensure_server()}/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
         m_page.wait_for_selector("#peek-drawer.open", timeout=4000)
 
         more_btn = m_page.locator("#peek-more-btn")
@@ -363,13 +371,13 @@ def test_quick_peek_pdf_fit_width():
         page = browser.new_page(viewport={"width": 1280, "height": 860})
         page.on("pageerror", lambda err: errors.append(str(err)))
 
-        page.goto("http://127.0.0.1:8712/index.html", wait_until="domcontentloaded", timeout=25000)
+        page.goto(f"{ensure_server()}/index.html", wait_until="domcontentloaded", timeout=25000)
         page.evaluate("""() => {
             localStorage.setItem("twelve_peek_view_mode_v1", "pdf");
             localStorage.setItem("twelve_peek_spread_v1", "1");
             localStorage.setItem("twelve_pdf_fit_width_v1", "0");
         }""")
-        page.goto("http://127.0.0.1:8712/index.html?p=8192", wait_until="domcontentloaded", timeout=25000)
+        page.goto(f"{ensure_server()}/index.html?p=8192", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=4000)
         page.wait_for_function(
             "() => { const c = document.getElementById('peek-pdf-canvas'); return c && c.width > 0 && c.getBoundingClientRect().width > 0; }",
@@ -394,12 +402,12 @@ def test_quick_peek_pdf_fit_width():
         # Also verify mobile viewport (390x844) defaults to Fit Width
         m_page = browser.new_page(viewport={"width": 390, "height": 844})
         m_page.on("pageerror", lambda err: errors.append(str(err)))
-        m_page.goto("http://127.0.0.1:8712/index.html", wait_until="domcontentloaded", timeout=25000)
+        m_page.goto(f"{ensure_server()}/index.html", wait_until="domcontentloaded", timeout=25000)
         m_page.evaluate("""() => {
             localStorage.setItem("twelve_peek_view_mode_v1", "pdf");
             localStorage.setItem("twelve_pdf_fit_width_v1", "0");
         }""")
-        m_page.goto("http://127.0.0.1:8712/index.html?p=8192", wait_until="domcontentloaded", timeout=25000)
+        m_page.goto(f"{ensure_server()}/index.html?p=8192", wait_until="domcontentloaded", timeout=25000)
         m_page.wait_for_selector("#peek-drawer.open", timeout=4000)
         m_page.wait_for_function(
             "() => { const c = document.getElementById('peek-pdf-canvas'); return c && c.width > 0 && c.getBoundingClientRect().width > 0; }",
@@ -427,7 +435,7 @@ def test_zen_info_pill_and_scripture_clearance():
         for vw, vh in [(1280, 860), (390, 844)]:
             page = browser.new_page(viewport={"width": vw, "height": vh})
             page.on("pageerror", lambda err: errors.append(f"{vw}x{vh}: {err}"))
-            page.goto("http://127.0.0.1:8712/index.html?p=1", wait_until="domcontentloaded", timeout=25000)
+            page.goto(f"{ensure_server()}/index.html?p=1", wait_until="domcontentloaded", timeout=25000)
             page.wait_for_selector("#peek-drawer.open", timeout=4000)
             page.keyboard.press("z")
             page.wait_for_selector("#zen-info-pill", state="visible", timeout=3000)
@@ -532,11 +540,11 @@ def test_cloud_sync_no_reload_loop():
 def test_resolved_page_meta_and_day_counts():
     import functools
     import threading
-    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    from http.server import QuietHandler, ThreadingHTTPServer
     from playwright.sync_api import sync_playwright
 
     import os
-    handler = functools.partial(SimpleHTTPRequestHandler, directory=os.path.dirname(os.path.abspath(__file__)))
+    handler = functools.partial(QuietHandler, directory=os.path.dirname(os.path.abspath(__file__)))
     srv = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     port = srv.server_address[1]
     t = threading.Thread(target=srv.serve_forever, daemon=True)
@@ -565,10 +573,10 @@ def test_notes_meta_badge_and_search_modal():
     import functools
     import os
     import threading
-    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    from http.server import QuietHandler, ThreadingHTTPServer
     from playwright.sync_api import sync_playwright
 
-    handler = functools.partial(SimpleHTTPRequestHandler, directory=os.path.dirname(os.path.abspath(__file__)))
+    handler = functools.partial(QuietHandler, directory=os.path.dirname(os.path.abspath(__file__)))
     srv = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     port = srv.server_address[1]
     t = threading.Thread(target=srv.serve_forever, daemon=True)
@@ -720,7 +728,7 @@ def test_atlas_and_reader_shortcuts():
         page_errors = []
         page.on("pageerror", lambda err: page_errors.append(str(err)))
 
-        page.goto("http://127.0.0.1:8712/index.html", wait_until="domcontentloaded", timeout=25000)
+        page.goto(f"{ensure_server()}/index.html", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#top-atlas-btn", state="visible", timeout=4000)
         page.wait_for_selector("#top-reader-btn", state="visible", timeout=4000)
         page.wait_for_function("() => typeof PAGE_BY_G !== 'undefined' && PAGE_BY_G.size > 0", timeout=15000)
@@ -817,7 +825,7 @@ def test_ancient_texts_and_escape_stack():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": 1280, "height": 840})
-        page.goto("http://127.0.0.1:8712/index.html?p=360&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.goto(f"{ensure_server()}/index.html?p=360&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=8000)
 
         # 1. Metabar surfaces Enuma Elish pill
@@ -868,7 +876,7 @@ def test_command_palette():
         page = browser.new_page(viewport={"width": 1280, "height": 800})
         errors = []
         page.on("pageerror", lambda err: errors.append(str(err)))
-        page.goto("http://127.0.0.1:8712/index.html", wait_until="domcontentloaded")
+        page.goto(f"{ensure_server()}/index.html", wait_until="domcontentloaded")
         page.wait_for_function("typeof window.openCommandPalette === 'function'", timeout=10000)
 
         # Open via Control+k (also works for Meta+k on macOS)
@@ -888,6 +896,68 @@ def test_command_palette():
         assert not errors, f"Page errors in command palette test: {errors}"
         browser.close()
     print("PASS: test_command_palette")
+
+
+
+def test_changelog_reflow_and_update_notifier():
+    """Verify default Reflow on first paint, 'u' Changelog hotkey + timestamps, and Update Notifier toast."""
+    import re
+    from playwright.sync_api import sync_playwright
+
+    base_url = ensure_server()
+
+    # Static check: sw.js app.js?v= matches index.html app.js?v=
+    idx_html = (Path(ROOT) / "index.html").read_text(encoding="utf-8")
+    sw_js = (Path(ROOT) / "sw.js").read_text(encoding="utf-8")
+    m_idx = re.search(r"app\.js\?v=([a-zA-Z0-9_-]+)", idx_html)
+    m_sw = re.search(r"app\.js\?v=([a-zA-Z0-9_-]+)", sw_js)
+    assert m_idx and m_sw and m_idx.group(1) == m_sw.group(1), (
+        f"sw.js hash ({m_sw.group(1) if m_sw else None}) != index.html hash ({m_idx.group(1) if m_idx else None})"
+    )
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+
+        # 1. Default Reflow ON on initial load without page flip
+        page.goto(f"{base_url}/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.wait_for_selector("#peek-drawer.open", timeout=6000)
+        page.wait_for_function("() => typeof window.formatOcrForDisplay === 'function'", timeout=4000)
+        reflow_lbl = page.locator("#peek-reflow-btn").inner_text().strip()
+        assert reflow_lbl == "Reflow: On", f"Expected 'Reflow: On' by default, got {reflow_lbl!r}"
+        sample_reflowed = page.evaluate("(s) => window.formatOcrForDisplay(s)", "First line of text\nsecond line of text.")
+
+        # 2. Changelog ('u') opens modal with entries, 'u' closes it
+        page.keyboard.press("u")
+        page.wait_for_selector("#twelve-changelog-modal.open", state="visible", timeout=3000)
+        cl_text = page.locator("#twelve-changelog-modal").inner_text()
+        assert len(cl_text.strip()) > 20, "Changelog modal rendered empty"
+        page.keyboard.press("u")
+        page.wait_for_selector("#twelve-changelog-modal.open", state="detached", timeout=3000)
+
+        # 3. Update notifier toast renders decoded version pill when remote app.js?v= changes
+        page.wait_for_function("() => typeof window.checkTwelveUpdate === 'function'", timeout=4000)
+        bumped_html = re.sub(
+            r"app\.js\?v=[a-zA-Z0-9_-]+",
+            "app.js?v=deadbeef99",
+            idx_html,
+            count=1,
+        )
+        page.route("**/index.html?_=*", lambda route: route.fulfill(status=200, content_type="text/html", body=bumped_html))
+        page.evaluate("() => window.checkTwelveUpdate()")
+        toast = page.locator("#twelve-update-toast")
+        toast.wait_for(state="visible", timeout=3000)
+        toast_txt = toast.inner_text()
+        assert "Update available" in toast_txt, f"Unexpected update toast text: {toast_txt!r}"
+        assert "&middot;" not in toast_txt, f"HTML entity leaked into update toast: {toast_txt!r}"
+
+        assert not errors, f"Errors in test_changelog_reflow_and_update_notifier: {errors}"
+        ctx.close()
+        browser.close()
+    print("test_changelog_reflow_and_update_notifier passed.")
 
 
 def run_all_with_shared_browser():
@@ -923,6 +993,7 @@ def run_all_with_shared_browser():
             test_resolved_page_meta_and_day_counts()
             test_notes_meta_badge_and_search_modal()
             test_command_palette()
+            test_changelog_reflow_and_update_notifier()
             return main()
         finally:
             pw_sync.sync_playwright = orig_sync_playwright

@@ -1775,7 +1775,7 @@
     <span class="pill" title="Twelve is one continuous manuscript; the division into volumes and split parts exists solely to keep PDF file sizes manageable.">Volumes I &ndash; III</span>
     <span class="pill">9,610 Indexed Pages</span>
     <span class="pill">2021 &ndash; 2026</span>
-    <span id="site-version-pill" class="pill" title="Build v2.618 &bull; Commit 6a93e1b+ &bull; Bundle 6862566e &bull; 2026-12-14">v2.618 &middot; 6a93e1b+</span>
+    <span id="site-version-pill" class="pill" title="Build v2.619 &bull; Commit f9ef14b+ &bull; Bundle 01078fdc &bull; 2026-12-14">v2.619 &middot; f9ef14b+</span>
     <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){m.style.display='flex';m.setAttribute('aria-hidden','false');}" title="About & Colophon" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About</button>
   </div>
 </header>
@@ -1971,6 +1971,13 @@
     <label>Corrected Text
       <textarea id="ocr-fix-good" placeholder="Type the corrected text..."></textarea>
     </label>
+    <div id="ocr-fix-diff-wrap" style="display:none;border:1px solid rgba(212,175,55,0.28);border-radius:8px;padding:8px 10px;background:rgba(13,17,23,0.75);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
+        <span>Synoptic Diff <span id="ocr-fix-diff-stats" style="color:var(--gold-soft);"></span></span>
+        <button type="button" id="ocr-fix-reset-btn" class="btn-card-act" style="font-size:0.66rem;padding:2px 7px;" title="Revert Corrected Text back to Original">Reset</button>
+      </div>
+      <div id="ocr-fix-diff-box" style="font-family:Georgia,serif;font-size:0.86rem;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:var(--ink);"></div>
+    </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <button type="button" id="ocr-fix-copy-vlm" class="btn-card-act is-starred" title="Copy page-specific fix-vlm command">Copy VLM Page Fix</button>
       <span id="ocr-fix-status" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#81c995;"></span>
@@ -2032,7 +2039,7 @@
 </aside>
 <script src="pages_data.js?v=5c50fef8" defer></script>
 <script src="authors_data.js"></script>
-<script src="app.js?v=6862566e" defer></script>
+<script src="app.js?v=01078fdc" defer></script>
 
 <div id="twelve-about-modal" aria-hidden="true" onclick="if(event.target===this){this.style.display='none';this.setAttribute('aria-hidden','true');}" onkeydown="if(event.key==='Escape'){this.style.display='none';this.setAttribute('aria-hidden','true');}" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(4,5,8,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem;overflow-y:auto;">
   <div role="dialog" aria-modal="true" aria-labelledby="twelve-about-title" style="max-width:540px;width:100%;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#12151e;border:1px solid rgba(212,175,55,0.32);border-radius:14px;padding:1.35rem 1.4rem;box-shadow:0 24px 64px rgba(0,0,0,0.65);color:#eceef4;font-family:'Inter',-apple-system,sans-serif;line-height:1.6;">
@@ -2047,7 +2054,7 @@
       <em>Twelve</em> is a continuous handwritten codex and searchable digital archive spanning <strong>Volumes I &ndash; III</strong> (2021&ndash;2026) across more than 9,600 indexed pages.
     </p>
     <div id="twelve-about-version" style="margin:0 0 0.85rem;padding:0.45rem 0.7rem;border-radius:8px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.22);font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#e7cf86;">
-      Build v2.618 &bull; Commit 6a93e1b+ &bull; Bundle 6862566e &bull; 2026-12-14
+      Build v2.619 &bull; Commit f9ef14b+ &bull; Bundle 01078fdc &bull; 2026-12-14
     </div>
     <p style="margin:0 0 0.75rem;font-size:0.86rem;color:#a8b0c4;">
       Each entry pairs the original handwritten manuscript scan alongside an aligned OCR transcription, enabling full-text search, direct page permalinks (<code>?p=</code>), split-screen reading, and integrated scripture and dictionary lookup.

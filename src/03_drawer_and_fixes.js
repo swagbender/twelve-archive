@@ -537,6 +537,7 @@
     if (sel && fixBadEl && fixGoodEl) {
       fixBadEl.value = sel;
       fixGoodEl.value = sel;
+      renderSynopticFixDiff();
     }
     fixPanel.classList.add("open");
     if (typeof fixPanel.scrollIntoView === "function") {
@@ -660,6 +661,100 @@
   document.addEventListener("mousedown", (e) => {
     if (!selPill.contains(e.target)) hideSelPill();
   });
+
+
+  // --- Live Word-Level Synoptic Diff inside Fix OCR Panel ---
+  const fixDiffWrap = document.getElementById("ocr-fix-diff-wrap");
+  const fixDiffBox = document.getElementById("ocr-fix-diff-box");
+  const fixDiffStats = document.getElementById("ocr-fix-diff-stats");
+  const fixResetBtn = document.getElementById("ocr-fix-reset-btn");
+
+  function escapeDiffHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function renderSynopticFixDiff() {
+    if (!fixDiffWrap || !fixDiffBox || !fixBadEl || !fixGoodEl) return;
+    const bad = fixBadEl.value || "";
+    const good = fixGoodEl.value || "";
+    if (!bad.trim() || bad === good) {
+      fixDiffWrap.style.display = "none";
+      fixDiffBox.innerHTML = "";
+      if (fixDiffStats) fixDiffStats.textContent = "";
+      return;
+    }
+
+    const a = bad.match(/\S+|\s+/g) || [];
+    const b = good.match(/\S+|\s+/g) || [];
+    // Guard against huge selections causing O(N*M) lag
+    if (a.length * b.length > 90000) {
+      fixDiffWrap.style.display = "block";
+      fixDiffBox.innerHTML = `<del style="background:rgba(248,81,73,0.2);color:#ffa198;padding:1px 3px;border-radius:3px;">${escapeDiffHtml(bad)}</del> <ins style="background:rgba(63,185,80,0.22);color:#7ee787;text-decoration:none;padding:1px 3px;border-radius:3px;">${escapeDiffHtml(good)}</ins>`;
+      if (fixDiffStats) fixDiffStats.textContent = `(${good.length - bad.length >= 0 ? "+" : ""}${good.length - bad.length} chars)`;
+      return;
+    }
+
+    const m = a.length;
+    const n = b.length;
+    const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+    for (let i = m - 1; i >= 0; i--) {
+      for (let j = n - 1; j >= 0; j--) {
+        dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+
+    const parts = [];
+    let i = 0;
+    let j = 0;
+    let changedWords = 0;
+    while (i < m && j < n) {
+      if (a[i] === b[j]) {
+        parts.push(escapeDiffHtml(a[i]));
+        i++;
+        j++;
+      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+        if (/\S/.test(a[i])) changedWords++;
+        parts.push(`<del style="background:rgba(248,81,73,0.22);color:#ffa198;padding:1px 3px;border-radius:3px;">${escapeDiffHtml(a[i])}</del>`);
+        i++;
+      } else {
+        if (/\S/.test(b[j])) changedWords++;
+        parts.push(`<ins style="background:rgba(63,185,80,0.24);color:#7ee787;text-decoration:none;padding:1px 3px;border-radius:3px;">${escapeDiffHtml(b[j])}</ins>`);
+        j++;
+      }
+    }
+    while (i < m) {
+      if (/\S/.test(a[i])) changedWords++;
+      parts.push(`<del style="background:rgba(248,81,73,0.22);color:#ffa198;padding:1px 3px;border-radius:3px;">${escapeDiffHtml(a[i])}</del>`);
+      i++;
+    }
+    while (j < n) {
+      if (/\S/.test(b[j])) changedWords++;
+      parts.push(`<ins style="background:rgba(63,185,80,0.24);color:#7ee787;text-decoration:none;padding:1px 3px;border-radius:3px;">${escapeDiffHtml(b[j])}</ins>`);
+      j++;
+    }
+
+    const charDelta = good.length - bad.length;
+    const sign = charDelta >= 0 ? "+" : "";
+    if (fixDiffStats) {
+      fixDiffStats.textContent = `(${changedWords} token${changedWords === 1 ? "" : "s"} · ${sign}${charDelta} chars)`;
+    }
+    fixDiffBox.innerHTML = parts.join("");
+    fixDiffWrap.style.display = "block";
+  }
+
+  window.renderSynopticFixDiff = renderSynopticFixDiff;
+  if (fixBadEl) fixBadEl.addEventListener("input", renderSynopticFixDiff);
+  if (fixGoodEl) fixGoodEl.addEventListener("input", renderSynopticFixDiff);
+  if (fixResetBtn && fixBadEl && fixGoodEl) {
+    fixResetBtn.addEventListener("click", () => {
+      fixGoodEl.value = fixBadEl.value;
+      renderSynopticFixDiff();
+      fixGoodEl.focus();
+    });
+  }
 
   if (fixCopyVlmBtn) fixCopyVlmBtn.addEventListener("click", () => { const bad = (fixBadEl?.value || "").trim(); const good = (fixGoodEl?.value || "").trim(); const gp = currentPeekG ? Number(currentPeekG) : null; if (!bad || !good || !gp) { showFixStatus("Open a page and enter both Original and Corrected text first."); return; } const sq = (s) => "\x27" + String(s).replace(/\x27/g, "\x27\\\x27\x27") + "\x27"; const cmd = `fix-vlm ${gp} ${sq(bad)} ${sq(good)}`; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(cmd).catch(() => {}); } showFixStatus(`Copied fix-vlm for page #${gp}! Paste into Terminal.`, 3200); });
 

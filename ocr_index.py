@@ -2351,6 +2351,13 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     <label>Corrected Text
       <textarea id="ocr-fix-good" placeholder="Type the corrected text..."></textarea>
     </label>
+    <div id="ocr-fix-diff-wrap" style="display:none;border:1px solid rgba(212,175,55,0.28);border-radius:8px;padding:8px 10px;background:rgba(13,17,23,0.75);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
+        <span>Synoptic Diff <span id="ocr-fix-diff-stats" style="color:var(--gold-soft);"></span></span>
+        <button type="button" id="ocr-fix-reset-btn" class="btn-card-act" style="font-size:0.66rem;padding:2px 7px;" title="Revert Corrected Text back to Original">Reset</button>
+      </div>
+      <div id="ocr-fix-diff-box" style="font-family:Georgia,serif;font-size:0.86rem;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:var(--ink);"></div>
+    </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <button type="button" id="ocr-fix-copy-vlm" class="btn-card-act is-starred" title="Copy page-specific fix-vlm command">Copy VLM Page Fix</button>
       <span id="ocr-fix-status" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#81c995;"></span>

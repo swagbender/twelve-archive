@@ -1,6 +1,6 @@
 (function () {
-  if (location.hostname === "127.0.0.1" || location.hostname === "localhost") return;
   if (!location.protocol.startsWith("http")) return;
+  const isLocalHost = location.hostname === "127.0.0.1" || location.hostname === "localhost";
 
   const BANNER_ID = "twelve-update-toast";
   let updateReady = false;
@@ -131,13 +131,15 @@
     checkRemoteBuild();
   }
 
-  // Check on tab focus / visibility return and every 4 minutes
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") triggerUpdateCheck();
-  });
-  window.addEventListener("focus", triggerUpdateCheck);
-  setInterval(triggerUpdateCheck, 4 * 60 * 1000);
-  setTimeout(triggerUpdateCheck, 15 * 1000);
+  // Check on tab focus / visibility return and every 4 minutes (production hosts)
+  if (!isLocalHost) {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") triggerUpdateCheck();
+    });
+    window.addEventListener("focus", triggerUpdateCheck);
+    setInterval(triggerUpdateCheck, 4 * 60 * 1000);
+    setTimeout(triggerUpdateCheck, 15 * 1000);
+  }
 
   window.checkTwelveUpdate = triggerUpdateCheck;
 })();
