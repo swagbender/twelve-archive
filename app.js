@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261215072418-autof14f34",
+    "date": "2026-12-15",
+    "time": "7:24 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, resonance, synoptic compare, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261215071136-autodbe728",
     "date": "2026-12-15",
     "time": "7:11 AM",
@@ -1919,6 +1927,10 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       const resPanel = document.getElementById("resonance-panel");
       if (resPanel && resPanel.classList.contains("open")) {
         resPanel.classList.remove("open");
+        return;
+      }
+      if (typeof window.__twelveIsSynopticOpen === "function" && window.__twelveIsSynopticOpen()) {
+        if (typeof window.closeSynopticCompare === "function") window.closeSynopticCompare();
         return;
       }
       closePeekDrawer();
@@ -14197,13 +14209,26 @@ window.__twelveConcordanceUnified = true;
         <button type="button" class="resonance-hit-card" data-target-g="${Number(targetG)}" style="display:block;width:100%;text-align:left;padding:9px 11px;border:1px solid rgba(212,175,55,0.25);border-radius:8px;background:rgba(255,255,255,0.025);cursor:pointer;color:inherit;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
             <strong style="color:#f3d98b;font-size:0.78rem;">Vol ${escHtml(v)}, p. ${escHtml(l)} <span style="color:var(--muted);font-weight:400;">(#${Number(targetG).toLocaleString()})</span></strong>
-            <span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#7ee2ce;">${Number(pct)}% resonance${dt ? ` · ${escHtml(dt)}` : ""}</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#7ee2ce;">${Number(pct)}% resonance${dt ? ` · ${escHtml(dt)}` : ""}</span><span role="button" tabindex="0" class="resonance-compare-btn" data-compare-g="${Number(targetG)}" style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;padding:1px 6px;border-radius:6px;background:rgba(126,226,206,0.14);color:#7ee2ce;border:1px solid rgba(126,226,206,0.38);">Compare &#8644;</span></span>
           </div>
           ${motifPills ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;">${motifPills}</div>` : ""}
           ${snip ? `<div style="font-family:Georgia,serif;font-size:0.78rem;line-height:1.42;color:#cbd5e1;">“${escHtml(snip)}”</div>` : ""}
         </button>
       `;
     }).join("");
+
+    listEl.querySelectorAll(".resonance-compare-btn").forEach((cmpBtn) => {
+      cmpBtn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const destG = Number(cmpBtn.dataset.compareG);
+        if (!Number.isFinite(destG) || destG < 1) return;
+        panel.classList.remove("open");
+        if (typeof window.openSynopticCompare === "function") {
+          window.openSynopticCompare(destG);
+        }
+      });
+    });
 
     listEl.querySelectorAll(".resonance-hit-card").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -14277,4 +14302,272 @@ window.__twelveConcordanceUnified = true;
     });
     obs.observe(drawer, { attributes: true, attributeFilter: ["class"] });
   }
+})();
+(function initSynopticCompare() {
+  const drawer = document.getElementById("peek-drawer");
+  const peekBody = document.getElementById("peek-body");
+  const pdfPane = document.getElementById("peek-pdf-pane");
+  if (!drawer || !peekBody || !pdfPane) return;
+
+  let synopticActive = false;
+  let compareG = null;
+  let savedPdfDisplay = "";
+
+  function escHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function findPageObj(gNum) {
+    const g = Number(gNum);
+    if (!Number.isFinite(g) || g < 1) return null;
+    if (typeof PAGE_BY_G !== "undefined" && PAGE_BY_G.has(g)) return PAGE_BY_G.get(g);
+    if (typeof PAGES !== "undefined" && Array.isArray(PAGES)) {
+      return PAGES.find((item) => Number(item.g) === g) || null;
+    }
+    return null;
+  }
+
+  function ensureComparePane() {
+    let pane = document.getElementById("synoptic-compare-pane");
+    if (pane) return pane;
+
+    pane = document.createElement("div");
+    pane.id = "synoptic-compare-pane";
+    pane.style.cssText = [
+      "display:none",
+      "flex:1 1 50%",
+      "min-width:0",
+      "flex-direction:column",
+      "border-right:1px solid rgba(212,175,55,0.28)",
+      "background:rgba(12,16,26,0.92)",
+      "overflow:hidden"
+    ].join(";");
+
+    pane.innerHTML = `
+      <div class="pdf-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 12px;border-bottom:1px solid rgba(212,175,55,0.26);background:rgba(212,175,55,0.08);">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;color:#7ee2ce;font-weight:600;">Synoptic Echo</span>
+          <span id="synoptic-compare-meta" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#f3d98b;"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+          <button type="button" id="synoptic-prev-btn" class="btn-card-act" style="padding:2px 7px;font-size:0.72rem;" title="Previous comparison page">&larr;</button>
+          <input type="number" id="synoptic-jump-input" min="1" max="9610" placeholder="#" aria-label="Compare Global page number" style="width:62px;padding:2px 6px;font-size:0.72rem;border-radius:6px;border:1px solid rgba(212,175,55,0.32);background:rgba(15,23,42,0.9);color:#f3efe6;font-family:'JetBrains Mono',monospace;" />
+          <button type="button" id="synoptic-next-btn" class="btn-card-act" style="padding:2px 7px;font-size:0.72rem;" title="Next comparison page">&rarr;</button>
+          <button type="button" id="synoptic-swap-btn" class="btn-card-act" style="padding:2px 8px;font-size:0.72rem;color:#fde68a;" title="Load this comparison page as the main reader page">Open Main &#8644;</button>
+          <button type="button" id="synoptic-thread-pair-btn" class="btn-card-act" style="padding:2px 8px;font-size:0.72rem;color:#7ee2ce;border-color:rgba(126,226,206,0.38);" title="Save both pages together into a Commonplace Thread">+ Thread Pair</button>
+          <button type="button" id="synoptic-close-btn" class="btn-card-act" style="padding:2px 8px;font-size:0.72rem;" title="Exit Synoptic Compare (Esc)">&times; Exit</button>
+        </div>
+      </div>
+      <div id="synoptic-compare-motifs" style="display:none;padding:5px 12px;gap:5px;flex-wrap:wrap;border-bottom:1px solid rgba(212,175,55,0.16);background:rgba(255,255,255,0.02);"></div>
+      <div id="synoptic-compare-scroll" style="flex:1 1 auto;overflow-y:auto;padding:14px 16px;">
+        <pre id="synoptic-compare-pre" style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:Georgia,'Times New Roman',serif;font-size:0.96rem;line-height:1.68;color:#eceef4;"></pre>
+      </div>
+    `;
+
+    peekBody.insertBefore(pane, pdfPane);
+
+    pane.querySelector("#synoptic-prev-btn").addEventListener("click", () => {
+      if (compareG && findPageObj(compareG - 1)) renderComparePage(compareG - 1);
+    });
+    pane.querySelector("#synoptic-next-btn").addEventListener("click", () => {
+      if (compareG && findPageObj(compareG + 1)) renderComparePage(compareG + 1);
+    });
+    const jumpIn = pane.querySelector("#synoptic-jump-input");
+    jumpIn.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        const val = Number(jumpIn.value);
+        if (findPageObj(val)) renderComparePage(val);
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        closeSynopticCompare();
+      }
+    });
+    pane.querySelector("#synoptic-swap-btn").addEventListener("click", () => {
+      const dest = compareG;
+      if (!dest) return;
+      closeSynopticCompare();
+      if (typeof window.openPeekDrawer === "function") {
+        window.openPeekDrawer(dest);
+      }
+    });
+    pane.querySelector("#synoptic-thread-pair-btn").addEventListener("click", () => {
+      addPairToCommonplaceThread();
+    });
+    pane.querySelector("#synoptic-close-btn").addEventListener("click", () => {
+      closeSynopticCompare();
+    });
+
+    return pane;
+  }
+
+  function addPairToCommonplaceThread() {
+    const anchorG = Number(window.Twelve && window.Twelve.activePeekPage);
+    const pairG = Number(compareG);
+    if (!anchorG || !pairG) return;
+
+    const STORAGE_KEY = "twelve_commonplace_threads_v1";
+    let threads = [];
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) threads = parsed;
+      }
+    } catch (_) {}
+
+    const defaultName = `Synoptic Pair #${anchorG} ↔ #${pairG}`;
+    const chosenName = window.prompt(
+      "Add both pages to Commonplace Thread (enter existing or new thread name):",
+      threads.length ? threads[0].title || defaultName : defaultName
+    );
+    if (!chosenName || !chosenName.trim()) return;
+    const cleanTitle = chosenName.trim();
+
+    let target = threads.find((t) => String(t.title || "").toLowerCase() === cleanTitle.toLowerCase());
+    if (!target) {
+      target = {
+        id: "thr_" + Date.now().toString(36),
+        title: cleanTitle,
+        createdAt: new Date().toISOString(),
+        pages: []
+      };
+      threads.unshift(target);
+    }
+    if (!Array.isArray(target.pages)) target.pages = [];
+    for (const g of [anchorG, pairG]) {
+      if (!target.pages.map(Number).includes(g)) {
+        target.pages.push(g);
+      }
+    }
+    target.updatedAt = new Date().toISOString();
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
+      window.dispatchEvent(new CustomEvent("twelve:threadschange", { detail: { threads } }));
+    } catch (_) {}
+
+    const btn = document.getElementById("synoptic-thread-pair-btn");
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = "✓ Paired in Thread";
+      setTimeout(() => { btn.textContent = orig; }, 2200);
+    }
+  }
+
+  function renderComparePage(gNum) {
+    const p = findPageObj(gNum);
+    if (!p) return;
+    compareG = Number(p.g);
+
+    const pane = ensureComparePane();
+    const metaEl = pane.querySelector("#synoptic-compare-meta");
+    const motifsEl = pane.querySelector("#synoptic-compare-motifs");
+    const preEl = pane.querySelector("#synoptic-compare-pre");
+    const jumpIn = pane.querySelector("#synoptic-jump-input");
+    const prevB = pane.querySelector("#synoptic-prev-btn");
+    const nextB = pane.querySelector("#synoptic-next-btn");
+
+    const dt = (window.PAGE_META && window.PAGE_META[String(p.g)] && window.PAGE_META[String(p.g)].dt) || p.d || "";
+    if (metaEl) {
+      metaEl.textContent = `Vol ${p.v}, p. ${p.l} (#${Number(p.g).toLocaleString()})${dt ? " · " + dt : ""}`;
+    }
+    if (jumpIn) jumpIn.value = String(p.g);
+    if (prevB) prevB.disabled = !findPageObj(compareG - 1);
+    if (nextB) nextB.disabled = !findPageObj(compareG + 1);
+
+    const themes = (window.THEMES_DATA && window.THEMES_DATA.byPage && window.THEMES_DATA.byPage[String(p.g)]) || [];
+    const figures = (window.FIGURES_DATA && window.FIGURES_DATA.byPage && window.FIGURES_DATA.byPage[String(p.g)]) || [];
+    const pills = [
+      ...themes.slice(0, 3).map((t) => String(t).replace(/\s*\([^)]*\)/g, "").trim()),
+      ...figures.slice(0, 3).map((f) => String(f).trim())
+    ].filter(Boolean);
+
+    if (motifsEl) {
+      if (pills.length) {
+        motifsEl.style.display = "flex";
+        motifsEl.innerHTML = pills
+          .map((m) => `<span style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;padding:1px 7px;border-radius:999px;background:rgba(212,175,55,0.14);color:#f3d98b;border:1px solid rgba(212,175,55,0.28);">${escHtml(m)}</span>`)
+          .join("");
+      } else {
+        motifsEl.style.display = "none";
+        motifsEl.innerHTML = "";
+      }
+    }
+
+    const displayTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p.x) : (p.x || "");
+    if (preEl) {
+      preEl.textContent = `— Vol ${p.v} p. ${p.l} (Global #${Number(p.g).toLocaleString()}) —\n\n${displayTxt}`;
+    }
+    const scroller = pane.querySelector("#synoptic-compare-scroll");
+    if (scroller) scroller.scrollTop = 0;
+  }
+
+  function openSynopticCompare(targetG) {
+    const curG = Number(window.Twelve && window.Twelve.activePeekPage);
+    let destG = Number(targetG);
+    if (!Number.isFinite(destG) || destG < 1) {
+      const neighbors = (window.TWELVE_RESONANCE && curG && window.TWELVE_RESONANCE[String(curG)]) || [];
+      destG = neighbors.length ? Number(neighbors[0][0]) : (curG ? curG + 1 : 1);
+    }
+    if (!findPageObj(destG)) return;
+
+    const pane = ensureComparePane();
+    if (!synopticActive) {
+      savedPdfDisplay = pdfPane.style.display || "";
+      pdfPane.style.display = "none";
+      pane.style.display = "flex";
+      drawer.classList.add("is-synoptic-compare");
+      synopticActive = true;
+    }
+    renderComparePage(destG);
+  }
+
+  function closeSynopticCompare() {
+    const pane = document.getElementById("synoptic-compare-pane");
+    if (pane) pane.style.display = "none";
+    if (synopticActive) {
+      pdfPane.style.display = savedPdfDisplay;
+      drawer.classList.remove("is-synoptic-compare");
+      synopticActive = false;
+    }
+    compareG = null;
+  }
+
+  window.openSynopticCompare = openSynopticCompare;
+  window.closeSynopticCompare = closeSynopticCompare;
+  window.__twelveIsSynopticOpen = () => synopticActive;
+
+  // Mount "Synoptic Compare" button in Tools menu beside Resonance
+  function ensureSynopticToolsButton() {
+    if (document.getElementById("peek-synoptic-btn")) return;
+    const resBtn = document.getElementById("peek-resonance-btn") || document.getElementById("peek-notes-toggle-btn");
+    if (!resBtn || !resBtn.parentElement) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "peek-synoptic-btn";
+    btn.className = "btn-card-act";
+    btn.style.cssText = "padding:4px 9px;font-size:0.74rem;color:#7ee2ce;border-color:rgba(126,226,206,0.38);";
+    btn.textContent = "Synoptic ⇄";
+    btn.title = "Compare current page side-by-side with a resonant echo";
+    btn.addEventListener("click", () => {
+      if (synopticActive) closeSynopticCompare();
+      else openSynopticCompare();
+    });
+    resBtn.insertAdjacentElement("afterend", btn);
+  }
+
+  ensureSynopticToolsButton();
+
+  const obs = new MutationObserver(() => {
+    if (!drawer.classList.contains("open") && synopticActive) {
+      closeSynopticCompare();
+    }
+  });
+  obs.observe(drawer, { attributes: true, attributeFilter: ["class"] });
 })();

@@ -872,6 +872,10 @@
         resPanel.classList.remove("open");
         return;
       }
+      if (typeof window.__twelveIsSynopticOpen === "function" && window.__twelveIsSynopticOpen()) {
+        if (typeof window.closeSynopticCompare === "function") window.closeSynopticCompare();
+        return;
+      }
       closePeekDrawer();
     }
     else if (e.key === "ArrowLeft" && currentPeekG && PAGE_BY_G.has(currentPeekG - 1)) openPeekDrawer(currentPeekG - 1);

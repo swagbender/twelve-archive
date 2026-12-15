@@ -50,13 +50,26 @@
         <button type="button" class="resonance-hit-card" data-target-g="${Number(targetG)}" style="display:block;width:100%;text-align:left;padding:9px 11px;border:1px solid rgba(212,175,55,0.25);border-radius:8px;background:rgba(255,255,255,0.025);cursor:pointer;color:inherit;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
             <strong style="color:#f3d98b;font-size:0.78rem;">Vol ${escHtml(v)}, p. ${escHtml(l)} <span style="color:var(--muted);font-weight:400;">(#${Number(targetG).toLocaleString()})</span></strong>
-            <span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#7ee2ce;">${Number(pct)}% resonance${dt ? ` · ${escHtml(dt)}` : ""}</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#7ee2ce;">${Number(pct)}% resonance${dt ? ` · ${escHtml(dt)}` : ""}</span><span role="button" tabindex="0" class="resonance-compare-btn" data-compare-g="${Number(targetG)}" style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;padding:1px 6px;border-radius:6px;background:rgba(126,226,206,0.14);color:#7ee2ce;border:1px solid rgba(126,226,206,0.38);">Compare &#8644;</span></span>
           </div>
           ${motifPills ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;">${motifPills}</div>` : ""}
           ${snip ? `<div style="font-family:Georgia,serif;font-size:0.78rem;line-height:1.42;color:#cbd5e1;">“${escHtml(snip)}”</div>` : ""}
         </button>
       `;
     }).join("");
+
+    listEl.querySelectorAll(".resonance-compare-btn").forEach((cmpBtn) => {
+      cmpBtn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const destG = Number(cmpBtn.dataset.compareG);
+        if (!Number.isFinite(destG) || destG < 1) return;
+        panel.classList.remove("open");
+        if (typeof window.openSynopticCompare === "function") {
+          window.openSynopticCompare(destG);
+        }
+      });
+    });
 
     listEl.querySelectorAll(".resonance-hit-card").forEach((btn) => {
       btn.addEventListener("click", () => {
