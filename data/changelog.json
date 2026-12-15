@@ -1,6 +1,42 @@
 {
   "entries": [
     {
+      "id": "20261214184654-879912",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 452: mast → must",
+      "pages": [
+        {
+          "label": "Page 452",
+          "g": 452
+        }
+      ]
+    },
+    {
+      "id": "20261214184634-748988",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 452: mone → more",
+      "pages": [
+        {
+          "label": "Page 452",
+          "g": 452
+        }
+      ]
+    },
+    {
+      "id": "20261214184608-396904",
+      "date": "2026-12-14",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 452: requirementflexibility → requirement - flexibility",
+      "pages": [
+        {
+          "label": "Page 452",
+          "g": 452
+        }
+      ]
+    },
+    {
       "id": "20261214184131-669473",
       "date": "2026-12-14",
       "category": "OCR Fix",
