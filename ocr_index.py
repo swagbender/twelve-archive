@@ -2234,7 +2234,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   </div>
 </section>
 
-<div class="meta" id="stats">Indexed {page_count:,} pages. Press / to search or expand the codex below.</div>
+<div class="meta" id="stats" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><span>Indexed {page_count:,} pages. Press / to search or expand the codex below.</span><button type="button" id="home-changelog-pill" class="btn-card-act" style="font-size:0.74rem;padding:2px 9px;border-radius:999px;" title="View recent OCR fixes and site updates (Cmd+K → Changelog)">What's New</button></div>
 </div>
 
 <script>
@@ -2318,6 +2318,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
           <button type="button" id="peek-cite-btn" class="btn-card-act" title="Copy formatted archival citation (shortcut: q)">Cite</button>
           <button type="button" id="peek-fix-toggle-btn" class="btn-card-act" title="Queue an OCR text correction (shortcut: e)">Fix OCR</button>
           <button type="button" id="peek-clear-hl-btn" class="btn-card-act" style="display:none;" title="Clear search highlights on page (shortcut: h)">Clear Highlights</button>
+          <button type="button" id="peek-changelog-btn" class="btn-card-act" title="View recent OCR fixes and site updates">What's New</button>
           <button type="button" id="peek-shortcuts-btn" class="btn-card-act" title="Keyboard shortcuts (shortcut: ?)">Shortcuts (?)</button>
         </div>
       </div>

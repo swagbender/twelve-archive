@@ -224,6 +224,36 @@
     }
   }, true);
 
+
+  function wireChangelogTriggers() {
+    const list = Array.isArray(window.TWELVE_CHANGELOG) ? window.TWELVE_CHANGELOG : [];
+    const latestDate = list.length && list[0].date ? String(list[0].date).slice(5) : "";
+    const badgeLabel = latestDate ? `What's New · ${latestDate}` : "What's New";
+
+    ["home-changelog-pill", "peek-changelog-btn"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.textContent = badgeLabel;
+      if (!btn.dataset.tclBound) {
+        btn.dataset.tclBound = "1";
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const moreMenu = document.getElementById("peek-more-menu");
+          if (moreMenu) moreMenu.classList.remove("open");
+          openChangelogModal();
+        });
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", wireChangelogTriggers);
+  } else {
+    wireChangelogTriggers();
+  }
+  window.addEventListener("twelve:pagechange", wireChangelogTriggers);
+
   window.openChangelogModal = openChangelogModal;
   window.closeChangelogModal = closeChangelogModal;
 })();
