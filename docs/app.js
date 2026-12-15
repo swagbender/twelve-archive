@@ -14348,7 +14348,7 @@ window.__twelveConcordanceUnified = true;
     ].join(";");
 
     pane.innerHTML = `
-      <div class="pdf-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 12px;border-bottom:1px solid rgba(212,175,55,0.26);background:rgba(212,175,55,0.08);">
+      <div id="synoptic-compare-toolbar" style="display:flex !important;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:7px 12px;border-bottom:1px solid rgba(212,175,55,0.28);background:rgba(20,26,40,0.98);flex-shrink:0;min-height:34px;z-index:2;">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
           <span style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;color:#7ee2ce;font-weight:600;">Synoptic Echo</span>
           <span id="synoptic-compare-meta" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#f3d98b;"></span>

@@ -26,11 +26,11 @@
     "src/24_changelog.js": "d2f4f54b79f92da9",
     "src/25_update_notifier.js": "1e459f691a89e8ff",
     "src/26_resonance.js": "dec4c8900d042af9",
-    "src/27_synoptic_compare.js": "ad3a8a9100196721",
+    "src/27_synoptic_compare.js": "ecd2673510cf1a94",
     "ocr_index.py": "1d65adcb5e8a61c9",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "44d3c9a120592e28",
-    "sw.js": "c34b5b9e7b891a0c",
+    "sw.js": "31841e9bc2c320ee",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }
