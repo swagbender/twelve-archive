@@ -548,6 +548,8 @@ PY_VERIFY
   fi
 fi
 
+python3 "$ROOT/backup_gist_state.py"
+
 typeset -F 2 _up12_sec
 _up12_sec=$(( EPOCHREALTIME - UP12_START_TS ))
 echo "Total up12 run completed in ${_up12_sec}s."

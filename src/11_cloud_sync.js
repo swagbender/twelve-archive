@@ -165,15 +165,21 @@
     try {
       const existing = JSON.parse(localStorage.getItem(BACKUP_KEY) || "[]");
       const list = Array.isArray(existing) ? existing : [];
+      const fullData = {};
+      for (const k of SYNC_KEYS) {
+        const val = localStorage.getItem(k);
+        if (val !== null) fullData[k] = val;
+      }
       const snap = {
         ts: Date.now(),
         reason,
-        progress: localStorage.getItem("twelve_reader_progress_v1"),
-        bookmarks: localStorage.getItem("twelve_codex_bookmarks_v1"),
-        notes: localStorage.getItem("twelve_page_notes_v1"),
+        data: fullData,
+        progress: fullData.twelve_reader_progress_v1 ?? null,
+        bookmarks: fullData.twelve_codex_bookmarks_v1 ?? null,
+        notes: fullData.twelve_page_notes_v1 ?? null,
       };
       list.unshift(snap);
-      Storage.prototype.setItem.call(localStorage, BACKUP_KEY, JSON.stringify(list.slice(0, 5)));
+      Storage.prototype.setItem.call(localStorage, BACKUP_KEY, JSON.stringify(list.slice(0, 6)));
     } catch (_e) {}
   }
 
@@ -184,14 +190,22 @@
       const snap = list[0];
       isApplyingRemote = true;
       try {
-        if (snap.progress !== null && snap.progress !== undefined) {
-          Storage.prototype.setItem.call(localStorage, "twelve_reader_progress_v1", snap.progress);
-        }
-        if (snap.bookmarks !== null && snap.bookmarks !== undefined) {
-          Storage.prototype.setItem.call(localStorage, "twelve_codex_bookmarks_v1", snap.bookmarks);
-        }
-        if (snap.notes !== null && snap.notes !== undefined) {
-          Storage.prototype.setItem.call(localStorage, "twelve_page_notes_v1", snap.notes);
+        if (snap.data && typeof snap.data === "object") {
+          for (const k of SYNC_KEYS) {
+            if (k in snap.data && snap.data[k] !== null && snap.data[k] !== undefined) {
+              Storage.prototype.setItem.call(localStorage, k, snap.data[k]);
+            }
+          }
+        } else {
+          if (snap.progress !== null && snap.progress !== undefined) {
+            Storage.prototype.setItem.call(localStorage, "twelve_reader_progress_v1", snap.progress);
+          }
+          if (snap.bookmarks !== null && snap.bookmarks !== undefined) {
+            Storage.prototype.setItem.call(localStorage, "twelve_codex_bookmarks_v1", snap.bookmarks);
+          }
+          if (snap.notes !== null && snap.notes !== undefined) {
+            Storage.prototype.setItem.call(localStorage, "twelve_page_notes_v1", snap.notes);
+          }
         }
       } finally {
         isApplyingRemote = false;
@@ -201,6 +215,53 @@
     } catch (_e) {
       return false;
     }
+  }
+
+  function exportJsonBackup() {
+    const snap = collectSnapshot();
+    snap.exportedAt = new Date().toISOString();
+    const blob = new Blob([JSON.stringify(snap, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `twelve-archive-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus(`Exported backup (${Object.keys(snap.data || {}).length} keys)`);
+  }
+
+  function importJsonBackupFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        if (!parsed || typeof parsed !== "object" || !parsed.data || typeof parsed.data !== "object") {
+          setStatus("Invalid backup JSON format.");
+          return;
+        }
+        const validKeys = Object.keys(parsed.data).filter((k) => SYNC_KEYS.has(k));
+        if (!validKeys.length) {
+          setStatus("Backup file contains no reader data.");
+          return;
+        }
+        const changed = mergeAndApply(parsed, false);
+        setMeta({ localUpdatedAt: Date.now(), dirty: true });
+        if (getCfg()) schedulePush();
+        if (changed) {
+          setStatus("Backup merged — reloading...");
+          setTimeout(() => window.location.reload(), 350);
+        } else {
+          setStatus("Backup checked (already up to date)");
+        }
+      } catch (_e) {
+        setStatus("Could not parse backup JSON.");
+      }
+    };
+    reader.readAsText(file);
   }
 
   function mergeAndApply(remoteSnap, forceOverwrite = false) {
@@ -514,7 +575,12 @@
       try {
         // Always check & merge remote changes before writing so concurrent edits never clobber
         if (!options.skipPrePull) {
-          await pullNow({ reloadOnChange: true, fromPush: true });
+          const preLocalTs = Number(getMeta().localUpdatedAt) || 0;
+          const mergedRemote = await pullNow({ reloadOnChange: true, fromPush: true });
+          const postLocalTs = Number(getMeta().localUpdatedAt) || 0;
+          if (mergedRemote && postLocalTs > preLocalTs) {
+            setStatus("Merged newer cloud edits before pushing...");
+          }
         }
 
         const snap = collectSnapshot();
@@ -612,6 +678,14 @@
         <input id="twelve-sync-token-input" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_... or ghp_..." value="${cfg.token}"
           style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:12px;border-radius:8px;border:1px solid var(--border,#30363d);background:var(--bg,#0d1117);color:inherit;font-size:13px;" />
         <div id="twelve-sync-status" style="font-size:12px;opacity:0.85;min-height:18px;margin-bottom:12px;">${lastStatusText || (cfg.gistId ? "Configured" : "Not configured")}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border,#30363d);margin-bottom:10px;">
+          <span style="font-size:12px;opacity:0.8;">Local File Backup</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="twelve-sync-export-json" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border,#30363d);background:transparent;color:inherit;cursor:pointer;font-size:12px;">Export JSON</button>
+            <button type="button" id="twelve-sync-import-json" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border,#30363d);background:transparent;color:inherit;cursor:pointer;font-size:12px;">Import JSON</button>
+            <input type="file" id="twelve-sync-import-file" accept=".json,application/json" style="display:none;" />
+          </div>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
           <button type="button" id="twelve-sync-restore" style="padding:7px 11px;border-radius:8px;border:1px solid var(--border,#30363d);background:transparent;color:inherit;cursor:pointer;font-size:12.5px;" title="Revert to pre-merge local snapshot">Undo Merge</button>
           <button type="button" id="twelve-sync-disconnect" style="padding:7px 11px;border-radius:8px;border:1px solid var(--border,#30363d);background:transparent;color:inherit;cursor:pointer;font-size:12.5px;">Disconnect</button>
@@ -629,6 +703,19 @@
     });
     modal.querySelector("#twelve-sync-close").addEventListener("click", () => {
       modal.style.display = "none";
+    });
+    modal.querySelector("#twelve-sync-export-json").addEventListener("click", () => {
+      exportJsonBackup();
+    });
+    const importInput = modal.querySelector("#twelve-sync-import-file");
+    modal.querySelector("#twelve-sync-import-json").addEventListener("click", () => {
+      importInput.value = "";
+      importInput.click();
+    });
+    importInput.addEventListener("change", () => {
+      if (importInput.files && importInput.files[0]) {
+        importJsonBackupFile(importInput.files[0]);
+      }
     });
     modal.querySelector("#twelve-sync-restore").addEventListener("click", () => {
       if (restoreLatestBackup()) {
@@ -747,7 +834,7 @@
   }
 
   window.Twelve = window.Twelve || {};
-  window.Twelve.cloudSync = { pullNow, pushNow, openModal: openSyncModal, restoreLatestBackup };
+  window.Twelve.cloudSync = { pullNow, pushNow, openModal: openSyncModal, restoreLatestBackup, exportJsonBackup, collectSnapshot, mergeAndApply };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
