@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-15
+- **[UI]** `10:57 AM` Updated UI & reader components: sw.js
 - **[UI]** `9:59 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:58 AM` Fixed VLM on Page 501: selfcontradictory → self-contradictory _(Page 501)_
 - **[OCR Fix]** `9:46 AM` Fixed VLM on Page 500: - .. → ... _(Page 500)_

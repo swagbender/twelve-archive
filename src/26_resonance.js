@@ -143,4 +143,11 @@
     });
     obs.observe(drawer, { attributes: true, attributeFilter: ["class"] });
   }
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape" || !panel.classList.contains("open")) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    panel.classList.remove("open");
+  }, true);
 })();
