@@ -230,6 +230,16 @@
         e.stopPropagation();
         closeChangelogModal();
       }
+      return;
+    }
+    const tag = (e.target && e.target.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    if (e.key && e.key.toLowerCase() === "u") {
+      e.preventDefault();
+      const modal = document.getElementById(MODAL_ID);
+      if (modal && modal.classList.contains("open")) closeChangelogModal();
+      else openChangelogModal();
     }
   }, true);
 

@@ -721,6 +721,7 @@
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">x</span><span>Open Visual Atlas (diagrams, tables &amp; outlines)</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">b</span><span>Open Bible &amp; Quran Reader / Verse Lookup</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">d</span><span>Open Dictionary / Double-click any word to define</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">u</span><span>Open Changelog / What&rsquo;s New updates</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">?</span><span>Toggle this shortcut guide</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">Esc</span><span>Close modal / exit Zen / close Fix OCR / close reader</span></div>
       </div>
@@ -762,6 +763,7 @@
       "twelve-authors-modal",
       "twelve-themes-modal",
       "twelve-arc-modal",
+      "twelve-changelog-modal",
       "twelve-shortcut-modal"
     ].forEach(id => {
       const el = document.getElementById(id);
@@ -970,6 +972,7 @@
       ["twelve-scripture-reader", "open"],
       ["twelve-dict-modal", "open"],
       ["twelve-cmd-palette", "open"],
+      ["twelve-changelog-modal", "open"],
       ["twelve-shortcut-modal", "open"],
       ["twelve-goto-modal", "open"],
       ["twelve-notes-modal", "open"],

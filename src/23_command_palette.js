@@ -270,7 +270,7 @@
         id: "changelog",
         group: "Help",
         label: "Open Changelog / What's New",
-        hint: "Updates",
+        hint: "u",
         keywords: "changelog updates ocr fixes history recent changes",
         run: () => { if (typeof window.openChangelogModal === "function") window.openChangelogModal(); }
       },
