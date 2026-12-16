@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-15
-- **[UI]** `6:20 PM` Updated UI & reader components: sw.js
+- **[UI]** `6:23 PM` Updated UI & reader components: sw.js
 - **[UI]** `6:13 PM` Updated UI & reader components: update_archive.sh, sw.js
 - **[OCR Fix]** `6:03 PM` Fixed VLM on Page 570: even → ever _(Page 570)_
 - **[UI]** `5:48 PM` Updated UI & reader components: ocr_index.py, sw.js
