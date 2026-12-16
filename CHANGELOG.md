@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-16
+- **[UI]** `12:43 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `12:43 PM` Fixed VLM on Page 628: beneficial- It → beneficial. It _(Page 628)_
+- **[OCR Fix]** `12:42 PM` Fixed VLM on Page 627: Historical → historical _(Page 627)_
 - **[UI]** `12:37 PM` Updated UI & reader components: sw.js
 - **[UI]** `12:30 PM` Updated UI & reader components: ocr_index.py, sw.js
 - **[OCR Fix]** `11:14 AM` Fixed VLM on Page 621: Firstorder → First-order _(Page 621)_

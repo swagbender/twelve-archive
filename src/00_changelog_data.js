@@ -1,6 +1,40 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261216124350-auto4bf19b",
+    "date": "2026-12-16",
+    "time": "12:43 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261216124305-468703",
+    "date": "2026-12-16",
+    "time": "12:43 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 628: beneficial- It → beneficial. It",
+    "pages": [
+      {
+        "label": "Page 628",
+        "g": 628
+      }
+    ]
+  },
+  {
+    "id": "20261216124230-223076",
+    "date": "2026-12-16",
+    "time": "12:42 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 627: Historical → historical",
+    "pages": [
+      {
+        "label": "Page 627",
+        "g": 627
+      }
+    ]
+  },
+  {
     "id": "20261216123317-auto4bf19b",
     "date": "2026-12-16",
     "time": "12:37 PM",
