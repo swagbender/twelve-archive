@@ -305,14 +305,14 @@ window.Twelve = window.Twelve || {};
     const freq = new Map();
     const entities = [];
     if (typeof window !== "undefined") {
-      if (window.AUTHORS_DATA && Array.isArray(window.AUTHORS_DATA.items)) {
-        window.AUTHORS_DATA.items.forEach(x => x && x.name && entities.push({ text: x.name, kind: "Author", count: x.count || 1 }));
+      if (window.AUTHORS_DATA && Array.isArray(window.AUTHORS_DATA.authors)) {
+        window.AUTHORS_DATA.authors.forEach(x => x && x.name && entities.push({ text: x.name, kind: "Author", count: x.count || 1 }));
       }
-      if (window.FIGURES_DATA && Array.isArray(window.FIGURES_DATA.items)) {
-        window.FIGURES_DATA.items.forEach(x => x && x.name && entities.push({ text: x.name, kind: "Figure", count: x.count || 1 }));
+      if (window.FIGURES_DATA && Array.isArray(window.FIGURES_DATA.figures)) {
+        window.FIGURES_DATA.figures.forEach(x => x && x.name && entities.push({ text: x.name, kind: "Figure", count: x.count || 1 }));
       }
-      if (window.THEMES_DATA && Array.isArray(window.THEMES_DATA.items)) {
-        window.THEMES_DATA.items.forEach(x => x && x.name && entities.push({ text: x.name, kind: "Theme", count: x.count || 1 }));
+      if (window.THEMES_DATA && Array.isArray(window.THEMES_DATA.themes)) {
+        window.THEMES_DATA.themes.forEach(x => x && x.name && entities.push({ text: x.name, kind: "Theme", count: x.count || 1 }));
       }
     }
     if (typeof PAGES !== "undefined" && Array.isArray(PAGES)) {
