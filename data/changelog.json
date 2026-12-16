@@ -1,6 +1,35 @@
 {
   "entries": [
     {
+      "id": "20261216145819-auto03862c",
+      "date": "2026-12-16",
+      "time": "3:01 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: update_archive.sh",
+      "pages": []
+    },
+    {
+      "id": "20261216145038-669691",
+      "date": "2026-12-16",
+      "time": "2:50 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 665: shortterm → short-term",
+      "pages": [
+        {
+          "label": "Page 665",
+          "g": 665
+        }
+      ]
+    },
+    {
+      "id": "20261216144808-auto03862c",
+      "date": "2026-12-16",
+      "time": "2:48 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: update_archive.sh",
+      "pages": []
+    },
+    {
       "id": "20261216143739-autoca0c40",
       "date": "2026-12-16",
       "time": "2:39 PM",

@@ -526,7 +526,31 @@ def test_cloud_sync_no_reload_loop():
             "files": {
                 "twelve-reader-state.json": {
                     "content": json.dumps({
+                        "version": 4,
                         "updatedAt": 9999999999999,
+                        "sourceDevice": {
+                            "deviceId": "dev_local_8712",
+                            "label": "Mac · Chrome (Local :8712)",
+                            "g": 652,
+                            "vol": "I",
+                            "ts": 9999999999999,
+                        },
+                        "devices": {
+                            "dev_local_8712": {
+                                "deviceId": "dev_local_8712",
+                                "label": "Mac · Chrome (Local :8712)",
+                                "g": 652,
+                                "vol": "I",
+                                "ts": 9999999999999,
+                            },
+                            "dev_iphone_gh": {
+                                "deviceId": "dev_iphone_gh",
+                                "label": "iPhone · Safari (GitHub Pages)",
+                                "g": 640,
+                                "vol": "I",
+                                "ts": 9999999990000,
+                            },
+                        },
                         "data": {
                             "twelve_peek_scroll_v1": "0",
                             "twelve_peek_view_mode_v1": "text",
@@ -552,7 +576,7 @@ def test_cloud_sync_no_reload_loop():
 
         page.goto(f"{base_url}/index.html", wait_until="domcontentloaded", timeout=25000)
         page.evaluate("""() => {
-            localStorage.setItem("twelve_cloud_sync_cfg_v1", JSON.stringify({
+            localStorage.setItem("twelve_gist_sync_cfg_v1", JSON.stringify({
                 gistId: "mockgist123",
                 token: "ghp_mocktoken123"
             }));
@@ -563,6 +587,24 @@ def test_cloud_sync_no_reload_loop():
         page.wait_for_selector("#peek-drawer.open", timeout=15000)
         page.wait_for_timeout(1200)
 
+        page.evaluate("""async () => {
+            if (window.Twelve && window.Twelve.cloudSync) {
+                await window.Twelve.cloudSync.pullNow({ reloadOnChange: false, skipEtag: true });
+                window.Twelve.cloudSync.openModal();
+            }
+        }""")
+        page.wait_for_selector("#twelve-sync-devices", state="attached", timeout=5000)
+        diag = page.evaluate("""() => ({
+            html: document.getElementById('twelve-sync-devices')?.innerHTML || '',
+            status: document.getElementById('twelve-sync-status')?.textContent || '',
+            meta: localStorage.getItem('twelve_gist_sync_meta_v1') || '',
+            cfg: localStorage.getItem('twelve_gist_sync_cfg_v1') || ''
+        })""")
+        assert "twelve-sync-jump-btn" in diag["html"], f"No jump buttons rendered. Diag: {diag}"
+        dev_txt = page.locator("#twelve-sync-devices").inner_text()
+        assert "Mac · Chrome (Local :8712)" in dev_txt, f"Missing local origin in device list: {dev_txt}"
+        assert "iPhone · Safari (GitHub Pages)" in dev_txt, f"Missing mobile origin in device list: {dev_txt}"
+        assert "This tab" in dev_txt, f"Missing 'This tab' badge in device list: {dev_txt}"
         assert len(navigations) == 1, f"Cloud Sync triggered unexpected reload loop ({len(navigations)} navigations): {navigations}"
         assert not errors, f"Runtime page errors during Cloud Sync startup: {errors}"
         ctx.close()

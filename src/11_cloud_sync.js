@@ -971,7 +971,7 @@
     renderDeviceList();
     modal.style.display = "flex";
     if (cfg) {
-      pullNow({ reloadOnChange: false, skipEtag: true });
+      pullNow({ reloadOnChange: false, skipEtag: true }).then(() => renderDeviceList());
     }
   }
 

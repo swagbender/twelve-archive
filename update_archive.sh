@@ -11,6 +11,8 @@ fi
 : "${TWELVE_GDRIVE_TARGET:?Set TWELVE_GDRIVE_TARGET in .env or your shell environment}"
 set -euo pipefail
 cd "$ROOT"
+zsh -n "$ROOT/update_archive.sh"
+python3 -m py_compile "$ROOT/ocr_index.py" "$ROOT/build_app.py" "$ROOT/test_ui.py" "$ROOT/tools/"*.py
 
 FAST=0
 SKIP_TESTS=0
@@ -577,13 +579,35 @@ LINT_PY
   cmp -s "$ROOT/app.js" "$ROOT/docs/app.js" || { echo "ERROR: docs/app.js out of sync with app.js" >&2; exit 1; }
   cmp -s "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js" || { echo "ERROR: docs/pages_data.js out of sync with pages_data.js" >&2; exit 1; }
   ROOT_DIR="$ROOT" python3 - <<'PY_VERIFY'
-import hashlib, os, re
+import hashlib, json, os, re
 from pathlib import Path
 
 root = Path(os.environ["ROOT_DIR"])
 pd_bytes = (root / "docs/pages_data.js").read_bytes()
 pd = pd_bytes.decode("utf-8")
 assert "PAGES =" in pd and len(pd) > 1_000_000, "docs/pages_data.js failed sanity check"
+
+manifest_path = root / "manifest.json"
+if manifest_path.exists():
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    expected_pages = int(
+        manifest.get("grand_total_pages")
+        or manifest.get("total_pages")
+        or manifest.get("page_count")
+        or manifest.get("pages")
+        or (sum(int(v.get("pages") or v.get("page_count") or 0) for v in manifest.get("volumes", [])) if isinstance(manifest.get("volumes"), list) else 0)
+        or (len(manifest["entries"]) if isinstance(manifest.get("entries"), list) else 0)
+        or 0
+    )
+    actual_pages = len(re.findall(r'"g":\s*\d+', pd))
+    assert expected_pages > 0 and actual_pages == expected_pages, (
+        f"Page count mismatch: docs/pages_data.js has {actual_pages}, manifest.json expects {expected_pages}"
+    )
+
+vlm_path = root / "data/vlm_overrides.json"
+if vlm_path.exists():
+    vlm_data = json.loads(vlm_path.read_text(encoding="utf-8"))
+    assert len(vlm_data) >= 9000, f"Refusing publish: data/vlm_overrides.json only has {len(vlm_data)} entries"
 
 app_h = hashlib.sha256((root / "docs/app.js").read_bytes()).hexdigest()[:8]
 pd_h = hashlib.sha256(pd_bytes).hexdigest()[:8]
