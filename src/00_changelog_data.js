@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261216140526-auto4bf19b",
+    "date": "2026-12-16",
+    "time": "2:05 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261216140050-320327",
+    "date": "2026-12-16",
+    "time": "2:00 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 650: .. The → ... The",
+    "pages": [
+      {
+        "label": "Page 650",
+        "g": 650
+      }
+    ]
+  },
+  {
     "id": "20261216134913-autod08fad",
     "date": "2026-12-16",
     "time": "1:58 PM",
