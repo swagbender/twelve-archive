@@ -1189,9 +1189,18 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     border-color: rgba(212, 175, 55, 0.42);
     color: #f3d98b;
   }}
+  html:has(#peek-drawer.open),
+  body:has(#peek-drawer.open) {{
+    overflow: hidden !important;
+  }}
+  .peek-drawer,
+  .peek-body {{
+    overscroll-behavior: contain;
+  }}
   .peek-drawer.is-scroll-mode .peek-body {{
     display: flex !important;
     flex-direction: column !important;
+    overflow-y: auto;
   }}
   .peek-drawer.is-scroll-mode #peek-pdf-pane,
   .peek-drawer.is-scroll-mode #peek-ocr-spread,
