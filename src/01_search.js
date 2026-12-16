@@ -728,3 +728,40 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     }
   }, true);
 })();
+
+
+// --- Prevent iOS Safari Auto-Zoom on All Inputs/Selects (<16px) & Reset Viewport on Blur ---
+(function initMobileInputNoZoom() {
+  if (!document.getElementById("twelve-mobile-nozoom-css")) {
+    const st = document.createElement("style");
+    st.id = "twelve-mobile-nozoom-css";
+    st.textContent = `
+      @media (pointer: coarse), (max-width: 768px) {
+        input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+        select,
+        textarea {
+          font-size: 16px !important;
+          -webkit-text-size-adjust: 100%;
+          touch-action: manipulation;
+        }
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  document.addEventListener("focusout", (e) => {
+    const t = e.target;
+    if (!t || !/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
+    setTimeout(() => {
+      const active = document.activeElement;
+      if (active && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)) return;
+      const vp = document.querySelector('meta[name="viewport"]');
+      if (!vp) return;
+      const orig = vp.getAttribute("content") || "width=device-width, initial-scale=1";
+      if (!/maximum-scale/i.test(orig)) {
+        vp.setAttribute("content", orig + ", maximum-scale=1.0");
+        requestAnimationFrame(() => vp.setAttribute("content", orig));
+      }
+    }, 60);
+  });
+})();
