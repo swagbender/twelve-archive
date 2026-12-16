@@ -211,6 +211,7 @@
     const pages = Array.isArray(opts && opts.pages) ? opts.pages : [];
     const defaultTerms = Array.isArray(opts && opts.terms) ? opts.terms : [];
     const onNavigate = typeof (opts && opts.onNavigate) === "function" ? opts.onNavigate : null;
+    const onClose = typeof (opts && opts.onClose) === "function" ? opts.onClose : null;
 
     let ov = document.getElementById("twelve-passage-preview-overlay");
     if (!ov) {
@@ -234,7 +235,14 @@
         </div>
       `;
       document.body.appendChild(ov);
-      const closeOv = () => { ov.style.display = "none"; };
+      const closeOv = () => {
+        ov.style.display = "none";
+        if (typeof ov._onClose === "function") {
+          const cb = ov._onClose;
+          ov._onClose = null;
+          cb();
+        }
+      };
       ov.querySelector("#twelve-pp-close").addEventListener("click", closeOv);
       ov.addEventListener("click", (e) => { if (e.target === ov) closeOv(); });
       document.addEventListener("keydown", (e) => {
@@ -343,6 +351,9 @@
 
     filterInput.oninput = () => renderRows(filterInput.value);
     renderRows("");
+    ov._onClose = onClose;
+    // Always move overlay to the very end of <body> so it stacks above non-dialog modals
+    document.body.appendChild(ov);
     ov.style.display = "flex";
     setTimeout(() => filterInput.focus(), 30);
   }

@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261216155058-autoe2e206",
+    "date": "2026-12-16",
+    "time": "3:52 PM",
+    "category": "UI",
+    "summary": "Updated 5 UI & reader components (authors, themes, figures, +2 more)",
+    "pages": []
+  },
+  {
     "id": "20261216154013-autoe2e206",
     "date": "2026-12-16",
     "time": "3:48 PM",
@@ -12927,7 +12935,20 @@ scReaderBackdrop.addEventListener("click", (e) => {
         if (!ent) return;
         const pList = vol ? ent.pages.filter((p) => p.v === vol) : ent.pages;
         if (window.Twelve && typeof window.Twelve.openPassagePreview === "function") {
+          const activeModal = document.getElementById("twelve-authors-modal");
+          if (activeModal) {
+            if (typeof activeModal.close === "function" && activeModal.open) activeModal.close();
+            activeModal.classList.remove("open");
+            activeModal.style.display = "none";
+          }
           window.Twelve.openPassagePreview({
+            onClose: () => {
+              if (activeModal) {
+                activeModal.style.display = "";
+                activeModal.classList.add("open");
+                if (typeof activeModal.showModal === "function" && !activeModal.open) activeModal.showModal();
+              }
+            },
             title: ent.name,
             subtitle: `${pList.length} matching pages${vol ? " in Vol " + vol : " across corpus"}`,
             pages: pList,
@@ -13276,7 +13297,20 @@ scReaderBackdrop.addEventListener("click", (e) => {
         if (!ent) return;
         const pList = vol ? ent.pages.filter((p) => p.v === vol) : ent.pages;
         if (window.Twelve && typeof window.Twelve.openPassagePreview === "function") {
+          const activeModal = document.getElementById("twelve-themes-modal");
+          if (activeModal) {
+            if (typeof activeModal.close === "function" && activeModal.open) activeModal.close();
+            activeModal.classList.remove("open");
+            activeModal.style.display = "none";
+          }
           window.Twelve.openPassagePreview({
+            onClose: () => {
+              if (activeModal) {
+                activeModal.style.display = "";
+                activeModal.classList.add("open");
+                if (typeof activeModal.showModal === "function" && !activeModal.open) activeModal.showModal();
+              }
+            },
             title: ent.name,
             subtitle: `${pList.length} matching pages${vol ? " in Vol " + vol : " across corpus"}`,
             pages: pList,
@@ -14961,7 +14995,20 @@ scReaderBackdrop.addEventListener("click", (e) => {
         if (!ent) return;
         const pList = vol ? ent.pages.filter((p) => p.v === vol) : ent.pages;
         if (window.Twelve && typeof window.Twelve.openPassagePreview === "function") {
+          const activeModal = document.getElementById("twelve-figures-modal");
+          if (activeModal) {
+            if (typeof activeModal.close === "function" && activeModal.open) activeModal.close();
+            activeModal.classList.remove("open");
+            activeModal.style.display = "none";
+          }
           window.Twelve.openPassagePreview({
+            onClose: () => {
+              if (activeModal) {
+                activeModal.style.display = "";
+                activeModal.classList.add("open");
+                if (typeof activeModal.showModal === "function" && !activeModal.open) activeModal.showModal();
+              }
+            },
             title: ent.name,
             subtitle: `${pList.length} matching pages${vol ? " in Vol " + vol : " across corpus"}`,
             pages: pList,
@@ -16839,6 +16886,7 @@ window.__twelveConcordanceUnified = true;
     const pages = Array.isArray(opts && opts.pages) ? opts.pages : [];
     const defaultTerms = Array.isArray(opts && opts.terms) ? opts.terms : [];
     const onNavigate = typeof (opts && opts.onNavigate) === "function" ? opts.onNavigate : null;
+    const onClose = typeof (opts && opts.onClose) === "function" ? opts.onClose : null;
 
     let ov = document.getElementById("twelve-passage-preview-overlay");
     if (!ov) {
@@ -16862,7 +16910,14 @@ window.__twelveConcordanceUnified = true;
         </div>
       `;
       document.body.appendChild(ov);
-      const closeOv = () => { ov.style.display = "none"; };
+      const closeOv = () => {
+        ov.style.display = "none";
+        if (typeof ov._onClose === "function") {
+          const cb = ov._onClose;
+          ov._onClose = null;
+          cb();
+        }
+      };
       ov.querySelector("#twelve-pp-close").addEventListener("click", closeOv);
       ov.addEventListener("click", (e) => { if (e.target === ov) closeOv(); });
       document.addEventListener("keydown", (e) => {
@@ -16971,6 +17026,9 @@ window.__twelveConcordanceUnified = true;
 
     filterInput.oninput = () => renderRows(filterInput.value);
     renderRows("");
+    ov._onClose = onClose;
+    // Always move overlay to the very end of <body> so it stacks above non-dialog modals
+    document.body.appendChild(ov);
     ov.style.display = "flex";
     setTimeout(() => filterInput.focus(), 30);
   }
