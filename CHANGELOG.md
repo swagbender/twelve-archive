@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-15
+- **[OCR Fix]** `6:03 PM` Fixed VLM on Page 570: even → ever _(Page 570)_
 - **[UI]** `5:48 PM` Updated UI & reader components: ocr_index.py, sw.js
 - **[UI]** `5:34 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:34 PM` Fixed VLM on Page 563: it → if _(Page 563)_
