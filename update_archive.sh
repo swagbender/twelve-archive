@@ -251,6 +251,7 @@ PY_LIN
     if [ -f "$ROOT/pages_data.js" ] && ! cmp -s "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"; then
       cp -f "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
     fi
+    "$ROOT/ocr_index.py" --ui-only
     "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
     mkdir -p "$ROOT/docs/vendor/pdfjs" && cp -f "$ROOT/vendor/pdfjs/"* "$ROOT/docs/vendor/pdfjs/"
   fi
