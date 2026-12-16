@@ -128,8 +128,9 @@
               ${f.tradition ? `<span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#f9a8d4;margin-left:8px;padding:1px 6px;border:1px solid rgba(244,114,182,0.32);border-radius:5px;">${escHtml(f.tradition)}</span>` : ""}
               ${f.epithet ? `<span style="font-size:0.78rem;color:#cbd5e1;margin-left:8px;">${escHtml(f.epithet)}</span>` : ""}
             </div>
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#f9a8d4;">
-              ${pages.length} ${pages.length === 1 ? "page" : "pages"} (I:${f.vols?.I || 0} &middot; II:${f.vols?.II || 0} &middot; III:${f.vols?.III || 0})
+            <div style="display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#f9a8d4;">
+              <span>${pages.length} ${pages.length === 1 ? "page" : "pages"} (I:${f.vols?.I || 0} &middot; II:${f.vols?.II || 0} &middot; III:${f.vols?.III || 0})</span>
+              ${pages.length ? `<button type="button" class="btn-card-act twelve-figure-preview-btn" data-figure="${escHtml(f.name)}" style="font-size:0.68rem;padding:2px 8px;color:#f9a8d4;border-color:rgba(244,114,182,0.4);">Preview Passages</button>` : ""}
             </div>
           </div>
           ${f.bio ? `<div style="font-size:0.83rem;line-height:1.45;color:#b8c4d9;margin-top:6px;">${escHtml(f.bio)}</div>` : ""}
@@ -144,6 +145,22 @@
         const ent = byName.get(btn.dataset.figure || "") || null;
         const pList = ent ? (vol ? ent.pages.filter((p) => p.v === vol) : ent.pages) : null;
         jumpToFigurePage(btn.dataset.g, btn.dataset.term, ent, pList);
+      });
+    });
+    listEl.querySelectorAll(".twelve-figure-preview-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ent = byName.get(btn.getAttribute("data-figure") || "") || null;
+        if (!ent) return;
+        const pList = vol ? ent.pages.filter((p) => p.v === vol) : ent.pages;
+        if (window.Twelve && typeof window.Twelve.openPassagePreview === "function") {
+          window.Twelve.openPassagePreview({
+            title: ent.name,
+            subtitle: `${pList.length} matching pages${vol ? " in Vol " + vol : " across corpus"}`,
+            pages: pList,
+            terms: Array.isArray(ent.terms) ? [ent.name, ...ent.terms] : [ent.name],
+            onNavigate: (destG, term) => jumpToFigurePage(destG, term || ent.name, ent, pList),
+          });
+        }
       });
     });
   }

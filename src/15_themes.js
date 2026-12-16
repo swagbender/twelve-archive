@@ -119,8 +119,9 @@
               <strong style="font-size:0.96rem;color:#f4f7fc;">${escHtml(t.name)}</strong>
               ${t.category ? `<span style="font-size:0.74rem;color:#7ee2ce;margin-left:8px;">&middot; ${escHtml(t.category)}</span>` : ""}
             </div>
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#7ee2ce;">
-              ${pages.length} ${pages.length === 1 ? "page" : "pages"} (I:${t.vols?.I || 0} &middot; II:${t.vols?.II || 0} &middot; III:${t.vols?.III || 0})
+            <div style="display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#7ee2ce;">
+              <span>${pages.length} ${pages.length === 1 ? "page" : "pages"} (I:${t.vols?.I || 0} &middot; II:${t.vols?.II || 0} &middot; III:${t.vols?.III || 0})</span>
+              ${pages.length ? `<button type="button" class="btn-card-act twelve-theme-preview-btn" data-theme="${escHtml(t.name)}" style="font-size:0.68rem;padding:2px 8px;color:#7ee2ce;border-color:rgba(126,226,206,0.4);">Preview Passages</button>` : ""}
             </div>
           </div>
           ${termsTag ? `<div style="font-size:0.74rem;color:#9aa6bd;margin-top:4px;">Terms: ${termsTag}</div>` : ""}
@@ -135,6 +136,22 @@
         const ent = byName.get(btn.dataset.theme || "") || null;
         const pList = ent ? (vol ? ent.pages.filter((p) => p.v === vol) : ent.pages) : null;
         jumpToThemePage(btn.dataset.g, btn.dataset.term, ent, pList);
+      });
+    });
+    listEl.querySelectorAll(".twelve-theme-preview-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ent = byName.get(btn.getAttribute("data-theme") || "") || null;
+        if (!ent) return;
+        const pList = vol ? ent.pages.filter((p) => p.v === vol) : ent.pages;
+        if (window.Twelve && typeof window.Twelve.openPassagePreview === "function") {
+          window.Twelve.openPassagePreview({
+            title: ent.name,
+            subtitle: `${pList.length} matching pages${vol ? " in Vol " + vol : " across corpus"}`,
+            pages: pList,
+            terms: Array.isArray(ent.terms) ? [ent.name, ...ent.terms] : [ent.name],
+            onNavigate: (destG, term) => jumpToThemePage(destG, term || ent.name, ent, pList),
+          });
+        }
       });
     });
   }

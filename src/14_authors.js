@@ -123,8 +123,9 @@
               ${a.era ? `<span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#9aa6bd;margin-left:8px;">${escHtml(a.era)}</span>` : ""}
               ${a.domain ? `<span style="font-size:0.74rem;color:#8ab4f8;margin-left:8px;">&middot; ${escHtml(a.domain)}</span>` : ""}
             </div>
-            <div style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#f3d98b;">
-              ${pages.length} ${pages.length === 1 ? "page" : "pages"} (I:${a.vols?.I || 0} &middot; II:${a.vols?.II || 0} &middot; III:${a.vols?.III || 0})
+            <div style="display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#f3d98b;">
+              <span>${pages.length} ${pages.length === 1 ? "page" : "pages"} (I:${a.vols?.I || 0} &middot; II:${a.vols?.II || 0} &middot; III:${a.vols?.III || 0})</span>
+              ${pages.length ? `<button type="button" class="btn-card-act twelve-author-preview-btn" data-author="${escHtml(a.name)}" style="font-size:0.68rem;padding:2px 8px;color:#f3d98b;border-color:rgba(212,175,55,0.4);">Preview Passages</button>` : ""}
             </div>
           </div>
           ${pages.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;">${pills}${extra}</div>` : `<div style="font-size:0.78rem;color:#7d89a0;margin-top:6px;">0 direct OCR matches yet</div>`}
@@ -138,6 +139,22 @@
         const ent = byName.get(btn.dataset.author || "") || null;
         const pList = ent ? (vol ? ent.pages.filter((p) => p.v === vol) : ent.pages) : null;
         jumpToAuthorPage(btn.dataset.g, btn.dataset.term, ent, pList);
+      });
+    });
+    listEl.querySelectorAll(".twelve-author-preview-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ent = byName.get(btn.getAttribute("data-author") || "") || null;
+        if (!ent) return;
+        const pList = vol ? ent.pages.filter((p) => p.v === vol) : ent.pages;
+        if (window.Twelve && typeof window.Twelve.openPassagePreview === "function") {
+          window.Twelve.openPassagePreview({
+            title: ent.name,
+            subtitle: `${pList.length} matching pages${vol ? " in Vol " + vol : " across corpus"}`,
+            pages: pList,
+            terms: Array.isArray(ent.terms) ? [ent.name, ...ent.terms] : [ent.name],
+            onNavigate: (destG, term) => jumpToAuthorPage(destG, term || ent.name, ent, pList),
+          });
+        }
       });
     });
   }
