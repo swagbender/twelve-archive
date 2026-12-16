@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-15
+- **[UI]** `8:22 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `8:20 PM` Fixed VLM on Page 588: threat ; makes life → threat; makes life _(Page 588)_
 - **[OCR Fix]** `8:14 PM` Fixed VLM on Page 588: nihilism : personal and social deterioration). → nihilism: personal and social deterioration). _(Page 588)_
 - **[UI]** `8:10 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `8:08 PM` Fixed VLM on Page 588: fascism : personal → fascism: personal _(Page 588)_
