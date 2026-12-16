@@ -84,13 +84,37 @@ if vol3_parts:
         diff = actual_vol3_pages - old_end_p
         sign = "+" if diff > 0 else ""
         print(f"Volume III page count changed ({old_end_p:,} -> {actual_vol3_pages:,}, {sign}{diff} pages).")
-        while True:
-            new_end_d = input(f"Enter final entry date for Volume III (YYYY-MM-DD) [current: {old_end_d}]: ").strip()
-            if not new_end_d:
-                new_end_d = old_end_d
-            if re.match(r"^\d{4}-\d{2}-\d{2}$", new_end_d):
-                break
-            print("Invalid format. Please enter YYYY-MM-DD (e.g. 2026-12-07).")
+        env_end_d = os.environ.get("TWELVE_VOL3_END_DATE", "").strip()
+        if env_end_d and re.match(r"^\d{4}-\d{2}-\d{2}$", env_end_d):
+            new_end_d = env_end_d
+        else:
+            tty_in = None
+            try:
+                tty_in = open("/dev/tty", "r", encoding="utf-8")
+                tty_out = open("/dev/tty", "w", encoding="utf-8")
+            except OSError:
+                tty_in = None
+            while True:
+                prompt_msg = f"\nVolume III expanded ({old_end_p:,} -> {actual_vol3_pages:,}). Enter final entry date (YYYY-MM-DD) [current: {old_end_d}]: "
+                if tty_in:
+                    tty_out.write(prompt_msg)
+                    tty_out.flush()
+                    new_end_d = tty_in.readline().strip()
+                else:
+                    new_end_d = input(prompt_msg).strip()
+                if not new_end_d:
+                    new_end_d = old_end_d
+                if re.match(r"^\d{4}-\d{2}-\d{2}$", new_end_d):
+                    break
+                msg = "Invalid format. Please enter YYYY-MM-DD (e.g. 2026-12-07).\n"
+                if tty_in:
+                    tty_out.write(msg)
+                    tty_out.flush()
+                else:
+                    print(msg.strip())
+            if tty_in:
+                tty_in.close()
+                tty_out.close()
 
         old_name = os.path.basename(old_path)
         new_name = f"Twelve - Book of Remembrance Volume III - Part {start_p:04d}-{actual_vol3_pages:04d} ({start_d} to {new_end_d}).pdf"

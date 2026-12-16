@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-16
+- **[UI]** `2:21 PM` Updated UI & reader components: notes zen and toolbars, enigram prologue, ocr_index.py
 - **[UI]** `2:05 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:00 PM` Fixed VLM on Page 650: .. The → ... The _(Page 650)_
 - **[UI]** `1:58 PM` Updated UI & reader components: ocr_index.py, sw.js

@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261216141623-auto05fd53",
+    "date": "2026-12-16",
+    "time": "2:21 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: notes zen and toolbars, enigram prologue, ocr_index.py",
+    "pages": []
+  },
+  {
     "id": "20261216140526-auto4bf19b",
     "date": "2026-12-16",
     "time": "2:05 PM",
@@ -5819,7 +5827,7 @@ document.addEventListener("keydown", (e) => {
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input id="thread-add-page-num" type="number" min="1" max="9610" placeholder="Global page # (e.g. 3206)" style="width:185px;background:#0b0e16;border:1px solid rgba(212,175,55,0.32);border-radius:7px;color:#f1f5f9;padding:6px 10px;font-size:0.82rem;" />
+            <input id="thread-add-page-num" type="number" min="1" max="${(Array.isArray(PAGES) && PAGES.length) || 9610}" placeholder="Global page # (e.g. 3206)" style="width:185px;background:#0b0e16;border:1px solid rgba(212,175,55,0.32);border-radius:7px;color:#f1f5f9;padding:6px 10px;font-size:0.82rem;" />
             <button type="button" id="thread-add-page-btn" class="btn-card-act" style="font-size:0.76rem;padding:5px 10px;">+ Add Page</button>
             ${bmOptions ? `<select id="thread-add-bookmark-sel" style="background:#0b0e16;border:1px solid rgba(212,175,55,0.32);border-radius:7px;color:#f1f5f9;padding:6px 8px;font-size:0.8rem;max-width:240px;"><option value="">+ Add from Saved Bookmarks...</option>${bmOptions}</select>` : ""}
           </div>
@@ -12415,7 +12423,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
           <div class="enigram-section-label">Opening Dialogue</div>
           <div class="enigram-dialogue">${dialogueHtml}</div>
           <div class="enigram-footer-cta">
-            <div class="enigram-footer-note">Book of Remembrance · Volumes I–III (9,610 Pages)</div>
+            <div class="enigram-footer-note">Book of Remembrance · Volumes I–III (${((Array.isArray(PAGES) && PAGES.length) || 9610).toLocaleString()} Pages)</div>
             <button type="button" class="enigram-start-btn" id="enigram-begin-p1-btn">Begin at Page 1 →</button>
           </div>
         </div>

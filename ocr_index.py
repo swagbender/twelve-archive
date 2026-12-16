@@ -2332,7 +2332,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
 </details>
 
 <details id="browse-drawer">
-  <summary>Browse Volumes &amp; Split Parts (3 Volumes &bull; 36 Parts)</summary>
+  <summary id="browse-summary">Browse Volumes &amp; Split Parts</summary>
   <div id="browse-content" style="margin-top:12px;display:grid;gap:14px;"></div>
 </details>
 

@@ -515,7 +515,7 @@
           <div class="enigram-section-label">Opening Dialogue</div>
           <div class="enigram-dialogue">${dialogueHtml}</div>
           <div class="enigram-footer-cta">
-            <div class="enigram-footer-note">Book of Remembrance · Volumes I–III (9,610 Pages)</div>
+            <div class="enigram-footer-note">Book of Remembrance · Volumes I–III (${((Array.isArray(PAGES) && PAGES.length) || 9610).toLocaleString()} Pages)</div>
             <button type="button" class="enigram-start-btn" id="enigram-begin-p1-btn">Begin at Page 1 →</button>
           </div>
         </div>

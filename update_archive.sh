@@ -627,6 +627,23 @@ PY_VERIFY
 fi
 
 _twelve_run 95 "Backing up Gist state..." python3 "$ROOT/tools/backup_gist_state.py"
+_twelve_run 97 "Backing up VLM overrides..." python3 - <<'VLM_BAK_PY'
+import datetime, hashlib, os, shutil
+from pathlib import Path
+
+vp = Path(os.environ["ROOT"]) / "data" / "vlm_overrides.json"
+if vp.exists() and vp.stat().st_size > 10:
+    bak_dir = Path.home() / ".cache" / "twelve" / "vlm_backups"
+    bak_dir.mkdir(parents=True, exist_ok=True)
+    cur_h = hashlib.sha256(vp.read_bytes()).hexdigest()
+    existing = sorted(bak_dir.glob("vlm_overrides_*.json"))
+    last_h = hashlib.sha256(existing[-1].read_bytes()).hexdigest() if existing else ""
+    if cur_h != last_h:
+        ts = datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S")
+        shutil.copy2(vp, bak_dir / f"vlm_overrides_{ts}.json")
+        for old in sorted(bak_dir.glob("vlm_overrides_*.json"))[:-30]:
+            old.unlink(missing_ok=True)
+VLM_BAK_PY
 
 typeset -F 2 _up12_sec
 _up12_sec=$(( EPOCHREALTIME - UP12_START_TS ))
