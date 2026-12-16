@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261216133054-auto4bf19b",
+    "date": "2026-12-16",
+    "time": "1:32 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
     "id": "20261216131503-auto4bf19b",
     "date": "2026-12-16",
     "time": "1:15 PM",
@@ -3753,6 +3761,8 @@ document.addEventListener("keydown", (e) => {
     if (!on) {
       const fixPanel = document.getElementById("ocr-fix-panel");
       if (fixPanel) fixPanel.classList.remove("open");
+      const syncModal = document.getElementById("twelve-sync-modal");
+      if (syncModal) syncModal.style.display = "none";
     }
   }
 
@@ -11008,7 +11018,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.id = "peek-cloud-sync-btn";
-    btn.className = "peek-btn";
+    btn.className = "btn-card-act scribe-only";
     btn.title = "Sync reading progress, bookmarks, and notes via GitHub Gist";
     btn.textContent = getCfg() ? "Cloud Sync ●" : "Cloud Sync";
     btn.addEventListener("click", (e) => {

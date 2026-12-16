@@ -66,6 +66,8 @@
     if (!on) {
       const fixPanel = document.getElementById("ocr-fix-panel");
       if (fixPanel) fixPanel.classList.remove("open");
+      const syncModal = document.getElementById("twelve-sync-modal");
+      if (syncModal) syncModal.style.display = "none";
     }
   }
 

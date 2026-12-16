@@ -796,7 +796,7 @@
     const btn = document.createElement("button");
     btn.type = "button";
     btn.id = "peek-cloud-sync-btn";
-    btn.className = "peek-btn";
+    btn.className = "btn-card-act scribe-only";
     btn.title = "Sync reading progress, bookmarks, and notes via GitHub Gist";
     btn.textContent = getCfg() ? "Cloud Sync ●" : "Cloud Sync";
     btn.addEventListener("click", (e) => {
