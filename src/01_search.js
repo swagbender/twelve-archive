@@ -765,3 +765,218 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     }, 60);
   });
 })();
+
+
+// --- In-Reader Passage Search Panel (keeps reading context without exiting to Home) ---
+(function initInReaderSearch() {
+  let lastQuery = "";
+  let lastHits = [];
+
+  function ensureInReaderPanel() {
+    let panel = document.getElementById("twelve-inreader-search-panel");
+    if (panel) return panel;
+    const subEl = document.getElementById("peek-sub");
+    const drawer = document.getElementById("peek-drawer");
+    if (!drawer) return null;
+
+    panel = document.createElement("div");
+    panel.id = "twelve-inreader-search-panel";
+    panel.style.cssText = [
+      "display:none",
+      "flex-direction:column",
+      "gap:8px",
+      "padding:10px 14px",
+      "background:rgba(13,17,24,0.97)",
+      "border-bottom:1px solid rgba(212,175,55,0.34)",
+      "max-height:46vh",
+      "z-index:20"
+    ].join(";");
+
+    panel.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <input id="twelve-inreader-q" type="search" placeholder="Search passages in archive (phrase, -exclude, OR)..." autocomplete="off"
+          style="flex:1;min-width:180px;padding:6px 10px;border-radius:7px;border:1px solid rgba(212,175,55,0.38);background:#090c12;color:#f3efe6;font-size:16px;outline:none;" />
+        <select id="twelve-inreader-vol" style="padding:6px 8px;border-radius:7px;border:1px solid rgba(255,255,255,0.16);background:#141923;color:#e6edf3;font-size:14px;">
+          <option value="">All Vols</option>
+          <option value="I">Vol I</option>
+          <option value="II">Vol II</option>
+          <option value="III">Vol III</option>
+        </select>
+        <span id="twelve-inreader-count" style="font-size:0.75rem;color:#9aa6bd;white-space:nowrap;"></span>
+        <button type="button" id="twelve-inreader-close" class="btn-card-act" style="padding:4px 9px;">&times; Hide</button>
+      </div>
+      <div id="twelve-inreader-list" style="overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px;"></div>
+    `;
+
+    if (subEl && subEl.parentNode) {
+      subEl.parentNode.insertBefore(panel, subEl.nextSibling);
+    } else {
+      drawer.prepend(panel);
+    }
+
+    const inp = panel.querySelector("#twelve-inreader-q");
+    const volSel = panel.querySelector("#twelve-inreader-vol");
+    const closeBtn = panel.querySelector("#twelve-inreader-close");
+
+    inp.addEventListener("input", () => executeInReaderQuery(inp.value));
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        executeInReaderQuery(inp.value);
+        if (lastHits.length) jumpToInReaderHit(lastHits[0]);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        panel.style.display = "none";
+      }
+    });
+    volSel.addEventListener("change", () => executeInReaderQuery(inp.value));
+    closeBtn.addEventListener("click", () => { panel.style.display = "none"; });
+
+    // Add a compact "Search" toggle button in the peek header if not yet present
+    const closePeekBtn = document.getElementById("peek-close-btn");
+    if (closePeekBtn && closePeekBtn.parentNode && !document.getElementById("peek-inreader-toggle-btn")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "peek-inreader-toggle-btn";
+      btn.className = "btn-card-act";
+      btn.title = "Search passages inside the reader";
+      btn.textContent = "Search";
+      btn.addEventListener("click", () => {
+        if (panel.style.display === "flex") {
+          panel.style.display = "none";
+        } else {
+          window.openInReaderSearch(lastQuery || "");
+        }
+      });
+      closePeekBtn.parentNode.insertBefore(btn, closePeekBtn);
+    }
+
+    return panel;
+  }
+
+  function jumpToInReaderHit(hit) {
+    if (!hit || !hit.p) return;
+    const panel = document.getElementById("twelve-inreader-search-panel");
+    if (panel) panel.style.display = "none";
+    const toggleBtn = document.getElementById("peek-inreader-toggle-btn");
+    if (toggleBtn && lastHits.length) {
+      toggleBtn.textContent = `Hits (${lastHits.length})`;
+      toggleBtn.classList.add("is-starred");
+    }
+    if (typeof window.openPeekDrawer === "function") {
+      window.openPeekDrawer(hit.p.g, hit.terms || []);
+    }
+  }
+
+  function executeInReaderQuery(raw) {
+    const panel = ensureInReaderPanel();
+    if (!panel) return;
+    const listEl = panel.querySelector("#twelve-inreader-list");
+    const countEl = panel.querySelector("#twelve-inreader-count");
+    const volVal = panel.querySelector("#twelve-inreader-vol")?.value || "";
+    const term = String(raw || "").trim();
+    lastQuery = term;
+
+    if (!term || term.length < 2) {
+      lastHits = [];
+      countEl.textContent = "Type 2+ chars";
+      listEl.innerHTML = "";
+      return;
+    }
+
+    countEl.textContent = "Searching...";
+
+    try {
+      // Self-contained boolean/phrase parser (no external dependency order issues)
+      const mustPhrases = [];
+      const notTerms = [];
+      let rem = term.replace(/"([^"]+)"/g, (_, ph) => {
+        if (ph.trim()) mustPhrases.push(ph.trim().toLowerCase());
+        return " ";
+      });
+      const mustTokens = [];
+      for (const rawTok of rem.split(/\s+/).filter(Boolean)) {
+        if (/^(OR|AND)$/i.test(rawTok)) continue;
+        if (rawTok.startsWith("-") && rawTok.length > 1) {
+          notTerms.push(rawTok.slice(1).toLowerCase());
+        } else {
+          mustTokens.push(rawTok.toLowerCase());
+        }
+      }
+
+      const cleanTerms = Array.from(new Set([...mustPhrases, ...mustTokens.filter(t => t.length >= 2)]));
+      const escPattern = cleanTerms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+      let re = null;
+      try {
+        re = escPattern ? new RegExp("(" + escPattern + ")", "gi") : null;
+      } catch (_) {
+        re = null;
+      }
+
+      const allPages = (typeof PAGES !== "undefined" && Array.isArray(PAGES) && PAGES.length)
+        ? PAGES
+        : ((typeof PAGE_BY_G !== "undefined" && PAGE_BY_G.size) ? Array.from(PAGE_BY_G.values()) : []);
+
+      const hits = [];
+      for (let i = 0; i < allPages.length; i++) {
+        const p = allPages[i];
+        if (!p) continue;
+        if (volVal && p.v !== volVal) continue;
+        const low = (p.x || "").toLowerCase();
+        if (mustPhrases.length && !mustPhrases.every(ph => low.includes(ph))) continue;
+        if (mustTokens.length && !mustTokens.every(tk => low.includes(tk))) continue;
+        if (notTerms.length && notTerms.some(nt => low.includes(nt))) continue;
+        hits.push({ p, terms: cleanTerms, re });
+      }
+
+      lastHits = hits;
+      countEl.textContent = `${hits.length.toLocaleString()} page${hits.length === 1 ? "" : "s"}`;
+
+      if (!hits.length) {
+        listEl.innerHTML = `<div style="padding:10px;color:#9aa6bd;font-size:0.82rem;">No passages matched "${esc(term)}".</div>`;
+        return;
+      }
+
+      const shown = hits.slice(0, 60);
+      listEl.innerHTML = shown.map((h, idx) => {
+        const p = h.p;
+        const snipObj = typeof makeCompactSnippet === "function" ? makeCompactSnippet(p.x, h.terms) : { compact: (p.x || "").slice(0, 220) };
+        const bodyHtml = h.re ? esc(snipObj.compact).replace(h.re, "<mark>$1</mark>") : esc(snipObj.compact);
+        const dt = (typeof window.formatPageDateDisplay === "function") ? window.formatPageDateDisplay(p).text : (p.d || "");
+        return `
+          <button type="button" data-ir-idx="${idx}" style="text-align:left;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.09);background:rgba(255,255,255,0.03);color:#eef2fa;cursor:pointer;display:flex;flex-direction:column;gap:4px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:0.74rem;color:#f5d77f;">
+              <span>Vol ${esc(p.v || "?")} &middot; p. ${p.l || p.g} <span style="color:#8e9bb0;">(#${p.g})</span></span>
+              <span style="color:#9aa6bd;">${esc(dt)}</span>
+            </div>
+            <div style="font-size:0.8rem;line-height:1.45;color:#d6dce8;white-space:pre-wrap;">${bodyHtml}</div>
+          </button>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-ir-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const hit = shown[Number(btn.dataset.irIdx)];
+          jumpToInReaderHit(hit);
+        });
+      });
+    } catch (err) {
+      console.error("[InReaderSearch]", err);
+      countEl.textContent = "Search error";
+      listEl.innerHTML = `<div style="padding:10px;color:#fca5a5;font-size:0.8rem;">${esc(err && err.message ? err.message : String(err))}</div>`;
+    }
+  }
+
+  window.openInReaderSearch = function(query) {
+    const panel = ensureInReaderPanel();
+    if (!panel) return;
+    panel.style.display = "flex";
+    const inp = panel.querySelector("#twelve-inreader-q");
+    if (inp) {
+      if (typeof query === "string") inp.value = query;
+      executeInReaderQuery(inp.value);
+      setTimeout(() => { inp.focus(); inp.select(); }, 20);
+    }
+  };
+})();

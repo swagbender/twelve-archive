@@ -449,6 +449,11 @@
           label: `Search Archive for "${cleanSearch}"`,
           hint: "FTS5",
           run: () => {
+            const pd = document.getElementById("peek-drawer");
+            if (pd && pd.classList.contains("open") && typeof window.openInReaderSearch === "function") {
+              window.openInReaderSearch(cleanSearch);
+              return;
+            }
             const qInput = document.getElementById("q");
             if (qInput) {
               qInput.value = cleanSearch;
