@@ -1,8 +1,8 @@
-const CACHE_NAME = "twelve-codex-a5f242dc-a63a";
+const CACHE_NAME = "twelve-codex-2c3f530c-a63a";
 const DATA_CACHE = "twelve-codex-data-v1";
 const ASSETS = [
   "./",
-  "./app.js?v=a5f242dc",
+  "./app.js?v=2c3f530c",
   "./manifest.webmanifest",
   "./icon.svg",
   "./ref/scribe_emblem.jpg"
@@ -109,6 +109,9 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(async () => {
+        const cached = await caches.match(event.request, { ignoreSearch: true }) || await caches.match("./");
+        return cached || new Response("Offline", { status: 503, statusText: "Offline" });
+      })
   );
 });

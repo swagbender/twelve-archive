@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-16
+- **[UI]** `1:52 PM` Updated UI & reader components: ocr_index.py, sw.js
 - **[UI]** `1:35 PM` Updated UI & reader components: sw.js
 - **[UI]** `1:15 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `1:14 PM` Fixed VLM on Page 632: enlightenment. the → enlightenment. The _(Page 632)_

@@ -944,18 +944,34 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     transform: translateX(0);
   }}
   .peek-head {{
-    padding: 1rem 1.2rem;
+    padding: 0.85rem 1.2rem;
     border-bottom: 1px solid rgba(212, 175, 55, 0.2);
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 8px 12px;
+  }}
+  .peek-head > div:first-child {{
+    flex: 1 1 380px !important;
+    min-width: 0;
+  }}
+  #peek-scribe-badge {{
+    flex-shrink: 0;
   }}
   .peek-title {{
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.85rem;
     color: var(--gold-soft);
     font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }}
+  @media (max-width: 1220px) {{
+    .peek-head > div:first-child {{
+      flex-basis: 100%;
+    }}
   }}
   .peek-sub {{
     padding: 0.55rem 1.2rem;
