@@ -223,8 +223,13 @@ def main():
             if len(overrides) < prev_count:
                 raise RuntimeError(f"Refusing to shrink vlm_overrides.json ({len(overrides)} < {prev_count})")
             if OVERRIDES_PATH.exists():
-                import shutil as _shutil
-                _shutil.copy2(OVERRIDES_PATH, "/tmp/vlm_overrides.bak.json")
+                import datetime as _dt, shutil as _shutil
+                _bak_dir = Path.home() / ".cache" / "twelve" / "vlm_backups"
+                _bak_dir.mkdir(parents=True, exist_ok=True)
+                _ts = _dt.datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+                _shutil.copy2(OVERRIDES_PATH, _bak_dir / f"vlm_overrides_{_ts}.json")
+                for _old in sorted(_bak_dir.glob("vlm_overrides_*.json"))[:-20]:
+                    _old.unlink(missing_ok=True)
             tmp_ov = OVERRIDES_PATH.with_suffix(".json.tmp")
             tmp_ov.write_text(json.dumps(overrides, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
             tmp_ov.replace(OVERRIDES_PATH)

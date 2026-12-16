@@ -1107,6 +1107,72 @@ def test_drawer_scroll_lock_and_zoom():
         browser.close()
     print("PASS: test_drawer_scroll_lock_and_zoom")
 
+def test_docs_shell_and_sw_lifecycle():
+    import functools, http.server, os, socketserver, threading
+    from playwright.sync_api import sync_playwright
+
+    docs_dir = Path(ROOT) / "docs"
+    if not (docs_dir / "index.html").exists():
+        print("SKIP: docs/index.html not present.")
+        return
+
+    class _QuietHandler(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+    handler = functools.partial(_QuietHandler, directory=str(docs_dir))
+    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    port = httpd.server_address[1]
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+
+    r2_base = os.environ.get("TWELVE_R2_BASE_URL", "")
+    r2_hits = []
+    errors = []
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            context = browser.new_context(viewport={"width": 1440, "height": 900}, service_workers="allow")
+            page = context.new_page()
+            page.on("pageerror", lambda err: errors.append(f"pageerror: {err}"))
+            page.on("console", lambda msg: errors.append(f"console.{msg.type}: {msg.text}") if msg.type == "error" else None)
+
+            def _handle_route(route):
+                url = route.request.url
+                if url.endswith(".pdf") and not url.startswith(f"http://127.0.0.1:{port}"):
+                    r2_hits.append(url)
+                    route.fulfill(status=200, content_type="application/pdf", body=b"%PDF-1.4\n%%EOF\n")
+                else:
+                    route.continue_()
+
+            page.route("**/*", _handle_route)
+            page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="domcontentloaded")
+            page.wait_for_function("typeof PAGES !== 'undefined' && Array.isArray(PAGES) && PAGES.length > 9000", timeout=15000)
+
+            html_src = (docs_dir / "index.html").read_text(encoding="utf-8")
+            if r2_base:
+                assert r2_base in html_src, f"docs/index.html missing R2 base URL {r2_base}"
+
+            sw_ok = page.evaluate("""async () => {
+                if (!('serviceWorker' in navigator)) return 'unsupported';
+                const reg = await navigator.serviceWorker.register('./sw.js');
+                return reg && reg.scope ? 'registered' : 'failed';
+            }""")
+            assert sw_ok == "registered", f"Service worker failed to register in docs/ shell: {sw_ok}"
+
+            filtered_errors = [e for e in errors if "InvalidPDFException" not in e and "MissingPDFException" not in e]
+            assert not filtered_errors, f"Unexpected errors in docs/ shell: {filtered_errors}"
+
+            context.close()
+            browser.close()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+    print("PASS: test_docs_shell_and_sw_lifecycle (docs/ R2 URL + sw.js + 0 errors)")
+
+
 def run_all_with_shared_browser():
     import contextlib
     import playwright.sync_api as pw_sync
@@ -1143,6 +1209,7 @@ def run_all_with_shared_browser():
             test_changelog_reflow_and_update_notifier()
             test_resonance_and_synoptic_compare()
             test_drawer_scroll_lock_and_zoom()
+            test_docs_shell_and_sw_lifecycle()
             return main()
         finally:
             pw_sync.sync_playwright = orig_sync_playwright
