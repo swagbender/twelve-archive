@@ -1,6 +1,66 @@
 {
   "entries": [
     {
+      "id": "20261216102106-auto4bf19b",
+      "date": "2026-12-16",
+      "time": "10:21 AM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261216101929-594001",
+      "date": "2026-12-16",
+      "time": "10:19 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 608: a live. → alive.",
+      "pages": [
+        {
+          "label": "Page 608",
+          "g": 608
+        }
+      ]
+    },
+    {
+      "id": "20261216101900-185372",
+      "date": "2026-12-16",
+      "time": "10:19 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 608: were waiting - The → were waiting. The",
+      "pages": [
+        {
+          "label": "Page 608",
+          "g": 608
+        }
+      ]
+    },
+    {
+      "id": "20261216101820-649982",
+      "date": "2026-12-16",
+      "time": "10:18 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 608: \" Their → \"Their",
+      "pages": [
+        {
+          "label": "Page 608",
+          "g": 608
+        }
+      ]
+    },
+    {
+      "id": "20261216101750-736477",
+      "date": "2026-12-16",
+      "time": "10:17 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 608: phenomenon : hatred → phenomenon: hatred",
+      "pages": [
+        {
+          "label": "Page 608",
+          "g": 608
+        }
+      ]
+    },
+    {
       "id": "20261216100231-autod7eb25",
       "date": "2026-12-16",
       "time": "10:04 AM",

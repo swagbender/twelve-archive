@@ -3,6 +3,11 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-16
+- **[UI]** `10:21 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `10:19 AM` Fixed VLM on Page 608: a live. → alive. _(Page 608)_
+- **[OCR Fix]** `10:19 AM` Fixed VLM on Page 608: were waiting - The → were waiting. The _(Page 608)_
+- **[OCR Fix]** `10:18 AM` Fixed VLM on Page 608: " Their → "Their _(Page 608)_
+- **[OCR Fix]** `10:17 AM` Fixed VLM on Page 608: phenomenon : hatred → phenomenon: hatred _(Page 608)_
 - **[UI]** `10:04 AM` Updated UI & reader components: search, sw.js
 - **[UI]** `9:59 AM` Updated UI & reader components: search, command palette, sw.js
 - **[UI]** `8:59 AM` Updated UI & reader components: search, sw.js
