@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-16
-- **[UI]** `7:42 AM` Updated UI & reader components: search, sw.js
+- **[UI]** `7:48 AM` Updated UI & reader components: search, sw.js
 
 ## 2026-12-15
 - **[OCR Fix]** `9:59 PM` Fixed VLM on Page 599: this → This _(Page 599)_

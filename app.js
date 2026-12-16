@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261216073720-autod7eb25",
     "date": "2026-12-16",
-    "time": "7:42 AM",
+    "time": "7:48 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: search, sw.js",
     "pages": []
@@ -14942,6 +14942,96 @@ window.__twelveConcordanceUnified = true;
             hint: `Global p. ${dateJumpHit.lastG}`,
             run: () => jumpToGlobalPage(dateJumpHit.lastG)
           });
+        }
+      }
+    }
+
+    // Authors, Figures & Themes index matches (2+ chars, non-page/date)
+    if (q.length >= 2 && !globalMatch && !volMatch && !dateJumpHit) {
+      const ql = q.toLowerCase();
+      const specs = [
+        {
+          list: (window.AUTHORS_DATA && Array.isArray(window.AUTHORS_DATA.authors)) ? window.AUTHORS_DATA.authors : [],
+          group: "Authors",
+          prefix: "Author",
+          subFn: (x) => `${x.count || 0}p${x.domain ? " · " + x.domain : ""}`,
+          openFn: (name) => {
+            if (typeof window.Twelve.openAuthorsModal === "function") {
+              window.Twelve.openAuthorsModal(name);
+            } else if (clickIfPresent("peek-authors-btn") || clickIfPresent("main-authors-btn")) {
+              setTimeout(() => {
+                const inp = document.getElementById("twelve-authors-filter");
+                if (inp) { inp.value = name; inp.dispatchEvent(new Event("input", { bubbles: true })); }
+              }, 30);
+            }
+          }
+        },
+        {
+          list: (window.FIGURES_DATA && Array.isArray(window.FIGURES_DATA.figures)) ? window.FIGURES_DATA.figures : [],
+          group: "Figures",
+          prefix: "Figure",
+          subFn: (x) => `${x.count || 0}p${x.tradition ? " · " + x.tradition : ""}`,
+          openFn: (name) => {
+            if (typeof window.Twelve.openFiguresModal === "function") {
+              window.Twelve.openFiguresModal(name);
+            } else if (clickIfPresent("peek-figures-btn") || clickIfPresent("main-figures-btn")) {
+              setTimeout(() => {
+                const inp = document.getElementById("twelve-figures-filter");
+                if (inp) { inp.value = name; inp.dispatchEvent(new Event("input", { bubbles: true })); }
+              }, 30);
+            }
+          }
+        },
+        {
+          list: (window.THEMES_DATA && Array.isArray(window.THEMES_DATA.themes)) ? window.THEMES_DATA.themes : [],
+          group: "Themes",
+          prefix: "Theme",
+          subFn: (x) => `${x.count || 0}p${x.category ? " · " + x.category : ""}`,
+          openFn: (name) => {
+            if (typeof window.Twelve.openThemesModal === "function") {
+              window.Twelve.openThemesModal(name);
+            } else if (clickIfPresent("peek-themes-btn") || clickIfPresent("main-themes-btn")) {
+              setTimeout(() => {
+                const inp = document.getElementById("twelve-themes-filter");
+                if (inp) { inp.value = name; inp.dispatchEvent(new Event("input", { bubbles: true })); }
+              }, 30);
+            }
+          }
+        }
+      ];
+
+      for (const spec of specs) {
+        let countForGroup = 0;
+        for (const item of spec.list) {
+          if (!item || !item.name) continue;
+          const hay = [
+            item.name,
+            ...(Array.isArray(item.aliases) ? item.aliases : []),
+            ...(Array.isArray(item.terms) ? item.terms : [])
+          ].map(v => String(v).toLowerCase());
+          if (!hay.some(h => h.includes(ql))) continue;
+
+          dynamicItems.push({
+            id: `ent-${spec.group.toLowerCase()}-${item.name}`,
+            group: spec.group,
+            label: `${spec.prefix}: ${item.name}`,
+            hint: spec.subFn(item),
+            run: () => spec.openFn(item.name)
+          });
+
+          const firstPg = Array.isArray(item.pages) && item.pages.length ? item.pages[0] : null;
+          if (firstPg && firstPg.g) {
+            dynamicItems.push({
+              id: `ent-jump-${spec.group.toLowerCase()}-${item.name}-${firstPg.g}`,
+              group: spec.group,
+              label: `Jump to ${item.name} (First Mention)`,
+              hint: `Vol ${firstPg.v || "?"} p. ${firstPg.l || firstPg.g} · #${firstPg.g}`,
+              run: () => jumpToGlobalPage(firstPg.g)
+            });
+          }
+
+          countForGroup += 1;
+          if (countForGroup >= 4) break;
         }
       }
     }
