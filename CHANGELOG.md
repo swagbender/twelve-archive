@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-16
+- **[UI]** `12:37 PM` Updated UI & reader components: sw.js
 - **[UI]** `12:30 PM` Updated UI & reader components: ocr_index.py, sw.js
 - **[OCR Fix]** `11:14 AM` Fixed VLM on Page 621: Firstorder → First-order _(Page 621)_
 - **[UI]** `10:36 AM` Updated UI & reader components: sw.js
