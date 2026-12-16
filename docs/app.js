@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261216154013-autoe2e206",
     "date": "2026-12-16",
-    "time": "3:41 PM",
+    "time": "3:48 PM",
     "category": "UI",
     "summary": "Updated 5 UI & reader components (authors, themes, figures, +2 more)",
     "pages": []
@@ -16675,7 +16675,7 @@ window.__twelveConcordanceUnified = true;
         : "";
 
       const fullTxt = targetPage && targetPage.x ? String(targetPage.x).trim() : "";
-      const hasMore = fullTxt.length > 180;
+      const hasMore = fullTxt.length > 0;
       return `
         <div class="resonance-hit-card" data-target-g="${Number(targetG)}" style="display:block;width:100%;text-align:left;padding:9px 11px;border:1px solid rgba(212,175,55,0.25);border-radius:8px;background:rgba(255,255,255,0.025);color:inherit;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
@@ -16844,7 +16844,7 @@ window.__twelveConcordanceUnified = true;
     if (!ov) {
       ov = document.createElement("div");
       ov.id = "twelve-passage-preview-overlay";
-      ov.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(6,10,18,0.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;";
+      ov.style.cssText = "position:fixed;inset:0;z-index:100050;background:rgba(6,10,18,0.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;";
       ov.innerHTML = `
         <div role="dialog" aria-modal="true" style="width:min(860px,96vw);max-height:88vh;display:flex;flex-direction:column;background:#0f172a;border:1px solid rgba(212,175,55,0.38);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,0.65);overflow:hidden;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.09);background:rgba(255,255,255,0.02);">
@@ -16907,7 +16907,7 @@ window.__twelveConcordanceUnified = true;
         const terms = item.m ? [item.m, ...defaultTerms] : defaultTerms;
         const fullTxt = rec && rec.x ? String(rec.x).trim() : "";
         const excerpt = buildExcerptAroundTerms(fullTxt, terms);
-        const hasMore = fullTxt.length > excerpt.length + 10;
+        const hasMore = fullTxt.length > 0;
         return `
           <div class="twelve-pp-card" data-g="${gNum}" style="border:1px solid rgba(212,175,55,0.24);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,0.025);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">

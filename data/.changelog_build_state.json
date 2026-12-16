@@ -25,12 +25,12 @@
     "src/23_command_palette.js": "52a0c96443eb64aa",
     "src/24_changelog.js": "d2f4f54b79f92da9",
     "src/25_update_notifier.js": "1e459f691a89e8ff",
-    "src/26_resonance.js": "a486f10176b04f79",
+    "src/26_resonance.js": "3a2cf1147a440147",
     "src/27_synoptic_compare.js": "88122df9ef2ebd59",
     "ocr_index.py": "49c85ae61ca2833a",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "24dc4028dba2dd5c",
-    "sw.js": "9cafb8fb1b9174fe",
+    "sw.js": "9c6441206dd0c017",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }
