@@ -16,15 +16,54 @@ FAST=0
 SKIP_TESTS=0
 UI_ONLY=0
 PUBLISH=0
+VERBOSE="${TWELVE_VERBOSE:-0}"
 for arg in "$@"; do
   case "$arg" in
     --fast) FAST=1 ;;
     --ui|--ui-only) UI_ONLY=1 ;;
     --publish) PUBLISH=1 ;;
     --skip-tests) SKIP_TESTS=1 ;;
-    *) echo "Unknown flag: $arg (supported: --fast, --ui, --publish)" >&2; exit 1 ;;
+    -v|--verbose) VERBOSE=1 ;;
+    *) echo "Unknown flag: $arg (supported: --fast, --ui, --publish, --skip-tests, -v/--verbose)" >&2; exit 1 ;;
   esac
 done
+export TWELVE_VERBOSE="$VERBOSE"
+
+_TWELVE_STEP_LOG=$(mktemp -t twelve_build.XXXXXX)
+trap 'rm -f "$_TWELVE_STEP_LOG"' EXIT
+
+_twelve_progress() {
+  local pct="$1" label="$2"
+  [ "$VERBOSE" -eq 1 ] && return 0
+  python3 - "$pct" "$label" <<'BAR_PY'
+import sys
+pct = max(0, min(100, int(sys.argv[1])))
+label = sys.argv[2]
+filled = round(20 * pct / 100)
+bar = "█" * filled + "░" * (20 - filled)
+sys.stdout.write(f"\r\033[K[{bar}] {pct:3d}%  {label}")
+sys.stdout.flush()
+BAR_PY
+}
+
+_twelve_run() {
+  local pct="$1" label="$2"
+  shift 2
+  if [ "$VERBOSE" -eq 1 ]; then
+    "$@"
+    return $?
+  fi
+  _twelve_progress "$pct" "$label"
+  if ! "$@" >"$_TWELVE_STEP_LOG" 2>&1; then
+    printf "\r\033[K[FAIL %s%%] %s\n" "$pct" "$label" >&2
+    cat "$_TWELVE_STEP_LOG" >&2
+    if command -v pbcopy >/dev/null 2>&1; then
+      { printf "[FAIL %s%%] %s\n\n" "$pct" "$label"; cat "$_TWELVE_STEP_LOG"; } | pbcopy
+      echo "(Error copied to clipboard — Cmd+V to paste)" >&2
+    fi
+    return 1
+  fi
+}
 
 
 run_highlights_extractor_if_changed() {
@@ -309,12 +348,10 @@ elif [[ "$UI_ONLY" -eq 1 ]]; then
     "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
   fi
 else
-  echo "[--fast] Rebuilding UI (skipping unchanged OCR & metadata extractors)..."
-  python3 "$ROOT/tools/verify_manifest.py" --verify
-  run_meta_extractors_if_changed
-  python3 "$ROOT/tools/build_changelog.py"
-  python3 "$ROOT/build_app.py"
-  node --check "$ROOT/app.js"
+  [ "$VERBOSE" -eq 1 ] && echo "[--fast] Rebuilding UI (skipping unchanged OCR & metadata extractors)..."
+  _twelve_run 10 "Verifying archive manifest..." python3 "$ROOT/tools/verify_manifest.py" --verify
+  _twelve_run 20 "Checking metadata extractors..." run_meta_extractors_if_changed
+  _twelve_run 30 "Building changelog & app.js..." bash -c 'python3 "$ROOT/tools/build_changelog.py" && python3 "$ROOT/build_app.py" && node --check "$ROOT/app.js"'
   RECLEAN_STAMP="$HOME/.cache/twelve/reclean.stamp"
   RECLEAN_FP=$(python3 - <<'REC_PY'
 import hashlib, os
@@ -340,10 +377,9 @@ print(h.hexdigest() if ok else "MISSING")
 REC_PY
 )
   if [ "$RECLEAN_FP" != "MISSING" ] && [ -f "$RECLEAN_STAMP" ] && [ "$(cat "$RECLEAN_STAMP")" = "$RECLEAN_FP" ]; then
-    echo "OCR fixes & VLM overrides unchanged — skipping --reclean (running --ui-only)..."
-    "$ROOT/ocr_index.py" --ui-only
+    _twelve_run 45 "Rebuilding UI shell (index.html)..." "$ROOT/ocr_index.py" --ui-only
   else
-    "$ROOT/ocr_index.py" --reclean
+    _twelve_run 45 "Applying OCR/VLM overrides (--reclean)..." "$ROOT/ocr_index.py" --reclean
     mkdir -p "$(dirname "$RECLEAN_STAMP")"
     printf '%s' "$RECLEAN_FP" > "$RECLEAN_STAMP"
   fi
@@ -351,7 +387,7 @@ REC_PY
     if [ -f "$ROOT/pages_data.js" ] && ! cmp -s "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"; then
       cp -f "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
     fi
-    "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
+    _twelve_run 55 "Syncing GitHub Pages shell (docs/index.html)..." "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
   fi
 fi
 
@@ -590,8 +626,12 @@ PY_VERIFY
   fi
 fi
 
-python3 "$ROOT/tools/backup_gist_state.py"
+_twelve_run 95 "Backing up Gist state..." python3 "$ROOT/tools/backup_gist_state.py"
 
 typeset -F 2 _up12_sec
 _up12_sec=$(( EPOCHREALTIME - UP12_START_TS ))
-echo "Total up12 run completed in ${_up12_sec}s."
+if [ "$VERBOSE" -eq 1 ]; then
+  echo "Total up12 run completed in ${_up12_sec}s."
+else
+  printf "\r\033[K[████████████████████] 100%%  Done in %ss\n" "${_up12_sec}"
+fi

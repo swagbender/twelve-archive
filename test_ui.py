@@ -1193,24 +1193,69 @@ def run_all_with_shared_browser():
             yield _SharedPW()
 
         pw_sync.sync_playwright = _fake_sync_playwright
+        verbose = ("--verbose" in sys.argv or "-v" in sys.argv or os.environ.get("TWELVE_VERBOSE") == "1")
+        tests = [
+            ("Arc map & codex features", test_arc_map_and_codex_features),
+            ("Cloud sync reload guard", test_cloud_sync_no_reload_loop),
+            ("Scripture bar modes", test_scripture_bar_modes),
+            ("Ancient texts & Escape stack", test_ancient_texts_and_escape_stack),
+            ("Reader core features", test_reader_core_features),
+            ("Dictionary & bookmarks", test_dictionary_and_bookmarks),
+            ("Atlas & reader shortcuts", test_atlas_and_reader_shortcuts),
+            ("Quick-peek PDF fit width", test_quick_peek_pdf_fit_width),
+            ("Zen info pill & clearance", test_zen_info_pill_and_scripture_clearance),
+            ("Page metadata & day counts", test_resolved_page_meta_and_day_counts),
+            ("Notes badge & search modal", test_notes_meta_badge_and_search_modal),
+            ("Command palette", test_command_palette),
+            ("Changelog & update notifier", test_changelog_reflow_and_update_notifier),
+            ("Resonance & synoptic compare", test_resonance_and_synoptic_compare),
+            ("Drawer scroll lock & zoom", test_drawer_scroll_lock_and_zoom),
+            ("Docs shell & SW lifecycle", test_docs_shell_and_sw_lifecycle),
+            ("Desktop & mobile smoke suite", main),
+        ]
+        total = len(tests)
+        import io, contextlib as _cl, traceback
+
+        def _render_bar(idx, label):
+            if verbose:
+                return
+            pct = int((idx / total) * 100)
+            filled = int(round(20 * pct / 100))
+            bar = "█" * filled + "░" * (20 - filled)
+            sys.stdout.write(f"\r\033[K  Tests [{bar}] {pct:3d}% ({idx}/{total}) {label}")
+            sys.stdout.flush()
+
         try:
-            test_arc_map_and_codex_features()
-            test_cloud_sync_no_reload_loop()
-            test_scripture_bar_modes()
-            test_ancient_texts_and_escape_stack()
-            test_reader_core_features()
-            test_dictionary_and_bookmarks()
-            test_atlas_and_reader_shortcuts()
-            test_quick_peek_pdf_fit_width()
-            test_zen_info_pill_and_scripture_clearance()
-            test_resolved_page_meta_and_day_counts()
-            test_notes_meta_badge_and_search_modal()
-            test_command_palette()
-            test_changelog_reflow_and_update_notifier()
-            test_resonance_and_synoptic_compare()
-            test_drawer_scroll_lock_and_zoom()
-            test_docs_shell_and_sw_lifecycle()
-            return main()
+            for i, (label, fn) in enumerate(tests):
+                _render_bar(i, label)
+                buf = io.StringIO()
+                try:
+                    if verbose:
+                        fn()
+                    else:
+                        with _cl.redirect_stdout(buf), _cl.redirect_stderr(buf):
+                            fn()
+                except Exception:
+                    if not verbose:
+                        sys.stdout.write("\r\033[K")
+                        sys.stdout.flush()
+                    err_text = f"FAILED test ({i + 1}/{total}): {label}\n"
+                    captured = buf.getvalue().strip()
+                    if captured:
+                        err_text += f"--- Captured output ---\n{captured}\n"
+                    err_text += traceback.format_exc()
+                    sys.stderr.write(err_text + "\n")
+                    try:
+                        subprocess.run(["pbcopy"], input=err_text.encode("utf-8"), check=False)
+                        sys.stderr.write("(Copied failure details to clipboard via pbcopy)\n")
+                    except Exception:
+                        pass
+                    raise
+            if not verbose:
+                bar = "█" * 20
+                sys.stdout.write(f"\r\033[K  Tests [{bar}] 100% ({total}/{total}) Passed in {time.perf_counter() - _SUITE_T0:.2f}s\n")
+                sys.stdout.flush()
+            return 0
         finally:
             pw_sync.sync_playwright = orig_sync_playwright
             real_browser.close()
