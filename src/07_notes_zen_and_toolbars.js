@@ -1347,7 +1347,7 @@
   gotoBackdrop.innerHTML = `
     <div class="shortcut-modal" role="dialog" aria-modal="true" aria-label="Go to Page" style="max-width:340px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong style="font-size:0.92rem;color:#f5d77f;">Go to Page</strong>
+        <strong style="font-size:0.92rem;color:#f5d77f;">Go to Page or Date</strong>
         <button type="button" id="twelve-goto-close" class="btn-card-act">&times;</button>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
@@ -1356,11 +1356,13 @@
           <option value="II">Vol II</option>
           <option value="III">Vol III</option>
           <option value="G">Global</option>
+          <option value="D">Date</option>
         </select>
-        <input type="number" id="twelve-goto-num" min="1" inputmode="numeric" placeholder="Page #" style="flex:1;min-width:0;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:0.88rem;" />
+        <input type="text" id="twelve-goto-num" placeholder="Page # or Date (2024-03-15, Sep 12 2021)" style="flex:1;min-width:0;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:0.84rem;" />
         <button type="button" id="twelve-goto-submit" class="btn-card-act is-starred" style="padding:6px 12px;">Go</button>
       </div>
-      <div style="margin-top:8px;font-size:0.72rem;color:#a8a29e;">Press Enter to jump &bull; Esc to cancel</div>
+      <div id="twelve-goto-preview" style="margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#7ee2ce;min-height:1.1em;"></div>
+      <div style="margin-top:4px;font-size:0.72rem;color:#a8a29e;">Enter a page # or date (e.g. 2024-03-15, Sep 12 2021) &bull; Esc to cancel</div>
     </div>
   `;
   document.body.appendChild(gotoBackdrop);
@@ -1373,11 +1375,28 @@
     gotoBackdrop.classList.remove("open");
   }
 
-  function submitGotoModal() {
-    if (!gotoVolInput || !gotoNumInput || typeof PAGES === "undefined" || !PAGES.length) return;
-    const rawNum = Number(gotoNumInput.value);
-    if (!rawNum || rawNum < 1) return;
+  const gotoPreviewEl = document.getElementById("twelve-goto-preview");
+
+  function resolveGotoInputTarget() {
+    if (!gotoVolInput || !gotoNumInput || typeof PAGES === "undefined" || !PAGES.length) return null;
+    const rawStr = String(gotoNumInput.value || "").trim();
+    if (!rawStr) return null;
     const targetVol = gotoVolInput.value;
+
+    // Explicit Date mode OR non-numeric date input
+    if (targetVol === "D" || !/^\d+$/.test(rawStr)) {
+      if (window.Twelve && typeof window.Twelve.resolveDateToPage === "function") {
+        const dHit = window.Twelve.resolveDateToPage(rawStr);
+        if (dHit && dHit.firstG) {
+          const pg = PAGE_BY_G.get(dHit.firstG) || null;
+          return pg ? { page: pg, note: `${dHit.exactDateMatch ? "" : "Nearest: "}${dHit.display} · Vol ${pg.v} p. ${pg.l} (#${pg.g}, ${dHit.count}p)` } : null;
+        }
+      }
+      return null;
+    }
+
+    const rawNum = Number(rawStr);
+    if (!rawNum || rawNum < 1) return null;
     let targetPage = null;
     if (targetVol === "G") {
       targetPage = PAGE_BY_G.get(Math.min(Math.max(1, Math.floor(rawNum)), PAGES.length));
@@ -1388,9 +1407,39 @@
         targetPage = volPages.find(p => p.l === clampedLocal) || volPages[clampedLocal - 1];
       }
     }
+    if (!targetPage) return null;
+    const dt = (window.PAGE_META && window.PAGE_META[String(targetPage.g)] && window.PAGE_META[String(targetPage.g)].dt) || targetPage.d || "";
+    return { page: targetPage, note: `Vol ${targetPage.v} p. ${targetPage.l} (#${targetPage.g})${dt ? " · " + dt : ""}` };
+  }
+
+  function updateGotoPreview() {
+    if (!gotoPreviewEl) return;
+    const res = resolveGotoInputTarget();
+    gotoPreviewEl.textContent = res ? `→ ${res.note}` : "";
+  }
+
+  if (gotoNumInput) gotoNumInput.addEventListener("input", updateGotoPreview);
+  if (gotoVolInput) {
+    gotoVolInput.addEventListener("change", () => {
+      if (gotoVolInput.value === "D") {
+        gotoNumInput.type = "date";
+        gotoNumInput.min = "2021-05-02";
+        gotoNumInput.max = "2026-10-30";
+      } else {
+        gotoNumInput.type = "text";
+        gotoNumInput.removeAttribute("min");
+        gotoNumInput.removeAttribute("max");
+      }
+      updateGotoPreview();
+    });
+  }
+
+  function submitGotoModal() {
+    const res = resolveGotoInputTarget();
+    if (!res || !res.page) return;
     closeGotoModal();
-    if (targetPage && typeof window.openPeekDrawer === "function") {
-      window.openPeekDrawer(targetPage.g);
+    if (typeof window.openPeekDrawer === "function") {
+      window.openPeekDrawer(res.page.g);
     }
   }
 

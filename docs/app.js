@@ -2,6 +2,27 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261215214434-auto21e099",
+    "date": "2026-12-15",
+    "time": "9:52 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: search, notes zen and toolbars, command palette",
+    "pages": []
+  },
+  {
+    "id": "20261215210457-854796",
+    "date": "2026-12-15",
+    "time": "9:04 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 595: -.. \" Wherefore → ... \" Wherefore",
+    "pages": [
+      {
+        "label": "Page 595",
+        "g": 595
+      }
+    ]
+  },
+  {
     "id": "20261215202203-auto4bf19b",
     "date": "2026-12-15",
     "time": "8:22 PM",
@@ -1135,6 +1156,229 @@ function parseDigits(s) {
   return Number(s);
 }
 
+
+// --- Unified Date Index & Predictive Text Engine ---
+window.Twelve = window.Twelve || {};
+(function initDateAndPredictiveEngine() {
+  const MONTHS = {
+    jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
+    apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
+    aug: 8, august: 8, sep: 9, sept: 9, september: 9,
+    oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12
+  };
+  const MONTH_NAMES = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  let _dateIndex = null;
+  let _vocabCache = null;
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function parseHumanDateToIso(raw) {
+    const s = String(raw || "").trim().replace(/^~+/, "").replace(/\s*\(cont\.\)\s*$/i, "").trim();
+    if (!s) return null;
+
+    // 1. ISO: YYYY-MM-DD or YYYY-MM
+    let m = s.match(/^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/);
+    if (m) {
+      const y = Number(m[1]), mo = Number(m[2]), d = m[3] ? Number(m[3]) : null;
+      if (y >= 1900 && y <= 2100 && mo >= 1 && mo <= 12 && (!d || (d >= 1 && d <= 31))) {
+        return d ? { iso: `${y}-${pad2(mo)}-${pad2(d)}`, monthOnly: false } : { iso: `${y}-${pad2(mo)}`, monthOnly: true };
+      }
+    }
+
+    // 2. Slash: M/D/YYYY or M/D/YY
+    m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+    if (m) {
+      let y = Number(m[3]);
+      if (y < 100) y += 2000;
+      const mo = Number(m[1]), d = Number(m[2]);
+      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+        return { iso: `${y}-${pad2(mo)}-${pad2(d)}`, monthOnly: false };
+      }
+    }
+
+    // 3. Month Day, Year: "May 2, 2021", "Sep 12 2021", "September 12th, 2021"
+    m = s.match(/^([a-zA-Z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:[,\s]+(\d{4}))?$/i);
+    if (m) {
+      const mo = MONTHS[m[1].toLowerCase()];
+      const d = Number(m[2]);
+      const y = m[3] ? Number(m[3]) : null;
+      if (mo && d >= 1 && d <= 31) {
+        if (y) return { iso: `${y}-${pad2(mo)}-${pad2(d)}`, monthOnly: false };
+        return { partialMonthDay: `-${pad2(mo)}-${pad2(d)}`, label: `${MONTH_NAMES[mo]} ${d}` };
+      }
+    }
+
+    // 4. Month Year: "May 2021", "September 2024"
+    m = s.match(/^([a-zA-Z]+)\.?\s+(\d{4})$/i);
+    if (m) {
+      const mo = MONTHS[m[1].toLowerCase()];
+      const y = Number(m[2]);
+      if (mo && y >= 1900 && y <= 2100) {
+        return { iso: `${y}-${pad2(mo)}`, monthOnly: true };
+      }
+    }
+
+    return null;
+  }
+
+  function ensureDateIndex() {
+    if (_dateIndex) return _dateIndex;
+    const byIso = new Map();
+    const metaObj = (typeof window !== "undefined" && window.PAGE_META) ? window.PAGE_META : {};
+    const total = (typeof PAGES !== "undefined" && Array.isArray(PAGES)) ? PAGES.length : 0;
+
+    for (let g = 1; g <= total; g++) {
+      const m = metaObj[String(g)];
+      if (!m || !m.dt) continue;
+      const parsed = parseHumanDateToIso(m.dt);
+      if (!parsed || !parsed.iso || parsed.monthOnly) continue;
+      let rec = byIso.get(parsed.iso);
+      if (!rec) {
+        rec = {
+          iso: parsed.iso,
+          display: String(m.dt).replace(/^~+/, "").replace(/\s*\(cont\.\)\s*$/i, ""),
+          firstG: g,
+          lastG: g,
+          count: 1,
+          exact: Boolean(m.ex)
+        };
+        byIso.set(parsed.iso, rec);
+      } else {
+        rec.lastG = g;
+        rec.count += 1;
+        if (m.ex) rec.exact = true;
+      }
+    }
+    const sorted = Array.from(byIso.values()).sort((a, b) => a.iso.localeCompare(b.iso));
+    _dateIndex = { byIso, sorted };
+    return _dateIndex;
+  }
+
+  function resolveDateToPage(raw) {
+    const parsed = parseHumanDateToIso(raw);
+    if (!parsed) return null;
+    const { byIso, sorted } = ensureDateIndex();
+    if (!sorted.length) return null;
+
+    if (parsed.partialMonthDay) {
+      const hits = sorted.filter(r => r.iso.endsWith(parsed.partialMonthDay));
+      if (!hits.length) return null;
+      const h = hits[0];
+      return { ...h, matchedIso: h.iso, exactDateMatch: true, allYearMatches: hits };
+    }
+
+    if (parsed.monthOnly) {
+      const hit = sorted.find(r => r.iso.startsWith(parsed.iso));
+      if (!hit) return null;
+      return { ...hit, matchedIso: hit.iso, exactDateMatch: true };
+    }
+
+    if (byIso.has(parsed.iso)) {
+      const hit = byIso.get(parsed.iso);
+      return { ...hit, matchedIso: hit.iso, exactDateMatch: true };
+    }
+
+    // Nearest chronological entry on or after target date (or last available)
+    const next = sorted.find(r => r.iso >= parsed.iso) || sorted[sorted.length - 1];
+    return { ...next, matchedIso: next.iso, exactDateMatch: false, requestedIso: parsed.iso };
+  }
+
+  function ensureVocabCache() {
+    if (_vocabCache) return _vocabCache;
+    const freq = new Map();
+    const entities = [];
+    if (typeof window !== "undefined") {
+      if (window.AUTHORS_DATA && Array.isArray(window.AUTHORS_DATA.items)) {
+        window.AUTHORS_DATA.items.forEach(x => x && x.name && entities.push({ text: x.name, kind: "Author", count: x.count || 1 }));
+      }
+      if (window.FIGURES_DATA && Array.isArray(window.FIGURES_DATA.items)) {
+        window.FIGURES_DATA.items.forEach(x => x && x.name && entities.push({ text: x.name, kind: "Figure", count: x.count || 1 }));
+      }
+      if (window.THEMES_DATA && Array.isArray(window.THEMES_DATA.items)) {
+        window.THEMES_DATA.items.forEach(x => x && x.name && entities.push({ text: x.name, kind: "Theme", count: x.count || 1 }));
+      }
+    }
+    if (typeof PAGES !== "undefined" && Array.isArray(PAGES)) {
+      const step = Math.max(1, Math.floor(PAGES.length / 2500));
+      for (let i = 0; i < PAGES.length; i += step) {
+        const words = String(PAGES[i].x || "").toLowerCase().match(/[a-z]{4,}/g);
+        if (!words) continue;
+        for (const w of words) {
+          freq.set(w, (freq.get(w) || 0) + 1);
+        }
+      }
+    }
+    const topWords = Array.from(freq.entries())
+      .filter(([, c]) => c >= 3)
+      .sort((a, b) => b[1] - a[1])
+      .map(([w, c]) => ({ text: w, count: c }));
+    _vocabCache = { entities, topWords };
+    return _vocabCache;
+  }
+
+  function suggestCompletions(rawQuery, limit = 8) {
+    const q = String(rawQuery || "").trim();
+    if (q.length < 2) return [];
+    const ql = q.toLowerCase();
+    const out = [];
+
+    // A. Date predictions (prefix on ISO or human date like "Sep 12" or "May 2024")
+    const { sorted } = ensureDateIndex();
+    const directDate = resolveDateToPage(q);
+    if (directDate) {
+      const pObj = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(directDate.firstG) : null;
+      out.push({
+        type: "date",
+        value: directDate.matchedIso,
+        label: directDate.exactDateMatch ? `${directDate.display} (${directDate.matchedIso})` : `Nearest: ${directDate.display} (${directDate.matchedIso})`,
+        hint: `Vol ${pObj ? pObj.v : "?"} p. ${pObj ? pObj.l : directDate.firstG} · #${directDate.firstG} (${directDate.count}p)`,
+        g: directDate.firstG
+      });
+    }
+    for (const rec of sorted) {
+      if (out.length >= limit) break;
+      if (directDate && rec.iso === directDate.matchedIso) continue;
+      if (rec.iso.startsWith(ql) || rec.display.toLowerCase().startsWith(ql)) {
+        const pObj = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(rec.firstG) : null;
+        out.push({
+          type: "date",
+          value: rec.iso,
+          label: `${rec.display} (${rec.iso})`,
+          hint: `Vol ${pObj ? pObj.v : "?"} p. ${pObj ? pObj.l : rec.firstG} · #${rec.firstG} (${rec.count}p)`,
+          g: rec.firstG
+        });
+      }
+    }
+
+    // B. Entity & corpus vocabulary predictions on the last token
+    const lastTokMatch = q.match(/(?:^|\s)([a-zA-Z]{2,})$/);
+    const prefix = lastTokMatch ? lastTokMatch[1].toLowerCase() : "";
+    if (prefix.length >= 2) {
+      const { entities, topWords } = ensureVocabCache();
+      for (const ent of entities) {
+        if (out.length >= limit) break;
+        if (ent.text.toLowerCase().startsWith(prefix) && ent.text.toLowerCase() !== prefix) {
+          const completed = q.slice(0, q.length - prefix.length) + ent.text;
+          out.push({ type: "entity", value: completed, label: ent.text, hint: `${ent.kind} · ${ent.count}p` });
+        }
+      }
+      for (const item of topWords) {
+        if (out.length >= limit) break;
+        if (item.text.startsWith(prefix) && item.text !== prefix) {
+          const completed = q.slice(0, q.length - prefix.length) + item.text;
+          out.push({ type: "word", value: completed, label: item.text, hint: `Archive term` });
+        }
+      }
+    }
+    return out.slice(0, limit);
+  }
+
+  window.Twelve.parseHumanDateToIso = parseHumanDateToIso;
+  window.Twelve.resolveDateToPage = resolveDateToPage;
+  window.Twelve.suggestCompletions = suggestCompletions;
+})();
+
 function resolveDirectPage(rawTerm) {
   const t = (rawTerm || "").trim().toLowerCase();
   if (!t) return null;
@@ -1169,6 +1413,14 @@ function resolveDirectPage(rawTerm) {
   const gNum = parseDigits(numStr);
   if (!Number.isNaN(gNum) && gNum >= 1) {
     return { page: PAGE_BY_G.get(gNum) || null, explicit };
+  }
+
+  // Check date jump syntax: "2024-03-15", "Sep 12, 2021", "3/15/2024", "May 2024"
+  if (window.Twelve && typeof window.Twelve.resolveDateToPage === "function") {
+    const dHit = window.Twelve.resolveDateToPage(rawTerm);
+    if (dHit && dHit.firstG) {
+      return { page: PAGE_BY_G.get(dHit.firstG) || null, explicit: true, dateHit: dHit };
+    }
   }
   return null;
 }
@@ -1370,6 +1622,96 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 });
 
 
+
+
+// --- Predictive Autocomplete Dropdown for Main Search Input (#q) ---
+(function initSearchPredictiveDropdown() {
+  if (!qEl || !qEl.parentElement) return;
+  const wrap = qEl.parentElement;
+  if (getComputedStyle(wrap).position === "static") wrap.style.position = "relative";
+
+  const box = document.createElement("div");
+  box.id = "twelve-predict-box";
+  box.setAttribute("role", "listbox");
+  box.style.cssText = "display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:1200;background:#111827;border:1px solid rgba(212,175,55,0.42);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,0.55);overflow:hidden;max-height:260px;overflow-y:auto;";
+  wrap.appendChild(box);
+
+  let predItems = [];
+  let selIdx = -1;
+
+  function hidePredict() {
+    box.style.display = "none";
+    predItems = [];
+    selIdx = -1;
+  }
+
+  function applyItem(it) {
+    if (!it) return;
+    hidePredict();
+    if (it.type === "date" && it.g && typeof window.openPeekDrawer === "function") {
+      window.openPeekDrawer(it.g);
+      return;
+    }
+    qEl.value = it.value;
+    runSearch(false);
+    qEl.focus();
+  }
+
+  function renderPredict() {
+    if (!(window.Twelve && typeof window.Twelve.suggestCompletions === "function")) return;
+    predItems = window.Twelve.suggestCompletions(qEl.value, 7);
+    if (!predItems.length) { hidePredict(); return; }
+    selIdx = -1;
+    box.innerHTML = predItems.map((it, idx) => {
+      const badge = it.type === "date" ? "DATE" : (it.type === "entity" ? "INDEX" : "TERM");
+      const badgeCol = it.type === "date" ? "#7ee2ce" : "#f3d98b";
+      return `<div data-pred-idx="${idx}" role="option" style="display:flex;justify-content:space-between;align-predItems:center;gap:10px;padding:7px 11px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.06);font-size:0.8rem;">
+        <div style="display:flex;align-predItems:center;gap:7px;min-width:0;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;padding:1px 5px;border-radius:4px;border:1px solid rgba(255,255,255,0.18);color:${badgeCol};">${badge}</span>
+          <span style="color:#f3efe6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.label)}</span>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.69rem;color:#94a3b8;flex-shrink:0;">${esc(it.hint || "")}</span>
+      </div>`;
+    }).join("");
+    box.style.display = "block";
+    box.querySelectorAll("[data-pred-idx]").forEach(row => {
+      row.addEventListener("mousedown", (ev) => {
+        ev.preventDefault();
+        applyItem(predItems[Number(row.dataset.predIdx)]);
+      });
+    });
+  }
+
+  function highlightSel() {
+    box.querySelectorAll("[data-pred-idx]").forEach((row, i) => {
+      row.style.background = (i === selIdx) ? "rgba(212,175,55,0.18)" : "transparent";
+    });
+  }
+
+  qEl.addEventListener("input", renderPredict);
+  qEl.addEventListener("blur", () => setTimeout(hidePredict, 140));
+  qEl.addEventListener("keydown", (e) => {
+    if (box.style.display === "none" || !predItems.length) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      selIdx = (selIdx + 1) % predItems.length;
+      highlightSel();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      selIdx = (selIdx - 1 + predItems.length) % predItems.length;
+      highlightSel();
+    } else if (e.key === "Tab" && predItems.length) {
+      e.preventDefault();
+      applyItem(predItems[selIdx >= 0 ? selIdx : 0]);
+    } else if (e.key === "Enter" && selIdx >= 0) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      applyItem(predItems[selIdx]);
+    } else if (e.key === "Escape") {
+      hidePredict();
+    }
+  }, true);
+})();
 (function initCodexAliveness() {
   if (typeof PAGES === "undefined" || !PAGES.length) return;
 
@@ -5492,7 +5834,7 @@ document.addEventListener("keydown", (e) => {
   gotoBackdrop.innerHTML = `
     <div class="shortcut-modal" role="dialog" aria-modal="true" aria-label="Go to Page" style="max-width:340px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong style="font-size:0.92rem;color:#f5d77f;">Go to Page</strong>
+        <strong style="font-size:0.92rem;color:#f5d77f;">Go to Page or Date</strong>
         <button type="button" id="twelve-goto-close" class="btn-card-act">&times;</button>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
@@ -5501,11 +5843,13 @@ document.addEventListener("keydown", (e) => {
           <option value="II">Vol II</option>
           <option value="III">Vol III</option>
           <option value="G">Global</option>
+          <option value="D">Date</option>
         </select>
-        <input type="number" id="twelve-goto-num" min="1" inputmode="numeric" placeholder="Page #" style="flex:1;min-width:0;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:0.88rem;" />
+        <input type="text" id="twelve-goto-num" placeholder="Page # or Date (2024-03-15, Sep 12 2021)" style="flex:1;min-width:0;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:6px;color:#f3efe6;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:0.84rem;" />
         <button type="button" id="twelve-goto-submit" class="btn-card-act is-starred" style="padding:6px 12px;">Go</button>
       </div>
-      <div style="margin-top:8px;font-size:0.72rem;color:#a8a29e;">Press Enter to jump &bull; Esc to cancel</div>
+      <div id="twelve-goto-preview" style="margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#7ee2ce;min-height:1.1em;"></div>
+      <div style="margin-top:4px;font-size:0.72rem;color:#a8a29e;">Enter a page # or date (e.g. 2024-03-15, Sep 12 2021) &bull; Esc to cancel</div>
     </div>
   `;
   document.body.appendChild(gotoBackdrop);
@@ -5518,11 +5862,28 @@ document.addEventListener("keydown", (e) => {
     gotoBackdrop.classList.remove("open");
   }
 
-  function submitGotoModal() {
-    if (!gotoVolInput || !gotoNumInput || typeof PAGES === "undefined" || !PAGES.length) return;
-    const rawNum = Number(gotoNumInput.value);
-    if (!rawNum || rawNum < 1) return;
+  const gotoPreviewEl = document.getElementById("twelve-goto-preview");
+
+  function resolveGotoInputTarget() {
+    if (!gotoVolInput || !gotoNumInput || typeof PAGES === "undefined" || !PAGES.length) return null;
+    const rawStr = String(gotoNumInput.value || "").trim();
+    if (!rawStr) return null;
     const targetVol = gotoVolInput.value;
+
+    // Explicit Date mode OR non-numeric date input
+    if (targetVol === "D" || !/^\d+$/.test(rawStr)) {
+      if (window.Twelve && typeof window.Twelve.resolveDateToPage === "function") {
+        const dHit = window.Twelve.resolveDateToPage(rawStr);
+        if (dHit && dHit.firstG) {
+          const pg = PAGE_BY_G.get(dHit.firstG) || null;
+          return pg ? { page: pg, note: `${dHit.exactDateMatch ? "" : "Nearest: "}${dHit.display} · Vol ${pg.v} p. ${pg.l} (#${pg.g}, ${dHit.count}p)` } : null;
+        }
+      }
+      return null;
+    }
+
+    const rawNum = Number(rawStr);
+    if (!rawNum || rawNum < 1) return null;
     let targetPage = null;
     if (targetVol === "G") {
       targetPage = PAGE_BY_G.get(Math.min(Math.max(1, Math.floor(rawNum)), PAGES.length));
@@ -5533,9 +5894,39 @@ document.addEventListener("keydown", (e) => {
         targetPage = volPages.find(p => p.l === clampedLocal) || volPages[clampedLocal - 1];
       }
     }
+    if (!targetPage) return null;
+    const dt = (window.PAGE_META && window.PAGE_META[String(targetPage.g)] && window.PAGE_META[String(targetPage.g)].dt) || targetPage.d || "";
+    return { page: targetPage, note: `Vol ${targetPage.v} p. ${targetPage.l} (#${targetPage.g})${dt ? " · " + dt : ""}` };
+  }
+
+  function updateGotoPreview() {
+    if (!gotoPreviewEl) return;
+    const res = resolveGotoInputTarget();
+    gotoPreviewEl.textContent = res ? `→ ${res.note}` : "";
+  }
+
+  if (gotoNumInput) gotoNumInput.addEventListener("input", updateGotoPreview);
+  if (gotoVolInput) {
+    gotoVolInput.addEventListener("change", () => {
+      if (gotoVolInput.value === "D") {
+        gotoNumInput.type = "date";
+        gotoNumInput.min = "2021-05-02";
+        gotoNumInput.max = "2026-10-30";
+      } else {
+        gotoNumInput.type = "text";
+        gotoNumInput.removeAttribute("min");
+        gotoNumInput.removeAttribute("max");
+      }
+      updateGotoPreview();
+    });
+  }
+
+  function submitGotoModal() {
+    const res = resolveGotoInputTarget();
+    if (!res || !res.page) return;
     closeGotoModal();
-    if (targetPage && typeof window.openPeekDrawer === "function") {
-      window.openPeekDrawer(targetPage.g);
+    if (typeof window.openPeekDrawer === "function") {
+      window.openPeekDrawer(res.page.g);
     }
   }
 
@@ -14474,8 +14865,34 @@ window.__twelveConcordanceUnified = true;
       }
     }
 
+    // Date jump match: "2024-03-15", "Sep 12, 2021", "3/15/2024", "May 2024"
+    let dateJumpHit = null;
+    if (q.length >= 3 && !globalMatch && !volMatch && window.Twelve && typeof window.Twelve.resolveDateToPage === "function") {
+      dateJumpHit = window.Twelve.resolveDateToPage(q);
+      if (dateJumpHit && dateJumpHit.firstG) {
+        const meta = getPageMeta(dateJumpHit.firstG);
+        const prefix = dateJumpHit.exactDateMatch ? "Jump to Date:" : "Jump to Nearest Date:";
+        dynamicItems.push({
+          id: `jump-date-first-${dateJumpHit.firstG}`,
+          group: "Direct Jump",
+          label: `${prefix} ${dateJumpHit.display} (${dateJumpHit.matchedIso})`,
+          hint: `Vol ${meta ? meta.v : "?"} · Global p. ${dateJumpHit.firstG} (${dateJumpHit.count}p)`,
+          run: () => jumpToGlobalPage(dateJumpHit.firstG)
+        });
+        if (dateJumpHit.lastG && dateJumpHit.lastG !== dateJumpHit.firstG) {
+          dynamicItems.push({
+            id: `jump-date-last-${dateJumpHit.lastG}`,
+            group: "Direct Jump",
+            label: `Jump to End of ${dateJumpHit.display}`,
+            hint: `Global p. ${dateJumpHit.lastG}`,
+            run: () => jumpToGlobalPage(dateJumpHit.lastG)
+          });
+        }
+      }
+    }
+
     // Live full-text search trigger when query has 2+ chars
-    if (q.length >= 2 && !globalMatch && !volMatch) {
+    if (q.length >= 2 && !globalMatch && !volMatch && !dateJumpHit) {
       const cleanSearch = q.startsWith("?") ? q.slice(1).trim() : q;
       if (cleanSearch) {
         dynamicItems.push({

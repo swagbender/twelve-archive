@@ -323,8 +323,34 @@
       }
     }
 
+    // Date jump match: "2024-03-15", "Sep 12, 2021", "3/15/2024", "May 2024"
+    let dateJumpHit = null;
+    if (q.length >= 3 && !globalMatch && !volMatch && window.Twelve && typeof window.Twelve.resolveDateToPage === "function") {
+      dateJumpHit = window.Twelve.resolveDateToPage(q);
+      if (dateJumpHit && dateJumpHit.firstG) {
+        const meta = getPageMeta(dateJumpHit.firstG);
+        const prefix = dateJumpHit.exactDateMatch ? "Jump to Date:" : "Jump to Nearest Date:";
+        dynamicItems.push({
+          id: `jump-date-first-${dateJumpHit.firstG}`,
+          group: "Direct Jump",
+          label: `${prefix} ${dateJumpHit.display} (${dateJumpHit.matchedIso})`,
+          hint: `Vol ${meta ? meta.v : "?"} · Global p. ${dateJumpHit.firstG} (${dateJumpHit.count}p)`,
+          run: () => jumpToGlobalPage(dateJumpHit.firstG)
+        });
+        if (dateJumpHit.lastG && dateJumpHit.lastG !== dateJumpHit.firstG) {
+          dynamicItems.push({
+            id: `jump-date-last-${dateJumpHit.lastG}`,
+            group: "Direct Jump",
+            label: `Jump to End of ${dateJumpHit.display}`,
+            hint: `Global p. ${dateJumpHit.lastG}`,
+            run: () => jumpToGlobalPage(dateJumpHit.lastG)
+          });
+        }
+      }
+    }
+
     // Live full-text search trigger when query has 2+ chars
-    if (q.length >= 2 && !globalMatch && !volMatch) {
+    if (q.length >= 2 && !globalMatch && !volMatch && !dateJumpHit) {
       const cleanSearch = q.startsWith("?") ? q.slice(1).trim() : q;
       if (cleanSearch) {
         dynamicItems.push({
