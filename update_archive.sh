@@ -560,12 +560,18 @@ PY_VERIFY
   echo "6/6 Publishing updated index to GitHub Pages..."
   python3 "$ROOT/tools/build_changelog.py" --stamp-publish
   python3 "$ROOT/build_app.py"
-  python3 "$ROOT/ocr_index.py" --ui-only
-  cp -f "$ROOT/search.html" "$ROOT/index.html"
-  cp -f "$ROOT/search.html" "$ROOT/docs/index.html"
+  "$ROOT/ocr_index.py" --ui-only
+  [ -f "$ROOT/index.html" ] && cp -f "$ROOT/index.html" "$ROOT/search.html"
+  if [ -n "${TWELVE_R2_BASE_URL:-}" ]; then
+    "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
+    grep -Fq "$TWELVE_R2_BASE_URL" "$ROOT/docs/index.html" || { echo "ERROR: docs/index.html missing TWELVE_R2_BASE_URL" >&2; exit 1; }
+  else
+    echo "ERROR: TWELVE_R2_BASE_URL is not set; refusing to publish broken PDF links" >&2
+    exit 1
+  fi
   cp -f "$ROOT/app.js" "$ROOT/docs/app.js"
   cp -f "$ROOT/sw.js" "$ROOT/docs/sw.js"
-  for pair in "index.html:docs/index.html" "app.js:docs/app.js" "sw.js:docs/sw.js"; do
+  for pair in "app.js:docs/app.js" "sw.js:docs/sw.js"; do
     src_f="$ROOT/${pair%%:*}"
     dst_f="$ROOT/${pair##*:}"
     cmp -s "$src_f" "$dst_f" || { echo "ERROR: Parity mismatch between $src_f and $dst_f" >&2; exit 1; }
