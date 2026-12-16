@@ -2,6 +2,19 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261215201304-424859",
+    "date": "2026-12-15",
+    "time": "8:14 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 588: nihilism : personal and social deterioration). → nihilism: personal and social deterioration).",
+    "pages": [
+      {
+        "label": "Page 588",
+        "g": 588
+      }
+    ]
+  },
+  {
     "id": "20261215201001-auto4bf19b",
     "date": "2026-12-15",
     "time": "8:10 PM",
