@@ -2,6 +2,22 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261215162658-autodbe728",
+    "date": "2026-12-15",
+    "time": "4:26 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261215161614-autodbe728",
+    "date": "2026-12-15",
+    "time": "4:16 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261215155020-auto4bf19b",
     "date": "2026-12-15",
     "time": "3:50 PM",
@@ -6363,6 +6379,18 @@ document.addEventListener("keydown", (e) => {
     `(?:^|[^A-Za-z0-9_])(${ALL_ALIASES.join("|")})(?:\\.|\\b)\\s*(\\d{1,3})\\s*[:;.]\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?\\b`,
     "gi"
   );
+  const AMBIGUOUS_CHAPTER_ONLY = new Set([
+    "job", "mark", "acts", "ruth", "esther", "song", "amos", "joel", "jude",
+    "john", "james", "peter", "luke", "titus", "is", "am", "so", "no", "in", "on", "to", "us", "he", "me", "my", "or", "an", "as", "at", "by", "do", "go", "if", "it", "of", "up", "we"
+  ]);
+  const CHAPTER_ONLY_ALIASES = ALL_ALIASES.filter((a) => {
+    const plain = a.replace(/\\/g, "").toLowerCase();
+    return plain.length >= 3 && !AMBIGUOUS_CHAPTER_ONLY.has(plain);
+  });
+  const BIBLE_CHAPTER_REGEX = new RegExp(
+    "(?:^|[^A-Za-z0-9_])(" + CHAPTER_ONLY_ALIASES.join("|") + ")(?:\\.|\\b)\\s*(\\d{1,3})(?!\\s*[:;.]\\s*\\d)\\b",
+    "gi"
+  );
 
   const SURAH_NAMES = {
     "fatihah": 1, "baqarah": 2, "imran": 3, "nisa": 4, "maidah": 5, "anam": 6,
@@ -6535,6 +6563,34 @@ document.addEventListener("keydown", (e) => {
             chapter,
             startVerse,
             endVerse,
+          });
+        }
+      }
+    }
+
+    // 4. Standalone Bible chapter references (e.g., "Isaiah 14", "Ezekiel 28")
+    BIBLE_CHAPTER_REGEX.lastIndex = 0;
+    while ((m = BIBLE_CHAPTER_REGEX.exec(text)) !== null) {
+      const aliasKey = m[1].toLowerCase().replace(/\s+/g, " ");
+      const book = ALIAS_TO_BOOK.get(aliasKey);
+      const chapter = Number(m[2]);
+      if (book && chapter >= 1 && chapter <= 150) {
+        const prefixSlice = text.slice(Math.max(0, m.index - 4), m.index);
+        if (/^(?:1|2|3|I|II|III)\s+$/i.test(prefixSlice) && !/^(?:1|2|3|I)\s/i.test(book)) {
+          continue;
+        }
+        const alreadyHasVerse = Array.from(found.keys()).some(k => k.startsWith(`bible:${book}:${chapter}:`));
+        const key = `bible:${book}:${chapter}:1`;
+        if (!alreadyHasVerse && !found.has(key)) {
+          found.set(key, {
+            kind: "bible",
+            key,
+            label: `${book} ${chapter}`,
+            book,
+            chapter,
+            startVerse: 1,
+            endVerse: 1,
+            chapterOnly: true,
           });
         }
       }
