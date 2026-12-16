@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-15
+- **[UI]** `7:16 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `7:15 PM` Applied Gemini Vision VLM transcription override (Vol I p.579) _(Vol I p.579)_
 - **[OCR Fix]** `7:13 PM` Fixed VLM on Page 579: Their → their _(Page 579)_
 - **[UI]** `7:12 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `7:05 PM` Fixed VLM on Page 579: the → The _(Page 579)_

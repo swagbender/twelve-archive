@@ -2,6 +2,27 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261215191612-auto4bf19b",
+    "date": "2026-12-15",
+    "time": "7:16 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261215191540-681168-vlm",
+    "date": "2026-12-15",
+    "time": "7:15 PM",
+    "category": "OCR Fix",
+    "summary": "Applied Gemini Vision VLM transcription override (Vol I p.579)",
+    "pages": [
+      {
+        "label": "Vol I p.579",
+        "g": 579
+      }
+    ]
+  },
+  {
     "id": "20261215191331-215217",
     "date": "2026-12-15",
     "time": "7:13 PM",
