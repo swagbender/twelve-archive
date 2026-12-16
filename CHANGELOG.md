@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-15
+- **[UI]** `9:56 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:54 PM` Fixed VLM on Page 598: therefore : I → therefore: I _(Page 598)_
 - **[UI]** `9:52 PM` Updated UI & reader components: search, notes zen and toolbars, command palette
 - **[OCR Fix]** `9:04 PM` Fixed VLM on Page 595: -.. " Wherefore → ... " Wherefore _(Page 595)_
 - **[UI]** `8:22 PM` Updated UI & reader components: sw.js
