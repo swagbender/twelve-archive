@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261216155058-autoe2e206",
     "date": "2026-12-16",
-    "time": "3:52 PM",
+    "time": "3:56 PM",
     "category": "UI",
     "summary": "Updated 5 UI & reader components (authors, themes, figures, +2 more)",
     "pages": []
@@ -12942,13 +12942,6 @@ scReaderBackdrop.addEventListener("click", (e) => {
             activeModal.style.display = "none";
           }
           window.Twelve.openPassagePreview({
-            onClose: () => {
-              if (activeModal) {
-                activeModal.style.display = "";
-                activeModal.classList.add("open");
-                if (typeof activeModal.showModal === "function" && !activeModal.open) activeModal.showModal();
-              }
-            },
             title: ent.name,
             subtitle: `${pList.length} matching pages${vol ? " in Vol " + vol : " across corpus"}`,
             pages: pList,
@@ -13304,13 +13297,6 @@ scReaderBackdrop.addEventListener("click", (e) => {
             activeModal.style.display = "none";
           }
           window.Twelve.openPassagePreview({
-            onClose: () => {
-              if (activeModal) {
-                activeModal.style.display = "";
-                activeModal.classList.add("open");
-                if (typeof activeModal.showModal === "function" && !activeModal.open) activeModal.showModal();
-              }
-            },
             title: ent.name,
             subtitle: `${pList.length} matching pages${vol ? " in Vol " + vol : " across corpus"}`,
             pages: pList,
@@ -15002,13 +14988,6 @@ scReaderBackdrop.addEventListener("click", (e) => {
             activeModal.style.display = "none";
           }
           window.Twelve.openPassagePreview({
-            onClose: () => {
-              if (activeModal) {
-                activeModal.style.display = "";
-                activeModal.classList.add("open");
-                if (typeof activeModal.showModal === "function" && !activeModal.open) activeModal.showModal();
-              }
-            },
             title: ent.name,
             subtitle: `${pList.length} matching pages${vol ? " in Vol " + vol : " across corpus"}`,
             pages: pList,
@@ -16921,7 +16900,7 @@ window.__twelveConcordanceUnified = true;
       ov.querySelector("#twelve-pp-close").addEventListener("click", closeOv);
       ov.addEventListener("click", (e) => { if (e.target === ov) closeOv(); });
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && ov.style.display !== "none") {
+        if (e.key === "Escape" && ov.style.display === "flex") {
           e.preventDefault();
           e.stopPropagation();
           closeOv();

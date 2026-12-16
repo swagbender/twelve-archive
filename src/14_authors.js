@@ -154,13 +154,6 @@
             activeModal.style.display = "none";
           }
           window.Twelve.openPassagePreview({
-            onClose: () => {
-              if (activeModal) {
-                activeModal.style.display = "";
-                activeModal.classList.add("open");
-                if (typeof activeModal.showModal === "function" && !activeModal.open) activeModal.showModal();
-              }
-            },
             title: ent.name,
             subtitle: `${pList.length} matching pages${vol ? " in Vol " + vol : " across corpus"}`,
             pages: pList,

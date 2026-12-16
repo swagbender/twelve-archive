@@ -246,7 +246,7 @@
       ov.querySelector("#twelve-pp-close").addEventListener("click", closeOv);
       ov.addEventListener("click", (e) => { if (e.target === ov) closeOv(); });
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && ov.style.display !== "none") {
+        if (e.key === "Escape" && ov.style.display === "flex") {
           e.preventDefault();
           e.stopPropagation();
           closeOv();
