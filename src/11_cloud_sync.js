@@ -51,6 +51,76 @@
     return next;
   }
 
+  function detectDefaultDeviceLabel() {
+    const ua = navigator.userAgent || "";
+    const isMobile = /iPhone|iPad|iPod|Android|Mobile/i.test(ua);
+    const platform = /iPhone/i.test(ua)
+      ? "iPhone"
+      : /iPad/i.test(ua)
+      ? "iPad"
+      : /Android/i.test(ua)
+      ? "Android"
+      : /Mac/i.test(ua)
+      ? "Mac"
+      : /Win/i.test(ua)
+      ? "Windows"
+      : "Device";
+    const browser = isMobile
+      ? (/CriOS/i.test(ua) ? "Chrome" : /Safari/i.test(ua) ? "Safari" : "Mobile")
+      : (/Edg\//i.test(ua) ? "Edge" : /Chrome\//i.test(ua) ? "Chrome" : /Firefox\//i.test(ua) ? "Firefox" : /Safari\//i.test(ua) ? "Safari" : "Browser");
+    const host = window.location.hostname || "";
+    const port = window.location.port ? `:${window.location.port}` : "";
+    const env = (host === "127.0.0.1" || host === "localhost")
+      ? `Local${port}`
+      : host.endsWith("github.io")
+      ? "GitHub Pages"
+      : (host || "Local File");
+    return `${platform} · ${browser} (${env})`;
+  }
+
+  function getDeviceIdentity() {
+    const meta = getMeta();
+    let deviceId = meta.deviceId;
+    if (!deviceId) {
+      const rand = Math.random().toString(36).slice(2, 8);
+      deviceId = `dev_${Date.now().toString(36)}_${rand}`;
+      setMeta({ deviceId });
+    }
+    const label = (meta.deviceLabel && String(meta.deviceLabel).trim()) || detectDefaultDeviceLabel();
+    return { deviceId, label };
+  }
+
+  function readLocalDevicePosition() {
+    const { deviceId, label } = getDeviceIdentity();
+    let prog = {};
+    try {
+      prog = JSON.parse(localStorage.getItem("twelve_reader_progress_v1") || "{}");
+    } catch (_e) {}
+    const last = (prog && prog.last && typeof prog.last === "object") ? prog.last : null;
+    const urlG = Number(new URLSearchParams(window.location.search).get("g") || 0);
+    const activeG = Number((last && last.g) || urlG || 0);
+    const vol = (last && last.vol) || "";
+    const ts = Number((last && last.ts) || getMeta().localUpdatedAt || Date.now());
+    return {
+      deviceId,
+      label,
+      origin: window.location.origin || "file://",
+      g: activeG > 0 ? activeG : null,
+      vol,
+      ts,
+    };
+  }
+
+  function formatRelativeTime(ts) {
+    const n = Number(ts) || 0;
+    if (!n) return "unknown";
+    const diffSec = Math.max(0, Math.round((Date.now() - n) / 1000));
+    if (diffSec < 45) return "just now";
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+    return `${Math.floor(diffSec / 86400)}d ago`;
+  }
+
   function setStatus(msg) {
     lastStatusText = msg;
     const el = document.getElementById("twelve-sync-status");
@@ -96,7 +166,6 @@
     if (!notes || typeof notes !== "object") notes = {};
     const now = Date.now();
 
-    // Clear tombstone if note was re-created locally; record tombstone if note disappeared locally
     const prevKnown = Array.isArray(meta.knownNoteKeys) ? meta.knownNoteKeys : [];
     for (const k of Object.keys(notes)) {
       if (notes[k]) delete tombs[k];
@@ -142,6 +211,21 @@
     return { text: String(val || ""), ts: fallbackTs };
   }
 
+  function mergeDeviceMaps(localMap, remoteMap) {
+    const merged = {};
+    for (const src of [remoteMap, localMap]) {
+      if (!src || typeof src !== "object") continue;
+      for (const [id, entry] of Object.entries(src)) {
+        if (!entry || typeof entry !== "object") continue;
+        const prev = merged[id];
+        if (!prev || (Number(entry.ts) || 0) >= (Number(prev.ts) || 0)) {
+          merged[id] = Object.assign({}, entry, { deviceId: id });
+        }
+      }
+    }
+    return merged;
+  }
+
   function collectSnapshot() {
     const data = {};
     for (const k of SYNC_KEYS) {
@@ -152,9 +236,16 @@
     const noteTombstones = syncNoteTombstones();
     const passageTombstones = syncPassageTombstones();
     const meta = getMeta();
+    const selfPos = readLocalDevicePosition();
+    const devices = mergeDeviceMaps(meta.knownDevices || {}, {});
+    devices[selfPos.deviceId] = selfPos;
+    setMeta({ knownDevices: devices });
+
     return {
-      version: 3,
+      version: 4,
       updatedAt: meta.localUpdatedAt || Date.now(),
+      sourceDevice: selfPos,
+      devices,
       bookmarkLedger: ledger,
       noteTombstones,
       passageTombstones,
@@ -274,6 +365,16 @@
     const localTs = Number(meta.localUpdatedAt) || 0;
     let changed = false;
 
+    // Merge device registry from remote snapshot
+    const remoteDevices = Object.assign({}, remoteSnap.devices || {});
+    if (remoteSnap.sourceDevice && remoteSnap.sourceDevice.deviceId) {
+      remoteDevices[remoteSnap.sourceDevice.deviceId] = remoteSnap.sourceDevice;
+    }
+    const selfPos = readLocalDevicePosition();
+    const mergedDevices = mergeDeviceMaps(meta.knownDevices || {}, remoteDevices);
+    mergedDevices[selfPos.deviceId] = selfPos;
+    setMeta({ knownDevices: mergedDevices });
+
     isApplyingRemote = true;
     try {
       // 1. Reader progress: newest timestamp wins globally and per volume
@@ -296,7 +397,10 @@
 
           let mergedLast = lProg.last || null;
           if (rProg.last && (forceOverwrite || !mergedLast || (Number(rProg.last.ts) || 0) > (Number(mergedLast.ts) || 0))) {
-            mergedLast = rProg.last;
+            mergedLast = Object.assign({}, rProg.last);
+            if (remoteSnap.sourceDevice && remoteSnap.sourceDevice.label && !mergedLast.deviceLabel) {
+              mergedLast.deviceLabel = remoteSnap.sourceDevice.label;
+            }
             progChanged = true;
           }
 
@@ -373,7 +477,6 @@
               }
             }
 
-            // Apply remote deletions that are newer than local edits
             for (const [gKey, tombTs] of Object.entries(mergedTombs)) {
               if (gKey in lNotes) {
                 const lNorm = normalizeNoteEntry(lNotes[gKey], localTs || 0);
@@ -494,6 +597,64 @@
     return changed;
   }
 
+  function renderDeviceList() {
+    const box = document.getElementById("twelve-sync-devices");
+    if (!box) return;
+    const selfPos = readLocalDevicePosition();
+    const devices = mergeDeviceMaps(getMeta().knownDevices || {}, {});
+    devices[selfPos.deviceId] = selfPos;
+    const list = Object.values(devices).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+
+    if (!list.length) {
+      box.innerHTML = `<div style="font-size:12px;opacity:0.7;">No active devices recorded yet.</div>`;
+      return;
+    }
+
+    box.innerHTML = list.map((d) => {
+      const isSelf = d.deviceId === selfPos.deviceId;
+      const g = Number(d.g) || 0;
+      const pageTxt = g > 0 ? `p. ${g.toLocaleString()}${d.vol ? ` · Vol ${d.vol}` : ""}` : "no page yet";
+      const badge = isSelf ? `<span style="font-size:10.5px;padding:1px 6px;border-radius:999px;background:rgba(47,129,247,0.22);color:#79c0ff;margin-left:6px;">This tab</span>` : "";
+      const jumpBtn = (!isSelf && g > 0)
+        ? `<button type="button" class="twelve-sync-jump-btn" data-g="${g}" style="padding:3px 9px;border-radius:6px;border:1px solid var(--border,#30363d);background:rgba(212,175,55,0.14);color:#f3d98b;cursor:pointer;font-size:11.5px;white-space:nowrap;">Jump →</button>`
+        : "";
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:7px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+          <div style="min-width:0;">
+            <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(d.label || d.origin || d.deviceId)}${badge}</div>
+            <div style="font-size:11px;opacity:0.75;">${pageTxt} · ${formatRelativeTime(d.ts)}</div>
+          </div>
+          ${jumpBtn}
+        </div>
+      `;
+    }).join("");
+
+    box.querySelectorAll(".twelve-sync-jump-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetG = Number(btn.getAttribute("data-g") || 0);
+        if (!targetG) return;
+        const modal = document.getElementById("twelve-sync-modal");
+        if (modal) modal.style.display = "none";
+        if (typeof window.openPeekDrawer === "function") {
+          window.openPeekDrawer(targetG, { mode: "reader" });
+        } else {
+          const url = new URL(window.location.href);
+          url.searchParams.set("g", String(targetG));
+          url.searchParams.set("mode", "reader");
+          window.location.href = url.toString();
+        }
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   async function pullNow(options = {}) {
     const cfg = getCfg();
     if (!cfg) return false;
@@ -519,6 +680,7 @@
           initialPullDone = true;
           const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
           setStatus(`Up to date (${nowStr})`);
+          renderDeviceList();
           return false;
         }
 
@@ -545,8 +707,10 @@
         }
 
         const changed = mergeAndApply(parsed, Boolean(options.forceOverwrite));
+        const srcLabel = parsed.sourceDevice && parsed.sourceDevice.label ? ` · last from ${parsed.sourceDevice.label}` : "";
         const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        setStatus(`Synced at ${nowStr}`);
+        setStatus(`Synced at ${nowStr}${srcLabel}`);
+        renderDeviceList();
 
         if (getMeta().dirty && !options.fromPush) {
           await pushNow({ skipPrePull: true });
@@ -574,7 +738,6 @@
 
     inFlightPush = (async () => {
       try {
-        // Always check & merge remote changes before writing so concurrent edits never clobber
         if (!options.skipPrePull) {
           const preLocalTs = Number(getMeta().localUpdatedAt) || 0;
           const mergedRemote = await pullNow({ reloadOnChange: true, fromPush: true });
@@ -612,7 +775,8 @@
         setMeta({ dirty: false, ...(nextEtag ? { lastEtag: nextEtag } : {}) });
 
         const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        setStatus(`Synced at ${nowStr}`);
+        setStatus(`Synced at ${nowStr} (${snap.sourceDevice.label})`);
+        renderDeviceList();
         return true;
       } catch (_e) {
         setMeta({ dirty: true });
@@ -663,22 +827,30 @@
     ].join(";");
 
     const cfg = getCfg() || { gistId: "", token: "" };
+    const ident = getDeviceIdentity();
     modal.innerHTML = `
-      <div style="width:min(440px,100%);background:var(--card,#161b22);color:var(--fg,#e6edf3);border:1px solid var(--border,#30363d);border-radius:12px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,0.45);font:inherit;">
+      <div style="width:min(460px,100%);max-height:90vh;overflow-y:auto;background:var(--card,#161b22);color:var(--fg,#e6edf3);border:1px solid var(--border,#30363d);border-radius:12px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,0.45);font:inherit;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
           <strong style="font-size:15px;">GitHub Gist Cloud Sync</strong>
           <button type="button" id="twelve-sync-close" style="background:none;border:none;color:inherit;font-size:18px;cursor:pointer;padding:2px 6px;">✕</button>
         </div>
         <p style="font-size:12.5px;opacity:0.82;margin:0 0 12px;line-height:1.45;">
-          Conflict-safe sync with ETag conditional checks, pre-push merge, and rolling local backups.
+          Conflict-safe sync across GitHub Pages, local server, and mobile with per-device tracking.
         </p>
+        <label style="display:block;font-size:12px;margin-bottom:4px;opacity:0.9;">This Device / Origin Name</label>
+        <input id="twelve-sync-device-input" type="text" autocomplete="off" spellcheck="false" value="${escapeHtml(ident.label)}"
+          style="width:100%;box-sizing:border-box;padding:7px 10px;margin-bottom:10px;border-radius:8px;border:1px solid var(--border,#30363d);background:var(--bg,#0d1117);color:inherit;font-size:13px;" />
         <label style="display:block;font-size:12px;margin-bottom:4px;opacity:0.9;">Secret Gist ID</label>
         <input id="twelve-sync-gist-input" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. a1b2c3d4e5f6..." value="${cfg.gistId}"
           style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:10px;border-radius:8px;border:1px solid var(--border,#30363d);background:var(--bg,#0d1117);color:inherit;font-size:13px;" />
         <label style="display:block;font-size:12px;margin-bottom:4px;opacity:0.9;">GitHub Token (gist scope)</label>
         <input id="twelve-sync-token-input" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_... or ghp_..." value="${cfg.token}"
-          style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:12px;border-radius:8px;border:1px solid var(--border,#30363d);background:var(--bg,#0d1117);color:inherit;font-size:13px;" />
-        <div id="twelve-sync-status" style="font-size:12px;opacity:0.85;min-height:18px;margin-bottom:12px;">${lastStatusText || (cfg.gistId ? "Configured" : "Not configured")}</div>
+          style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:10px;border-radius:8px;border:1px solid var(--border,#30363d);background:var(--bg,#0d1117);color:inherit;font-size:13px;" />
+        <div id="twelve-sync-status" style="font-size:12px;opacity:0.85;min-height:18px;margin-bottom:10px;">${lastStatusText || (cfg.gistId ? "Configured" : "Not configured")}</div>
+        <div style="margin-bottom:12px;padding-top:8px;border-top:1px solid var(--border,#30363d);">
+          <div style="font-size:11.5px;font-weight:600;opacity:0.85;margin-bottom:6px;">Active Devices &amp; Origins</div>
+          <div id="twelve-sync-devices" style="display:grid;gap:6px;"></div>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border,#30363d);margin-bottom:10px;">
           <span style="font-size:12px;opacity:0.8;">Local File Backup</span>
           <div style="display:flex;gap:6px;">
@@ -727,6 +899,10 @@
       }
     });
     modal.querySelector("#twelve-sync-save").addEventListener("click", async () => {
+      const devLabel = modal.querySelector("#twelve-sync-device-input").value.trim();
+      if (devLabel) {
+        setMeta({ deviceLabel: devLabel });
+      }
       const rawId = modal.querySelector("#twelve-sync-gist-input").value.trim();
       const gistId = rawId.includes("/") ? rawId.split("/").filter(Boolean).pop() : rawId;
       const token = modal.querySelector("#twelve-sync-token-input").value.trim();
@@ -762,6 +938,8 @@
         setStatus("Save Gist ID and token first.");
         return;
       }
+      const devLabel = modal.querySelector("#twelve-sync-device-input").value.trim();
+      if (devLabel) setMeta({ deviceLabel: devLabel });
       setStatus("Syncing...");
       const changed = await pullNow({ reloadOnChange: false, skipEtag: true });
       await pushNow({ skipPrePull: true });
@@ -775,18 +953,26 @@
       initialPullDone = false;
       modal.querySelector("#twelve-sync-gist-input").value = "";
       modal.querySelector("#twelve-sync-token-input").value = "";
+      renderDeviceList();
       setStatus("Disconnected");
     });
 
+    renderDeviceList();
     return modal;
   }
 
   function openSyncModal() {
     const modal = ensureModal();
     const cfg = getCfg();
+    const ident = getDeviceIdentity();
+    modal.querySelector("#twelve-sync-device-input").value = ident.label;
     modal.querySelector("#twelve-sync-gist-input").value = cfg ? cfg.gistId : "";
     modal.querySelector("#twelve-sync-token-input").value = cfg ? cfg.token : "";
+    renderDeviceList();
     modal.style.display = "flex";
+    if (cfg) {
+      pullNow({ reloadOnChange: false, skipEtag: true });
+    }
   }
 
   function injectToolsButton() {
@@ -815,7 +1001,7 @@
     document.addEventListener("visibilitychange", () => {
       if (!getCfg()) return;
       if (document.visibilityState === "visible") {
-        pullNow({ reloadOnChange: false });
+        pullNow({ reloadOnChange: true });
       } else if (document.visibilityState === "hidden" && getMeta().dirty) {
         clearTimeout(pushTimer);
         pushNow({ keepalive: true });
@@ -829,7 +1015,7 @@
     });
     window.addEventListener("online", () => {
       if (getCfg()) {
-        pullNow({ reloadOnChange: false });
+        pullNow({ reloadOnChange: true });
       }
     });
   }
