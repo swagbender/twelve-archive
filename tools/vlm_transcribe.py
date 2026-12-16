@@ -218,8 +218,16 @@ def main():
                 if ans not in ("y", "yes"):
                     print(f"Skipped page {g}.")
                     continue
+            prev_count = len(json.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))) if OVERRIDES_PATH.exists() else 0
             overrides[str(g)] = vlm_text
-            OVERRIDES_PATH.write_text(json.dumps(overrides, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            if len(overrides) < prev_count:
+                raise RuntimeError(f"Refusing to shrink vlm_overrides.json ({len(overrides)} < {prev_count})")
+            if OVERRIDES_PATH.exists():
+                import shutil as _shutil
+                _shutil.copy2(OVERRIDES_PATH, "/tmp/vlm_overrides.bak.json")
+            tmp_ov = OVERRIDES_PATH.with_suffix(".json.tmp")
+            tmp_ov.write_text(json.dumps(overrides, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            tmp_ov.replace(OVERRIDES_PATH)
             print(f"Saved page {g} to {OVERRIDES_PATH.name}.")
             try:
                 cl_p = ROOT / "data" / "changelog.json"

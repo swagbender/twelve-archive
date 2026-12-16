@@ -132,13 +132,23 @@ def _sort_key(entry: dict) -> tuple:
 
 
 def main() -> None:
+    import sys as _sys
+    stamp_publish = "--stamp-publish" in _sys.argv[1:]
     if CL_JSON.exists():
         raw = json.loads(CL_JSON.read_text(encoding="utf-8"))
         entries = raw.get("entries", []) if isinstance(raw, dict) else raw
     else:
         entries = []
 
-    if _auto_record_ui_changes(entries):
+    dirty = _auto_record_ui_changes(entries)
+    if stamp_publish and entries:
+        now = datetime.now().astimezone()
+        entries_sorted_tmp = sorted(entries, key=_sort_key, reverse=True)
+        top = entries_sorted_tmp[0]
+        if top.get("date") == now.strftime("%Y-%m-%d"):
+            top["time"] = now.strftime("%-I:%M %p")
+            dirty = True
+    if dirty:
         CL_JSON.write_text(json.dumps({"entries": entries}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     for e in entries:

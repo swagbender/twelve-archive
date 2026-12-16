@@ -1083,6 +1083,30 @@ def test_resonance_and_synoptic_compare():
     print("PASS: Cross-Corpus Resonance + Synoptic Diptych Compare + layered Escape verified.")
 
 
+def test_drawer_scroll_lock_and_zoom():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        base_url = ensure_server()
+        page.goto(f"{base_url}/index.html?p=483&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.wait_for_selector("#peek-drawer.open", timeout=15000)
+
+        root_ov = page.evaluate("getComputedStyle(document.documentElement).overflowY")
+        assert root_ov == "hidden", f"Expected root overflowY=hidden when drawer open, got {root_ov}"
+
+        body_ov = page.evaluate("getComputedStyle(document.querySelector('.peek-body')).overflowY")
+        assert body_ov in ("auto", "scroll"), f"Expected .peek-body overflowY=auto/scroll, got {body_ov}"
+
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#peek-drawer.open", state="detached", timeout=3000)
+        closed_ov = page.evaluate("getComputedStyle(document.documentElement).overflowY")
+        assert closed_ov != "hidden", f"Expected root scroll restored after closing drawer, got {closed_ov}"
+
+        page.close()
+        browser.close()
+    print("PASS: test_drawer_scroll_lock_and_zoom")
+
 def run_all_with_shared_browser():
     import contextlib
     import playwright.sync_api as pw_sync
@@ -1118,6 +1142,7 @@ def run_all_with_shared_browser():
             test_command_palette()
             test_changelog_reflow_and_update_notifier()
             test_resonance_and_synoptic_compare()
+            test_drawer_scroll_lock_and_zoom()
             return main()
         finally:
             pw_sync.sync_playwright = orig_sync_playwright

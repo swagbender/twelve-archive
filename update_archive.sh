@@ -527,7 +527,7 @@ LINT_PY
   else
     python3 "$ROOT/test_ui.py"
   fi
-  cp -f "$ROOT/app.js" "$ROOT/docs/app.js"
+  cp -f "$ROOT/app.js" "$ROOT/docs/app.js" && cp -f "$ROOT/sw.js" "$ROOT/docs/sw.js"
   [ -f "$ROOT/sw.js" ] && cp -f "$ROOT/sw.js" "$ROOT/docs/sw.js"
   [ -f "$ROOT/manifest.webmanifest" ] && cp -f "$ROOT/manifest.webmanifest" "$ROOT/docs/manifest.webmanifest"
   [ -f "$ROOT/icon.svg" ] && cp -f "$ROOT/icon.svg" "$ROOT/docs/icon.svg"
@@ -558,7 +558,18 @@ for html_rel in ["index.html", "docs/index.html"]:
 print(f"Pre-publish check passed (docs/pages_data.js = {len(pd):,} bytes, app={app_h}, pages_data={pd_h}).")
 PY_VERIFY
   echo "6/6 Publishing updated index to GitHub Pages..."
+  python3 "$ROOT/tools/build_changelog.py" --stamp-publish
+  python3 "$ROOT/build_app.py"
+  python3 "$ROOT/ocr_index.py" --ui-only
+  cp -f "$ROOT/search.html" "$ROOT/index.html"
+  cp -f "$ROOT/search.html" "$ROOT/docs/index.html"
   cp -f "$ROOT/app.js" "$ROOT/docs/app.js"
+  cp -f "$ROOT/sw.js" "$ROOT/docs/sw.js"
+  for pair in "index.html:docs/index.html" "app.js:docs/app.js" "sw.js:docs/sw.js"; do
+    src_f="$ROOT/${pair%%:*}"
+    dst_f="$ROOT/${pair##*:}"
+    cmp -s "$src_f" "$dst_f" || { echo "ERROR: Parity mismatch between $src_f and $dst_f" >&2; exit 1; }
+  done
   if [ -d "$ROOT/ref" ]; then
     mkdir -p "$ROOT/docs/ref" && rsync -a --exclude="dict.json" "$ROOT/ref/" "$ROOT/docs/ref/" && rm -f "$ROOT/docs/ref/dict.json"
   fi
