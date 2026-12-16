@@ -833,6 +833,20 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     volSel.addEventListener("change", () => executeInReaderQuery(inp.value));
     closeBtn.addEventListener("click", () => { panel.style.display = "none"; });
 
+    if (!window._twelveInReaderEscWired) {
+      window._twelveInReaderEscWired = true;
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        const p = document.getElementById("twelve-inreader-search-panel");
+        if (p && p.style.display === "flex") {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          p.style.display = "none";
+        }
+      }, true);
+    }
+
     // Add a compact "Search" toggle button in the peek header if not yet present
     const closePeekBtn = document.getElementById("peek-close-btn");
     if (closePeekBtn && closePeekBtn.parentNode && !document.getElementById("peek-inreader-toggle-btn")) {
@@ -941,24 +955,54 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       const shown = hits.slice(0, 60);
       listEl.innerHTML = shown.map((h, idx) => {
         const p = h.p;
-        const snipObj = typeof makeCompactSnippet === "function" ? makeCompactSnippet(p.x, h.terms) : { compact: (p.x || "").slice(0, 220) };
-        const bodyHtml = h.re ? esc(snipObj.compact).replace(h.re, "<mark>$1</mark>") : esc(snipObj.compact);
+        const fullTxt = (typeof window.formatOcrForDisplay === "function") ? window.formatOcrForDisplay(p.x || "") : (p.x || "");
+        const snipObj = typeof makeCompactSnippet === "function" ? makeCompactSnippet(fullTxt, h.terms) : { compact: fullTxt.slice(0, 220), truncated: fullTxt.length > 220 };
+        const snipHtml = h.re ? esc(snipObj.compact).replace(h.re, "<mark>$1</mark>") : esc(snipObj.compact);
         const dt = (typeof window.formatPageDateDisplay === "function") ? window.formatPageDateDisplay(p).text : (p.d || "");
         return `
-          <button type="button" data-ir-idx="${idx}" style="text-align:left;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.09);background:rgba(255,255,255,0.03);color:#eef2fa;cursor:pointer;display:flex;flex-direction:column;gap:4px;">
-            <div style="display:flex;justify-content:space-between;gap:8px;font-size:0.74rem;color:#f5d77f;">
-              <span>Vol ${esc(p.v || "?")} &middot; p. ${p.l || p.g} <span style="color:#8e9bb0;">(#${p.g})</span></span>
-              <span style="color:#9aa6bd;">${esc(dt)}</span>
+          <div data-ir-card="${idx}" style="text-align:left;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);color:#eef2fa;display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.74rem;color:#f5d77f;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span>Vol ${esc(p.v || "?")} &middot; p. ${p.l || p.g} <span style="color:#8e9bb0;">(#${p.g})</span></span>
+                ${dt ? `<span style="color:#9aa6bd;">${esc(dt)}</span>` : ""}
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                ${snipObj.truncated ? `<button type="button" data-ir-expand="${idx}" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Full Text</button>` : ""}
+                <button type="button" data-ir-jump="${idx}" class="btn-card-act is-starred" style="padding:2px 8px;font-size:0.7rem;">Open Page &rarr;</button>
+              </div>
             </div>
-            <div style="font-size:0.8rem;line-height:1.45;color:#d6dce8;white-space:pre-wrap;">${bodyHtml}</div>
-          </button>
+            <div data-ir-body="${idx}" style="font-size:0.82rem;line-height:1.5;color:#e2e7f2;white-space:pre-wrap;word-break:break-word;user-select:text;">${snipHtml}</div>
+          </div>
         `;
       }).join("");
 
-      listEl.querySelectorAll("[data-ir-idx]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const hit = shown[Number(btn.dataset.irIdx)];
+      listEl.querySelectorAll("[data-ir-jump]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const hit = shown[Number(btn.dataset.irJump)];
           jumpToInReaderHit(hit);
+        });
+      });
+
+      listEl.querySelectorAll("[data-ir-expand]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.irExpand);
+          const hit = shown[idx];
+          const bodyEl = listEl.querySelector(`[data-ir-body="${idx}"]`);
+          if (!hit || !bodyEl) return;
+          const expanded = btn.dataset.expanded === "1";
+          const fullTxt = (typeof window.formatOcrForDisplay === "function") ? window.formatOcrForDisplay(hit.p.x || "") : (hit.p.x || "");
+          if (expanded) {
+            const snipObj = typeof makeCompactSnippet === "function" ? makeCompactSnippet(fullTxt, hit.terms) : { compact: fullTxt.slice(0, 220) };
+            bodyEl.innerHTML = hit.re ? esc(snipObj.compact).replace(hit.re, "<mark>$1</mark>") : esc(snipObj.compact);
+            btn.dataset.expanded = "0";
+            btn.textContent = "Full Text";
+          } else {
+            bodyEl.innerHTML = hit.re ? esc(fullTxt).replace(hit.re, "<mark>$1</mark>") : esc(fullTxt);
+            btn.dataset.expanded = "1";
+            btn.textContent = "Collapse";
+          }
         });
       });
     } catch (err) {
