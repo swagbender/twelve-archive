@@ -13,6 +13,17 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <title>TWELVE — Book of Remembrance (9,610 Pages)</title>
+<meta name="description" content="Twelve — Book of Remembrance (2021–2026): a continuous handwritten codex and searchable digital archive spanning 9,610 indexed pages across Volumes I–III.">
+<meta property="og:site_name" content="Twelve — Book of Remembrance">
+<meta property="og:title" content="TWELVE — Book of Remembrance (9,610 Pages)">
+<meta property="og:description" content="A continuous handwritten codex and searchable digital archive (2021–2026) pairing manuscript scans with full-text search and scripture cross-references.">
+<meta property="og:type" content="book">
+<meta property="og:url" content="https://swagbender.github.io/twelve-archive/">
+<meta property="og:image" content="https://swagbender.github.io/twelve-archive/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TWELVE — Book of Remembrance">
+<meta name="twitter:description" content="Continuous handwritten codex and searchable digital archive across 9,610 pages.">
+<meta name="twitter:image" content="https://swagbender.github.io/twelve-archive/og-preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -606,7 +617,9 @@
     flex-direction: column;
   }
   body:not(.is-admin) #peek-fix-toggle-btn,
-  body:not(.is-admin) #ocr-fix-panel:not(.open) {
+  body:not(.is-admin) #ocr-fix-panel:not(.open),
+  body:not(.is-admin) [data-sel-act="fix"],
+  body:not(.is-admin) .scribe-only {
     display: none !important;
   }
   .ocr-fix-panel.open {
@@ -1784,8 +1797,9 @@
     <span class="pill" title="Twelve is one continuous manuscript; the division into volumes and split parts exists solely to keep PDF file sizes manageable.">Volumes I &ndash; III</span>
     <span class="pill">9,610 Indexed Pages</span>
     <span class="pill">2021 &ndash; 2026</span>
-    <span id="site-version-pill" class="pill" title="Build v2.684 &bull; Commit fc36714+ &bull; Bundle bc412a50 &bull; 2026-12-16">v2.684 &middot; fc36714+</span>
+    <span id="site-version-pill" class="pill" title="Build v2.685 &bull; Commit 381af31+ &bull; Bundle 59d87364 &bull; 2026-12-16">v2.685 &middot; 381af31+</span>
     <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){m.style.display='flex';m.setAttribute('aria-hidden','false');}" title="About & Colophon" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About</button>
+    <button type="button" id="scribe-status-pill" class="pill scribe-only" onclick="if(window.toggleTwelveScribeMode)window.toggleTwelveScribeMode(false);" title="Scribe Mode is active (Shift+S to toggle, click to return to Reader View)" style="cursor:pointer;background:rgba(212,175,55,0.22);border-color:rgba(212,175,55,0.75);color:#f3d98b;font:inherit;font-weight:600;">Scribe Mode</button>
   </div>
 </header>
 
@@ -1935,6 +1949,7 @@
   <div class="peek-head">
     <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
       <span id="peek-mode-badge" class="peek-mode-badge">Quick Peek</span>
+      <button type="button" id="peek-scribe-badge" class="peek-mode-badge scribe-only" onclick="if(window.toggleTwelveScribeMode)window.toggleTwelveScribeMode(false);" title="Scribe Mode is active (Shift+S to toggle, click to exit Scribe Mode)" style="cursor:pointer;background:rgba(212,175,55,0.22);border:1px solid rgba(212,175,55,0.75);color:#f3d98b;font-weight:600;">Scribe</button>
       <span id="peek-title" class="peek-title">Page Preview</span>
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:relative;">
@@ -2062,9 +2077,9 @@
     <button type="button" id="peek-next-btn" class="btn-card-act">Next &rarr;</button>
   </div>
 </aside>
-<script src="pages_data.js?v=58078e91" defer></script>
+<script src="pages_data.js?v=2cdeff00" defer></script>
 <script src="authors_data.js"></script>
-<script src="app.js?v=bc412a50" defer></script>
+<script src="app.js?v=59d87364" defer></script>
 
 <div id="twelve-about-modal" aria-hidden="true" onclick="if(event.target===this){this.style.display='none';this.setAttribute('aria-hidden','true');}" onkeydown="if(event.key==='Escape'){this.style.display='none';this.setAttribute('aria-hidden','true');}" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(4,5,8,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem;overflow-y:auto;">
   <div role="dialog" aria-modal="true" aria-labelledby="twelve-about-title" style="max-width:540px;width:100%;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#12151e;border:1px solid rgba(212,175,55,0.32);border-radius:14px;padding:1.35rem 1.4rem;box-shadow:0 24px 64px rgba(0,0,0,0.65);color:#eceef4;font-family:'Inter',-apple-system,sans-serif;line-height:1.6;">
@@ -2079,7 +2094,7 @@
       <em>Twelve</em> is a continuous handwritten codex and searchable digital archive spanning <strong>Volumes I &ndash; III</strong> (2021&ndash;2026) across more than 9,600 indexed pages.
     </p>
     <div id="twelve-about-version" style="margin:0 0 0.85rem;padding:0.45rem 0.7rem;border-radius:8px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.22);font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#e7cf86;">
-      Build v2.684 &bull; Commit fc36714+ &bull; Bundle bc412a50 &bull; 2026-12-16
+      Build v2.685 &bull; Commit 381af31+ &bull; Bundle 59d87364 &bull; 2026-12-16
     </div>
     <p style="margin:0 0 0.75rem;font-size:0.86rem;color:#a8b0c4;">
       Each entry pairs the original handwritten manuscript scan alongside an aligned OCR transcription, enabling full-text search, direct page permalinks (<code>?p=</code>), split-screen reading, and integrated scripture and dictionary lookup.
@@ -2102,6 +2117,10 @@
     <p style="margin:0;font-size:0.8rem;color:#9aa3b8;">
       <strong style="color:#d8dce8;">Contact &amp; Updates:</strong> Follow or send a message on Instagram at <a href="https://www.instagram.com/swagbendr/" target="_blank" rel="noopener" style="color:#e7cf86;text-decoration:none;border-bottom:1px solid rgba(231,207,134,0.4);">@swagbendr</a>.
     </p>
+    <div style="margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;font-size:0.78rem;color:#8e96aa;">
+      <span>Scribe / OCR Workbench Tools</span>
+      <button type="button" id="twelve-scribe-toggle-btn" class="btn-card-act" onclick="if(window.toggleTwelveScribeMode)window.toggleTwelveScribeMode();" style="font-size:0.74rem;padding:4px 10px;">Off (Reader View)</button>
+    </div>
     <div style="margin-top:1.1rem;padding-top:0.85rem;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:flex-end;">
       <button type="button" class="btn-card-act" onclick="var m=document.getElementById('twelve-about-modal');if(m){m.style.display='none';m.setAttribute('aria-hidden','true');}" style="padding:7px 16px;font-size:0.82rem;">Close</button>
     </div>

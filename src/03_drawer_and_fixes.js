@@ -590,6 +590,7 @@
       return;
     }
     if (act === "fix") {
+      if (!document.body.classList.contains("is-admin")) return;
       if (drawer && drawer.classList.contains("is-zen") && window.toggleZenMode) {
         window.toggleZenMode(false);
       }

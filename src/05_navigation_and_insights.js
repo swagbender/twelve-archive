@@ -53,10 +53,55 @@
     else history.replaceState(null, "", target);
   }
 
+  // --- Scribe Mode Toggle (hides OCR Fix workbench from public visitors by default) ---
+  const SCRIBE_KEY = "twelve_scribe_mode_v1";
+  function applyScribeMode(enabled) {
+    const on = Boolean(enabled);
+    document.body.classList.toggle("is-admin", on);
+    const btn = document.getElementById("twelve-scribe-toggle-btn");
+    if (btn) {
+      btn.textContent = on ? "On (Scribe Mode)" : "Off (Reader View)";
+      btn.classList.toggle("is-starred", on);
+    }
+    if (!on) {
+      const fixPanel = document.getElementById("ocr-fix-panel");
+      if (fixPanel) fixPanel.classList.remove("open");
+    }
+  }
+
+  window.toggleTwelveScribeMode = function(forceVal) {
+    const next = typeof forceVal === "boolean"
+      ? forceVal
+      : !document.body.classList.contains("is-admin");
+    try { localStorage.setItem(SCRIBE_KEY, next ? "1" : "0"); } catch (_e) {}
+    applyScribeMode(next);
+  };
+
+  try {
+    applyScribeMode(localStorage.getItem(SCRIBE_KEY) === "1");
+  } catch (_e) {
+    applyScribeMode(false);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
+    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.shiftKey && (e.key === "S" || e.key === "s")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.toggleTwelveScribeMode();
+    }
+  }, true);
+
   function applyUrlState() {
     const params = readUrlParams();
     suppressUrlWrite = true;
     try {
+      const scribeParam = params.get("scribe");
+      if (scribeParam === "1" || scribeParam === "0") {
+        window.toggleTwelveScribeMode?.(scribeParam === "1");
+      }
+
       if (qEl) qEl.value = params.get("q") || "";
       if (volEl) volEl.value = params.get("v") || "";
       if (fromEl) fromEl.value = params.get("from") || "";
@@ -64,13 +109,15 @@
       if (fuzzyEl) fuzzyEl.checked = params.get("fuzzy") !== "0";
       qEl.dispatchEvent(new Event("input"));
 
+      const gParam = Number(params.get("g") || 0);
       const pParam = Number(params.get("p") || 0);
-      const modeParam = params.get("mode") || "";
-      if (pParam > 0 && modeParam === "reader" && typeof window.openCodexReader === "function") {
-        window.openCodexReader(pParam, 0);
-      } else if (pParam > 0 && typeof window.openPeekDrawer === "function") {
+      const targetPage = gParam || pParam;
+      const modeParam = params.get("mode") || (gParam > 0 ? "reader" : "");
+      if (targetPage > 0 && modeParam === "reader" && typeof window.openCodexReader === "function") {
+        window.openCodexReader(targetPage, 0);
+      } else if (targetPage > 0 && typeof window.openPeekDrawer === "function") {
         window.__twelveDrawerMode = "peek";
-        window.openPeekDrawer(pParam);
+        window.openPeekDrawer(targetPage);
       } else if (drawer && drawer.classList.contains("open") && closePeekBtn) {
         closePeekBtn.click();
       }

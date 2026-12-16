@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261216122114-autod08fad",
+    "date": "2026-12-16",
+    "time": "12:30 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: ocr_index.py, sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261216111448-498073",
+    "date": "2026-12-16",
+    "time": "11:14 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 621: Firstorder → First-order",
+    "pages": [
+      {
+        "label": "Page 621",
+        "g": 621
+      }
+    ]
+  },
+  {
     "id": "20261216103603-auto4bf19b",
     "date": "2026-12-16",
     "time": "10:36 AM",

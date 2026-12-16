@@ -1187,7 +1187,7 @@
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">+ / -</span><span>Zoom PDF scan in / out (adjust %)</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">i</span><span>Toggle page Info / metadata bar</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">p</span><span>Cycle scan filter (Normal / Dark / Crisp)</span></div>
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">f</span><span>Fix highlighted OCR text</span></div>
+        <div class="scribe-only" style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">f</span><span>Fix highlighted OCR text</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">n</span><span>Toggle margin notes for page</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">h</span><span>Clear / restore search highlights on page</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">a / t / e</span><span>Open Concordance (Authors, Themes &amp; Figures)</span></div>
@@ -1691,6 +1691,9 @@
           pageBadge.textContent = `Global #${curP.g.toLocaleString()}–${nextP.g.toLocaleString()} of ${curP.t.toLocaleString()} · Vol ${curP.v} p. ${curP.l} / Vol ${nextP.v} p. ${nextP.l}`;
         } else {
           pageBadge.textContent = `Global #${curP.g.toLocaleString()} of ${curP.t.toLocaleString()} · Vol ${curP.v} p. ${curP.l}`;
+        }
+        if (document.body.classList.contains("is-admin")) {
+          pageBadge.textContent += " · SCRIBE";
         }
         if (pageBadge.parentNode !== subEl) subEl.insertBefore(pageBadge, subEl.firstChild);
       } else if (pageBadge.parentNode) {

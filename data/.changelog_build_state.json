@@ -3,11 +3,11 @@
     "src/00_page_meta.js": "39350e6f7bb513c5",
     "src/01_search.js": "4946a5d3d4251c35",
     "src/02_aliveness.js": "590e50bb267bbcb1",
-    "src/03_drawer_and_fixes.js": "5b16fa695c57559e",
+    "src/03_drawer_and_fixes.js": "9ccd9fed066a2f24",
     "src/04_browse_drawer.js": "e7f4519d345b0fa8",
-    "src/05_navigation_and_insights.js": "6d0037de841ba78a",
+    "src/05_navigation_and_insights.js": "be2eecad2e63ea83",
     "src/06_pdf_renderer.js": "080e354065c704b4",
-    "src/07_notes_zen_and_toolbars.js": "e19b62ca5acd08ab",
+    "src/07_notes_zen_and_toolbars.js": "afb4ac6203f54e1d",
     "src/08_scroll_stream.js": "cc86a3a66efae2d7",
     "src/09_scripture.js": "d61f98b64e0aee4b",
     "src/10_dictionary.js": "dd6b4a73da148817",
@@ -27,10 +27,10 @@
     "src/25_update_notifier.js": "1e459f691a89e8ff",
     "src/26_resonance.js": "0c88f1591b81ed59",
     "src/27_synoptic_compare.js": "88122df9ef2ebd59",
-    "ocr_index.py": "244b62ba2c71865b",
+    "ocr_index.py": "864eb67639c259f8",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "2c0745cf9777a0a2",
-    "sw.js": "2376ec07d9b8ff04",
+    "sw.js": "fbdd00c0ef47df48",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }

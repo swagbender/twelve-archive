@@ -393,6 +393,17 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <title>TWELVE — Book of Remembrance ({page_count:,} Pages)</title>
+<meta name="description" content="Twelve — Book of Remembrance (2021–2026): a continuous handwritten codex and searchable digital archive spanning {page_count:,} indexed pages across Volumes I–III.">
+<meta property="og:site_name" content="Twelve — Book of Remembrance">
+<meta property="og:title" content="TWELVE — Book of Remembrance ({page_count:,} Pages)">
+<meta property="og:description" content="A continuous handwritten codex and searchable digital archive (2021–2026) pairing manuscript scans with full-text search and scripture cross-references.">
+<meta property="og:type" content="book">
+<meta property="og:url" content="https://swagbender.github.io/twelve-archive/">
+<meta property="og:image" content="https://swagbender.github.io/twelve-archive/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TWELVE — Book of Remembrance">
+<meta name="twitter:description" content="Continuous handwritten codex and searchable digital archive across {page_count:,} pages.">
+<meta name="twitter:image" content="https://swagbender.github.io/twelve-archive/og-preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -986,7 +997,9 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     flex-direction: column;
   }}
   body:not(.is-admin) #peek-fix-toggle-btn,
-  body:not(.is-admin) #ocr-fix-panel:not(.open) {{
+  body:not(.is-admin) #ocr-fix-panel:not(.open),
+  body:not(.is-admin) [data-sel-act="fix"],
+  body:not(.is-admin) .scribe-only {{
     display: none !important;
   }}
   .ocr-fix-panel.open {{
@@ -2166,6 +2179,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     <span class="pill">2021 &ndash; 2026</span>
     <span id="site-version-pill" class="pill" title="{_build_version_info()[1]}">{_build_version_info()[0]}</span>
     <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){{m.style.display='flex';m.setAttribute('aria-hidden','false');}}" title="About & Colophon" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About</button>
+    <button type="button" id="scribe-status-pill" class="pill scribe-only" onclick="if(window.toggleTwelveScribeMode)window.toggleTwelveScribeMode(false);" title="Scribe Mode is active (Shift+S to toggle, click to return to Reader View)" style="cursor:pointer;background:rgba(212,175,55,0.22);border-color:rgba(212,175,55,0.75);color:#f3d98b;font:inherit;font-weight:600;">Scribe Mode</button>
   </div>
 </header>
 
@@ -2315,6 +2329,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   <div class="peek-head">
     <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
       <span id="peek-mode-badge" class="peek-mode-badge">Quick Peek</span>
+      <button type="button" id="peek-scribe-badge" class="peek-mode-badge scribe-only" onclick="if(window.toggleTwelveScribeMode)window.toggleTwelveScribeMode(false);" title="Scribe Mode is active (Shift+S to toggle, click to exit Scribe Mode)" style="cursor:pointer;background:rgba(212,175,55,0.22);border:1px solid rgba(212,175,55,0.75);color:#f3d98b;font-weight:600;">Scribe</button>
       <span id="peek-title" class="peek-title">Page Preview</span>
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:relative;">
@@ -2482,6 +2497,10 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     <p style="margin:0;font-size:0.8rem;color:#9aa3b8;">
       <strong style="color:#d8dce8;">Contact &amp; Updates:</strong> Follow or send a message on Instagram at <a href="https://www.instagram.com/swagbendr/" target="_blank" rel="noopener" style="color:#e7cf86;text-decoration:none;border-bottom:1px solid rgba(231,207,134,0.4);">@swagbendr</a>.
     </p>
+    <div style="margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;font-size:0.78rem;color:#8e96aa;">
+      <span>Scribe / OCR Workbench Tools</span>
+      <button type="button" id="twelve-scribe-toggle-btn" class="btn-card-act" onclick="if(window.toggleTwelveScribeMode)window.toggleTwelveScribeMode();" style="font-size:0.74rem;padding:4px 10px;">Off (Reader View)</button>
+    </div>
     <div style="margin-top:1.1rem;padding-top:0.85rem;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:flex-end;">
       <button type="button" class="btn-card-act" onclick="var m=document.getElementById('twelve-about-modal');if(m){{m.style.display='none';m.setAttribute('aria-hidden','true');}}" style="padding:7px 16px;font-size:0.82rem;">Close</button>
     </div>

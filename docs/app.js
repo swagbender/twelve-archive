@@ -2,6 +2,27 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261216122114-autod08fad",
+    "date": "2026-12-16",
+    "time": "12:30 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: ocr_index.py, sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261216111448-498073",
+    "date": "2026-12-16",
+    "time": "11:14 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 621: Firstorder → First-order",
+    "pages": [
+      {
+        "label": "Page 621",
+        "g": 621
+      }
+    ]
+  },
+  {
     "id": "20261216103603-auto4bf19b",
     "date": "2026-12-16",
     "time": "10:36 AM",
@@ -2942,6 +2963,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       return;
     }
     if (act === "fix") {
+      if (!document.body.classList.contains("is-admin")) return;
       if (drawer && drawer.classList.contains("is-zen") && window.toggleZenMode) {
         window.toggleZenMode(false);
       }
@@ -3655,10 +3677,55 @@ document.addEventListener("keydown", (e) => {
     else history.replaceState(null, "", target);
   }
 
+  // --- Scribe Mode Toggle (hides OCR Fix workbench from public visitors by default) ---
+  const SCRIBE_KEY = "twelve_scribe_mode_v1";
+  function applyScribeMode(enabled) {
+    const on = Boolean(enabled);
+    document.body.classList.toggle("is-admin", on);
+    const btn = document.getElementById("twelve-scribe-toggle-btn");
+    if (btn) {
+      btn.textContent = on ? "On (Scribe Mode)" : "Off (Reader View)";
+      btn.classList.toggle("is-starred", on);
+    }
+    if (!on) {
+      const fixPanel = document.getElementById("ocr-fix-panel");
+      if (fixPanel) fixPanel.classList.remove("open");
+    }
+  }
+
+  window.toggleTwelveScribeMode = function(forceVal) {
+    const next = typeof forceVal === "boolean"
+      ? forceVal
+      : !document.body.classList.contains("is-admin");
+    try { localStorage.setItem(SCRIBE_KEY, next ? "1" : "0"); } catch (_e) {}
+    applyScribeMode(next);
+  };
+
+  try {
+    applyScribeMode(localStorage.getItem(SCRIBE_KEY) === "1");
+  } catch (_e) {
+    applyScribeMode(false);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
+    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.shiftKey && (e.key === "S" || e.key === "s")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.toggleTwelveScribeMode();
+    }
+  }, true);
+
   function applyUrlState() {
     const params = readUrlParams();
     suppressUrlWrite = true;
     try {
+      const scribeParam = params.get("scribe");
+      if (scribeParam === "1" || scribeParam === "0") {
+        window.toggleTwelveScribeMode?.(scribeParam === "1");
+      }
+
       if (qEl) qEl.value = params.get("q") || "";
       if (volEl) volEl.value = params.get("v") || "";
       if (fromEl) fromEl.value = params.get("from") || "";
@@ -3666,13 +3733,15 @@ document.addEventListener("keydown", (e) => {
       if (fuzzyEl) fuzzyEl.checked = params.get("fuzzy") !== "0";
       qEl.dispatchEvent(new Event("input"));
 
+      const gParam = Number(params.get("g") || 0);
       const pParam = Number(params.get("p") || 0);
-      const modeParam = params.get("mode") || "";
-      if (pParam > 0 && modeParam === "reader" && typeof window.openCodexReader === "function") {
-        window.openCodexReader(pParam, 0);
-      } else if (pParam > 0 && typeof window.openPeekDrawer === "function") {
+      const targetPage = gParam || pParam;
+      const modeParam = params.get("mode") || (gParam > 0 ? "reader" : "");
+      if (targetPage > 0 && modeParam === "reader" && typeof window.openCodexReader === "function") {
+        window.openCodexReader(targetPage, 0);
+      } else if (targetPage > 0 && typeof window.openPeekDrawer === "function") {
         window.__twelveDrawerMode = "peek";
-        window.openPeekDrawer(pParam);
+        window.openPeekDrawer(targetPage);
       } else if (drawer && drawer.classList.contains("open") && closePeekBtn) {
         closePeekBtn.click();
       }
@@ -6143,7 +6212,7 @@ document.addEventListener("keydown", (e) => {
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">+ / -</span><span>Zoom PDF scan in / out (adjust %)</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">i</span><span>Toggle page Info / metadata bar</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">p</span><span>Cycle scan filter (Normal / Dark / Crisp)</span></div>
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">f</span><span>Fix highlighted OCR text</span></div>
+        <div class="scribe-only" style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">f</span><span>Fix highlighted OCR text</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">n</span><span>Toggle margin notes for page</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">h</span><span>Clear / restore search highlights on page</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">a / t / e</span><span>Open Concordance (Authors, Themes &amp; Figures)</span></div>
@@ -6647,6 +6716,9 @@ document.addEventListener("keydown", (e) => {
           pageBadge.textContent = `Global #${curP.g.toLocaleString()}–${nextP.g.toLocaleString()} of ${curP.t.toLocaleString()} · Vol ${curP.v} p. ${curP.l} / Vol ${nextP.v} p. ${nextP.l}`;
         } else {
           pageBadge.textContent = `Global #${curP.g.toLocaleString()} of ${curP.t.toLocaleString()} · Vol ${curP.v} p. ${curP.l}`;
+        }
+        if (document.body.classList.contains("is-admin")) {
+          pageBadge.textContent += " · SCRIBE";
         }
         if (pageBadge.parentNode !== subEl) subEl.insertBefore(pageBadge, subEl.firstChild);
       } else if (pageBadge.parentNode) {
