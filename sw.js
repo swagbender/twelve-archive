@@ -1,8 +1,8 @@
-const CACHE_NAME = "twelve-codex-56ec23a0-7641";
+const CACHE_NAME = "twelve-codex-a6f371bd-7641";
 const DATA_CACHE = "twelve-codex-data-v1";
 const ASSETS = [
   "./",
-  "./app.js?v=56ec23a0",
+  "./app.js?v=a6f371bd",
   "./manifest.webmanifest",
   "./icon.svg",
   "./ref/scribe_emblem.jpg"
@@ -43,7 +43,7 @@ self.addEventListener("fetch", (event) => {
             if (res && res.status === 200) {
               cache.keys().then((reqs) => {
                 reqs.forEach((r) => {
-                  if (new URL(r.url).pathname.endsWith("/pages_data.js")) cache.delete(r);
+                  const p = new URL(r.url).pathname; if (p.endsWith("/pages_data.js") || /\/assets\/pages_data\.[a-f0-9]{8}\.js$/.test(p)) cache.delete(r);
                 });
               });
               cache.put(event.request, res.clone());
