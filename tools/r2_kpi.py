@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import calendar
 import json
 import os
 import re
@@ -43,6 +44,7 @@ CLASS_B_ACTIONS = {
 FREE_STORAGE = 10 * 1000**3   # 10 GB Cloudflare R2 free tier
 FREE_CLASS_A = 1_000_000      # 1M Class A ops/month free tier
 FREE_CLASS_B = 10_000_000     # 10M Class B ops/month free tier
+FREE_WORKER_REQS = 100_000    # 100k Worker requests/day free tier
 
 
 def kc(service, required=True):
@@ -58,22 +60,51 @@ def kc(service, required=True):
         return None
 
 
-def get_bucket_name():
-    if os.environ.get("TWELVE_R2_BUCKET"):
-        return os.environ["TWELVE_R2_BUCKET"].split(":", 1)[-1].strip("/")
+def get_env_value(key):
+    if os.environ.get(key):
+        return os.environ[key].strip()
     env_file = Path(__file__).resolve().parent / ".env"
     if env_file.exists():
         for line in env_file.read_text(encoding="utf-8").splitlines():
             line = line.strip()
-            if line.startswith("TWELVE_R2_BUCKET="):
-                val = line.split("=", 1)[1].strip().strip('"').strip("'")
-                return val.split(":", 1)[-1].strip("/")
+            if line.startswith(f"{key}="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return None
+
+
+def get_bucket_name():
+    val = get_env_value("TWELVE_R2_BUCKET")
+    if val:
+        return val.split(":", 1)[-1].strip("/")
     return "twelve-archive"
+
+
+def get_zone_id():
+    return get_env_value("TWELVE_CF_ZONE_ID") or kc("twelve-archive-cf-zone-id", required=False)
 
 
 def extract_account_id(endpoint):
     m = re.search(r"https?://([a-f0-9]{32})\.", endpoint or "", re.IGNORECASE)
     return m.group(1) if m else None
+
+
+def cf_graphql(api_token, query, variables):
+    payload = json.dumps({"query": query, "variables": variables}).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.cloudflare.com/client/v4/graphql",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {api_token}",
+            "Content-Type": "application/json",
+            "User-Agent": "twelve-r2-kpi/1.0",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+    if body.get("errors"):
+        raise RuntimeError(body["errors"][0].get("message", "Cloudflare GraphQL error"))
+    return body.get("data", {})
 
 
 def fetch_r2_operations(account_id, api_token, bucket, now_utc):
@@ -103,33 +134,17 @@ def fetch_r2_operations(account_id, api_token, bucket, now_utc):
       }
     }
     """
-    payload = json.dumps({
-        "query": query,
-        "variables": {
+    data = cf_graphql(
+        api_token,
+        query,
+        {
             "accountTag": account_id,
             "bucketName": bucket,
             "start": month_start.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "end": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         },
-    }).encode("utf-8")
-
-    req = urllib.request.Request(
-        "https://api.cloudflare.com/client/v4/graphql",
-        data=payload,
-        headers={
-            "Authorization": f"Bearer {api_token}",
-            "Content-Type": "application/json",
-            "User-Agent": "twelve-r2-kpi/1.0",
-        },
-        method="POST",
     )
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        body = json.loads(resp.read().decode("utf-8"))
-
-    if body.get("errors"):
-        raise RuntimeError(body["errors"][0].get("message", "Cloudflare GraphQL error"))
-
-    accounts = body.get("data", {}).get("viewer", {}).get("accounts", [])
+    accounts = data.get("viewer", {}).get("accounts", [])
     groups = accounts[0].get("r2OperationsAdaptiveGroups", []) if accounts else []
 
     class_a = 0
@@ -152,6 +167,55 @@ def fetch_r2_operations(account_id, api_token, bucket, now_utc):
     }
 
 
+def fetch_worker_requests_today(account_id, api_token, now_utc):
+    start_of_day = now_utc.strftime("%Y-%m-%dT00:00:00Z")
+    query = """
+    query WorkerReqsToday($accountTag: string!, $since: Time!) {
+      viewer {
+        accounts(filter: {accountTag: $accountTag}) {
+          workersInvocationsAdaptive(
+            filter: {datetime_geq: $since}
+            limit: 10
+          ) {
+            sum {
+              requests
+            }
+          }
+        }
+      }
+    }
+    """
+    data = cf_graphql(api_token, query, {"accountTag": account_id, "since": start_of_day})
+    accounts = data.get("viewer", {}).get("accounts", [])
+    rows = accounts[0].get("workersInvocationsAdaptive", []) if accounts else []
+    return sum(int((r.get("sum") or {}).get("requests") or 0) for r in rows)
+
+
+def fetch_cache_hit_ratio_today(zone_id, api_token, now_utc):
+    today = now_utc.strftime("%Y-%m-%d")
+    query = """
+    query ZoneCacheToday($zoneTag: string!, $date: Date!) {
+      viewer {
+        zones(filter: {zoneTag: $zoneTag}) {
+          httpRequests1dGroups(filter: {date_geq: $date}, limit: 1) {
+            sum {
+              requests
+              cachedRequests
+            }
+          }
+        }
+      }
+    }
+    """
+    data = cf_graphql(api_token, query, {"zoneTag": zone_id, "date": today})
+    zones = data.get("viewer", {}).get("zones", [])
+    groups = zones[0].get("httpRequests1dGroups", []) if zones else []
+    if not groups:
+        return 0, 0
+    s = groups[0].get("sum") or {}
+    return int(s.get("cachedRequests") or 0), int(s.get("requests") or 0)
+
+
 def bar(used, limit, width=24):
     pct = min(100.0, (used / limit) * 100.0) if limit else 0.0
     filled = int(round((pct / 100.0) * width))
@@ -169,22 +233,50 @@ def main():
     env["RCLONE_CONFIG_R2KC_ENDPOINT"] = endpoint
     env["RCLONE_CONFIG_R2KC_NO_CHECK_BUCKET"] = "true"
 
-    rclone_bin = shutil.which("rclone") or next((c for c in ("/opt/homebrew/bin/rclone", "/usr/local/bin/rclone") if Path(c).exists()), "rclone")
+    rclone_bin = shutil.which("rclone") or next(
+        (c for c in ("/opt/homebrew/bin/rclone", "/usr/local/bin/rclone") if Path(c).exists()),
+        "rclone",
+    )
     raw = subprocess.check_output([rclone_bin, "size", f"r2kc:{bucket}", "--json"], env=env, text=True)
     data = json.loads(raw)
     total_objects = int(data.get("count", 0))
     total_bytes = int(data.get("bytes", 0))
 
     now = datetime.now(timezone.utc)
+    days_in_month = calendar.monthrange(now.year, now.month)[1]
+    days_elapsed = max((now.day - 1) + (now.hour / 24.0), 0.5)
+    pace_factor = days_in_month / days_elapsed
+
     account_id = extract_account_id(endpoint)
     cf_token = kc("twelve-archive-cf-api-token", required=False)
+    zone_id = get_zone_id()
+
     ops = None
     ops_err = None
+    worker_reqs = None
+    worker_err = None
+    cache_stats = None
+    cache_err = None
+
     if cf_token and account_id:
         try:
             ops = fetch_r2_operations(account_id, cf_token, bucket, now)
         except Exception as exc:
             ops_err = str(exc)
+
+        try:
+            worker_reqs = fetch_worker_requests_today(account_id, cf_token, now)
+        except Exception as exc:
+            worker_err = str(exc)
+
+        if zone_id:
+            try:
+                cache_stats = fetch_cache_hit_ratio_today(zone_id, cf_token, now)
+            except Exception as exc:
+                cache_err = str(exc)
+
+    proj_a = int(round(ops["classA"] * pace_factor)) if ops else None
+    proj_b = int(round(ops["classB"] * pace_factor)) if ops else None
 
     if "--json" in os.sys.argv:
         out = {
@@ -201,13 +293,35 @@ def main():
                 "classA": ops["classA"],
                 "classALimit": FREE_CLASS_A,
                 "classAPct": round((ops["classA"] / FREE_CLASS_A) * 100, 2),
+                "classAProjectedEom": proj_a,
                 "classB": ops["classB"],
                 "classBLimit": FREE_CLASS_B,
                 "classBPct": round((ops["classB"] / FREE_CLASS_B) * 100, 2),
+                "classBProjectedEom": proj_b,
                 "breakdown": ops["breakdown"],
             }
         elif ops_err:
             out["operationsError"] = ops_err
+
+        if worker_reqs is not None:
+            out["workers"] = {
+                "requestsTodayUtc": worker_reqs,
+                "dailyLimit": FREE_WORKER_REQS,
+                "pctUsed": round((worker_reqs / FREE_WORKER_REQS) * 100, 2),
+            }
+        elif worker_err:
+            out["workersError"] = worker_err
+
+        if cache_stats is not None:
+            cached, total = cache_stats
+            out["cdnCache"] = {
+                "cachedRequestsTodayUtc": cached,
+                "totalRequestsTodayUtc": total,
+                "hitRatioPct": round((cached / total * 100), 1) if total else 0.0,
+            }
+        elif cache_err:
+            out["cdnCacheError"] = cache_err
+
         print(json.dumps(out))
         return
 
@@ -223,6 +337,8 @@ def main():
     if ops:
         print(f"Class A   : {ops['classA']:,} / 1,000,000 ops (MTD)     {bar(ops['classA'], FREE_CLASS_A)}")
         print(f"Class B   : {ops['classB']:,} / 10,000,000 ops (MTD)    {bar(ops['classB'], FREE_CLASS_B)}")
+        print(f"Pace (A)  : ~{proj_a:,} / 1,000,000 est. EOM ({proj_a / FREE_CLASS_A * 100:.1f}%)")
+        print(f"Pace (B)  : ~{proj_b:,} / 10,000,000 est. EOM ({proj_b / FREE_CLASS_B * 100:.1f}%)")
         if "--details" in os.sys.argv and ops["breakdown"]:
             top = ", ".join(f"{k}={v:,}" for k, v in ops["breakdown"].items())
             print(f"Actions   : {top}")
@@ -230,6 +346,21 @@ def main():
         print(f"Ops API   : unavailable ({ops_err})")
     else:
         print("Ops API   : add Keychain 'twelve-archive-cf-api-token' (Account Analytics:Read) for Class A/B")
+
+    if worker_reqs is not None:
+        print(f"Workers   : {worker_reqs:,} / 100,000 reqs (today)     {bar(worker_reqs, FREE_WORKER_REQS)}")
+    elif worker_err:
+        print(f"Workers   : unavailable ({worker_err})")
+
+    if cache_stats is not None:
+        cached, total = cache_stats
+        ratio = (cached / total * 100) if total else 0.0
+        print(f"CDN Cache : {ratio:.1f}% hit ratio ({cached:,} / {total:,} reqs today)")
+    elif cache_err:
+        print(f"CDN Cache : unavailable ({cache_err})")
+    elif cf_token and account_id:
+        print("CDN Cache : add TWELVE_CF_ZONE_ID or Keychain 'twelve-archive-cf-zone-id' (Zone Analytics:Read)")
+
     print("Egress    : Unlimited ($0.00)")
     print("-" * 72)
 

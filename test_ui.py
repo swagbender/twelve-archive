@@ -1043,12 +1043,13 @@ def test_changelog_reflow_and_update_notifier():
 
         # 3. Update notifier toast renders decoded version pill when remote app.js?v= changes
         page.wait_for_function("() => typeof window.checkTwelveUpdate === 'function'", timeout=4000)
-        bumped_html = re.sub(
-            r"app\.js\?v=[a-zA-Z0-9_-]+",
-            "app.js?v=deadbeef99",
+        bumped_html, n = re.subn(
+            r"app\.(?:[a-fA-F0-9]+\.js|js\?v=[a-zA-Z0-9_-]+)",
+            "app.deadbeef99.js",
             idx_html,
             count=1,
         )
+        assert n == 1, "Could not find app bundle script tag in index.html to bump"
         page.route("**/?_=*", lambda route: route.fulfill(status=200, content_type="text/html", body=bumped_html))
         page.evaluate("() => window.checkTwelveUpdate()")
         toast = page.locator("#twelve-update-toast")

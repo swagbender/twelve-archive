@@ -133,9 +133,9 @@
       const attemptLoad = () => {
         const loadingTask = pdfjs.getDocument({
           url: pdfUrl,
-          rangeChunkSize: 2097152,
+          rangeChunkSize: 64 * 1024,
           disableAutoFetch: true,
-          disableStream: true,
+          disableStream: false,
         });
         let timer = null;
         return Promise.race([
