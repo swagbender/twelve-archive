@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-17
-- **[UI]** `12:20 PM` Updated UI & reader components: sw.js
+- **[UI]** `12:25 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `12:18 PM` Fixed VLM on Page 692: yourselfnot with → yourself - not with _(Page 692)_
 - **[OCR Fix]** `12:17 PM` Fixed VLM on Page 692: simpleso simple → simple - so simple _(Page 692)_
 - **[UI]** `12:08 PM` Updated UI & reader components: navigation and insights, sw.js
