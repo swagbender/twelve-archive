@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217095917-autoca0c40",
+    "date": "2026-12-17",
+    "time": "10:00 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: cloud sync, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261217094716-autoca0c40",
     "date": "2026-12-17",
     "time": "9:54 AM",
@@ -10888,6 +10896,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
       const val = modal.querySelector("#twelve-cf-sync-token").value.trim();
       setToken(val);
       lastStatus = val ? "Token saved" : "Token cleared";
+      updateToolsButton();
       updateModalUI();
       if (val) await pushNow();
     });
@@ -10897,6 +10906,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
       setToken("");
       modal.querySelector("#twelve-cf-sync-token").value = "";
       lastStatus = "Token cleared";
+      updateToolsButton();
       updateModalUI();
     });
     return modal;
@@ -10919,20 +10929,35 @@ scReaderBackdrop.addEventListener("click", (e) => {
     if (getToken()) pullNow();
   }
 
+  function updateToolsButton() {
+    const btn = document.getElementById("peek-cloud-sync-btn");
+    if (btn) btn.textContent = getToken() ? "Cloud Sync ●" : "Cloud Sync";
+  }
+
   function mountButton() {
-    if (document.getElementById("twelve-cf-sync-btn")) return;
+    const menu = document.getElementById("peek-more-menu");
+    if (!menu || document.getElementById("peek-cloud-sync-btn")) return;
     const btn = document.createElement("button");
-    btn.id = "twelve-cf-sync-btn";
-    btn.textContent = "Cloud Sync";
-    btn.title = "Cloudflare Worker sync & checked-in devices";
-    btn.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:9990;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:rgba(26,28,32,0.88);color:#e2e8f0;font-size:12px;cursor:pointer;backdrop-filter:blur(6px);";
-    btn.addEventListener("click", openModal);
-    document.body.appendChild(btn);
+    btn.type = "button";
+    btn.id = "peek-cloud-sync-btn";
+    btn.className = "btn-card-act scribe-only";
+    btn.title = "Sync reading progress, bookmarks, and notes via Cloudflare";
+    btn.textContent = getToken() ? "Cloud Sync ●" : "Cloud Sync";
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      menu.classList.remove("open");
+      openModal();
+    });
+    menu.appendChild(btn);
   }
 
   window.Twelve = window.Twelve || {};
   window.Twelve.cloudSync = { openModal, pullNow, pushNow };
   window.twelveSyncNow = pushNow;
+
+  document.addEventListener("visibilitychange", () => {
+    if (getToken() && document.visibilityState === "visible") pullNow();
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mountButton);
