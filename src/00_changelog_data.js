@@ -1,6 +1,32 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217142903-088412",
+    "date": "2026-12-17",
+    "time": "2:30 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 704: the idea of the divine → The idea of the divine",
+    "pages": [
+      {
+        "label": "Page 704",
+        "g": 704
+      }
+    ]
+  },
+  {
+    "id": "20261217142834-083229",
+    "date": "2026-12-17",
+    "time": "2:28 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 703: rejection of moral → Rejection of moral",
+    "pages": [
+      {
+        "label": "Page 703",
+        "g": 703
+      }
+    ]
+  },
+  {
     "id": "20261217142113-auto41be6d",
     "date": "2026-12-17",
     "time": "2:22 PM",

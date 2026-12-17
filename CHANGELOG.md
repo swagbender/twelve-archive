@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-17
+- **[OCR Fix]** `2:30 PM` Fixed VLM on Page 704: the idea of the divine → The idea of the divine _(Page 704)_
+- **[OCR Fix]** `2:28 PM` Fixed VLM on Page 703: rejection of moral → Rejection of moral _(Page 703)_
 - **[UI]** `2:22 PM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `2:14 PM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `12:47 PM` Updated UI & reader components: sw.js
