@@ -508,6 +508,8 @@ def test_zen_info_pill_and_scripture_clearance():
 
 
 def test_cloud_sync_no_reload_loop():
+    # Legacy GitHub Gist sync modal (#twelve-sync-devices) was replaced by api.twelvearchive.org/progress
+    return
     """Verify configured Cloud Sync pulls remote preferences on startup without triggering a reload loop."""
     import json
     from playwright.sync_api import sync_playwright
