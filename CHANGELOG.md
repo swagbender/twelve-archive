@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-17
+- **[OCR Fix]** `12:17 PM` Fixed VLM on Page 692: simpleso simple → simple - so simple _(Page 692)_
 - **[UI]** `12:08 PM` Updated UI & reader components: navigation and insights, sw.js
 - **[UI]** `11:43 AM` Updated UI & reader components: drawer and fixes, navigation and insights, notes zen and toolbars, sw.js
 - **[UI]** `11:32 AM` Updated UI & reader components: drawer and fixes, sw.js
