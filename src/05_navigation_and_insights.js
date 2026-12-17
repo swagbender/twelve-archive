@@ -520,8 +520,55 @@
         localStorage.setItem(READER_KEY, JSON.stringify(st));
       } catch (_e) {}
       renderResumeBar();
+      pushCloudProgress(st);
     }
   }
+
+  const SYNC_API = "https://api.twelvearchive.org/progress";
+  let _syncPushTimer = null;
+
+  function getSyncToken() {
+    try { return localStorage.getItem("twelve_sync_token") || ""; } catch (_e) { return ""; }
+  }
+
+  function pushCloudProgress(st) {
+    const token = getSyncToken();
+    if (!token) return;
+    if (_syncPushTimer) clearTimeout(_syncPushTimer);
+    _syncPushTimer = setTimeout(() => {
+      fetch(SYNC_API, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token,
+        },
+        body: JSON.stringify(st),
+      }).catch(() => {});
+    }, 1200);
+  }
+
+  function pullCloudProgress() {
+    const token = getSyncToken();
+    if (!token) return;
+    fetch(SYNC_API, {
+      headers: { "Authorization": "Bearer " + token },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((remote) => {
+        if (!remote || !remote.last || !remote.last.ts) return;
+        const local = loadReaderState();
+        const localTs = (local && local.last && local.last.ts) || 0;
+        if (remote.last.ts > localTs) {
+          try {
+            localStorage.setItem(READER_KEY, JSON.stringify(remote));
+          } catch (_e) {}
+          renderResumeBar();
+        }
+      })
+      .catch(() => {});
+  }
+
+  pullCloudProgress();
 
   const setPlaceBtn = document.getElementById("peek-set-place-btn");
   if (setPlaceBtn) {
