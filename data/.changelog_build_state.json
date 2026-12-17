@@ -3,11 +3,11 @@
     "src/00_page_meta.js": "39350e6f7bb513c5",
     "src/01_search.js": "4946a5d3d4251c35",
     "src/02_aliveness.js": "590e50bb267bbcb1",
-    "src/03_drawer_and_fixes.js": "9ccd9fed066a2f24",
+    "src/03_drawer_and_fixes.js": "d4b29aaa5c5ec9ea",
     "src/04_browse_drawer.js": "e7f4519d345b0fa8",
-    "src/05_navigation_and_insights.js": "8a7792c3372ebcd8",
+    "src/05_navigation_and_insights.js": "95d74e0a0f3ce2c8",
     "src/06_pdf_renderer.js": "080e354065c704b4",
-    "src/07_notes_zen_and_toolbars.js": "193eafe562893c41",
+    "src/07_notes_zen_and_toolbars.js": "08f59cccbc01393a",
     "src/08_scroll_stream.js": "cc86a3a66efae2d7",
     "src/09_scripture.js": "d61f98b64e0aee4b",
     "src/10_dictionary.js": "dd6b4a73da148817",
@@ -30,7 +30,7 @@
     "ocr_index.py": "92ccdd6e0306027e",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "ef58f05d2adba776",
-    "sw.js": "b82d2dabc9134112",
+    "sw.js": "2b86eba33bfe5db3",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }

@@ -234,6 +234,10 @@
       rBtn.title = "Open / Resume Codex Reader (o)";
       rBtn.addEventListener("click", (e) => {
         e.preventDefault();
+        if (location.hostname === "twelvearchive.org") {
+          location.href = "https://read.twelvearchive.org/";
+          return;
+        }
         openOrResumeReader();
       });
       const afterExplore = grp.querySelector("button") || null; grp.insertBefore(rBtn, afterExplore);

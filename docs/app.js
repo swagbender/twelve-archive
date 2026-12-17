@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261217110954-auto4bf19b",
     "date": "2026-12-17",
-    "time": "11:09 AM",
+    "time": "11:18 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -3156,6 +3156,10 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   if (openReaderFromPeekBtn) {
     openReaderFromPeekBtn.addEventListener("click", () => {
       const targetG = currentPeekG || (window.Twelve && window.Twelve.activePeekPage) || 1;
+      if (location.hostname === "twelvearchive.org") {
+        location.href = `https://read.twelvearchive.org/?g=${targetG}`;
+        return;
+      }
       window.openCodexReader(targetG, 0);
     });
   }
@@ -4288,6 +4292,10 @@ document.addEventListener("keydown", (e) => {
       rBtn.title = "Open / Resume Codex Reader (o)";
       rBtn.addEventListener("click", (e) => {
         e.preventDefault();
+        if (location.hostname === "twelvearchive.org") {
+          location.href = "https://read.twelvearchive.org/";
+          return;
+        }
         openOrResumeReader();
       });
       const afterExplore = grp.querySelector("button") || null; grp.insertBefore(rBtn, afterExplore);
@@ -6723,6 +6731,10 @@ document.addEventListener("keydown", (e) => {
 
   // --- L. Return to Home Search Page ('0') ---
   window.goToHomeSearchPage = function() {
+    if (location.hostname === "read.twelvearchive.org") {
+      location.href = "https://twelvearchive.org/";
+      return;
+    }
     if (document.body) {
       document.body.classList.remove("is-zen", "has-quick-peek");
     }

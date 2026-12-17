@@ -353,6 +353,10 @@
   if (openReaderFromPeekBtn) {
     openReaderFromPeekBtn.addEventListener("click", () => {
       const targetG = currentPeekG || (window.Twelve && window.Twelve.activePeekPage) || 1;
+      if (location.hostname === "twelvearchive.org") {
+        location.href = `https://read.twelvearchive.org/?g=${targetG}`;
+        return;
+      }
       window.openCodexReader(targetG, 0);
     });
   }

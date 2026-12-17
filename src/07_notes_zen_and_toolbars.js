@@ -1205,6 +1205,10 @@
 
   // --- L. Return to Home Search Page ('0') ---
   window.goToHomeSearchPage = function() {
+    if (location.hostname === "read.twelvearchive.org") {
+      location.href = "https://twelvearchive.org/";
+      return;
+    }
     if (document.body) {
       document.body.classList.remove("is-zen", "has-quick-peek");
     }
