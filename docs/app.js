@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217114218-auto7e8148",
+    "date": "2026-12-17",
+    "time": "11:43 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, navigation and insights, notes zen and toolbars, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261217112230-autoa0512d",
     "date": "2026-12-17",
     "time": "11:32 AM",
@@ -2989,7 +2997,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   }
 
   window.openCodexReader = function(g, scrollTop = 0) {
-    if (location.hostname === "twelvearchive.org") {
+    if (!(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) && location.hostname === "twelvearchive.org") {
       const qs = (g && Number(g) > 0) ? `?g=${Number(g)}` : '';
       location.href = "https://read.twelvearchive.org/" + qs;
       return;
@@ -3145,7 +3153,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   };
 
   function closePeekDrawer() {
-    if (window.__twelveDrawerMode === "reader" && location.hostname === "read.twelvearchive.org") {
+    if (window.__twelveDrawerMode === "reader" && !(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) && location.hostname === "read.twelvearchive.org") {
       location.href = "https://twelvearchive.org/";
       return;
     }
@@ -3173,7 +3181,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   if (openReaderFromPeekBtn) {
     openReaderFromPeekBtn.addEventListener("click", () => {
       const targetG = currentPeekG || (window.Twelve && window.Twelve.activePeekPage) || 1;
-      if (location.hostname === "twelvearchive.org") {
+      if (!(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) && location.hostname === "twelvearchive.org") {
         location.href = `https://read.twelvearchive.org/?g=${targetG}`;
         return;
       }
@@ -4285,7 +4293,7 @@ document.addEventListener("keydown", (e) => {
   }
 
   function openOrResumeReader() {
-    if (location.hostname === "twelvearchive.org") {
+    if (!(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) && location.hostname === "twelvearchive.org") {
       location.href = "https://read.twelvearchive.org/";
       return;
     }
@@ -4313,7 +4321,7 @@ document.addEventListener("keydown", (e) => {
       rBtn.title = "Open / Resume Codex Reader (o)";
       rBtn.addEventListener("click", (e) => {
         e.preventDefault();
-        if (location.hostname === "twelvearchive.org") {
+        if (!(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) && location.hostname === "twelvearchive.org") {
           location.href = "https://read.twelvearchive.org/";
           return;
         }
@@ -6752,7 +6760,7 @@ document.addEventListener("keydown", (e) => {
 
   // --- L. Return to Home Search Page ('0') ---
   window.goToHomeSearchPage = function() {
-    if (location.hostname === "read.twelvearchive.org") {
+    if (!(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) && location.hostname === "read.twelvearchive.org") {
       location.href = "https://twelvearchive.org/";
       return;
     }

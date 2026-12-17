@@ -178,7 +178,7 @@
   }
 
   window.openCodexReader = function(g, scrollTop = 0) {
-    if (location.hostname === "twelvearchive.org") {
+    if (!(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) && location.hostname === "twelvearchive.org") {
       const qs = (g && Number(g) > 0) ? `?g=${Number(g)}` : '';
       location.href = "https://read.twelvearchive.org/" + qs;
       return;
@@ -334,7 +334,7 @@
   };
 
   function closePeekDrawer() {
-    if (window.__twelveDrawerMode === "reader" && location.hostname === "read.twelvearchive.org") {
+    if (window.__twelveDrawerMode === "reader" && !(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) && location.hostname === "read.twelvearchive.org") {
       location.href = "https://twelvearchive.org/";
       return;
     }
@@ -362,7 +362,7 @@
   if (openReaderFromPeekBtn) {
     openReaderFromPeekBtn.addEventListener("click", () => {
       const targetG = currentPeekG || (window.Twelve && window.Twelve.activePeekPage) || 1;
-      if (location.hostname === "twelvearchive.org") {
+      if (!(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) && location.hostname === "twelvearchive.org") {
         location.href = `https://read.twelvearchive.org/?g=${targetG}`;
         return;
       }

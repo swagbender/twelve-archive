@@ -1205,7 +1205,7 @@
 
   // --- L. Return to Home Search Page ('0') ---
   window.goToHomeSearchPage = function() {
-    if (location.hostname === "read.twelvearchive.org") {
+    if (!(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) && location.hostname === "read.twelvearchive.org") {
       location.href = "https://twelvearchive.org/";
       return;
     }

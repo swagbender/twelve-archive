@@ -210,7 +210,7 @@
   }
 
   function openOrResumeReader() {
-    if (location.hostname === "twelvearchive.org") {
+    if (!(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) && location.hostname === "twelvearchive.org") {
       location.href = "https://read.twelvearchive.org/";
       return;
     }
@@ -238,7 +238,7 @@
       rBtn.title = "Open / Resume Codex Reader (o)";
       rBtn.addEventListener("click", (e) => {
         e.preventDefault();
-        if (location.hostname === "twelvearchive.org") {
+        if (!(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) && location.hostname === "twelvearchive.org") {
           location.href = "https://read.twelvearchive.org/";
           return;
         }
