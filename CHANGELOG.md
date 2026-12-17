@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-16
+- **[UI]** `7:37 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `7:35 PM` Fixed VLM on Page 681: mortalwas not → mortal - was not _(Page 681)_
 - **[UI]** `7:23 PM` Updated UI & reader components: ocr_index.py
 - **[UI]** `6:31 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `6:29 PM` Fixed VLM on Page 674: selfdiscipline - this → self-discipline. This _(Page 674)_
