@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-16
+- **[UI]** `6:31 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `6:29 PM` Fixed VLM on Page 674: selfdiscipline - this → self-discipline. This _(Page 674)_
 - **[OCR Fix]** `6:14 PM` Fixed VLM on Page 669: through The difficult → through the difficult _(Page 669)_
 - **[OCR Fix]** `6:13 PM` Fixed VLM on Page 669: outside The → outside the _(Page 669)_
 - **[OCR Fix]** `6:12 PM` Fixed VLM on Page 669: the → The _(Page 669)_
