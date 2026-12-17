@@ -1,8 +1,8 @@
-const CACHE_NAME = "twelve-codex-3f648763-6c41";
+const CACHE_NAME = "twelve-codex-e2ebc116-6c41";
 const DATA_CACHE = "twelve-codex-data-v1";
 const ASSETS = [
   "./",
-  "./app.js?v=3f648763",
+  "./app.js?v=e2ebc116",
   "./manifest.webmanifest",
   "./icon.svg",
   "./ref/scribe_emblem.jpg"
@@ -30,10 +30,11 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
   if (self.location.hostname === "127.0.0.1" || self.location.hostname === "localhost") return;
-  if (url.origin !== self.location.origin) return;
+  const isR2JsAsset = url.origin !== self.location.origin && /\/assets\/(pages_data|app)\.[a-f0-9]{8}\.js$/.test(url.pathname);
+  if (url.origin !== self.location.origin && !isR2JsAsset) return;
 
   // Persistent cache-first for content-hashed pages_data.js?v=<hash> (survives UI-only deploys)
-  if (url.pathname.endsWith("/pages_data.js") && url.searchParams.has("v")) {
+  if ((url.pathname.endsWith("/pages_data.js") && url.searchParams.has("v")) || /\/assets\/pages_data\.[a-f0-9]{8}\.js$/.test(url.pathname)) {
     event.respondWith(
       caches.open(DATA_CACHE).then((cache) =>
         cache.match(event.request).then((cached) => {
@@ -56,7 +57,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Cache-first for content-hashed app.js?v=<hash> (index.html is network-first and pins exact hash)
-  if (url.pathname.endsWith("/app.js") && url.searchParams.has("v")) {
+  if ((url.pathname.endsWith("/app.js") && url.searchParams.has("v")) || /\/assets\/app\.[a-f0-9]{8}\.js$/.test(url.pathname)) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(event.request).then((cached) => {

@@ -626,6 +626,32 @@ PY_VERIFY
   if [ -n "${TWELVE_R2_BASE_URL:-}" ]; then
     "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
     grep -Fq "$TWELVE_R2_BASE_URL" "$ROOT/docs/index.html" || { echo "ERROR: docs/index.html missing TWELVE_R2_BASE_URL" >&2; exit 1; }
+    if [ -n "${TWELVE_R2_BUCKET:-}" ] && command -v rclone >/dev/null 2>&1; then
+      PD_HASH=$(shasum -a 256 "$ROOT/docs/pages_data.js" | cut -c1-8)
+      APP_HASH=$(shasum -a 256 "$ROOT/docs/app.js" | cut -c1-8)
+      R2_BASE="${TWELVE_R2_BASE_URL%/}"
+      if ! rclone lsf "$TWELVE_R2_BUCKET/assets/pages_data.${PD_HASH}.js" --s3-no-check-bucket 2>/dev/null | grep -Fq "pages_data.${PD_HASH}.js"; then
+        rclone copyto "$ROOT/docs/pages_data.js" "$TWELVE_R2_BUCKET/assets/pages_data.${PD_HASH}.js"           --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000, immutable"           --header-upload "Content-Type: application/javascript; charset=utf-8" >/dev/null
+      fi
+      if ! rclone lsf "$TWELVE_R2_BUCKET/assets/app.${APP_HASH}.js" --s3-no-check-bucket 2>/dev/null | grep -Fq "app.${APP_HASH}.js"; then
+        rclone copyto "$ROOT/docs/app.js" "$TWELVE_R2_BUCKET/assets/app.${APP_HASH}.js"           --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000, immutable"           --header-upload "Content-Type: application/javascript; charset=utf-8" >/dev/null
+      fi
+      python3 - "$ROOT/docs/index.html" "$R2_BASE" "$PD_HASH" "$APP_HASH" <<'PYEOF'
+import sys, pathlib
+p = pathlib.Path(sys.argv[1])
+r2, pd_h, app_h = sys.argv[2], sys.argv[3], sys.argv[4]
+html = p.read_text(encoding="utf-8")
+html = html.replace(
+    f'<script src="pages_data.js?v={pd_h}" defer></script>',
+    f'<script src="{r2}/assets/pages_data.{pd_h}.js" defer onerror="this.onerror=null;this.src=\'pages_data.js?v={pd_h}\'"></script>'
+)
+html = html.replace(
+    f'<script src="app.js?v={app_h}" defer></script>',
+    f'<script src="{r2}/assets/app.{app_h}.js" defer onerror="this.onerror=null;this.src=\'app.js?v={app_h}\'"></script>'
+)
+p.write_text(html, encoding="utf-8")
+PYEOF
+    fi
   else
     echo "ERROR: TWELVE_R2_BASE_URL is not set; refusing to publish broken PDF links" >&2
     exit 1
