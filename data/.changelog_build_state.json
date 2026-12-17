@@ -22,7 +22,7 @@
     "src/20_diagram_atlas.js": "3ae243e28302460a",
     "src/21_figures.js": "b09c714b58181511",
     "src/22_concordance.js": "5308c5658d429f6c",
-    "src/23_command_palette.js": "52a0c96443eb64aa",
+    "src/23_command_palette.js": "56869e388680bfaa",
     "src/24_changelog.js": "d2f4f54b79f92da9",
     "src/25_update_notifier.js": "0df4b95112c0c369",
     "src/26_resonance.js": "96b7b4690bd22b6d",
@@ -30,7 +30,7 @@
     "ocr_index.py": "92ccdd6e0306027e",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "ef58f05d2adba776",
-    "sw.js": "2c7bac85865caa9c",
+    "sw.js": "460541bab2cdea90",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }

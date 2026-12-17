@@ -261,7 +261,7 @@
       {
         id: "cloud-sync",
         group: "Personal",
-        label: "Open Cloud Sync (GitHub Gist)",
+        label: "Open Cloud Sync (Cloudflare)",
         hint: "Sync",
         keywords: "sync gist backup cloud restore",
         run: () => { clickIfPresent("peek-cloud-sync-btn"); }

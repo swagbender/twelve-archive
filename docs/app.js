@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217150009-auto11a397",
+    "date": "2026-12-17",
+    "time": "3:00 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: command palette, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261217144642-autoca0c40",
     "date": "2026-12-17",
     "time": "2:56 PM",
@@ -15636,7 +15644,7 @@ window.__twelveConcordanceUnified = true;
       {
         id: "cloud-sync",
         group: "Personal",
-        label: "Open Cloud Sync (GitHub Gist)",
+        label: "Open Cloud Sync (Cloudflare)",
         hint: "Sync",
         keywords: "sync gist backup cloud restore",
         run: () => { clickIfPresent("peek-cloud-sync-btn"); }

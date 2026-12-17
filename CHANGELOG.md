@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-17
+- **[UI]** `3:00 PM` Updated UI & reader components: command palette, sw.js
 - **[UI]** `2:56 PM` Updated UI & reader components: cloud sync, sw.js
 - **[OCR Fix]** `2:37 PM` Fixed VLM on Page 709: the great dragon → The great dragon _(Page 709)_
 - **[OCR Fix]** `2:36 PM` Fixed VLM on Page 707: The Chinese : their → The Chinese: their _(Page 707)_
