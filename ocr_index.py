@@ -2511,7 +2511,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       <strong style="color:#d8dce8;">Quotations &amp; Third-Party Works:</strong> Short excerpts from authors, philosophers, scriptures, and other works appear throughout this manuscript for personal reflection, study, and commentary, with attribution noted where known. All quoted material remains the copyright of its respective authors or rights holders unless in the public domain.
     </p>
     <p style="margin:0;font-size:0.8rem;color:#9aa3b8;">
-      <strong style="color:#d8dce8;">Contact &amp; Updates:</strong> Follow or send a message on Instagram at <a href="https://www.instagram.com/swagbendr/" target="_blank" rel="noopener" style="color:#e7cf86;text-decoration:none;border-bottom:1px solid rgba(231,207,134,0.4);">@swagbendr</a>.
+      <strong style="color:#d8dce8;">Contact &amp; Updates:</strong> Follow or send a message on Instagram at <a href="https://www.instagram.com/swagbendr/" target="_blank" rel="noopener" style="color:#e7cf86;text-decoration:none;border-bottom:1px solid rgba(231,207,134,0.4);">@swagbendr</a>, or email <a href="mailto:omar@twelvearchive.org" style="color:#e7cf86;text-decoration:none;border-bottom:1px solid rgba(231,207,134,0.4);">omar@twelvearchive.org</a>.
     </p>
     <div style="margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;font-size:0.78rem;color:#8e96aa;">
       <span>Scribe / OCR Workbench Tools</span>
