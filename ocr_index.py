@@ -1494,6 +1494,14 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   .zen-exit-pill:hover {{
     background: rgba(34, 41, 52, 0.96);
   }}
+  body:has(#peek-sub[data-zen-active="1"]) .zen-exit-pill {{
+    top: 52px;
+  }}
+  body:has(#resonance-panel.open) .zen-exit-pill {{
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }}
   body:has(#resonance-panel.open) .zen-exit-pill {{
     display: none !important;
   }}
