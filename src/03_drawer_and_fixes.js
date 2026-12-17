@@ -329,6 +329,10 @@
   };
 
   function closePeekDrawer() {
+    if (window.__twelveDrawerMode === "reader" && location.hostname === "read.twelvearchive.org") {
+      location.href = "https://twelvearchive.org/";
+      return;
+    }
     if (!drawer || !backdrop) return;
     backdrop.classList.remove("open");
     drawer.classList.remove("open");
