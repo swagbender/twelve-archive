@@ -82,7 +82,7 @@
       const loaded = getLoadedAssetVersions();
       if (!loaded.appV && !loaded.dataV) return;
 
-      const res = await fetch("./index.html?_=" + Date.now(), {
+      const res = await fetch("./?_=" + Date.now(), {
         cache: "no-store",
         credentials: "same-origin"
       });

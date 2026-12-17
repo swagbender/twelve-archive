@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217104342-auto2d1591",
+    "date": "2026-12-17",
+    "time": "10:46 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: navigation and insights, update notifier, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261217095917-autoca0c40",
     "date": "2026-12-17",
     "time": "10:08 AM",
@@ -4152,7 +4160,8 @@ document.addEventListener("keydown", (e) => {
       const gParam = Number(params.get("g") || 0);
       const pParam = Number(params.get("p") || 0);
       const targetPage = gParam || pParam;
-      const modeParam = params.get("mode") || (gParam > 0 ? "reader" : "");
+      const isReadHost = location.hostname.startsWith("read.");
+      const modeParam = params.get("mode") || (gParam > 0 || (isReadHost && !params.get("q")) ? "reader" : "");
       if (modeParam === "reader" && typeof window.openCodexReader === "function") {
         const last = targetPage > 0 ? null : loadReaderState().last;
         const resumeG = targetPage > 0 ? targetPage : (last && Number(last.g) > 0 ? Number(last.g) : 1);
@@ -16207,7 +16216,7 @@ window.__twelveConcordanceUnified = true;
       const loaded = getLoadedAssetVersions();
       if (!loaded.appV && !loaded.dataV) return;
 
-      const res = await fetch("./index.html?_=" + Date.now(), {
+      const res = await fetch("./?_=" + Date.now(), {
         cache: "no-store",
         credentials: "same-origin"
       });

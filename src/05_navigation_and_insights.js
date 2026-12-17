@@ -114,7 +114,8 @@
       const gParam = Number(params.get("g") || 0);
       const pParam = Number(params.get("p") || 0);
       const targetPage = gParam || pParam;
-      const modeParam = params.get("mode") || (gParam > 0 ? "reader" : "");
+      const isReadHost = location.hostname.startsWith("read.");
+      const modeParam = params.get("mode") || (gParam > 0 || (isReadHost && !params.get("q")) ? "reader" : "");
       if (modeParam === "reader" && typeof window.openCodexReader === "function") {
         const last = targetPage > 0 ? null : loadReaderState().last;
         const resumeG = targetPage > 0 ? targetPage : (last && Number(last.g) > 0 ? Number(last.g) : 1);

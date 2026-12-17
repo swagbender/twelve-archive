@@ -1049,7 +1049,7 @@ def test_changelog_reflow_and_update_notifier():
             idx_html,
             count=1,
         )
-        page.route("**/index.html?_=*", lambda route: route.fulfill(status=200, content_type="text/html", body=bumped_html))
+        page.route("**/?_=*", lambda route: route.fulfill(status=200, content_type="text/html", body=bumped_html))
         page.evaluate("() => window.checkTwelveUpdate()")
         toast = page.locator("#twelve-update-toast")
         toast.wait_for(state="visible", timeout=3000)
