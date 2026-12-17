@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261217112230-autoa0512d",
     "date": "2026-12-17",
-    "time": "11:28 AM",
+    "time": "11:32 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: drawer and fixes, sw.js",
     "pages": []
@@ -2989,6 +2989,11 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   }
 
   window.openCodexReader = function(g, scrollTop = 0) {
+    if (location.hostname === "twelvearchive.org") {
+      const qs = (g && Number(g) > 0) ? `?g=${Number(g)}` : '';
+      location.href = "https://read.twelvearchive.org/" + qs;
+      return;
+    }
     const st = (window.Twelve && typeof window.Twelve.loadReaderState === "function") ? window.Twelve.loadReaderState() : {};
     const targetG = Number(g) || (st.last && st.last.g) || 1;
     window.__twelveDrawerMode = "reader";

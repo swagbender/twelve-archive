@@ -178,6 +178,11 @@
   }
 
   window.openCodexReader = function(g, scrollTop = 0) {
+    if (location.hostname === "twelvearchive.org") {
+      const qs = (g && Number(g) > 0) ? `?g=${Number(g)}` : '';
+      location.href = "https://read.twelvearchive.org/" + qs;
+      return;
+    }
     const st = (window.Twelve && typeof window.Twelve.loadReaderState === "function") ? window.Twelve.loadReaderState() : {};
     const targetG = Number(g) || (st.last && st.last.g) || 1;
     window.__twelveDrawerMode = "reader";
