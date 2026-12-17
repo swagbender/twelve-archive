@@ -4,6 +4,13 @@
   const TOKEN_KEY = "twelve_sync_token";
   const DEVICE_KEY = "twelve_device_id_v1";
   const READER_KEY = "twelve_reader_progress_v1";
+  const SYNC_KEYS = [
+    "twelve_reader_progress_v1",
+    "twelve_codex_bookmarks_v1",
+    "twelve_page_notes_v1",
+    "twelve_saved_passages_v1",
+    "twelve_recent_pages_v1",
+  ];
 
   function getToken() {
     try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (_e) { return ""; }
@@ -39,20 +46,91 @@
     return `${kind} · ${browser} (${location.host})`;
   }
 
-  function loadReaderState() {
-    try { return JSON.parse(localStorage.getItem(READER_KEY) || "{}") || {}; } catch (_e) { return {}; }
+  function safeParse(raw, fallback) {
+    try { return raw ? JSON.parse(raw) : fallback; } catch (_e) { return fallback; }
   }
 
-  function stampDevice(st) {
-    const copy = Object.assign({}, st || {});
+  function collectLocalData() {
+    const data = {};
+    for (const k of SYNC_KEYS) {
+      try {
+        const v = localStorage.getItem(k);
+        if (v !== null) data[k] = v;
+      } catch (_e) {}
+    }
+    return data;
+  }
+
+  function applyRemoteData(remoteData) {
+    if (!remoteData || typeof remoteData !== "object") return false;
+    let changed = false;
+    for (const k of SYNC_KEYS) {
+      if (!(k in remoteData)) continue;
+      const rVal = remoteData[k];
+      const lVal = localStorage.getItem(k);
+      if (rVal === lVal) continue;
+
+      if (k === READER_KEY) {
+        const lObj = safeParse(lVal, {});
+        const rObj = safeParse(rVal, {});
+        const lTs = (lObj && lObj.last && lObj.last.ts) || 0;
+        const rTs = (rObj && rObj.last && rObj.last.ts) || 0;
+        if (rTs > lTs) {
+          localStorage.setItem(k, rVal);
+          changed = true;
+        }
+      } else if (k === "twelve_page_notes_v1") {
+        // Merge notes objects so neither device loses notes
+        const lObj = safeParse(lVal, {});
+        const rObj = safeParse(rVal, {});
+        const merged = Object.assign({}, rObj, lObj);
+        const nextStr = JSON.stringify(merged);
+        if (nextStr !== lVal) {
+          localStorage.setItem(k, nextStr);
+          changed = true;
+        }
+      } else if (k === "twelve_codex_bookmarks_v1" || k === "twelve_saved_passages_v1" || k === "twelve_recent_pages_v1") {
+        // Prefer non-empty remote if local is empty, otherwise union by stringified entry
+        const lArr = safeParse(lVal, []);
+        const rArr = safeParse(rVal, []);
+        if (Array.isArray(lArr) && Array.isArray(rArr)) {
+          const seen = new Set();
+          const out = [];
+          for (const item of [...lArr, ...rArr]) {
+            const sig = JSON.stringify(item);
+            if (!seen.has(sig)) {
+              seen.add(sig);
+              out.push(item);
+            }
+          }
+          const finalArr = k === "twelve_recent_pages_v1" ? out.slice(0, 15) : out;
+          const nextStr = JSON.stringify(finalArr);
+          if (nextStr !== lVal) {
+            localStorage.setItem(k, nextStr);
+            changed = true;
+          }
+        }
+      } else {
+        localStorage.setItem(k, rVal);
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  function stampDevice(payload) {
+    const copy = Object.assign({}, payload || {});
     copy.devices = Object.assign({}, copy.devices || {});
+    const prog = safeParse(copy.data && copy.data[READER_KEY], copy);
+    const last = (prog && prog.last) || copy.last || null;
     const id = getDeviceId();
     copy.devices[id] = {
       id,
       label: getDeviceLabel(),
       ts: Date.now(),
-      last: copy.last || null,
+      last,
     };
+    if (last) copy.last = last;
     return copy;
   }
 
@@ -84,13 +162,10 @@
       }
       const remote = await res.json();
       lastSnapshot = remote;
-      const local = loadReaderState();
-      const localTs = (local && local.last && local.last.ts) || 0;
-      const remoteTs = (remote && remote.last && remote.last.ts) || 0;
-      if (remoteTs > localTs) {
-        localStorage.setItem(READER_KEY, JSON.stringify(remote));
-      }
-      lastStatus = `Synced ${new Date().toLocaleTimeString()}`;
+      // Support both new { data: { ... } } format and legacy flat progress format
+      const remoteData = remote && remote.data ? remote.data : (remote && remote.last ? { [READER_KEY]: JSON.stringify(remote) } : null);
+      const changed = applyRemoteData(remoteData);
+      lastStatus = changed ? `Synced updates ${new Date().toLocaleTimeString()}` : `Up to date ${new Date().toLocaleTimeString()}`;
       updateModalUI();
       return remote;
     } catch (err) {
@@ -106,16 +181,23 @@
     lastStatus = "Pushing…";
     updateModalUI();
     try {
-      // Pull first so we preserve other devices in copy.devices
       let base = {};
       try {
         const getRes = await fetch(SYNC_API, { headers: { "Authorization": "Bearer " + token } });
         if (getRes.ok) base = await getRes.json();
       } catch (_e) {}
-      const local = loadReaderState();
-      const merged = Object.assign({}, base, local);
-      merged.devices = Object.assign({}, base.devices || {}, local.devices || {});
+
+      // Merge remote data into local first so we don't overwrite another device's notes/bookmarks
+      const remoteData = base && base.data ? base.data : null;
+      if (remoteData) applyRemoteData(remoteData);
+
+      const merged = {
+        v: 2,
+        devices: Object.assign({}, base.devices || {}),
+        data: collectLocalData(),
+      };
       const payload = stampDevice(merged);
+
       const res = await fetch(SYNC_API, {
         method: "PUT",
         headers: {
@@ -130,7 +212,6 @@
         return false;
       }
       lastSnapshot = payload;
-      try { localStorage.setItem(READER_KEY, JSON.stringify(payload)); } catch (_e) {}
       lastStatus = `Pushed ${new Date().toLocaleTimeString()}`;
       updateModalUI();
       return true;
