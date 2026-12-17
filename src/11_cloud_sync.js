@@ -258,6 +258,12 @@
     }).join("");
   }
 
+  async function tokenFingerprint(t) {
+    if (!t) return "none";
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 8);
+  }
+
   function ensureModal() {
     let modal = document.getElementById("twelve-cf-sync-modal");
     if (modal) return modal;
@@ -273,7 +279,10 @@
         <label style="display:block;font-size:12px;margin-bottom:4px;opacity:0.9;">Sync Token</label>
         <input id="twelve-cf-sync-token" type="password" autocomplete="off" placeholder="Paste SYNC_TOKEN…"
           style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:#0f1115;color:#fff;margin-bottom:8px;font-size:13px;" />
-        <div id="twelve-cf-sync-status" style="font-size:12px;opacity:0.85;min-height:18px;margin-bottom:10px;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:0.85;min-height:18px;margin-bottom:10px;">
+          <span id="twelve-cf-sync-status"></span>
+          <span id="twelve-cf-sync-fp" style="font-family:monospace;font-size:11px;opacity:0.75;"></span>
+        </div>
         <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
           <button id="twelve-cf-sync-save" style="padding:6px 10px;border-radius:6px;border:none;background:#2563eb;color:#fff;font-size:12px;cursor:pointer;">Save Token</button>
           <button id="twelve-cf-sync-push" style="padding:6px 10px;border-radius:6px;border:none;background:#0f766e;color:#fff;font-size:12px;cursor:pointer;">Push Now</button>
@@ -314,6 +323,17 @@
     const devEl = modal.querySelector("#twelve-cf-sync-devices");
     if (statusEl) statusEl.textContent = lastStatus;
     if (devEl) devEl.innerHTML = formatDevices(lastSnapshot);
+    const fpEl = modal.querySelector("#twelve-cf-sync-fp");
+    if (fpEl) {
+      const tok = getToken();
+      if (!tok) {
+        fpEl.textContent = "Token ID: none";
+      } else {
+        tokenFingerprint(tok).then(fp => {
+          fpEl.textContent = "Token ID: " + fp;
+        }).catch(() => { fpEl.textContent = ""; });
+      }
+    }
   }
 
   function openModal() {
