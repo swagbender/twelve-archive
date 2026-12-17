@@ -1195,8 +1195,16 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   .peek-drawer.is-zen .peek-head,
   .peek-drawer.is-zen .peek-sub,
   .peek-drawer.is-zen .peek-foot,
-  .peek-drawer.is-zen .ocr-fix-panel {{
+  .peek-drawer.is-zen .ocr-fix-panel:not(#resonance-panel) {{
     display: none !important;
+  }}
+  .peek-drawer.is-zen #resonance-panel.open {{
+    display: block !important;
+    position: fixed;
+    top: 90px;
+    right: 16px;
+    width: min(460px, 92vw);
+    z-index: 2147483647;
   }}
   .peek-sub.is-collapsed {{
     display: none !important;
