@@ -1,6 +1,27 @@
 {
   "entries": [
     {
+      "id": "20261217122008-auto4bf19b",
+      "date": "2026-12-17",
+      "time": "12:20 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261217121814-665452",
+      "date": "2026-12-17",
+      "time": "12:18 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 692: yourselfnot with → yourself - not with",
+      "pages": [
+        {
+          "label": "Page 692",
+          "g": 692
+        }
+      ]
+    },
+    {
       "id": "20261217121519-484700",
       "date": "2026-12-17",
       "time": "12:17 PM",
