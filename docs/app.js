@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217142113-auto41be6d",
+    "date": "2026-12-17",
+    "time": "2:22 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: pdf renderer, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261217141039-auto41be6d",
     "date": "2026-12-17",
     "time": "2:14 PM",
@@ -4986,13 +4994,13 @@ document.addEventListener("keydown", (e) => {
   let renderSeq = 0;
   let renderedCanvasG = null;
 
-  function getOrLoadPdfDoc(pdfjs, pdfUrl, timeoutMs = 30000) {
+  function getOrLoadPdfDoc(pdfjs, pdfUrl, timeoutMs = 90000) {
     let docPromise = pdfDocCache.get(pdfUrl);
     if (!docPromise) {
       const attemptLoad = () => {
         const loadingTask = pdfjs.getDocument({
           url: pdfUrl,
-          rangeChunkSize: 64 * 1024,
+          rangeChunkSize: 128 * 1024,
           disableAutoFetch: true,
           disableStream: false,
         });

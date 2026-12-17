@@ -127,13 +127,13 @@
   let renderSeq = 0;
   let renderedCanvasG = null;
 
-  function getOrLoadPdfDoc(pdfjs, pdfUrl, timeoutMs = 30000) {
+  function getOrLoadPdfDoc(pdfjs, pdfUrl, timeoutMs = 90000) {
     let docPromise = pdfDocCache.get(pdfUrl);
     if (!docPromise) {
       const attemptLoad = () => {
         const loadingTask = pdfjs.getDocument({
           url: pdfUrl,
-          rangeChunkSize: 64 * 1024,
+          rangeChunkSize: 128 * 1024,
           disableAutoFetch: true,
           disableStream: false,
         });
