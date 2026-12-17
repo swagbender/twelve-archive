@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-16
-- **[UI]** `5:59 PM` Updated UI & reader components: sw.js
+- **[UI]** `6:08 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:58 PM` Fixed VLM on Page 669: the → The _(Page 669)_
 - **[UI]** `5:58 PM` Updated UI & reader components: sw.js
 - **[UI]** `4:09 PM` Updated UI & reader components: update_archive.sh, sw.js
