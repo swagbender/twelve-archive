@@ -1200,17 +1200,8 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   }}
   .peek-drawer.is-zen #resonance-panel.open {{
     display: block !important;
-    position: fixed;
-    top: 90px;
-    right: 16px;
-    width: min(460px, 92vw);
-    z-index: 2147483647;
-    background: #0d1117 !important;
-    opacity: 1 !important;
-    border: 1px solid rgba(212, 175, 55, 0.45);
-    border-radius: 12px;
-    padding: 14px;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.8);
+    position: relative;
+    z-index: 50;
   }}
   .peek-sub.is-collapsed {{
     display: none !important;

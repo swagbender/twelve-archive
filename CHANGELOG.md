@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-16
+- **[UI]** `8:06 PM` Updated UI & reader components: ocr_index.py, sw.js
 - **[UI]** `8:04 PM` Updated UI & reader components: ocr_index.py, sw.js
 - **[UI]** `7:45 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `7:35 PM` Fixed VLM on Page 681: mortalwas not → mortal - was not _(Page 681)_

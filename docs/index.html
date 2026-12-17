@@ -820,17 +820,8 @@
   }
   .peek-drawer.is-zen #resonance-panel.open {
     display: block !important;
-    position: fixed;
-    top: 90px;
-    right: 16px;
-    width: min(460px, 92vw);
-    z-index: 2147483647;
-    background: #0d1117 !important;
-    opacity: 1 !important;
-    border: 1px solid rgba(212, 175, 55, 0.45);
-    border-radius: 12px;
-    padding: 14px;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.8);
+    position: relative;
+    z-index: 50;
   }
   .peek-sub.is-collapsed {
     display: none !important;
@@ -1827,7 +1818,7 @@
     <span class="pill" title="Twelve is one continuous manuscript; the division into volumes and split parts exists solely to keep PDF file sizes manageable.">Volumes I &ndash; III</span>
     <span class="pill">9,610 Indexed Pages</span>
     <span class="pill">2021 &ndash; 2026</span>
-    <span id="site-version-pill" class="pill" title="Build v2.719 &bull; Commit 124d9dd+ &bull; Bundle b67e94a6 &bull; 2026-12-16">v2.719 &middot; 124d9dd+</span>
+    <span id="site-version-pill" class="pill" title="Build v2.720 &bull; Commit 0461133+ &bull; Bundle 9caac1a8 &bull; 2026-12-16">v2.720 &middot; 0461133+</span>
     <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){m.style.display='flex';m.setAttribute('aria-hidden','false');}" title="About & Colophon" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About</button>
     <button type="button" id="scribe-status-pill" class="pill scribe-only" onclick="if(window.toggleTwelveScribeMode)window.toggleTwelveScribeMode(false);" title="Scribe Mode is active (Shift+S to toggle, click to return to Reader View)" style="cursor:pointer;background:rgba(212,175,55,0.22);border-color:rgba(212,175,55,0.75);color:#f3d98b;font:inherit;font-weight:600;">Scribe Mode</button>
   </div>
@@ -2109,7 +2100,7 @@
 </aside>
 <script src="https://cdn.twelvearchive.org/assets/pages_data.76414e3e.js" defer onerror="this.onerror=null;this.src='pages_data.js?v=76414e3e'"></script>
 <script src="authors_data.js"></script>
-<script src="https://cdn.twelvearchive.org/assets/app.b67e94a6.js" defer onerror="this.onerror=null;this.src='app.js?v=b67e94a6'"></script>
+<script src="https://cdn.twelvearchive.org/assets/app.9caac1a8.js" defer onerror="this.onerror=null;this.src='app.js?v=9caac1a8'"></script>
 
 <div id="twelve-about-modal" aria-hidden="true" onclick="if(event.target===this){this.style.display='none';this.setAttribute('aria-hidden','true');}" onkeydown="if(event.key==='Escape'){this.style.display='none';this.setAttribute('aria-hidden','true');}" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(4,5,8,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem;overflow-y:auto;">
   <div role="dialog" aria-modal="true" aria-labelledby="twelve-about-title" style="max-width:540px;width:100%;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#12151e;border:1px solid rgba(212,175,55,0.32);border-radius:14px;padding:1.35rem 1.4rem;box-shadow:0 24px 64px rgba(0,0,0,0.65);color:#eceef4;font-family:'Inter',-apple-system,sans-serif;line-height:1.6;">
@@ -2124,7 +2115,7 @@
       <em>Twelve</em> is a continuous handwritten codex and searchable digital archive spanning <strong>Volumes I &ndash; III</strong> (2021&ndash;2026) across more than 9,600 indexed pages.
     </p>
     <div id="twelve-about-version" style="margin:0 0 0.85rem;padding:0.45rem 0.7rem;border-radius:8px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.22);font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#e7cf86;">
-      Build v2.719 &bull; Commit 124d9dd+ &bull; Bundle b67e94a6 &bull; 2026-12-16
+      Build v2.720 &bull; Commit 0461133+ &bull; Bundle 9caac1a8 &bull; 2026-12-16
     </div>
     <p style="margin:0 0 0.75rem;font-size:0.86rem;color:#a8b0c4;">
       Each entry pairs the original handwritten manuscript scan alongside an aligned OCR transcription, enabling full-text search, direct page permalinks (<code>?p=</code>), split-screen reading, and integrated scripture and dictionary lookup.
