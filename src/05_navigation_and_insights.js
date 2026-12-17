@@ -116,7 +116,10 @@
       const targetPage = gParam || pParam;
       const modeParam = params.get("mode") || (gParam > 0 ? "reader" : "");
       if (modeParam === "reader" && typeof window.openCodexReader === "function") {
-        window.openCodexReader(targetPage > 0 ? targetPage : 1, 0);
+        const last = targetPage > 0 ? null : loadReaderState().last;
+        const resumeG = targetPage > 0 ? targetPage : (last && Number(last.g) > 0 ? Number(last.g) : 1);
+        const resumeScroll = targetPage > 0 ? 0 : (last && Number(last.scroll) > 0 ? Number(last.scroll) : 0);
+        window.openCodexReader(resumeG, resumeScroll);
       } else if (targetPage > 0 && typeof window.openPeekDrawer === "function") {
         window.__twelveDrawerMode = "peek";
         window.openPeekDrawer(targetPage);

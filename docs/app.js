@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261216212835-autoc5dab6",
     "date": "2026-12-16",
-    "time": "9:30 PM",
+    "time": "9:38 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: navigation and insights",
     "pages": []
@@ -4122,7 +4122,10 @@ document.addEventListener("keydown", (e) => {
       const targetPage = gParam || pParam;
       const modeParam = params.get("mode") || (gParam > 0 ? "reader" : "");
       if (modeParam === "reader" && typeof window.openCodexReader === "function") {
-        window.openCodexReader(targetPage > 0 ? targetPage : 1, 0);
+        const last = targetPage > 0 ? null : loadReaderState().last;
+        const resumeG = targetPage > 0 ? targetPage : (last && Number(last.g) > 0 ? Number(last.g) : 1);
+        const resumeScroll = targetPage > 0 ? 0 : (last && Number(last.scroll) > 0 ? Number(last.scroll) : 0);
+        window.openCodexReader(resumeG, resumeScroll);
       } else if (targetPage > 0 && typeof window.openPeekDrawer === "function") {
         window.__twelveDrawerMode = "peek";
         window.openPeekDrawer(targetPage);
