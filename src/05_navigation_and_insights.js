@@ -210,6 +210,10 @@
   }
 
   function openOrResumeReader() {
+    if (location.hostname === "twelvearchive.org") {
+      location.href = "https://read.twelvearchive.org/";
+      return;
+    }
     if (typeof window.openCodexReader === "function") {
       window.openCodexReader();
       return;

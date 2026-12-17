@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261217112230-autoa0512d",
     "date": "2026-12-17",
-    "time": "11:23 AM",
+    "time": "11:28 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: drawer and fixes, sw.js",
     "pages": []
@@ -4280,6 +4280,10 @@ document.addEventListener("keydown", (e) => {
   }
 
   function openOrResumeReader() {
+    if (location.hostname === "twelvearchive.org") {
+      location.href = "https://read.twelvearchive.org/";
+      return;
+    }
     if (typeof window.openCodexReader === "function") {
       window.openCodexReader();
       return;
