@@ -13,7 +13,7 @@
     let dataV = "";
     for (const s of scripts) {
       const src = s.getAttribute("src") || "";
-      const mApp = src.match(/app\.js\?v=([a-zA-Z0-9_-]+)/);
+      const mApp = src.match(/app(?:\.js\?v=|\.)([a-zA-Z0-9_-]+)(?:\.js)?/);
       if (mApp) appV = mApp[1];
       const mData = src.match(/pages_data\.js\?v=([a-zA-Z0-9_-]+)/);
       if (mData) dataV = mData[1];
@@ -89,7 +89,7 @@
       if (!res || !res.ok) return;
       const html = await res.text();
 
-      const remoteApp = (html.match(/app\.js\?v=([a-zA-Z0-9_-]+)/) || [])[1] || "";
+      const remoteApp = (html.match(/app(?:\.js\?v=|\.)([a-zA-Z0-9_-]+)(?:\.js)?/) || [])[1] || "";
       const remoteData = (html.match(/pages_data\.js\?v=([a-zA-Z0-9_-]+)/) || [])[1] || "";
       const pillMatch = html.match(/id="site-version-pill"[^>]*>([^<]+)</);
       let remotePill = pillMatch ? pillMatch[1].trim() : "";
@@ -99,10 +99,13 @@
         remotePill = dec.value.trim();
       }
 
+      const localPillEl = document.getElementById("site-version-pill");
+      const localPill = localPillEl ? localPillEl.textContent.trim() : "";
+      const pillChanged = Boolean(localPill && remotePill && localPill !== remotePill);
       const appChanged = Boolean(loaded.appV && remoteApp && loaded.appV !== remoteApp);
       const dataChanged = Boolean(loaded.dataV && remoteData && loaded.dataV !== remoteData);
 
-      if (appChanged || dataChanged) {
+      if (pillChanged || appChanged || dataChanged) {
         const label = remotePill || (dataChanged ? `data ${remoteData.slice(0, 6)}` : `ui ${remoteApp.slice(0, 6)}`);
         showUpdateToast(label);
       }
