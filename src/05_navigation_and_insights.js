@@ -115,8 +115,8 @@
       const pParam = Number(params.get("p") || 0);
       const targetPage = gParam || pParam;
       const modeParam = params.get("mode") || (gParam > 0 ? "reader" : "");
-      if (targetPage > 0 && modeParam === "reader" && typeof window.openCodexReader === "function") {
-        window.openCodexReader(targetPage, 0);
+      if (modeParam === "reader" && typeof window.openCodexReader === "function") {
+        window.openCodexReader(targetPage > 0 ? targetPage : 1, 0);
       } else if (targetPage > 0 && typeof window.openPeekDrawer === "function") {
         window.__twelveDrawerMode = "peek";
         window.openPeekDrawer(targetPage);

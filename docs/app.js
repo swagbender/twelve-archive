@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261216212835-autoc5dab6",
+    "date": "2026-12-16",
+    "time": "9:30 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: navigation and insights",
+    "pages": []
+  },
+  {
     "id": "20261216202918-auto4bf19b",
     "date": "2026-12-16",
     "time": "8:29 PM",
@@ -4113,8 +4121,8 @@ document.addEventListener("keydown", (e) => {
       const pParam = Number(params.get("p") || 0);
       const targetPage = gParam || pParam;
       const modeParam = params.get("mode") || (gParam > 0 ? "reader" : "");
-      if (targetPage > 0 && modeParam === "reader" && typeof window.openCodexReader === "function") {
-        window.openCodexReader(targetPage, 0);
+      if (modeParam === "reader" && typeof window.openCodexReader === "function") {
+        window.openCodexReader(targetPage > 0 ? targetPage : 1, 0);
       } else if (targetPage > 0 && typeof window.openPeekDrawer === "function") {
         window.__twelveDrawerMode = "peek";
         window.openPeekDrawer(targetPage);

@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-16
+- **[UI]** `9:30 PM` Updated UI & reader components: navigation and insights
 - **[UI]** `8:29 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `8:28 PM` Fixed VLM on Page 684: immortal— then → immortal — then _(Page 684)_
 - **[OCR Fix]** `8:28 PM` Fixed VLM on Page 683: wishing it ; if → wishing it; if _(Page 683)_
