@@ -144,7 +144,12 @@
   } catch (_e) {}
 
   let lastStatus = getToken() ? "Ready" : "Not configured";
-  let lastSnapshot = null;
+  const SNAP_CACHE_KEY = "twelve_sync_last_snapshot";
+  let lastSnapshot = safeParse((() => { try { return localStorage.getItem(SNAP_CACHE_KEY); } catch (_e) { return null; } })(), null);
+  function saveSnapshotCache(snap) {
+    lastSnapshot = snap;
+    try { localStorage.setItem(SNAP_CACHE_KEY, JSON.stringify(snap)); } catch (_e) {}
+  }
 
   async function pullNow() {
     const token = getToken();
@@ -161,7 +166,7 @@
         return null;
       }
       const remote = await res.json();
-      lastSnapshot = remote;
+      saveSnapshotCache(remote);
       // Support both new { data: { ... } } format and legacy flat progress format
       const remoteData = remote && remote.data ? remote.data : (remote && remote.last ? { [READER_KEY]: JSON.stringify(remote) } : null);
       const changed = applyRemoteData(remoteData);
@@ -211,7 +216,7 @@
         updateModalUI();
         return false;
       }
-      lastSnapshot = payload;
+      saveSnapshotCache(payload);
       lastStatus = `Pushed ${new Date().toLocaleTimeString()}`;
       updateModalUI();
       return true;

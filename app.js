@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261217144642-autoca0c40",
     "date": "2026-12-17",
-    "time": "2:50 PM",
+    "time": "2:56 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: cloud sync, sw.js",
     "pages": []
@@ -10957,7 +10957,12 @@ scReaderBackdrop.addEventListener("click", (e) => {
   } catch (_e) {}
 
   let lastStatus = getToken() ? "Ready" : "Not configured";
-  let lastSnapshot = null;
+  const SNAP_CACHE_KEY = "twelve_sync_last_snapshot";
+  let lastSnapshot = safeParse((() => { try { return localStorage.getItem(SNAP_CACHE_KEY); } catch (_e) { return null; } })(), null);
+  function saveSnapshotCache(snap) {
+    lastSnapshot = snap;
+    try { localStorage.setItem(SNAP_CACHE_KEY, JSON.stringify(snap)); } catch (_e) {}
+  }
 
   async function pullNow() {
     const token = getToken();
@@ -10974,7 +10979,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
         return null;
       }
       const remote = await res.json();
-      lastSnapshot = remote;
+      saveSnapshotCache(remote);
       // Support both new { data: { ... } } format and legacy flat progress format
       const remoteData = remote && remote.data ? remote.data : (remote && remote.last ? { [READER_KEY]: JSON.stringify(remote) } : null);
       const changed = applyRemoteData(remoteData);
@@ -11024,7 +11029,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
         updateModalUI();
         return false;
       }
-      lastSnapshot = payload;
+      saveSnapshotCache(payload);
       lastStatus = `Pushed ${new Date().toLocaleTimeString()}`;
       updateModalUI();
       return true;
