@@ -629,7 +629,7 @@
     };
 
     const buttonsHtml = volOrder.map(v => {
-      const saved = vols[v];
+      const saved = (vols && vols[v]) || (st.last && st.last.v === v ? st.last : null);
       if (saved && saved.g) {
         const volTotal = PAGES.filter(x => x.v === v).length || 1;
         const pct = Math.min(100, Math.max(1, Math.round((saved.l / volTotal) * 100)));
