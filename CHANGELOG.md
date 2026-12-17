@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-17
-- **[UI]** `3:17 PM` Updated UI & reader components: navigation and insights
+- **[UI]** `3:23 PM` Updated UI & reader components: navigation and insights
 - **[UI]** `3:00 PM` Updated UI & reader components: command palette, sw.js
 - **[UI]** `2:56 PM` Updated UI & reader components: cloud sync, sw.js
 - **[OCR Fix]** `2:37 PM` Fixed VLM on Page 709: the great dragon → The great dragon _(Page 709)_

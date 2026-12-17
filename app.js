@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261217151602-autoc5dab6",
     "date": "2026-12-17",
-    "time": "3:17 PM",
+    "time": "3:23 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: navigation and insights",
     "pages": []
@@ -10904,8 +10904,23 @@ scReaderBackdrop.addEventListener("click", (e) => {
         const rObj = safeParse(rVal, {});
         const lTs = (lObj && lObj.last && lObj.last.ts) || 0;
         const rTs = (rObj && rObj.last && rObj.last.ts) || 0;
-        if (rTs > lTs) {
-          localStorage.setItem(k, rVal);
+        const lVols = (lObj && lObj.vols) || {};
+        const rVols = (rObj && rObj.vols) || {};
+        const mergedVols = Object.assign({}, rVols, lVols);
+        for (const v of Object.keys(rVols)) {
+          const rv = rVols[v];
+          const lv = lVols[v];
+          if (!lv || ((rv && rv.ts) || 0) > ((lv && lv.ts) || 0)) {
+            mergedVols[v] = rv;
+          }
+        }
+        const merged = Object.assign({}, rObj, lObj, {
+          last: rTs > lTs ? rObj.last : (lObj.last || rObj.last),
+          vols: mergedVols,
+        });
+        const nextStr = JSON.stringify(merged);
+        if (nextStr !== lVal) {
+          localStorage.setItem(k, nextStr);
           changed = true;
         }
       } else if (k === "twelve_page_notes_v1") {
