@@ -211,7 +211,11 @@
 
   function openOrResumeReader() {
     if (!(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) && location.hostname === "twelvearchive.org") {
-      location.href = "https://read.twelvearchive.org/";
+      const _last = (typeof loadReaderState === "function" ? loadReaderState().last : null) || {};
+      const _qs = new URLSearchParams();
+      if (Number(_last.g) > 0) _qs.set("g", String(Number(_last.g)));
+      if (Number(_last.scroll) > 0) _qs.set("scroll", String(Math.round(Number(_last.scroll))));
+      location.href = "https://read.twelvearchive.org/" + (_qs.toString() ? "?" + _qs.toString() : "");
       return;
     }
     if (typeof window.openCodexReader === "function") {
