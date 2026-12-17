@@ -330,8 +330,65 @@
   window.Twelve.cloudSync = { openModal, pullNow, pushNow };
   window.twelveSyncNow = pushNow;
 
+  let autoPushTimer = null;
+  let dirtyForPush = false;
+  let lastSnapshotJson = "";
+
+  function snapshotHash() {
+    try { return JSON.stringify(collectLocalData()); } catch (_) { return ""; }
+  }
+
+  function schedulePush(delayMs = 2500) {
+    if (!getToken()) return;
+    const cur = snapshotHash();
+    if (!cur || cur === lastSnapshotJson) return;
+    dirtyForPush = true;
+    clearTimeout(autoPushTimer);
+    autoPushTimer = setTimeout(() => {
+      flushPush();
+    }, delayMs);
+  }
+
+  async function flushPush() {
+    clearTimeout(autoPushTimer);
+    autoPushTimer = null;
+    if (!getToken() || !dirtyForPush || !navigator.onLine) return;
+    const cur = snapshotHash();
+    if (cur && cur === lastSnapshotJson) {
+      dirtyForPush = false;
+      return;
+    }
+    dirtyForPush = false;
+    try {
+      await pushNow();
+      lastSnapshotJson = snapshotHash();
+    } catch (_) {
+      dirtyForPush = true; // retry on next online/visibility event
+    }
+  }
+
+  // Initialize baseline snapshot so first load doesn't trigger a redundant push
+  lastSnapshotJson = snapshotHash();
+
+  // Periodically detect local changes (progress, highlights, notes) without patching every module
+  setInterval(() => {
+    if (getToken()) schedulePush(2500);
+  }, 4000);
+
   document.addEventListener("visibilitychange", () => {
-    if (getToken() && document.visibilityState === "visible") pullNow();
+    if (!getToken()) return;
+    if (document.visibilityState === "hidden") {
+      flushPush();
+    } else if (document.visibilityState === "visible") {
+      if (dirtyForPush) flushPush();
+      else pullNow().then(() => { lastSnapshotJson = snapshotHash(); }).catch(() => {});
+    }
+  });
+
+  window.addEventListener("pagehide", () => flushPush());
+  window.addEventListener("online", () => {
+    if (dirtyForPush) flushPush();
+    else if (getToken()) pullNow().then(() => { lastSnapshotJson = snapshotHash(); }).catch(() => {});
   });
 
   if (document.readyState === "loading") {

@@ -2,6 +2,40 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217144642-autoca0c40",
+    "date": "2026-12-17",
+    "time": "2:47 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: cloud sync, sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261217143723-358072",
+    "date": "2026-12-17",
+    "time": "2:37 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 709: the great dragon → The great dragon",
+    "pages": [
+      {
+        "label": "Page 709",
+        "g": 709
+      }
+    ]
+  },
+  {
+    "id": "20261217143613-397239",
+    "date": "2026-12-17",
+    "time": "2:36 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 707: The Chinese : their → The Chinese: their",
+    "pages": [
+      {
+        "label": "Page 707",
+        "g": 707
+      }
+    ]
+  },
+  {
     "id": "20261217142903-088412",
     "date": "2026-12-17",
     "time": "2:30 PM",
@@ -11109,8 +11143,65 @@ scReaderBackdrop.addEventListener("click", (e) => {
   window.Twelve.cloudSync = { openModal, pullNow, pushNow };
   window.twelveSyncNow = pushNow;
 
+  let autoPushTimer = null;
+  let dirtyForPush = false;
+  let lastSnapshotJson = "";
+
+  function snapshotHash() {
+    try { return JSON.stringify(collectLocalData()); } catch (_) { return ""; }
+  }
+
+  function schedulePush(delayMs = 2500) {
+    if (!getToken()) return;
+    const cur = snapshotHash();
+    if (!cur || cur === lastSnapshotJson) return;
+    dirtyForPush = true;
+    clearTimeout(autoPushTimer);
+    autoPushTimer = setTimeout(() => {
+      flushPush();
+    }, delayMs);
+  }
+
+  async function flushPush() {
+    clearTimeout(autoPushTimer);
+    autoPushTimer = null;
+    if (!getToken() || !dirtyForPush || !navigator.onLine) return;
+    const cur = snapshotHash();
+    if (cur && cur === lastSnapshotJson) {
+      dirtyForPush = false;
+      return;
+    }
+    dirtyForPush = false;
+    try {
+      await pushNow();
+      lastSnapshotJson = snapshotHash();
+    } catch (_) {
+      dirtyForPush = true; // retry on next online/visibility event
+    }
+  }
+
+  // Initialize baseline snapshot so first load doesn't trigger a redundant push
+  lastSnapshotJson = snapshotHash();
+
+  // Periodically detect local changes (progress, highlights, notes) without patching every module
+  setInterval(() => {
+    if (getToken()) schedulePush(2500);
+  }, 4000);
+
   document.addEventListener("visibilitychange", () => {
-    if (getToken() && document.visibilityState === "visible") pullNow();
+    if (!getToken()) return;
+    if (document.visibilityState === "hidden") {
+      flushPush();
+    } else if (document.visibilityState === "visible") {
+      if (dirtyForPush) flushPush();
+      else pullNow().then(() => { lastSnapshotJson = snapshotHash(); }).catch(() => {});
+    }
+  });
+
+  window.addEventListener("pagehide", () => flushPush());
+  window.addEventListener("online", () => {
+    if (dirtyForPush) flushPush();
+    else if (getToken()) pullNow().then(() => { lastSnapshotJson = snapshotHash(); }).catch(() => {});
   });
 
   if (document.readyState === "loading") {

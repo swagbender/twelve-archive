@@ -1,6 +1,40 @@
 {
   "entries": [
     {
+      "id": "20261217144642-autoca0c40",
+      "date": "2026-12-17",
+      "time": "2:47 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: cloud sync, sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261217143723-358072",
+      "date": "2026-12-17",
+      "time": "2:37 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 709: the great dragon → The great dragon",
+      "pages": [
+        {
+          "label": "Page 709",
+          "g": 709
+        }
+      ]
+    },
+    {
+      "id": "20261217143613-397239",
+      "date": "2026-12-17",
+      "time": "2:36 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 707: The Chinese : their → The Chinese: their",
+      "pages": [
+        {
+          "label": "Page 707",
+          "g": 707
+        }
+      ]
+    },
+    {
       "id": "20261217142903-088412",
       "date": "2026-12-17",
       "time": "2:30 PM",

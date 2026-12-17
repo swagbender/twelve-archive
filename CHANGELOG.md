@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-17
+- **[UI]** `2:47 PM` Updated UI & reader components: cloud sync, sw.js
+- **[OCR Fix]** `2:37 PM` Fixed VLM on Page 709: the great dragon → The great dragon _(Page 709)_
+- **[OCR Fix]** `2:36 PM` Fixed VLM on Page 707: The Chinese : their → The Chinese: their _(Page 707)_
 - **[OCR Fix]** `2:30 PM` Fixed VLM on Page 704: the idea of the divine → The idea of the divine _(Page 704)_
 - **[OCR Fix]** `2:28 PM` Fixed VLM on Page 703: rejection of moral → Rejection of moral _(Page 703)_
 - **[UI]** `2:22 PM` Updated UI & reader components: pdf renderer, sw.js
