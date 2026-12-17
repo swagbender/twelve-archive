@@ -1476,7 +1476,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   }}
   .zen-exit-pill {{
     position: fixed;
-    top: 52px;
+    top: 12px;
     right: 16px;
     z-index: 2147483646;
     display: none;

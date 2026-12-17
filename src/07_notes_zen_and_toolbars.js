@@ -1510,8 +1510,8 @@
       }
     }
 
-    // 2. Display-toggled overlay modals (Atlas, Lineage, Themes, Authors)
-    for (const mid of ["twelve-atlas-modal", "twelve-lineage-modal", "twelve-themes-modal", "twelve-authors-modal"]) {
+    // 2. Display-toggled overlay modals (Passage Preview, Atlas, Lineage, Themes, Authors)
+    for (const mid of ["twelve-passage-preview-overlay", "twelve-atlas-modal", "twelve-lineage-modal", "twelve-themes-modal", "twelve-authors-modal"]) {
       const mEl = document.getElementById(mid);
       if (mEl && mEl.style.display && mEl.style.display !== "none") {
         e.preventDefault();

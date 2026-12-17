@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261216201612-auto4bf19b",
+    "date": "2026-12-16",
+    "time": "8:16 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
     "id": "20261216200451-autod08fad",
     "date": "2026-12-16",
     "time": "8:08 PM",
@@ -6869,8 +6877,8 @@ document.addEventListener("keydown", (e) => {
       }
     }
 
-    // 2. Display-toggled overlay modals (Atlas, Lineage, Themes, Authors)
-    for (const mid of ["twelve-atlas-modal", "twelve-lineage-modal", "twelve-themes-modal", "twelve-authors-modal"]) {
+    // 2. Display-toggled overlay modals (Passage Preview, Atlas, Lineage, Themes, Authors)
+    for (const mid of ["twelve-passage-preview-overlay", "twelve-atlas-modal", "twelve-lineage-modal", "twelve-themes-modal", "twelve-authors-modal"]) {
       const mEl = document.getElementById(mid);
       if (mEl && mEl.style.display && mEl.style.display !== "none") {
         e.preventDefault();
