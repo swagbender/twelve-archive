@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261217093411-autoca0c40",
     "date": "2026-12-17",
-    "time": "9:36 AM",
+    "time": "9:42 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: cloud sync, sw.js",
     "pages": []
@@ -10607,9 +10607,249 @@ scReaderBackdrop.addEventListener("click", (e) => {
   // Double-click now leaves native word selection intact so the 4-action selection popover (Search / Fix / Cite / Dict) opens instead.
 
 })();
-// Legacy GitHub Gist sync disabled — replaced by Cloudflare Worker sync (api.twelvearchive.org/progress) in 05_navigation_and_insights.js
+// Cloudflare Worker Cloud Sync (api.twelvearchive.org/progress)
 (function () {
-  window.twelveSyncNow = function () {};
+  const SYNC_API = "https://api.twelvearchive.org/progress";
+  const TOKEN_KEY = "twelve_sync_token";
+  const DEVICE_KEY = "twelve_device_id_v1";
+  const READER_KEY = "twelve_reader_progress_v1";
+
+  function getToken() {
+    try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (_e) { return ""; }
+  }
+
+  function setToken(t) {
+    try {
+      if (t) localStorage.setItem(TOKEN_KEY, t.trim());
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch (_e) {}
+  }
+
+  function getDeviceId() {
+    try {
+      let id = localStorage.getItem(DEVICE_KEY);
+      if (!id) {
+        id = "dev_" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem(DEVICE_KEY, id);
+      }
+      return id;
+    } catch (_e) {
+      return "dev_unknown";
+    }
+  }
+
+  function getDeviceLabel() {
+    const ua = navigator.userAgent || "";
+    const isPhone = /iPhone|Android.*Mobile/i.test(ua);
+    const isTablet = /iPad|Android(?!.*Mobile)/i.test(ua);
+    const os = /iPhone|iPad/i.test(ua) ? "iOS" : /Mac/i.test(ua) ? "Mac" : /Android/i.test(ua) ? "Android" : /Win/i.test(ua) ? "Windows" : "Device";
+    const browser = /CriOS|Chrome/i.test(ua) ? "Chrome" : /Safari/i.test(ua) ? "Safari" : /Firefox/i.test(ua) ? "Firefox" : "Browser";
+    const kind = isPhone ? "Phone" : isTablet ? "Tablet" : os;
+    return `${kind} · ${browser} (${location.host})`;
+  }
+
+  function loadReaderState() {
+    try { return JSON.parse(localStorage.getItem(READER_KEY) || "{}") || {}; } catch (_e) { return {}; }
+  }
+
+  function stampDevice(st) {
+    const copy = Object.assign({}, st || {});
+    copy.devices = Object.assign({}, copy.devices || {});
+    const id = getDeviceId();
+    copy.devices[id] = {
+      id,
+      label: getDeviceLabel(),
+      ts: Date.now(),
+      last: copy.last || null,
+    };
+    return copy;
+  }
+
+  // Capture #sync=TOKEN from URL on mobile
+  try {
+    const m = (location.hash || "").match(/sync=([A-Za-z0-9_-]+)/);
+    if (m) {
+      setToken(m[1]);
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  } catch (_e) {}
+
+  let lastStatus = getToken() ? "Ready" : "Not configured";
+  let lastSnapshot = null;
+
+  async function pullNow() {
+    const token = getToken();
+    if (!token) { lastStatus = "No token saved"; updateModalUI(); return null; }
+    lastStatus = "Pulling…";
+    updateModalUI();
+    try {
+      const res = await fetch(SYNC_API, {
+        headers: { "Authorization": "Bearer " + token },
+      });
+      if (!res.ok) {
+        lastStatus = `Pull failed (${res.status})`;
+        updateModalUI();
+        return null;
+      }
+      const remote = await res.json();
+      lastSnapshot = remote;
+      const local = loadReaderState();
+      const localTs = (local && local.last && local.last.ts) || 0;
+      const remoteTs = (remote && remote.last && remote.last.ts) || 0;
+      if (remoteTs > localTs) {
+        localStorage.setItem(READER_KEY, JSON.stringify(remote));
+      }
+      lastStatus = `Synced ${new Date().toLocaleTimeString()}`;
+      updateModalUI();
+      return remote;
+    } catch (err) {
+      lastStatus = "Network error: " + (err && err.message ? err.message : "unknown");
+      updateModalUI();
+      return null;
+    }
+  }
+
+  async function pushNow() {
+    const token = getToken();
+    if (!token) { lastStatus = "No token saved"; updateModalUI(); return false; }
+    lastStatus = "Pushing…";
+    updateModalUI();
+    try {
+      // Pull first so we preserve other devices in copy.devices
+      let base = {};
+      try {
+        const getRes = await fetch(SYNC_API, { headers: { "Authorization": "Bearer " + token } });
+        if (getRes.ok) base = await getRes.json();
+      } catch (_e) {}
+      const local = loadReaderState();
+      const merged = Object.assign({}, base, local);
+      merged.devices = Object.assign({}, base.devices || {}, local.devices || {});
+      const payload = stampDevice(merged);
+      const res = await fetch(SYNC_API, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token,
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        lastStatus = `Push failed (${res.status})`;
+        updateModalUI();
+        return false;
+      }
+      lastSnapshot = payload;
+      try { localStorage.setItem(READER_KEY, JSON.stringify(payload)); } catch (_e) {}
+      lastStatus = `Pushed ${new Date().toLocaleTimeString()}`;
+      updateModalUI();
+      return true;
+    } catch (err) {
+      lastStatus = "Network error: " + (err && err.message ? err.message : "unknown");
+      updateModalUI();
+      return false;
+    }
+  }
+
+  function formatDevices(snap) {
+    const devices = (snap && snap.devices) ? Object.values(snap.devices) : [];
+    if (!devices.length) return `<div style="opacity:0.7;font-size:12px;">No devices checked in yet.</div>`;
+    const myId = getDeviceId();
+    devices.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    return devices.map((d) => {
+      const badge = d.id === myId ? ` <span style="font-size:10px;padding:1px 5px;border-radius:4px;background:#2f855a;color:#fff;">This device</span>` : "";
+      const when = d.ts ? new Date(d.ts).toLocaleString() : "unknown";
+      const page = d.last && d.last.g ? `p. ${d.last.g} (Vol ${d.last.v || "?"})` : "no page yet";
+      return `<div style="padding:6px 8px;border:1px solid rgba(255,255,255,0.12);border-radius:6px;margin-bottom:6px;font-size:12px;">
+        <div><strong>${d.label || d.id}</strong>${badge}</div>
+        <div style="opacity:0.8;margin-top:2px;">${page} · ${when}</div>
+      </div>`;
+    }).join("");
+  }
+
+  function ensureModal() {
+    let modal = document.getElementById("twelve-cf-sync-modal");
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.id = "twelve-cf-sync-modal";
+    modal.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;padding:16px;";
+    modal.innerHTML = `
+      <div style="width:100%;max-width:420px;background:#1a1c20;color:#f1f5f9;border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:16px;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,0.5);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:15px;">Cloud Sync (Cloudflare)</strong>
+          <button id="twelve-cf-sync-close" style="background:none;border:none;color:#cbd5e1;font-size:18px;cursor:pointer;">×</button>
+        </div>
+        <label style="display:block;font-size:12px;margin-bottom:4px;opacity:0.9;">Sync Token</label>
+        <input id="twelve-cf-sync-token" type="password" autocomplete="off" placeholder="Paste SYNC_TOKEN…"
+          style="width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:#0f1115;color:#fff;margin-bottom:8px;font-size:13px;" />
+        <div id="twelve-cf-sync-status" style="font-size:12px;opacity:0.85;min-height:18px;margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <button id="twelve-cf-sync-save" style="padding:6px 10px;border-radius:6px;border:none;background:#2563eb;color:#fff;font-size:12px;cursor:pointer;">Save Token</button>
+          <button id="twelve-cf-sync-push" style="padding:6px 10px;border-radius:6px;border:none;background:#0f766e;color:#fff;font-size:12px;cursor:pointer;">Push Now</button>
+          <button id="twelve-cf-sync-pull" style="padding:6px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#e2e8f0;font-size:12px;cursor:pointer;">Pull Now</button>
+          <button id="twelve-cf-sync-clear" style="padding:6px 10px;border-radius:6px;border:1px solid rgba(239,68,68,0.4);background:transparent;color:#fca5a5;font-size:12px;cursor:pointer;">Clear</button>
+        </div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:6px;opacity:0.9;">Checked-in Devices</div>
+        <div id="twelve-cf-sync-devices" style="max-height:180px;overflow-y:auto;"></div>
+      </div>`;
+    document.body.appendChild(modal);
+
+    modal.querySelector("#twelve-cf-sync-close").addEventListener("click", () => { modal.style.display = "none"; });
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.style.display = "none"; });
+    modal.querySelector("#twelve-cf-sync-save").addEventListener("click", async () => {
+      const val = modal.querySelector("#twelve-cf-sync-token").value.trim();
+      setToken(val);
+      lastStatus = val ? "Token saved" : "Token cleared";
+      updateModalUI();
+      if (val) await pushNow();
+    });
+    modal.querySelector("#twelve-cf-sync-push").addEventListener("click", pushNow);
+    modal.querySelector("#twelve-cf-sync-pull").addEventListener("click", pullNow);
+    modal.querySelector("#twelve-cf-sync-clear").addEventListener("click", () => {
+      setToken("");
+      modal.querySelector("#twelve-cf-sync-token").value = "";
+      lastStatus = "Token cleared";
+      updateModalUI();
+    });
+    return modal;
+  }
+
+  function updateModalUI() {
+    const modal = document.getElementById("twelve-cf-sync-modal");
+    if (!modal) return;
+    const statusEl = modal.querySelector("#twelve-cf-sync-status");
+    const devEl = modal.querySelector("#twelve-cf-sync-devices");
+    if (statusEl) statusEl.textContent = lastStatus;
+    if (devEl) devEl.innerHTML = formatDevices(lastSnapshot);
+  }
+
+  function openModal() {
+    const modal = ensureModal();
+    modal.querySelector("#twelve-cf-sync-token").value = getToken();
+    modal.style.display = "flex";
+    updateModalUI();
+    if (getToken()) pullNow();
+  }
+
+  function mountButton() {
+    if (document.getElementById("twelve-cf-sync-btn")) return;
+    const btn = document.createElement("button");
+    btn.id = "twelve-cf-sync-btn";
+    btn.textContent = "Cloud Sync";
+    btn.title = "Cloudflare Worker sync & checked-in devices";
+    btn.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:9990;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:rgba(26,28,32,0.88);color:#e2e8f0;font-size:12px;cursor:pointer;backdrop-filter:blur(6px);";
+    btn.addEventListener("click", openModal);
+    document.body.appendChild(btn);
+  }
+
+  window.Twelve = window.Twelve || {};
+  window.Twelve.cloudSync = { openModal, pullNow, pushNow };
+  window.twelveSyncNow = pushNow;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountButton);
+  } else {
+    mountButton();
+  }
 })();
 // Standalone Codex Idea & Scripture Resonance Arc Map (easy to remove: delete src/12_arc_map.js & rebuild)
 (function initTwelveArcMap() {
