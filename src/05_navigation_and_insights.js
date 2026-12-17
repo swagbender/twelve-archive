@@ -568,6 +568,16 @@
       .catch(() => {});
   }
 
+  (function captureSyncTokenFromHash() {
+    try {
+      const m = location.hash.match(/sync=([A-Za-z0-9_-]+)/);
+      if (m) {
+        localStorage.setItem("twelve_sync_token", m[1]);
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    } catch (_e) {}
+  })();
+
   pullCloudProgress();
 
   const setPlaceBtn = document.getElementById("peek-set-place-btn");

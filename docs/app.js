@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261217092238-auto65468f",
     "date": "2026-12-17",
-    "time": "9:23 AM",
+    "time": "9:27 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: navigation and insights, sw.js",
     "pages": []
@@ -4581,6 +4581,16 @@ document.addEventListener("keydown", (e) => {
       })
       .catch(() => {});
   }
+
+  (function captureSyncTokenFromHash() {
+    try {
+      const m = location.hash.match(/sync=([A-Za-z0-9_-]+)/);
+      if (m) {
+        localStorage.setItem("twelve_sync_token", m[1]);
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    } catch (_e) {}
+  })();
 
   pullCloudProgress();
 
