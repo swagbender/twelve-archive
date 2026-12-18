@@ -3,7 +3,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261217161427-auto3c1b3c",
     "date": "2026-12-17",
-    "time": "4:18 PM",
+    "time": "4:21 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: update notifier, sw.js",
     "pages": []
