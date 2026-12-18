@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-17
+- **[UI]** `4:40 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `4:37 PM` Fixed VLM on Page 734: seed-which seed → seed - which seed _(Page 734)_
+- **[OCR Fix]** `4:36 PM` Fixed VLM on Page 733: allaround → all-around _(Page 733)_
 - **[UI]** `4:26 PM` Updated UI & reader components: sw.js
 - **[UI]** `4:24 PM` Updated UI & reader components: update notifier, sw.js
 - **[UI]** `4:02 PM` Updated UI & reader components: sw.js

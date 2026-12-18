@@ -1,6 +1,40 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217164044-auto4bf19b",
+    "date": "2026-12-17",
+    "time": "4:40 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261217163722-612170",
+    "date": "2026-12-17",
+    "time": "4:37 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 734: seed-which seed → seed - which seed",
+    "pages": [
+      {
+        "label": "Page 734",
+        "g": 734
+      }
+    ]
+  },
+  {
+    "id": "20261217163640-711162",
+    "date": "2026-12-17",
+    "time": "4:36 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 733: allaround → all-around",
+    "pages": [
+      {
+        "label": "Page 733",
+        "g": 733
+      }
+    ]
+  },
+  {
     "id": "20261217162625-auto4bf19b",
     "date": "2026-12-17",
     "time": "4:26 PM",
