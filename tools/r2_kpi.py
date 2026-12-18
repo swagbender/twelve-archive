@@ -45,6 +45,8 @@ FREE_STORAGE = 10 * 1000**3   # 10 GB Cloudflare R2 free tier
 FREE_CLASS_A = 1_000_000      # 1M Class A ops/month free tier
 FREE_CLASS_B = 10_000_000     # 10M Class B ops/month free tier
 FREE_WORKER_REQS = 100_000    # 100k Worker requests/day free tier
+FREE_KV_READS = 100_000       # 100k KV reads/day free tier
+FREE_KV_WRITES = 1_000        # 1k KV writes/day free tier
 
 
 def kc(service, required=True):
@@ -191,6 +193,39 @@ def fetch_worker_requests_today(account_id, api_token, now_utc):
     return sum(int((r.get("sum") or {}).get("requests") or 0) for r in rows)
 
 
+def fetch_kv_operations_today(account_id, api_token, now_utc):
+    today = now_utc.strftime("%Y-%m-%d")
+    query = """
+    query KvDailyOps($accountTag: string!, $date: Date!) {
+      viewer {
+        accounts(filter: {accountTag: $accountTag}) {
+          kvOperationsAdaptiveGroups(
+            limit: 10
+            filter: {date_geq: $date, date_leq: $date}
+          ) {
+            dimensions {
+              actionType
+            }
+            sum {
+              requests
+            }
+          }
+        }
+      }
+    }
+    """
+    data = cf_graphql(api_token, query, {"accountTag": account_id, "date": today})
+    accounts = data.get("viewer", {}).get("accounts", [])
+    groups = accounts[0].get("kvOperationsAdaptiveGroups", []) if accounts else []
+    counts = {"read": 0, "write": 0, "delete": 0, "list": 0}
+    for g in groups:
+        action = (g.get("dimensions") or {}).get("actionType") or ""
+        reqs = int((g.get("sum") or {}).get("requests") or 0)
+        if action in counts:
+            counts[action] += reqs
+    return counts
+
+
 def fetch_cache_hit_ratio_today(zone_id, api_token, now_utc):
     today = now_utc.strftime("%Y-%m-%d")
     query = """
@@ -255,6 +290,8 @@ def main():
     ops_err = None
     worker_reqs = None
     worker_err = None
+    kv_ops = None
+    kv_err = None
     cache_stats = None
     cache_err = None
 
@@ -268,6 +305,11 @@ def main():
             worker_reqs = fetch_worker_requests_today(account_id, cf_token, now)
         except Exception as exc:
             worker_err = str(exc)
+
+        try:
+            kv_ops = fetch_kv_operations_today(account_id, cf_token, now)
+        except Exception as exc:
+            kv_err = str(exc)
 
         if zone_id:
             try:
@@ -312,6 +354,20 @@ def main():
         elif worker_err:
             out["workersError"] = worker_err
 
+        if kv_ops is not None:
+            out["kv"] = {
+                "readsTodayUtc": kv_ops["read"],
+                "readsLimit": FREE_KV_READS,
+                "readsPct": round((kv_ops["read"] / FREE_KV_READS) * 100, 2),
+                "writesTodayUtc": kv_ops["write"],
+                "writesLimit": FREE_KV_WRITES,
+                "writesPct": round((kv_ops["write"] / FREE_KV_WRITES) * 100, 2),
+                "deletesTodayUtc": kv_ops["delete"],
+                "listsTodayUtc": kv_ops["list"],
+            }
+        elif kv_err:
+            out["kvError"] = kv_err
+
         if cache_stats is not None:
             cached, total = cache_stats
             out["cdnCache"] = {
@@ -351,6 +407,12 @@ def main():
         print(f"Workers   : {worker_reqs:,} / 100,000 reqs (today)     {bar(worker_reqs, FREE_WORKER_REQS)}")
     elif worker_err:
         print(f"Workers   : unavailable ({worker_err})")
+
+    if kv_ops is not None:
+        print(f"KV Reads  : {kv_ops['read']:,} / 100,000 ops (today)      {bar(kv_ops['read'], FREE_KV_READS)}")
+        print(f"KV Writes : {kv_ops['write']:,} / 1,000 ops (today)        {bar(kv_ops['write'], FREE_KV_WRITES)}")
+    elif kv_err:
+        print(f"KV Ops    : unavailable ({kv_err})")
 
     if cache_stats is not None:
         cached, total = cache_stats
