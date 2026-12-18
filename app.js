@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261218154141-auto4aa9ff",
     "date": "2026-12-18",
-    "time": "3:42 PM",
+    "time": "3:50 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: notes zen and toolbars",
     "pages": []
@@ -7709,7 +7709,7 @@ document.addEventListener("keydown", (e) => {
     }
 
     // 2. Display-toggled overlay modals (Passage Preview, Atlas, Lineage, Themes, Authors)
-    for (const mid of ["twelve-passage-preview-overlay", "twelve-atlas-modal", "twelve-lineage-modal", "twelve-themes-modal", "twelve-authors-modal"]) {
+    for (const mid of ["twelve-notes-index-modal", "twelve-passage-preview-overlay", "twelve-atlas-modal", "twelve-lineage-modal", "twelve-themes-modal", "twelve-authors-modal"]) {
       const mEl = document.getElementById(mid);
       if (mEl && mEl.style.display && mEl.style.display !== "none") {
         e.preventDefault();
