@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261218144449-auto4bf19b",
+    "date": "2026-12-18",
+    "time": "2:48 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
     "id": "20261218143155-auto4bf19b",
     "date": "2026-12-18",
     "time": "2:36 PM",
@@ -23,7 +31,16 @@ window.TWELVE_CHANGELOG = [
     "time": "2:12 PM",
     "category": "OCR Fix",
     "summary": "Fixed OCR: MAN → WON",
-    "pages": []
+    "pages": [
+      "p.34",
+      "p.38",
+      "p.101",
+      "p.276",
+      "p.733",
+      "p.843",
+      "p.846",
+      "p.1067"
+    ]
   },
   {
     "id": "20261218140747-1",
@@ -31,7 +48,9 @@ window.TWELVE_CHANGELOG = [
     "time": "2:07 PM",
     "category": "OCR Fix",
     "summary": "Fixed OCR: In Biology : A process → In Biology: A process",
-    "pages": []
+    "pages": [
+      "p.851"
+    ]
   },
   {
     "id": "20261218140747-0",
@@ -39,7 +58,9 @@ window.TWELVE_CHANGELOG = [
     "time": "2:07 PM",
     "category": "OCR Fix",
     "summary": "Fixed OCR: Osmosis : The process → Osmosis: The process",
-    "pages": []
+    "pages": [
+      "p.851"
+    ]
   },
   {
     "id": "20261218140219-autod08fad",
