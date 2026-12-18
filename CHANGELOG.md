@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-18
+- **[OCR Fix]** `2:12 PM` Fixed OCR: MAN → WON
+- **[OCR Fix]** `2:07 PM` Fixed OCR: In Biology : A process → In Biology: A process
+- **[OCR Fix]** `2:07 PM` Fixed OCR: Osmosis : The process → Osmosis: The process
 - **[UI]** `2:03 PM` Updated UI & reader components: ocr_index.py, sw.js
 - **[UI]** `1:56 PM` Updated UI & reader components: drawer and fixes, cloud sync, sw.js
 - **[OCR Fix]** `11:55 AM` Fixed VLM on Page 832: consciousness- we are → consciousness - we are _(Page 832)_

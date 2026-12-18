@@ -879,6 +879,18 @@
     [
       "oncesocialized",
       "once-socialized"
+    ],
+    [
+      "Osmosis\\s+:\\s+The\\s+process",
+      "Osmosis: The process"
+    ],
+    [
+      "In\\s+Biology\\s+:\\s+A\\s+process",
+      "In Biology: A process"
+    ],
+    [
+      "MAN",
+      "WON"
     ]
   ]
 }

@@ -2,6 +2,30 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261218140747-2",
+    "date": "2026-12-18",
+    "time": "2:12 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: MAN → WON",
+    "pages": []
+  },
+  {
+    "id": "20261218140747-1",
+    "date": "2026-12-18",
+    "time": "2:07 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: In Biology : A process → In Biology: A process",
+    "pages": []
+  },
+  {
+    "id": "20261218140747-0",
+    "date": "2026-12-18",
+    "time": "2:07 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Osmosis : The process → Osmosis: The process",
+    "pages": []
+  },
+  {
     "id": "20261218140219-autod08fad",
     "date": "2026-12-18",
     "time": "2:03 PM",
