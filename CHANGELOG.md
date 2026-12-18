@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-18
+- **[UI]** `2:36 PM` Updated UI & reader components: sw.js
 - **[UI]** `2:25 PM` Updated UI & reader components: drawer and fixes, sw.js
 - **[OCR Fix]** `2:12 PM` Fixed OCR: MAN → WON
 - **[OCR Fix]** `2:07 PM` Fixed OCR: In Biology : A process → In Biology: A process
