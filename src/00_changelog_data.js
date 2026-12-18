@@ -1,6 +1,40 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217181555-auto4bf19b",
+    "date": "2026-12-17",
+    "time": "6:15 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261217181336-236013",
+    "date": "2026-12-17",
+    "time": "6:13 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 783: \"where one → \"Where one",
+    "pages": [
+      {
+        "label": "Page 783",
+        "g": 783
+      }
+    ]
+  },
+  {
+    "id": "20261217181307-308616",
+    "date": "2026-12-17",
+    "time": "6:13 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 782: electrical pulses- → electrical pulses.",
+    "pages": [
+      {
+        "label": "Page 782",
+        "g": 782
+      }
+    ]
+  },
+  {
     "id": "20261217174040-auto4bf19b",
     "date": "2026-12-17",
     "time": "5:40 PM",

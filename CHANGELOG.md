@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-17
+- **[UI]** `6:15 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `6:13 PM` Fixed VLM on Page 783: "where one → "Where one _(Page 783)_
+- **[OCR Fix]** `6:13 PM` Fixed VLM on Page 782: electrical pulses- → electrical pulses. _(Page 782)_
 - **[UI]** `5:40 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:36 PM` Fixed VLM on Page 760: its selfaware collective → its self-aware collective _(Page 760)_
 - **[OCR Fix]** `5:25 PM` Fixed VLM on Page 751: - Success is → • Success is _(Page 751)_
