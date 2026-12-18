@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-17
+- **[UI]** `6:44 PM` Updated UI & reader components: notes zen and toolbars, sw.js
+- **[OCR Fix]** `6:42 PM` Fixed VLM on Page 787: the enchanted → The enchanted _(Page 787)_
 - **[UI]** `6:40 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `6:25 PM` Fixed VLM on Page 787: same thing : immersion → same thing: immersion _(Page 787)_
 - **[UI]** `6:15 PM` Updated UI & reader components: sw.js

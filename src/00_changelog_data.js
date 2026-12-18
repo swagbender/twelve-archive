@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217184312-auto36027b",
+    "date": "2026-12-17",
+    "time": "6:44 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: notes zen and toolbars, sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261217184202-648937",
+    "date": "2026-12-17",
+    "time": "6:42 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 787: the enchanted → The enchanted",
+    "pages": [
+      {
+        "label": "Page 787",
+        "g": 787
+      }
+    ]
+  },
+  {
     "id": "20261217183204-auto4bf19b",
     "date": "2026-12-17",
     "time": "6:40 PM",

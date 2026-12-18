@@ -1534,6 +1534,15 @@
       return;
     }
 
+    // 2c. OCR Fix panel inside #peek-drawer
+    const fixPanel = document.getElementById("ocr-fix-panel");
+    if (fixPanel && fixPanel.classList.contains("open")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      fixPanel.classList.remove("open");
+      return;
+    }
+
     // 3. Inline metabar Scripture/Ancient-Text preview card
     const scCard = document.getElementById("peek-scripture-card");
     if (scCard && scCard.style.display && scCard.style.display !== "none") {
