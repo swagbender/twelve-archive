@@ -1,6 +1,14 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261218140219-autod08fad",
+    "date": "2026-12-18",
+    "time": "2:03 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: ocr_index.py, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261218134942-auto3d1fbc",
     "date": "2026-12-18",
     "time": "1:56 PM",

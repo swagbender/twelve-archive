@@ -2420,7 +2420,18 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <button type="button" id="ocr-fix-copy-vlm" class="btn-card-act is-starred" title="Copy page-specific fix-vlm command">Copy VLM Page Fix</button>
+      <button type="button" id="ocr-fix-add-queue" class="btn-card-act" title="Queue this fix to sync across devices and run as a batch on Mac">Add to Queue</button>
       <span id="ocr-fix-status" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#81c995;"></span>
+    </div>
+    <div id="ocr-queue-box" style="display:none;flex-direction:column;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.14);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="ocr-queue-count" style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--gold-soft);">Queued Fixes (0)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="ocr-queue-copy-batch" class="btn-card-act is-starred" style="font-size:0.72rem;">Copy Batch Command (0)</button>
+          <button type="button" id="ocr-queue-clear" class="btn-card-act" style="font-size:0.72rem;">Clear</button>
+        </div>
+      </div>
+      <div id="ocr-queue-list" style="display:flex;flex-direction:column;gap:4px;"></div>
     </div>
   </div>
   <div id="page-notes-panel" class="ocr-fix-panel">
