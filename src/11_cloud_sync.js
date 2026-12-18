@@ -395,7 +395,7 @@
         e.stopPropagation();
         openModal();
       });
-      homeBar.appendChild(hBtn);
+      homeBar.insertAdjacentElement('afterend', hBtn);
     }
   }
 
