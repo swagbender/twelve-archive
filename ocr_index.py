@@ -1195,7 +1195,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   .peek-drawer.is-zen .peek-head,
   .peek-drawer.is-zen .peek-sub,
   .peek-drawer.is-zen .peek-foot,
-  .peek-drawer.is-zen .ocr-fix-panel:not(#resonance-panel) {{
+  .peek-drawer.is-zen .ocr-fix-panel:not(#resonance-panel):not(#ocr-fix-panel) {{
     display: none !important;
   }}
   .peek-drawer.is-zen #resonance-panel.open {{
