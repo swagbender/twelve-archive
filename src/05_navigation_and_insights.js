@@ -379,6 +379,12 @@
         gotoModalEl.classList.remove("open");
         return;
       }
+      const ocrFixPanelEl = document.getElementById("ocr-fix-panel");
+      if (ocrFixPanelEl && ocrFixPanelEl.classList.contains("open")) {
+        e.preventDefault();
+        ocrFixPanelEl.classList.remove("open");
+        return;
+      }
       if (drawer && drawer.classList.contains("open") && drawer.classList.contains("is-zen") && window.toggleZenMode) {
         e.preventDefault();
         window.toggleZenMode(false);

@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261217183204-auto4bf19b",
     "date": "2026-12-17",
-    "time": "6:32 PM",
+    "time": "6:37 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -4833,6 +4833,12 @@ document.addEventListener("keydown", (e) => {
       if (gotoModalEl && gotoModalEl.classList.contains("open")) {
         e.preventDefault();
         gotoModalEl.classList.remove("open");
+        return;
+      }
+      const ocrFixPanelEl = document.getElementById("ocr-fix-panel");
+      if (ocrFixPanelEl && ocrFixPanelEl.classList.contains("open")) {
+        e.preventDefault();
+        ocrFixPanelEl.classList.remove("open");
         return;
       }
       if (drawer && drawer.classList.contains("open") && drawer.classList.contains("is-zen") && window.toggleZenMode) {
