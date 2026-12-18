@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-17
-- **[UI]** `4:55 PM` Updated UI & reader components: sw.js
+- **[UI]** `5:00 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `4:53 PM` Fixed VLM on Page 747: No Body makes it the first time.
 3 → No Body makes it the first time. _(Page 747)_
 - **[UI]** `4:40 PM` Updated UI & reader components: sw.js

@@ -774,7 +774,7 @@
 
   if (fixGoodEl && fixCopyVlmBtn) {
     fixGoodEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         fixCopyVlmBtn.click();
       }

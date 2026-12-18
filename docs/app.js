@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261217165458-auto4bf19b",
     "date": "2026-12-17",
-    "time": "4:55 PM",
+    "time": "5:00 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -3835,7 +3835,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 
   if (fixGoodEl && fixCopyVlmBtn) {
     fixGoodEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         fixCopyVlmBtn.click();
       }
