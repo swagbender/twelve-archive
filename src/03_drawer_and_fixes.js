@@ -482,6 +482,17 @@
   try {
     const saved = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
     if (Array.isArray(saved)) fixQueue = saved;
+
+  window.addEventListener("twelve-sync-queue-updated", () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+      if (Array.isArray(saved)) fixQueue = saved;
+      if (typeof renderFixQueue === "function") renderFixQueue();
+      else if (typeof updateQueueUI === "function") updateQueueUI();
+      else if (typeof renderQueueUI === "function") renderQueueUI();
+    } catch (_e) {}
+  });
+
   } catch (_e) {}
 
   function saveFixQueue() {

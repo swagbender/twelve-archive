@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-18
+- **[UI]** `1:50 PM` Updated UI & reader components: drawer and fixes, cloud sync, sw.js
+- **[OCR Fix]** `11:55 AM` Fixed VLM on Page 832: consciousness- we are → consciousness - we are _(Page 832)_
+- **[OCR Fix]** `10:53 AM` Fixed VLM on Page 827: -.. father signifies → ... father signifies _(Page 827)_
 - **[UI]** `10:47 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `10:34 AM` Fixed VLM on Page 817: as it charged → as if charged _(Page 817)_
 - **[UI]** `10:30 AM` Updated UI & reader components: cloud sync, sw.js

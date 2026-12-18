@@ -1,6 +1,40 @@
 {
   "entries": [
     {
+      "id": "20261218134942-auto3d1fbc",
+      "date": "2026-12-18",
+      "time": "1:50 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: drawer and fixes, cloud sync, sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261218115548-498477",
+      "date": "2026-12-18",
+      "time": "11:55 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 832: consciousness- we are → consciousness - we are",
+      "pages": [
+        {
+          "label": "Page 832",
+          "g": 832
+        }
+      ]
+    },
+    {
+      "id": "20261218105314-325619",
+      "date": "2026-12-18",
+      "time": "10:53 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed VLM on Page 827: -.. father signifies → ... father signifies",
+      "pages": [
+        {
+          "label": "Page 827",
+          "g": 827
+        }
+      ]
+    },
+    {
       "id": "20261218104048-auto4bf19b",
       "date": "2026-12-18",
       "time": "10:47 AM",

@@ -10,6 +10,7 @@
     "twelve_page_notes_v1",
     "twelve_saved_passages_v1",
     "twelve_recent_pages_v1",
+    "twelve_ocr_fix_queue_v1",
   ];
 
   function getToken() {
@@ -69,6 +70,22 @@
       const rVal = remoteData[k];
       const lVal = localStorage.getItem(k);
       if (rVal === lVal) continue;
+
+      if (k === "twelve_ocr_fix_queue_v1") {
+        const lArr = safeParse(lVal, []);
+        const rArr = safeParse(rVal, []);
+        const map = new Map();
+        if (Array.isArray(lArr)) for (const x of lArr) if (x && x.bad) map.set(x.bad, x);
+        if (Array.isArray(rArr)) for (const x of rArr) if (x && x.bad && !map.has(x.bad)) map.set(x.bad, x);
+        const merged = Array.from(map.values());
+        const mergedJson = JSON.stringify(merged);
+        if (mergedJson !== lVal) {
+          localStorage.setItem(k, mergedJson);
+          changed = true;
+          try { window.dispatchEvent(new Event("twelve-sync-queue-updated")); } catch (_e) {}
+        }
+        continue;
+      }
 
       if (k === READER_KEY) {
         const lObj = safeParse(lVal, {});

@@ -2,6 +2,40 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261218134942-auto3d1fbc",
+    "date": "2026-12-18",
+    "time": "1:50 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, cloud sync, sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261218115548-498477",
+    "date": "2026-12-18",
+    "time": "11:55 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 832: consciousness- we are → consciousness - we are",
+    "pages": [
+      {
+        "label": "Page 832",
+        "g": 832
+      }
+    ]
+  },
+  {
+    "id": "20261218105314-325619",
+    "date": "2026-12-18",
+    "time": "10:53 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 827: -.. father signifies → ... father signifies",
+    "pages": [
+      {
+        "label": "Page 827",
+        "g": 827
+      }
+    ]
+  },
+  {
     "id": "20261218104048-auto4bf19b",
     "date": "2026-12-18",
     "time": "10:47 AM",
@@ -3764,6 +3798,17 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   try {
     const saved = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
     if (Array.isArray(saved)) fixQueue = saved;
+
+  window.addEventListener("twelve-sync-queue-updated", () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+      if (Array.isArray(saved)) fixQueue = saved;
+      if (typeof renderFixQueue === "function") renderFixQueue();
+      else if (typeof updateQueueUI === "function") updateQueueUI();
+      else if (typeof renderQueueUI === "function") renderQueueUI();
+    } catch (_e) {}
+  });
+
   } catch (_e) {}
 
   function saveFixQueue() {
@@ -11190,6 +11235,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
     "twelve_page_notes_v1",
     "twelve_saved_passages_v1",
     "twelve_recent_pages_v1",
+    "twelve_ocr_fix_queue_v1",
   ];
 
   function getToken() {
@@ -11249,6 +11295,22 @@ scReaderBackdrop.addEventListener("click", (e) => {
       const rVal = remoteData[k];
       const lVal = localStorage.getItem(k);
       if (rVal === lVal) continue;
+
+      if (k === "twelve_ocr_fix_queue_v1") {
+        const lArr = safeParse(lVal, []);
+        const rArr = safeParse(rVal, []);
+        const map = new Map();
+        if (Array.isArray(lArr)) for (const x of lArr) if (x && x.bad) map.set(x.bad, x);
+        if (Array.isArray(rArr)) for (const x of rArr) if (x && x.bad && !map.has(x.bad)) map.set(x.bad, x);
+        const merged = Array.from(map.values());
+        const mergedJson = JSON.stringify(merged);
+        if (mergedJson !== lVal) {
+          localStorage.setItem(k, mergedJson);
+          changed = true;
+          try { window.dispatchEvent(new Event("twelve-sync-queue-updated")); } catch (_e) {}
+        }
+        continue;
+      }
 
       if (k === READER_KEY) {
         const lObj = safeParse(lVal, {});
