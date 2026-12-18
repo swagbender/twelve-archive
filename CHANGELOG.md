@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-17
+- **[UI]** `4:02 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `4:01 PM` Fixed VLM on Page 727: root → Root _(Page 727)_
 - **[UI]** `3:30 PM` Updated UI & reader components: cloud sync, sw.js
 - **[UI]** `3:23 PM` Updated UI & reader components: navigation and insights
 - **[UI]** `3:00 PM` Updated UI & reader components: command palette, sw.js
