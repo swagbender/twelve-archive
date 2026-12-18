@@ -2,6 +2,19 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217170108-519944",
+    "date": "2026-12-17",
+    "time": "5:02 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 747: the one without a second 1                    2 → The one without a second\n1                    2",
+    "pages": [
+      {
+        "label": "Page 747",
+        "g": 747
+      }
+    ]
+  },
+  {
     "id": "20261217165458-auto4bf19b",
     "date": "2026-12-17",
     "time": "5:00 PM",
