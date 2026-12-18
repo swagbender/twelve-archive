@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261218141611-autoa0512d",
+    "date": "2026-12-18",
+    "time": "2:17 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261218140747-2",
     "date": "2026-12-18",
     "time": "2:12 PM",
@@ -4176,7 +4184,8 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     if (!fixQueue.length) return;
     const pairs = fixQueue.map(x => [x.bad, x.good]);
     const b64 = utf8ToBase64(JSON.stringify(pairs));
-    const cmd = `fix-ocr-batch '${b64}'`;
+    const preview = pairs.map(([b, g], i) => `  ${i + 1}. ${JSON.stringify(b)} -> ${JSON.stringify(g)}`).join("\n");
+    const cmd = `printf '%s\n' ${JSON.stringify("Queued OCR fixes:\n" + preview)} && printf "Apply these fixes? [y/N] " && read -r ans && [[ "$ans" == [yY] ]] && fix-ocr-batch '${b64}' || echo "Cancelled."`;
     navigator.clipboard.writeText(cmd).then(() => {
       fixQueue = [];
       saveFixQueue();
