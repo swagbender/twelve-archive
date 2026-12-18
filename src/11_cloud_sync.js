@@ -219,7 +219,7 @@
     try {
       let base = {};
       try {
-        const getRes = await fetch(SYNC_API, { headers: { "Authorization": "Bearer " + token } });
+        const getRes = await fetch(SYNC_API, { cache: "no-store", headers: { "Authorization": "Bearer " + token } });
         if (getRes.ok) base = await getRes.json();
       } catch (_e) {}
 

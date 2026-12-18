@@ -1,6 +1,14 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217221944-autoca0c40",
+    "date": "2026-12-17",
+    "time": "10:20 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: cloud sync, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261217220711-autoca0c40",
     "date": "2026-12-17",
     "time": "10:13 PM",
