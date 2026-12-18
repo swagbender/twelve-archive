@@ -463,8 +463,8 @@
 
   // Periodically detect local changes (progress, highlights, notes) without patching every module
   setInterval(() => {
-    if (getToken()) schedulePush(2500);
-  }, 4000);
+    if (getToken()) schedulePush(15000);
+  }, 30000);
 
   document.addEventListener("visibilitychange", () => {
     if (!getToken()) return;
@@ -472,15 +472,8 @@
       flushPush();
     } else if (document.visibilityState === "visible") {
       if (dirtyForPush) flushPush();
-      else pullNow().then((remote) => {
-        const cur = snapshotHash();
-        const rData = (remote && remote.data) ? JSON.stringify(remote.data) : "";
-        if (cur && rData && cur !== rData) {
-          dirtyForPush = true;
-          flushPush();
-        } else {
-          lastSnapshotJson = cur;
-        }
+      else pullNow().then(() => {
+        lastSnapshotJson = snapshotHash();
       }).catch(() => {});
     }
   });
