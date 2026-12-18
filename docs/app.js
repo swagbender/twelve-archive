@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261218141611-autoa0512d",
     "date": "2026-12-18",
-    "time": "2:17 PM",
+    "time": "2:25 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: drawer and fixes, sw.js",
     "pages": []
@@ -4182,9 +4182,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 
   if (queueCopyBatchBtn) queueCopyBatchBtn.addEventListener("click", () => {
     if (!fixQueue.length) return;
-    const pairs = fixQueue.map(x => [x.bad, x.good]);
+    const pairs = fixQueue.map(x => [x.bad, x.good, x.g || null]);
     const b64 = utf8ToBase64(JSON.stringify(pairs));
-    const preview = pairs.map(([b, g], i) => `  ${i + 1}. ${JSON.stringify(b)} -> ${JSON.stringify(g)}`).join("\n");
+    const preview = pairs.map(([b, g, pg], i) => `  ${i + 1}. ${pg ? "[p." + pg + "] " : ""}${JSON.stringify(b)} -> ${JSON.stringify(g)}`).join("\n");
     const cmd = `printf '%s\n' ${JSON.stringify("Queued OCR fixes:\n" + preview)} && printf "Apply these fixes? [y/N] " && read -r ans && [[ "$ans" == [yY] ]] && fix-ocr-batch '${b64}' || echo "Cancelled."`;
     navigator.clipboard.writeText(cmd).then(() => {
       fixQueue = [];
