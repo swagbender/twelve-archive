@@ -465,6 +465,12 @@
   const QUEUE_KEY = "twelve_ocr_fix_queue_v1";
   const fixToggleBtn = document.getElementById("peek-fix-toggle-btn");
   const fixPanel = document.getElementById("ocr-fix-panel");
+  const fixCloseBtn = document.getElementById("ocr-fix-close-btn");
+  if (fixCloseBtn && fixPanel) {
+    fixCloseBtn.addEventListener("click", () => {
+      fixPanel.classList.remove("open");
+    });
+  }
   const fixBadEl = document.getElementById("ocr-fix-bad");
   const fixGoodEl = document.getElementById("ocr-fix-good");
   const fixAddQueueBtn = document.getElementById("ocr-fix-add-queue");

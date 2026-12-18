@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261218134942-auto3d1fbc",
     "date": "2026-12-18",
-    "time": "1:50 PM",
+    "time": "1:56 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: drawer and fixes, cloud sync, sw.js",
     "pages": []
@@ -3781,6 +3781,12 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   const QUEUE_KEY = "twelve_ocr_fix_queue_v1";
   const fixToggleBtn = document.getElementById("peek-fix-toggle-btn");
   const fixPanel = document.getElementById("ocr-fix-panel");
+  const fixCloseBtn = document.getElementById("ocr-fix-close-btn");
+  if (fixCloseBtn && fixPanel) {
+    fixCloseBtn.addEventListener("click", () => {
+      fixPanel.classList.remove("open");
+    });
+  }
   const fixBadEl = document.getElementById("ocr-fix-bad");
   const fixGoodEl = document.getElementById("ocr-fix-good");
   const fixAddQueueBtn = document.getElementById("ocr-fix-add-queue");

@@ -2399,8 +2399,11 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   </div>
   <div id="peek-sub" class="peek-sub"></div>
   <div id="ocr-fix-panel" class="ocr-fix-panel">
-    <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--muted);">
-      Highlight misread text below to auto-fill, edit Corrected Text, then click <strong>Copy VLM Page Fix</strong> (or press <strong>Enter</strong>) and paste into Terminal.
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--muted);flex:1;">
+        Highlight misread text below to auto-fill, edit Corrected Text, then click <strong>Copy VLM Page Fix</strong> (or press <strong>Enter</strong>) and paste into Terminal.
+      </div>
+      <button type="button" id="ocr-fix-close-btn" class="btn-card-act" style="font-size:0.9rem;line-height:1;padding:3px 8px;flex-shrink:0;" title="Close OCR Fix panel" aria-label="Close OCR Fix panel">&times;</button>
     </div>
     <label>Original Text
       <textarea id="ocr-fix-bad" placeholder="Select text in the page below or paste here..."></textarea>
