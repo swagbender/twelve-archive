@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261217220711-autoca0c40",
     "date": "2026-12-17",
-    "time": "10:08 PM",
+    "time": "10:13 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: cloud sync, sw.js",
     "pages": []
@@ -11254,6 +11254,9 @@ scReaderBackdrop.addEventListener("click", (e) => {
         localStorage.setItem(k, rVal);
         changed = true;
       }
+    }
+    if (changed && window.Twelve && typeof window.Twelve.renderResumeBar === "function") {
+      try { window.Twelve.renderResumeBar(); } catch (_e) {}
     }
     return changed;
   }

@@ -143,6 +143,9 @@
         changed = true;
       }
     }
+    if (changed && window.Twelve && typeof window.Twelve.renderResumeBar === "function") {
+      try { window.Twelve.renderResumeBar(); } catch (_e) {}
+    }
     return changed;
   }
 
