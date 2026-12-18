@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261218085140-autoca0c40",
     "date": "2026-12-18",
-    "time": "8:56 AM",
+    "time": "8:59 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: cloud sync, sw.js",
     "pages": []
@@ -11512,6 +11512,22 @@ scReaderBackdrop.addEventListener("click", (e) => {
       openModal();
     });
     menu.appendChild(btn);
+
+    const moreToggle = document.getElementById("peek-more-btn") || menu.parentElement;
+    if (moreToggle && !document.getElementById("reader-cloud-sync-btn")) {
+      const rBtn = document.createElement("button");
+      rBtn.type = "button";
+      rBtn.id = "reader-cloud-sync-btn";
+      rBtn.className = "btn-card-act";
+      rBtn.style.marginRight = "6px";
+      rBtn.title = "Cloud Sync";
+      rBtn.textContent = getToken() ? "Sync ●" : "Sync";
+      rBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openModal();
+      });
+      moreToggle.insertAdjacentElement("beforebegin", rBtn);
+    }
 
     const homeBar = document.getElementById("reader-resume-bar");
     if (homeBar && !document.getElementById("home-cloud-sync-btn")) {
