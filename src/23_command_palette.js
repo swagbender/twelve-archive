@@ -267,6 +267,19 @@
         run: () => { clickIfPresent("peek-cloud-sync-btn"); }
       },
       {
+        label: `About & Version (${(document.getElementById("site-version-pill")?.textContent || "view").trim()})`,
+        badge: "Info",
+        run: () => {
+          const aboutBtn = document.querySelector('#about-btn, [data-modal="about"], a[href="#about"]');
+          if (aboutBtn) {
+            aboutBtn.click();
+          } else {
+            const pill = document.getElementById("site-version-pill");
+            alert(pill ? pill.textContent.trim() : "Version info not found");
+          }
+        },
+      },
+      {
         id: "changelog",
         group: "Help",
         label: "Open Changelog / What's New",

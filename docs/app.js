@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261217161427-auto3c1b3c",
     "date": "2026-12-17",
-    "time": "4:14 PM",
+    "time": "4:18 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: update notifier, sw.js",
     "pages": []
@@ -15728,6 +15728,19 @@ window.__twelveConcordanceUnified = true;
         hint: "Sync",
         keywords: "sync gist backup cloud restore",
         run: () => { clickIfPresent("peek-cloud-sync-btn"); }
+      },
+      {
+        label: `About & Version (${(document.getElementById("site-version-pill")?.textContent || "view").trim()})`,
+        badge: "Info",
+        run: () => {
+          const aboutBtn = document.querySelector('#about-btn, [data-modal="about"], a[href="#about"]');
+          if (aboutBtn) {
+            aboutBtn.click();
+          } else {
+            const pill = document.getElementById("site-version-pill");
+            alert(pill ? pill.textContent.trim() : "Version info not found");
+          }
+        },
       },
       {
         id: "changelog",
