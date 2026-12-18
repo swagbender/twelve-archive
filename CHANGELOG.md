@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-17
+- **[UI]** `5:21 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:11 PM` Fixed VLM on Page 747: The one without a second 1                    2 → The one without a second
 1                    2 _(Page 747)_
 - **[UI]** `5:09 PM` Updated UI & reader components: sw.js
