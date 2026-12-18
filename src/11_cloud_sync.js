@@ -363,6 +363,8 @@
   function updateToolsButton() {
     const btn = document.getElementById("peek-cloud-sync-btn");
     if (btn) btn.textContent = getToken() ? "Cloud Sync ●" : "Cloud Sync";
+    const hBtn = document.getElementById("home-cloud-sync-btn");
+    if (hBtn) hBtn.textContent = getToken() ? "Sync ●" : "Sync";
   }
 
   function mountButton() {
@@ -371,7 +373,7 @@
     const btn = document.createElement("button");
     btn.type = "button";
     btn.id = "peek-cloud-sync-btn";
-    btn.className = "btn-card-act scribe-only";
+    btn.className = "btn-card-act";
     btn.title = "Sync reading progress, bookmarks, and notes via Cloudflare";
     btn.textContent = getToken() ? "Cloud Sync ●" : "Cloud Sync";
     btn.addEventListener("click", (e) => {
@@ -380,6 +382,21 @@
       openModal();
     });
     menu.appendChild(btn);
+
+    const homeBar = document.getElementById("reader-resume-bar");
+    if (homeBar && !document.getElementById("home-cloud-sync-btn")) {
+      const hBtn = document.createElement("button");
+      hBtn.type = "button";
+      hBtn.id = "home-cloud-sync-btn";
+      hBtn.className = "btn-card-act";
+      hBtn.style.marginLeft = "8px";
+      hBtn.textContent = getToken() ? "Sync ●" : "Sync";
+      hBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openModal();
+      });
+      homeBar.appendChild(hBtn);
+    }
   }
 
   window.Twelve = window.Twelve || {};
