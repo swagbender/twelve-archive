@@ -434,7 +434,16 @@
       flushPush();
     } else if (document.visibilityState === "visible") {
       if (dirtyForPush) flushPush();
-      else pullNow().then(() => { lastSnapshotJson = snapshotHash(); }).catch(() => {});
+      else pullNow().then((remote) => {
+        const cur = snapshotHash();
+        const rData = (remote && remote.data) ? JSON.stringify(remote.data) : "";
+        if (cur && rData && cur !== rData) {
+          dirtyForPush = true;
+          flushPush();
+        } else {
+          lastSnapshotJson = cur;
+        }
+      }).catch(() => {});
     }
   });
 
