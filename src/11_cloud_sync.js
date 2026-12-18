@@ -365,6 +365,8 @@
     if (btn) btn.textContent = getToken() ? "Cloud Sync ●" : "Cloud Sync";
     const hBtn = document.getElementById("home-cloud-sync-btn");
     if (hBtn) hBtn.textContent = getToken() ? "Sync ●" : "Sync";
+    const rBtn = document.getElementById("reader-cloud-sync-btn");
+    if (rBtn) rBtn.textContent = getToken() ? "Sync ●" : "Sync";
   }
 
   function mountButton() {

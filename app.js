@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261218085140-autoca0c40",
     "date": "2026-12-18",
-    "time": "8:52 AM",
+    "time": "8:56 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: cloud sync, sw.js",
     "pages": []
@@ -11493,6 +11493,8 @@ scReaderBackdrop.addEventListener("click", (e) => {
     if (btn) btn.textContent = getToken() ? "Cloud Sync ●" : "Cloud Sync";
     const hBtn = document.getElementById("home-cloud-sync-btn");
     if (hBtn) hBtn.textContent = getToken() ? "Sync ●" : "Sync";
+    const rBtn = document.getElementById("reader-cloud-sync-btn");
+    if (rBtn) rBtn.textContent = getToken() ? "Sync ●" : "Sync";
   }
 
   function mountButton() {
