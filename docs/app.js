@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217185538-auto4bf19b",
+    "date": "2026-12-17",
+    "time": "6:56 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
     "id": "20261217184312-auto36027b",
     "date": "2026-12-17",
     "time": "6:44 PM",
@@ -11214,7 +11222,20 @@ scReaderBackdrop.addEventListener("click", (e) => {
               out.push(item);
             }
           }
-          const finalArr = k === "twelve_recent_pages_v1" ? out.slice(0, 15) : out;
+          let finalArr = out;
+          if (k === "twelve_recent_pages_v1") {
+            const byPage = new Map();
+            for (const item of [...lArr, ...rArr]) {
+              const key = item && typeof item === "object" ? String(item.g ?? JSON.stringify(item)) : String(item);
+              const prev = byPage.get(key);
+              if (!prev || ((item && item.ts) || 0) > ((prev && prev.ts) || 0)) {
+                byPage.set(key, item);
+              }
+            }
+            finalArr = Array.from(byPage.values())
+              .sort((a, b) => ((b && b.ts) || 0) - ((a && a.ts) || 0))
+              .slice(0, 15);
+          }
           const nextStr = JSON.stringify(finalArr);
           if (nextStr !== lVal) {
             localStorage.setItem(k, nextStr);
