@@ -889,6 +889,7 @@
               ${threadBadges}
               ${threadSelect}
               <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#7ee2ce;">${escNoteHtml(metaDt)}</span>
+              <button type="button" class="note-delete-btn" data-g="${gNum}" title="Delete note" aria-label="Delete note" style="background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.35);color:#fca5a5;border-radius:6px;padding:1px 7px;font-size:0.78rem;line-height:1.25;cursor:pointer;">×</button>
             </div>
           </div>
           <div style="color:#e2e8f0;font-size:0.86rem;line-height:1.45;white-space:pre-wrap;">${escNoteHtml(String(it.text || "").trim())}</div>
@@ -905,6 +906,24 @@
         if (tid && assignPageToThread(tid, gNum)) {
           renderNotesIndexList(query);
         }
+      });
+    });
+
+    listEl.querySelectorAll(".note-delete-btn").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const gKey = String(btn.dataset.g);
+        const notes = loadAllPageNotes();
+        if (!(gKey in notes)) return;
+        delete notes[gKey];
+        if (typeof saveAllPageNotes === "function") {
+          saveAllPageNotes(notes);
+        } else {
+          localStorage.setItem("twelve_page_notes_v1", JSON.stringify(notes));
+        }
+        if (typeof window.refreshPageMetaBar === "function") window.refreshPageMetaBar();
+        if (typeof window.scheduleCloudSync === "function") window.scheduleCloudSync();
+        renderNotesIndexList(query);
       });
     });
 
