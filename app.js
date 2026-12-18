@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261218104048-auto4bf19b",
     "date": "2026-12-18",
-    "time": "10:40 AM",
+    "time": "10:47 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -10973,23 +10973,37 @@ scReaderBackdrop.addEventListener("click", (e) => {
     if (key.endsWith("es") && key.length > 4) candidates.push(key.slice(0, -2), key.slice(0, -1));
     if (key.endsWith("s") && key.length > 3) candidates.push(key.slice(0, -1));
     if (key.endsWith("ed") && key.length > 4) candidates.push(key.slice(0, -2), key.slice(0, -1));
+    if (key.endsWith("es") && key.length > 4) candidates.push(key.slice(0, -2));
     if (key.endsWith("ing") && key.length > 5) candidates.push(key.slice(0, -3), key.slice(0, -3) + "e");
+    if (key.endsWith("ily") && key.length > 5) candidates.push(key.slice(0, -3) + "y");
+    if (key.endsWith("ly") && key.length > 4) candidates.push(key.slice(0, -2));
+    if (key.endsWith("iness") && key.length > 7) candidates.push(key.slice(0, -5) + "y");
+    if (key.endsWith("ness") && key.length > 6) candidates.push(key.slice(0, -4));
+    if (key.endsWith("ment") && key.length > 6) candidates.push(key.slice(0, -4));
 
     const matchedKey = candidates.find((c) => dict && dict[c]);
     const localEntry = matchedKey ? dict[matchedKey] : "";
 
     let onlineData = liveDictCache.get(key) || null;
+    let onlineMatchedKey = onlineData ? (onlineData._matchedKey || key) : "";
     if (!localEntry && !onlineData) {
-      try {
-        const resp = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`);
-        if (resp.ok) {
-          const arr = await resp.json();
-          if (Array.isArray(arr) && arr.length) {
-            onlineData = arr[0];
-            liveDictCache.set(key, onlineData);
+      const uniqueCandidates = [...new Set(candidates)];
+      for (const cand of uniqueCandidates) {
+        try {
+          const resp = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cand)}`);
+          if (resp.ok) {
+            const arr = await resp.json();
+            if (Array.isArray(arr) && arr.length) {
+              onlineData = arr[0];
+              onlineMatchedKey = cand;
+              onlineData._matchedKey = cand;
+              liveDictCache.set(key, onlineData);
+              if (cand !== key) liveDictCache.set(cand, onlineData);
+              break;
+            }
           }
-        }
-      } catch (_e) {}
+        } catch (_e) {}
+      }
     }
 
     const searchBtnHtml = `<button type="button" id="twelve-dict-search-archive" class="btn-card-act is-starred" style="margin-top:10px;font-size:0.75rem;">Search "${escDict(clean)}" across Twelve</button>`;
@@ -11018,6 +11032,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
           <div><span style="font-size:1.05rem;font-weight:700;color:#f5d77f;">${escDict(onlineData.word || clean)}</span> ${phonetic ? `<span style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:#a8a29e;">${escDict(phonetic)}</span>` : ""}</div>
           <span style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#7dd3fc;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.3);padding:1px 7px;border-radius:999px;">Online Dictionary</span>
         </div>
+        ${onlineMatchedKey && onlineMatchedKey !== key ? `<div style="color:#a8a29e;font-size:0.78rem;margin-bottom:6px;">No exact entry for <strong>${escDict(clean)}</strong> &mdash; showing root entry for <strong>${escDict(onlineMatchedKey)}</strong>.</div>` : ""}
         <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:10px 12px;">${meaningsHtml}${originHtml}</div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           ${searchBtnHtml}
