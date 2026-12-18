@@ -2,6 +2,27 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217174040-auto4bf19b",
+    "date": "2026-12-17",
+    "time": "5:40 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261217173642-717521",
+    "date": "2026-12-17",
+    "time": "5:36 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 760: its selfaware collective → its self-aware collective",
+    "pages": [
+      {
+        "label": "Page 760",
+        "g": 760
+      }
+    ]
+  },
+  {
     "id": "20261217172540-610788",
     "date": "2026-12-17",
     "time": "5:25 PM",
