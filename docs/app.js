@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261218155515-auto1a66ba",
+    "date": "2026-12-18",
+    "time": "3:59 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: notes zen and toolbars, cloud sync, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261218154141-auto4aa9ff",
     "date": "2026-12-18",
     "time": "3:50 PM",
@@ -6371,6 +6379,23 @@ document.addEventListener("keydown", (e) => {
 
   function syncNotesUiForPage(g) {
     const all = loadAllPageNotes();
+    const trashCutoff = Date.now() - (30 * 24 * 60 * 60 * 1000);
+    let purgedExpired = false;
+    for (const gk of Object.keys(all)) {
+      const entry = all[gk];
+      if (entry && entry.deleted && (Number(entry.ts) || 0) < trashCutoff) {
+        delete all[gk];
+        purgedExpired = true;
+      }
+    }
+    if (purgedExpired) {
+      if (typeof saveAllPageNotes === "function") {
+        saveAllPageNotes(all);
+      } else {
+        localStorage.setItem("twelve_page_notes_v1", JSON.stringify(all));
+      }
+      if (typeof window.scheduleCloudSync === "function") window.scheduleCloudSync();
+    }
     updateGlobalNotesBadge(all);
     if (typeof PAGE_BY_G === "undefined") return;
     const p = PAGE_BY_G.get(Number(g));
@@ -6547,7 +6572,9 @@ document.addEventListener("keydown", (e) => {
   if (notesExportMdBtn) {
     notesExportMdBtn.addEventListener("click", () => {
       const all = loadAllPageNotes();
-      const items = Object.values(all).sort((a, b) => Number(a.g) - Number(b.g));
+      const allValues = Object.values(all).filter(Boolean);
+    const trashItems = allValues.filter((it) => it.deleted).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+    const items = allValues.filter((it) => !it.deleted).sort((a, b) => Number(a.g) - Number(b.g));
       if (!items.length) {
         if (notesStatus) notesStatus.textContent = "No notes to export yet.";
         return;
@@ -7012,6 +7039,8 @@ document.addEventListener("keydown", (e) => {
     }
   }
 
+  let notesShowTrash = false;
+
   function renderNotesIndexList(query) {
     const listEl = document.getElementById("notes-modal-list");
     const totalEl = document.getElementById("notes-modal-total");
@@ -7024,7 +7053,9 @@ document.addEventListener("keydown", (e) => {
 
     const all = loadAllPageNotes();
     const threads = loadCommonplaceThreads();
-    const items = Object.values(all).sort((a, b) => Number(a.g) - Number(b.g));
+    const allValues = Object.values(all).filter(Boolean);
+    const trashItems = allValues.filter((it) => it.deleted).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+    const items = allValues.filter((it) => !it.deleted).sort((a, b) => Number(a.g) - Number(b.g));
     const q = String(query || "").trim().toLowerCase();
 
     const filtered = items.filter((it) => {
@@ -7038,8 +7069,65 @@ document.addEventListener("keydown", (e) => {
       totalEl.textContent = q ? `(${filtered.length} of ${items.length})` : `(${items.length} total)`;
     }
 
+    const trashToggleHtml = (trashItems.length || notesShowTrash)
+      ? `<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px;">
+           <button type="button" id="notes-trash-toggle-btn" style="background:${notesShowTrash ? "rgba(212,175,55,0.18)" : "rgba(255,255,255,0.04)"};border:1px solid ${notesShowTrash ? "rgba(212,175,55,0.5)" : "rgba(148,163,184,0.3)"};color:${notesShowTrash ? "#f3d98b" : "#94a3b8"};border-radius:6px;padding:3px 9px;font-size:0.74rem;cursor:pointer;">
+             ${notesShowTrash ? "← Back to Notes (" + items.length + ")" : "Recently Deleted (" + trashItems.length + ")"}
+           </button>
+         </div>`
+      : "";
+
+    if (notesShowTrash) {
+      if (totalEl) totalEl.textContent = `(${trashItems.length} deleted)`;
+      if (!trashItems.length) {
+        listEl.innerHTML = trashToggleHtml + `<div style="padding:24px 12px;text-align:center;color:#94a3b8;font-size:0.88rem;">Trash is empty.</div>`;
+      } else {
+        listEl.innerHTML = trashToggleHtml + trashItems.map((it) => {
+          const gNum = Number(it.g);
+          const metaDt = (window.PAGE_META && window.PAGE_META[String(gNum)] && window.PAGE_META[String(gNum)].dt) || it.d || "";
+          const label = it.v ? `Vol ${escNoteHtml(it.v)}, p. ${escNoteHtml(it.l)} <span style="color:#94a3b8;font-weight:400;">(Global #${gNum.toLocaleString()})</span>` : `Global #${gNum.toLocaleString()}`;
+          const preview = String(it.text || "").trim() || "<em style='color:#64748b;'>(No text saved before deletion)</em>";
+          return `
+            <div class="notes-trash-card" style="padding:11px 14px;border:1px dashed rgba(248,113,113,0.35);border-radius:10px;background:rgba(248,113,113,0.04);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap;">
+                <strong style="color:#fca5a5;font-size:0.84rem;">${label}</strong>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#94a3b8;">${Math.max(1, Math.ceil(((30 * 24 * 60 * 60 * 1000) - (Date.now() - (Number(it.ts) || Date.now()))) / 86400000))}d left</span>
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#94a3b8;">${escNoteHtml(metaDt)}</span>
+                  <button type="button" class="note-restore-btn" data-g="${gNum}" style="background:rgba(126,226,206,0.12);border:1px solid rgba(126,226,206,0.4);color:#7ee2ce;border-radius:6px;padding:2px 8px;font-size:0.74rem;cursor:pointer;">Restore</button>
+                </div>
+              </div>
+              <div style="color:#cbd5e1;font-size:0.84rem;line-height:1.45;white-space:pre-wrap;opacity:0.85;">${it.text ? escNoteHtml(String(it.text).trim()) : preview}</div>
+            </div>
+          `;
+        }).join("");
+      }
+      const toggleBtn = document.getElementById("notes-trash-toggle-btn");
+      if (toggleBtn) toggleBtn.addEventListener("click", () => { notesShowTrash = false; renderNotesIndexList(query); });
+      listEl.querySelectorAll(".note-restore-btn").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const gKey = String(btn.dataset.g);
+          const notes = loadAllPageNotes();
+          if (!(gKey in notes)) return;
+          notes[gKey] = Object.assign({}, notes[gKey], { deleted: false, ts: Date.now() });
+          if (typeof saveAllPageNotes === "function") {
+            saveAllPageNotes(notes);
+          } else {
+            localStorage.setItem("twelve_page_notes_v1", JSON.stringify(notes));
+          }
+          if (typeof window.refreshPageMetaBar === "function") window.refreshPageMetaBar();
+          if (typeof window.scheduleCloudSync === "function") window.scheduleCloudSync();
+          renderNotesIndexList(query);
+        });
+      });
+      return;
+    }
+
     if (!items.length) {
-      listEl.innerHTML = `<div style="padding:24px 12px;text-align:center;color:#94a3b8;font-size:0.88rem;">No margin notes saved yet. Open any page in the Reader and click <strong>Notes</strong> to add one—or switch to <strong>Commonplace Threads</strong> above to group saved pages.</div>`;
+      listEl.innerHTML = trashToggleHtml + `<div style="padding:24px 12px;text-align:center;color:#94a3b8;font-size:0.88rem;">No margin notes saved yet. Open any page in the Reader and click <strong>Notes</strong> to add one—or switch to <strong>Commonplace Threads</strong> above to group saved pages.</div>`;
+      const toggleBtn = document.getElementById("notes-trash-toggle-btn");
+      if (toggleBtn) toggleBtn.addEventListener("click", () => { notesShowTrash = true; renderNotesIndexList(query); });
       return;
     }
 
@@ -7048,7 +7136,7 @@ document.addEventListener("keydown", (e) => {
       return;
     }
 
-    listEl.innerHTML = filtered.map((it) => {
+    listEl.innerHTML = trashToggleHtml + filtered.map((it) => {
       const gNum = Number(it.g);
       const metaDt = (window.PAGE_META && window.PAGE_META[String(gNum)] && window.PAGE_META[String(gNum)].dt) || it.d || "";
       const memberThreads = threads.filter((t) => Array.isArray(t.pages) && t.pages.includes(gNum));
@@ -7072,6 +7160,14 @@ document.addEventListener("keydown", (e) => {
       `;
     }).join("");
 
+    const trashToggleBtn = document.getElementById("notes-trash-toggle-btn");
+    if (trashToggleBtn) {
+      trashToggleBtn.addEventListener("click", () => {
+        notesShowTrash = true;
+        renderNotesIndexList(query);
+      });
+    }
+
     listEl.querySelectorAll(".note-assign-thread-sel").forEach((sel) => {
       sel.addEventListener("click", (ev) => ev.stopPropagation());
       sel.addEventListener("change", (ev) => {
@@ -7089,8 +7185,8 @@ document.addEventListener("keydown", (e) => {
         ev.stopPropagation();
         const gKey = String(btn.dataset.g);
         const notes = loadAllPageNotes();
-        if (!(gKey in notes)) return;
-        delete notes[gKey];
+        if (!(gKey in notes) || (notes[gKey] && notes[gKey].deleted)) return;
+        notes[gKey] = Object.assign({}, notes[gKey], { g: Number(gKey), deleted: true, ts: Date.now() });
         if (typeof saveAllPageNotes === "function") {
           saveAllPageNotes(notes);
         } else {
@@ -11458,10 +11554,35 @@ scReaderBackdrop.addEventListener("click", (e) => {
           changed = true;
         }
       } else if (k === "twelve_page_notes_v1") {
-        // Merge notes objects so neither device loses notes
+        // Merge notes objects by timestamp so deletes (tombstones) propagate across devices
         const lObj = safeParse(lVal, {});
         const rObj = safeParse(rVal, {});
-        const merged = Object.assign({}, rObj, lObj);
+        const merged = {};
+        const keys = new Set([...Object.keys(rObj || {}), ...Object.keys(lObj || {})]);
+        for (const gk of keys) {
+          const lv = lObj ? lObj[gk] : undefined;
+          const rv = rObj ? rObj[gk] : undefined;
+          if (lv === undefined) { merged[gk] = rv; continue; }
+          if (rv === undefined) { merged[gk] = lv; continue; }
+          const lTs = (lv && Number(lv.ts)) || 0;
+          const rTs = (rv && Number(rv.ts)) || 0;
+          if (rTs > lTs) {
+            merged[gk] = rv;
+          } else if (lTs > rTs) {
+            merged[gk] = lv;
+          } else {
+            // Tie-breaker: prefer tombstone if either side explicitly deleted
+            merged[gk] = (lv && lv.deleted) ? lv : ((rv && rv.deleted) ? rv : lv);
+          }
+        }
+        // Auto-purge tombstones older than 30 days
+        const cutoff = Date.now() - (30 * 24 * 60 * 60 * 1000);
+        for (const gk of Object.keys(merged)) {
+          const entry = merged[gk];
+          if (entry && entry.deleted && (Number(entry.ts) || 0) < cutoff) {
+            delete merged[gk];
+          }
+        }
         const nextStr = JSON.stringify(merged);
         if (nextStr !== lVal) {
           localStorage.setItem(k, nextStr);

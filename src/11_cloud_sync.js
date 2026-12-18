@@ -112,10 +112,35 @@
           changed = true;
         }
       } else if (k === "twelve_page_notes_v1") {
-        // Merge notes objects so neither device loses notes
+        // Merge notes objects by timestamp so deletes (tombstones) propagate across devices
         const lObj = safeParse(lVal, {});
         const rObj = safeParse(rVal, {});
-        const merged = Object.assign({}, rObj, lObj);
+        const merged = {};
+        const keys = new Set([...Object.keys(rObj || {}), ...Object.keys(lObj || {})]);
+        for (const gk of keys) {
+          const lv = lObj ? lObj[gk] : undefined;
+          const rv = rObj ? rObj[gk] : undefined;
+          if (lv === undefined) { merged[gk] = rv; continue; }
+          if (rv === undefined) { merged[gk] = lv; continue; }
+          const lTs = (lv && Number(lv.ts)) || 0;
+          const rTs = (rv && Number(rv.ts)) || 0;
+          if (rTs > lTs) {
+            merged[gk] = rv;
+          } else if (lTs > rTs) {
+            merged[gk] = lv;
+          } else {
+            // Tie-breaker: prefer tombstone if either side explicitly deleted
+            merged[gk] = (lv && lv.deleted) ? lv : ((rv && rv.deleted) ? rv : lv);
+          }
+        }
+        // Auto-purge tombstones older than 30 days
+        const cutoff = Date.now() - (30 * 24 * 60 * 60 * 1000);
+        for (const gk of Object.keys(merged)) {
+          const entry = merged[gk];
+          if (entry && entry.deleted && (Number(entry.ts) || 0) < cutoff) {
+            delete merged[gk];
+          }
+        }
         const nextStr = JSON.stringify(merged);
         if (nextStr !== lVal) {
           localStorage.setItem(k, nextStr);
