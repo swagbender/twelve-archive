@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-17
+- **[OCR Fix]** `6:25 PM` Fixed VLM on Page 787: same thing : immersion → same thing: immersion _(Page 787)_
 - **[UI]** `6:15 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `6:13 PM` Fixed VLM on Page 783: "where one → "Where one _(Page 783)_
 - **[OCR Fix]** `6:13 PM` Fixed VLM on Page 782: electrical pulses- → electrical pulses. _(Page 782)_
