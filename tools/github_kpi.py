@@ -34,7 +34,21 @@ def fetch_json_with_headers(url: str, token: str):
 
 
 def main():
-    token = keychain_secret("twelve-archive-gist-token", required=False) or os.environ.get("GITHUB_TOKEN")
+    def gh_cli_token():
+        try:
+            return subprocess.check_output(
+                ["gh", "auth", "token"],
+                stderr=subprocess.DEVNULL,
+                text=True,
+            ).strip()
+        except Exception:
+            return None
+
+    token = (
+        os.environ.get("GITHUB_TOKEN")
+        or gh_cli_token()
+        or keychain_secret("twelve-archive-gist-token", required=False)
+    )
     if not token:
         raise RuntimeError("Missing Keychain 'twelve-archive-gist-token' or GITHUB_TOKEN")
     gist_id = keychain_secret("twelve-archive-gist-id", required=False)

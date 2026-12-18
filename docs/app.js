@@ -2,6 +2,27 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217165458-auto4bf19b",
+    "date": "2026-12-17",
+    "time": "4:55 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261217165301-888592",
+    "date": "2026-12-17",
+    "time": "4:53 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 747: No Body makes it the first time.\n3 → No Body makes it the first time.",
+    "pages": [
+      {
+        "label": "Page 747",
+        "g": 747
+      }
+    ]
+  },
+  {
     "id": "20261217164044-auto4bf19b",
     "date": "2026-12-17",
     "time": "4:40 PM",
