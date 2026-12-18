@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261217170553-auto4bf19b",
     "date": "2026-12-17",
-    "time": "5:05 PM",
+    "time": "5:09 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -2854,7 +2854,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
                 ${dt ? `<span style="color:#9aa6bd;">${esc(dt)}</span>` : ""}
               </div>
               <div style="display:flex;align-items:center;gap:6px;">
-                ${fullTxt.length > 0 ? `<button type="button" data-ir-expand="${idx}" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Full Text</button>` : ""}
+                ${snipObj.truncated ? `<button type="button" data-ir-expand="${idx}" class="btn-card-act" style="padding:2px 8px;font-size:0.7rem;">Full Text</button>` : ""}
                 <button type="button" data-ir-jump="${idx}" class="btn-card-act is-starred" style="padding:2px 8px;font-size:0.7rem;">Open Page &rarr;</button>
               </div>
             </div>
