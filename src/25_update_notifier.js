@@ -118,9 +118,7 @@
     const hadController = Boolean(navigator.serviceWorker.controller);
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (hadController) {
-        checkRemoteBuild().then(() => {
-          if (!updateReady) showUpdateToast("");
-        });
+        checkRemoteBuild();
       }
     });
   }

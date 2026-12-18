@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261217161427-auto3c1b3c",
+    "date": "2026-12-17",
+    "time": "4:14 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: update notifier, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261217160119-auto4bf19b",
     "date": "2026-12-17",
     "time": "4:02 PM",
@@ -16573,9 +16581,7 @@ window.__twelveConcordanceUnified = true;
     const hadController = Boolean(navigator.serviceWorker.controller);
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (hadController) {
-        checkRemoteBuild().then(() => {
-          if (!updateReady) showUpdateToast("");
-        });
+        checkRemoteBuild();
       }
     });
   }
