@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261219085519-auto41be6d",
+    "date": "2026-12-19",
+    "time": "8:56 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: pdf renderer, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261219084043-autod08fad",
     "date": "2026-12-19",
     "time": "8:49 AM",
@@ -6299,9 +6307,16 @@ document.addEventListener("keydown", (e) => {
       canvasEl.style.flex = "0 0 auto";
       canvasEl.style.height = "auto";
     } else {
-      const cssW = Math.floor(entry.canvas.width / entry.dpr);
-      canvasEl.style.width = `${cssW}px`;
-      canvasEl.style.maxWidth = "none";
+      const zoomPct = Math.round((scaleVal / 1.35) * 100);
+      const isNarrow = window.innerWidth <= 900;
+      if (isNarrow && zoomPct <= 100) {
+        canvasEl.style.width = `${zoomPct}%`;
+        canvasEl.style.maxWidth = "100%";
+      } else {
+        const cssW = Math.floor(entry.canvas.width / entry.dpr);
+        canvasEl.style.width = `${cssW}px`;
+        canvasEl.style.maxWidth = "none";
+      }
       canvasEl.style.flex = "0 0 auto";
       canvasEl.style.height = "auto";
     }

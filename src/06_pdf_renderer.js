@@ -480,9 +480,16 @@
       canvasEl.style.flex = "0 0 auto";
       canvasEl.style.height = "auto";
     } else {
-      const cssW = Math.floor(entry.canvas.width / entry.dpr);
-      canvasEl.style.width = `${cssW}px`;
-      canvasEl.style.maxWidth = "none";
+      const zoomPct = Math.round((scaleVal / 1.35) * 100);
+      const isNarrow = window.innerWidth <= 900;
+      if (isNarrow && zoomPct <= 100) {
+        canvasEl.style.width = `${zoomPct}%`;
+        canvasEl.style.maxWidth = "100%";
+      } else {
+        const cssW = Math.floor(entry.canvas.width / entry.dpr);
+        canvasEl.style.width = `${cssW}px`;
+        canvasEl.style.maxWidth = "none";
+      }
       canvasEl.style.flex = "0 0 auto";
       canvasEl.style.height = "auto";
     }
