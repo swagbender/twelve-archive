@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
+- **[UI]** `12:10 PM` Updated UI & reader components: scripture, sw.js
 - **[OCR Fix]** `11:58 AM` Fixed OCR: Rest : To → Rest: To _(p.944)_
 - **[UI]** `11:50 AM` Updated UI & reader components: cloud sync, sw.js
 - **[OCR Fix]** `11:46 AM` Fixed OCR: purificationbecomes → purification - becomes _(p.938)_

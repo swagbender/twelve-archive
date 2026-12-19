@@ -346,6 +346,12 @@
       extUrl: "https://en.wikisource.org/wiki/Early_Greek_Philosophy/Parmenides_of_Elea",
       lexUrl: "https://www.perseus.tufts.edu/",
     },
+    "Bhagavad Gita": {
+      workKey: "Bhagavad Gita",
+      subtitle: "Song of the Lord (Chapters I-XVIII)",
+      extUrl: "https://www.sacred-texts.com/hin/gita/index.htm",
+      lexUrl: "https://www.holy-bhagavad-gita.org/",
+    },
   };
   function getAncientMeta(label) {
     if (!label) return null;
@@ -356,7 +362,7 @@
 
   function loadLocalAncient() {
     if (!localAncientPromise) {
-      localAncientPromise = fetch("./ref/ancient_texts.json?v=05ca4b42").then(r => r.ok ? r.json() : null).catch(() => null);
+      localAncientPromise = fetch("./ref/ancient_texts.json?v=9a0ad166").then(r => r.ok ? r.json() : null).catch(() => null);
     }
     return localAncientPromise;
   }
