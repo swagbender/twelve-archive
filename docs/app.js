@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261218165939-auto4bf19b",
     "date": "2026-12-18",
-    "time": "4:59 PM",
+    "time": "5:03 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -15,7 +15,12 @@ window.TWELVE_CHANGELOG = [
     "time": "4:54 PM",
     "category": "OCR Fix",
     "summary": "Fixed OCR: fasterthan-light drive → faster-than-light drive",
-    "pages": []
+    "pages": [
+      {
+        "label": "p.852",
+        "g": 852
+      }
+    ]
   },
   {
     "id": "20261218161519-auto4bf19b",
