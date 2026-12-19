@@ -244,27 +244,55 @@ window.Twelve = window.Twelve || {};
     const metaObj = (typeof window !== "undefined" && window.PAGE_META) ? window.PAGE_META : {};
     const total = (typeof PAGES !== "undefined" && Array.isArray(PAGES)) ? PAGES.length : 0;
 
+    const secondaryByIso = new Map();
     for (let g = 1; g <= total; g++) {
       const m = metaObj[String(g)];
-      if (!m || !m.dt) continue;
-      const parsed = parseHumanDateToIso(m.dt);
-      if (!parsed || !parsed.iso || parsed.monthOnly) continue;
-      let rec = byIso.get(parsed.iso);
-      if (!rec) {
-        rec = {
-          iso: parsed.iso,
-          display: String(m.dt).replace(/^~+/, "").replace(/\s*\(cont\.\)\s*$/i, ""),
-          firstG: g,
-          lastG: g,
-          count: 1,
-          exact: Boolean(m.ex)
-        };
-        byIso.set(parsed.iso, rec);
-      } else {
-        rec.lastG = g;
-        rec.count += 1;
-        if (m.ex) rec.exact = true;
+      if (!m) continue;
+      if (m.dt) {
+        const parsed = parseHumanDateToIso(m.dt);
+        if (parsed && parsed.iso && !parsed.monthOnly) {
+          let rec = byIso.get(parsed.iso);
+          if (!rec) {
+            rec = {
+              iso: parsed.iso,
+              display: String(m.dt).replace(/^~+/, "").replace(/\s*\(cont\.\)\s*$/i, ""),
+              firstG: g,
+              lastG: g,
+              count: 1,
+              exact: Boolean(m.ex)
+            };
+            byIso.set(parsed.iso, rec);
+          } else {
+            rec.lastG = g;
+            rec.count += 1;
+            if (m.ex) rec.exact = true;
+          }
+        }
       }
+      if (Array.isArray(m.dts)) {
+        for (const rawDt of m.dts) {
+          const dp = parseHumanDateToIso(rawDt);
+          if (!dp || !dp.iso || dp.monthOnly || byIso.has(dp.iso)) continue;
+          let srec = secondaryByIso.get(dp.iso);
+          if (!srec) {
+            secondaryByIso.set(dp.iso, {
+              iso: dp.iso,
+              display: String(rawDt).replace(/^~+/, "").replace(/\s*\(cont\.\)\s*$/i, ""),
+              firstG: g,
+              lastG: g,
+              count: 1,
+              exact: Boolean(m.ex),
+              secondary: true
+            });
+          } else {
+            srec.lastG = g;
+            srec.count += 1;
+          }
+        }
+      }
+    }
+    for (const [iso, srec] of secondaryByIso.entries()) {
+      if (!byIso.has(iso)) byIso.set(iso, srec);
     }
     const sorted = Array.from(byIso.values()).sort((a, b) => a.iso.localeCompare(b.iso));
     _dateIndex = { byIso, sorted };

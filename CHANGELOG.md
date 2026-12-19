@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-18
+- **[UI]** `8:55 PM` Updated UI & reader components: scroll stream
 - **[UI]** `7:24 PM` Updated UI & reader components: page meta, page meta bar, update_archive.sh, sw.js
 - **[UI]** `7:05 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `7:02 PM` Fixed OCR: to me ; to have → to me: to have _(p.883)_

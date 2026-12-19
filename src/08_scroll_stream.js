@@ -91,6 +91,9 @@
             if (typeof window.__twelveSaveReaderPage === "function") {
               window.__twelveSaveReaderPage(p.g, peekBodyEl.scrollTop || 0, false);
             }
+            if (typeof window.__twelveRenderScriptureForPage === "function") {
+              window.__twelveRenderScriptureForPage(p.g);
+            }
             try {
               const u = new URL(window.location.href);
               u.searchParams.set("p", String(p.g));

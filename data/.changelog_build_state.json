@@ -1,14 +1,14 @@
 {
   "hashes": {
     "src/00_page_meta.js": "1fd698c697ed9a8d",
-    "src/01_search.js": "4946a5d3d4251c35",
+    "src/01_search.js": "5cdcb9433c6d170e",
     "src/02_aliveness.js": "590e50bb267bbcb1",
     "src/03_drawer_and_fixes.js": "69bafb7b25ba4e02",
     "src/04_browse_drawer.js": "e7f4519d345b0fa8",
     "src/05_navigation_and_insights.js": "0e680f31aaca08af",
     "src/06_pdf_renderer.js": "a31e87933fa8f0af",
     "src/07_notes_zen_and_toolbars.js": "8ee25639023f180b",
-    "src/08_scroll_stream.js": "cc86a3a66efae2d7",
+    "src/08_scroll_stream.js": "71004f66270fb77b",
     "src/09_scripture.js": "d61f98b64e0aee4b",
     "src/10_dictionary.js": "8d5e8a8b9d6f38fa",
     "src/11_cloud_sync.js": "82db981210392d68",
@@ -30,7 +30,7 @@
     "ocr_index.py": "50e8aa4ad256d7d5",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "ee26f1e5f7cadaf7",
-    "sw.js": "0659f66eb32aa538",
+    "sw.js": "617270e5d7165d61",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }

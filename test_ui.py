@@ -32,16 +32,29 @@ class ThreadingServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
         super().handle_error(request, client_address)
 
 
+_SERVER_URL = None
+_SERVER_LOCK = threading.Lock()
+
 def ensure_server():
-    try:
-        urllib.request.urlopen(f"{ensure_server()}/index.html", timeout=1.0)
-        return "http://127.0.0.1:8712"
-    except Exception:
+    global _SERVER_URL
+    if _SERVER_URL:
+        return _SERVER_URL
+    with _SERVER_LOCK:
+        if _SERVER_URL:
+            return _SERVER_URL
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:8712/index.html", timeout=1.0) as resp:
+                if resp.status == 200:
+                    _SERVER_URL = "http://127.0.0.1:8712"
+                    return _SERVER_URL
+        except Exception:
+            pass
         handler = functools.partial(QuietHandler, directory=ROOT)
         httpd = ThreadingServer(("127.0.0.1", 0), handler)
         port = httpd.server_address[1]
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
-        return f"http://127.0.0.1:{port}"
+        _SERVER_URL = f"http://127.0.0.1:{port}"
+        return _SERVER_URL
 
 
 def open_tools(page, touch=False):
@@ -195,8 +208,12 @@ def test_scripture_bar_modes():
 
         # 1. Single-page Reader (p=3206 -> Acts 5:29)
         page.goto(f"{ensure_server()}/index.html?p=3206&mode=reader", wait_until="domcontentloaded", timeout=25000)
-        page.wait_for_selector("#peek-scripture-bar", state="visible", timeout=4000)
-        assert "Acts 5:29" in page.locator("#peek-scripture-bar").inner_text()
+        page.wait_for_function(
+            '() => (document.getElementById("peek-scripture-bar")?.innerText || "").includes("Acts 5:29")',
+            timeout=6000,
+        )
+        bar_3206 = page.locator("#peek-scripture-bar").inner_text()
+        assert "Acts 5:29" in bar_3206, f"Expected Acts 5:29 in scroll-synced bar: {bar_3206!r}"
 
         # 2. 2-Page Spread + OCR '.' separator (p=3217-3218 -> 5 citations including John 8:58 from 'John 8.58')
         page.goto(f"{ensure_server()}/index.html?p=3217&mode=reader", wait_until="domcontentloaded", timeout=25000)
@@ -208,16 +225,21 @@ def test_scripture_bar_modes():
             assert ref in spread_txt, f"Missing {ref} in spread Scripture bar: {spread_txt!r}"
 
         # 3. Continuous Scroll mode (p=3205 -> scroll to 3206 -> Acts 5:29)
+        page.evaluate("() => { try { localStorage.removeItem('twelve_peek_scroll_v1'); localStorage.removeItem('twelve_peek_spread_v1'); localStorage.removeItem('twelve_reader_progress_v1'); } catch (_e) {} }")
         page.goto(f"{ensure_server()}/index.html?p=3205&mode=reader", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#peek-drawer.open", timeout=4000)
-        page.keyboard.press("c")
-        page.wait_for_timeout(200)
+        if page.locator('[data-scroll-g="3206"]').count() == 0:
+            page.keyboard.press("c")
+        page.locator('[data-scroll-g="3206"]').wait_for(state="attached", timeout=5000)
         page.evaluate("""() => {
             const card = document.querySelector('[data-scroll-g="3206"]');
             if (card) card.scrollIntoView({ behavior: "instant", block: "center" });
         }""")
         page.wait_for_selector("#peek-scripture-bar", state="visible", timeout=4000)
-        assert "Acts 5:29" in page.locator("#peek-scripture-bar").inner_text()
+        page.wait_for_function(
+            "() => (document.querySelector('#peek-scripture-bar')?.innerText || '').includes('Acts 5:29')",
+            timeout=5000,
+        )
 
         # 4. De-duplication, string-citation jump, and {/} corpus scripture stepping (p=516 -> Genesis 9:20-25)
         page.goto(f"{ensure_server()}/index.html?p=516&mode=reader", wait_until="domcontentloaded", timeout=25000)
