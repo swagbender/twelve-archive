@@ -253,9 +253,21 @@
     }
   }
 
+  function stableDataEqual(a, b) {
+    if (!a || !b) return false;
+    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+    for (const k of keys) {
+      if (a[k] !== b[k]) return false;
+    }
+    return true;
+  }
+
+  let pushInFlight = false;
   async function pushNow() {
     const token = getToken();
     if (!token) { lastStatus = "No token saved"; updateModalUI(); return false; }
+    if (pushInFlight) return false;
+    pushInFlight = true;
     lastStatus = "Pushing…";
     updateModalUI();
     try {
@@ -270,7 +282,7 @@
       if (remoteData) applyRemoteData(remoteData);
 
       const localData = collectLocalData();
-      if (remoteData && JSON.stringify(localData) === JSON.stringify(remoteData)) {
+      if (remoteData && stableDataEqual(localData, remoteData)) {
         saveSnapshotCache(base);
         lastStatus = `Up to date ${new Date().toLocaleTimeString()}`;
         updateModalUI();
@@ -291,6 +303,7 @@
           "Authorization": "Bearer " + token,
         },
         body: JSON.stringify(payload),
+        keepalive: true,
       });
       if (!res.ok) {
         lastStatus = `Push failed (${res.status})`;
@@ -305,6 +318,8 @@
       lastStatus = "Network error: " + (err && err.message ? err.message : "unknown");
       updateModalUI();
       return false;
+    } finally {
+      pushInFlight = false;
     }
   }
 
@@ -513,8 +528,8 @@
 
   // Periodically detect local changes (progress, highlights, notes) without patching every module
   setInterval(() => {
-    if (getToken()) schedulePush(60000);
-  }, 60000);
+    if (getToken()) schedulePush(300000);
+  }, 300000);
 
   document.addEventListener("visibilitychange", () => {
     if (!getToken()) return;
