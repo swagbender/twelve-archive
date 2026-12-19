@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
+- **[UI]** `11:50 AM` Updated UI & reader components: cloud sync, sw.js
 - **[OCR Fix]** `11:46 AM` Fixed OCR: purificationbecomes → purification - becomes _(p.938)_
 - **[UI]** `11:40 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:36 AM` Fixed OCR: 2 / 13 / 22 → 2/13/22 _(p.936)_
