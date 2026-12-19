@@ -7,6 +7,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC_JS_PATH = ROOT / "src/00_page_meta.js"
+OVERRIDES_PATH = ROOT / "data/date_overrides.json"
+
+# Ignore spelled-out dates cited inline in prose rather than used as entry headers
+PROSE_DATE_PREFIX_RE = re.compile(
+    r"(?:\b(?:posted|published|delivered|written|born|died|filed|announced|eliminated|created|updated)\s+on"
+    r"|\b(?:dated|since|as\s+of))\s+$",
+    re.IGNORECASE,
+)
 
 MONTHS = {
     "january": 1, "jan": 1, "february": 2, "feb": 2, "march": 3, "mar": 3,
@@ -61,6 +69,9 @@ def parse_page_dates(text, bounds):
     for zone in (text[:500], text):
         candidates = []
         for m in MONTH_NAME_RE.finditer(zone):
+            prefix = zone[max(0, m.start() - 32):m.start()]
+            if PROSE_DATE_PREFIX_RE.search(prefix):
+                continue
             mon = MONTHS[m.group(1).lower().rstrip(".")]
             day = int(m.group(2))
             yr = int(m.group(3))
@@ -140,6 +151,11 @@ def main():
             entry["sc"] = refs[:6]
         if entry:
             meta_by_page[str(g)] = entry
+
+    if OVERRIDES_PATH.exists():
+        overrides = json.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))
+        for k, ov in overrides.items():
+            meta_by_page.setdefault(str(k), {}).update(ov)
 
     js_blob = "window.PAGE_META = " + json.dumps(meta_by_page, separators=(",", ":"), ensure_ascii=False) + ";\n"
     SRC_JS_PATH.write_text(js_blob, encoding="utf-8")
