@@ -3,6 +3,16 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
+- **[UI]** `1:36 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `1:32 PM` Fixed OCR: Autonomy : The → Autonomy: The _(p.961)_
+- **[OCR Fix]** `1:32 PM` Fixed OCR: Point : A hypothetical → Point: A hypothetical _(p.960)_
+- **[OCR Fix]** `1:32 PM` Fixed OCR: something : ITS → something: ITS _(p.960)_
+- **[OCR Fix]** `1:32 PM` Fixed OCR: selfrealization → self-realization _(p.953)_
+- **[OCR Fix]** `1:32 PM` Fixed OCR: 2/ 20/ 22 → 2/20/22 _(p.953)_
+- **[OCR Fix]** `1:32 PM` Fixed OCR: - Societal → • Societal _(p.951)_
+- **[OCR Fix]** `1:32 PM` Fixed OCR: Connection [sketch: winged symbol on staff] • Strength of is a point of connection action - In between determined by is indeterminate length. connection itself. → • Connection [sketch: winged symbol on staff] is a point of action. In between is indeterminate length.
+
+• Strengh of connection is determined by connection itself. _(p.949)_
 - **[UI]** `12:10 PM` Updated UI & reader components: scripture, sw.js
 - **[OCR Fix]** `11:58 AM` Fixed OCR: Rest : To → Rest: To _(p.944)_
 - **[UI]** `11:50 AM` Updated UI & reader components: cloud sync, sw.js

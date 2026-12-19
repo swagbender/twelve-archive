@@ -1,6 +1,105 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261219133412-auto4bf19b",
+    "date": "2026-12-19",
+    "time": "1:36 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261219133234-6",
+    "date": "2026-12-19",
+    "time": "1:32 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Autonomy : The → Autonomy: The",
+    "pages": [
+      {
+        "label": "p.961",
+        "g": 961
+      }
+    ]
+  },
+  {
+    "id": "20261219133234-5",
+    "date": "2026-12-19",
+    "time": "1:32 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Point : A hypothetical → Point: A hypothetical",
+    "pages": [
+      {
+        "label": "p.960",
+        "g": 960
+      }
+    ]
+  },
+  {
+    "id": "20261219133234-4",
+    "date": "2026-12-19",
+    "time": "1:32 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: something : ITS → something: ITS",
+    "pages": [
+      {
+        "label": "p.960",
+        "g": 960
+      }
+    ]
+  },
+  {
+    "id": "20261219133234-3",
+    "date": "2026-12-19",
+    "time": "1:32 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: selfrealization → self-realization",
+    "pages": [
+      {
+        "label": "p.953",
+        "g": 953
+      }
+    ]
+  },
+  {
+    "id": "20261219133234-2",
+    "date": "2026-12-19",
+    "time": "1:32 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: 2/ 20/ 22 → 2/20/22",
+    "pages": [
+      {
+        "label": "p.953",
+        "g": 953
+      }
+    ]
+  },
+  {
+    "id": "20261219133234-1",
+    "date": "2026-12-19",
+    "time": "1:32 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Societal → • Societal",
+    "pages": [
+      {
+        "label": "p.951",
+        "g": 951
+      }
+    ]
+  },
+  {
+    "id": "20261219133234-0",
+    "date": "2026-12-19",
+    "time": "1:32 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Connection [sketch: winged symbol on staff] • Strength of is a point of connection action - In between determined by is indeterminate length. connection itself. → • Connection [sketch: winged symbol on staff] is a point of action. In between is indeterminate length.\n\n• Strengh of connection is determined by connection itself.",
+    "pages": [
+      {
+        "label": "p.949",
+        "g": 949
+      }
+    ]
+  },
+  {
     "id": "20261219120910-autodbe728",
     "date": "2026-12-19",
     "time": "12:10 PM",

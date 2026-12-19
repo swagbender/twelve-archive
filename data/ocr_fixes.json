@@ -991,6 +991,34 @@
     [
       "\\bRest\\s+:\\s+To\\b",
       "Rest: To"
+    ],
+    [
+      "\\bConnection\\s+\\[sketch:\\s+winged\\s+symbol\\s+on\\s+staff\\]\\s+•\\s+Strength\\s+of\\s+is\\s+a\\s+point\\s+of\\s+connection\\s+action\\s+\\-\\s+In\\s+between\\s+determined\\s+by\\s+is\\s+indeterminate\\s+length\\.\\s+connection\\s+itself\\.",
+      "• Connection [sketch: winged symbol on staff] is a point of action. In between is indeterminate length.\n\n• Strengh of connection is determined by connection itself."
+    ],
+    [
+      "\\-\\s+Societal\\b",
+      "• Societal"
+    ],
+    [
+      "\\b2/\\s+20/\\s+22\\b",
+      "2/20/22"
+    ],
+    [
+      "\\bselfrealization\\b",
+      "self-realization"
+    ],
+    [
+      "\\bsomething\\s+:\\s+ITS\\b",
+      "something: ITS"
+    ],
+    [
+      "\\bPoint\\s+:\\s+A\\s+hypothetical\\b",
+      "Point: A hypothetical"
+    ],
+    [
+      "\\bAutonomy\\s+:\\s+The\\b",
+      "Autonomy: The"
     ]
   ]
 }
