@@ -987,6 +987,10 @@
     [
       "\\bpurificationbecomes\\b",
       "purification - becomes"
+    ],
+    [
+      "\\bRest\\s+:\\s+To\\b",
+      "Rest: To"
     ]
   ]
 }
