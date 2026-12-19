@@ -983,6 +983,10 @@
     [
       "\\b2\\s+/\\s+13\\s+/\\s+22\\b",
       "2/13/22"
+    ],
+    [
+      "\\bpurificationbecomes\\b",
+      "purification - becomes"
     ]
   ]
 }
