@@ -382,6 +382,7 @@ REC_PY
     _twelve_run 45 "Rebuilding UI shell (index.html)..." "$ROOT/ocr_index.py" --ui-only
   else
     _twelve_run 45 "Applying OCR/VLM overrides (--reclean)..." "$ROOT/ocr_index.py" --reclean
+    _twelve_run 48 "Rebuilding UI shell (index.html)..." "$ROOT/ocr_index.py" --ui-only
     mkdir -p "$(dirname "$RECLEAN_STAMP")"
     printf '%s' "$RECLEAN_FP" > "$RECLEAN_STAMP"
   fi

@@ -3,10 +3,11 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-18
+- **[UI]** `5:24 PM` Updated UI & reader components: sw.js
 - **[UI]** `5:20 PM` Updated UI & reader components: sw.js
-- **[OCR Fix]** `5:12 PM` Fixed OCR: BUT I DO ξ → BUT I DO _(p.871, p.871)_
-- **[OCR Fix]** `5:12 PM` Fixed OCR: demonstrated or explained ; obvious → demonstrated or explained; obvious _(p.867, p.867)_
-- **[OCR Fix]** `5:12 PM` Fixed OCR: self- Inverse Function → Self- Inverse Function _(p.866, p.866)_
+- **[OCR Fix]** `5:12 PM` Fixed OCR: BUT I DO ξ → BUT I DO _(p.871)_
+- **[OCR Fix]** `5:12 PM` Fixed OCR: demonstrated or explained ; obvious → demonstrated or explained; obvious _(p.867)_
+- **[OCR Fix]** `5:12 PM` Fixed OCR: self- Inverse Function → Self- Inverse Function _(p.866)_
 - **[UI]** `5:03 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `4:54 PM` Fixed OCR: fasterthan-light drive → faster-than-light drive _(p.852)_
 - **[UI]** `4:15 PM` Updated UI & reader components: sw.js
