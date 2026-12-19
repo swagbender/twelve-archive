@@ -1377,8 +1377,8 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     .peek-drawer.is-quick-peek {{
       width: 100vw !important;
       max-width: 100vw !important;
-      height: 66vh !important;
-      max-height: 66vh !important;
+      height: 86vh !important;
+      max-height: 86dvh !important;
       top: auto !important;
       bottom: 0 !important;
       left: 0 !important;
@@ -1426,6 +1426,28 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       left: 0 !important;
       right: auto !important;
       width: min(340px, calc(100vw - 24px)) !important;
+    }}
+    .peek-drawer.is-quick-peek .peek-head {{
+      padding: 0.45rem 0.7rem !important;
+      gap: 4px !important;
+    }}
+    .peek-drawer.is-quick-peek .peek-head .btn-card-act {{
+      padding: 3px 7px !important;
+      font-size: 0.68rem !important;
+      line-height: 1.25 !important;
+    }}
+    .peek-drawer.is-quick-peek .peek-sub {{
+      padding: 0.35rem 0.7rem !important;
+      gap: 4px !important;
+      font-size: 0.68rem !important;
+    }}
+    .peek-drawer.is-quick-peek .peek-body {{
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      padding: 0.75rem 0.85rem !important;
+    }}
+    .peek-drawer.is-quick-peek .peek-foot {{
+      padding: 0.4rem 0.7rem !important;
     }}
   }}
   .peek-more-menu {{
