@@ -951,6 +951,30 @@
     [
       "\\b2\\s+/\\s+6\\s+/\\s+22\\b",
       "2/6/22"
+    ],
+    [
+      "\\bφάρμακον\\s+:\\s+Means\\b",
+      "φάρμακον: Means"
+    ],
+    [
+      "\\bTeleology\\s+:\\s+The\\s+explanation\\b",
+      "Teleology: The explanation"
+    ],
+    [
+      "\\bMetanoia\\s+:\\s+Mental\\b",
+      "Metanoia: Mental"
+    ],
+    [
+      "\\bAnamnesis\\s+:\\s+The\\b",
+      "Anamnesis: The"
+    ],
+    [
+      "\\b2\\s+/\\s+9\\s+/\\s+22\\b",
+      "2/9/22"
+    ],
+    [
+      "\\bHumor\\s+:\\s+Divine\\b",
+      "Humor: Divine"
     ]
   ]
 }

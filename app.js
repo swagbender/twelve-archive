@@ -2,6 +2,92 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261219111401-auto4bf19b",
+    "date": "2026-12-19",
+    "time": "11:14 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261219111053-5",
+    "date": "2026-12-19",
+    "time": "11:10 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Humor : Divine → Humor: Divine",
+    "pages": [
+      {
+        "label": "p.930",
+        "g": 930
+      }
+    ]
+  },
+  {
+    "id": "20261219111053-4",
+    "date": "2026-12-19",
+    "time": "11:10 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: 2 / 9 / 22 → 2/9/22",
+    "pages": [
+      {
+        "label": "p.927",
+        "g": 927
+      }
+    ]
+  },
+  {
+    "id": "20261219111053-3",
+    "date": "2026-12-19",
+    "time": "11:10 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Anamnesis : The → Anamnesis: The",
+    "pages": [
+      {
+        "label": "p.927",
+        "g": 927
+      }
+    ]
+  },
+  {
+    "id": "20261219111053-2",
+    "date": "2026-12-19",
+    "time": "11:10 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Metanoia : Mental → Metanoia: Mental",
+    "pages": [
+      {
+        "label": "p.926",
+        "g": 926
+      }
+    ]
+  },
+  {
+    "id": "20261219111053-1",
+    "date": "2026-12-19",
+    "time": "11:10 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Teleology : The explanation → Teleology: The explanation",
+    "pages": [
+      {
+        "label": "p.926",
+        "g": 926
+      }
+    ]
+  },
+  {
+    "id": "20261219111053-0",
+    "date": "2026-12-19",
+    "time": "11:10 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: φάρμακον : Means → φάρμακον: Means",
+    "pages": [
+      {
+        "label": "p.920",
+        "g": 920
+      }
+    ]
+  },
+  {
     "id": "20261219110301-autoca0c40",
     "date": "2026-12-19",
     "time": "11:03 AM",
