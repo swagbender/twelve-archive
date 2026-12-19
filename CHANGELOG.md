@@ -3,6 +3,12 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
+- **[UI]** `1:56 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `1:53 PM` Fixed OCR: • • Connection [sketch: winged symbol on staff] is a point of action. In between is indeterminate length.
+
+• Strengh of connection is determined by connection itself. → • Connection [sketch: winged symbol on staff] is a point of action. In between is indeterminate length.
+
+• Strength of connection is determined by connection itself. _(p.949)_
 - **[UI]** `1:36 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `1:32 PM` Fixed OCR: Autonomy : The → Autonomy: The _(p.961)_
 - **[OCR Fix]** `1:32 PM` Fixed OCR: Point : A hypothetical → Point: A hypothetical _(p.960)_

@@ -1,6 +1,27 @@
 {
   "entries": [
     {
+      "id": "20261219135515-auto4bf19b",
+      "date": "2026-12-19",
+      "time": "1:56 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261219135353-0",
+      "date": "2026-12-19",
+      "time": "1:53 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: • • Connection [sketch: winged symbol on staff] is a point of action. In between is indeterminate length.\n\n• Strengh of connection is determined by connection itself. → • Connection [sketch: winged symbol on staff] is a point of action. In between is indeterminate length.\n\n• Strength of connection is determined by connection itself.",
+      "pages": [
+        {
+          "label": "p.949",
+          "g": 949
+        }
+      ]
+    },
+    {
       "id": "20261219133412-auto4bf19b",
       "date": "2026-12-19",
       "time": "1:36 PM",
