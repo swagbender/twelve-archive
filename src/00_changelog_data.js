@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261218184417-auto4bf19b",
+    "date": "2026-12-18",
+    "time": "6:44 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261218184108-0",
+    "date": "2026-12-18",
+    "time": "6:41 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Self- Inverse → Self-Inverse",
+    "pages": [
+      {
+        "label": "p.866",
+        "g": 866
+      }
+    ]
+  },
+  {
     "id": "20261218183408-auto3d1fbc",
     "date": "2026-12-18",
     "time": "6:35 PM",

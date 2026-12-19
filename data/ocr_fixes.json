@@ -915,6 +915,10 @@
     [
       "\\bSelf\\-Evident\\s+:\\s+Not\\b",
       "Self-Evident: Not"
+    ],
+    [
+      "\\bSelf\\-\\s+Inverse\\b",
+      "Self-Inverse"
     ]
   ]
 }
