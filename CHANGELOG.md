@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-18
+- **[UI]** `10:02 PM` Updated UI & reader components: notes zen and toolbars, sw.js
 - **[UI]** `9:47 PM` Updated UI & reader components: notes zen and toolbars, sw.js
 - **[OCR Fix]** `9:24 PM` Fixed OCR: within infinite → Within infinite _(p.885)_
 - **[UI]** `9:10 PM` Updated UI & reader components: sw.js

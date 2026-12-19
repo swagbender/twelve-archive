@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261218220206-auto36027b",
+    "date": "2026-12-18",
+    "time": "10:02 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: notes zen and toolbars, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261218214655-auto36027b",
     "date": "2026-12-18",
     "time": "9:47 PM",
@@ -8026,12 +8034,15 @@ document.addEventListener("keydown", (e) => {
     const rawNum = Number(rawStr);
     if (!rawNum || rawNum < 1) return null;
     let targetPage = null;
+    const num = Math.floor(rawNum);
     if (targetVol === "G") {
-      targetPage = PAGE_BY_G.get(Math.min(Math.max(1, Math.floor(rawNum)), PAGES.length));
+      targetPage = PAGE_BY_G.get(Math.min(Math.max(1, num), PAGES.length));
     } else {
       const volPages = PAGES.filter(p => (p.v || "I") === targetVol);
-      if (volPages.length) {
-        const clampedLocal = Math.min(Math.max(1, Math.floor(rawNum)), volPages.length);
+      if (volPages.length && num > volPages.length && num <= PAGES.length) {
+        targetPage = PAGE_BY_G.get(num);
+      } else if (volPages.length) {
+        const clampedLocal = Math.min(Math.max(1, num), volPages.length);
         targetPage = volPages.find(p => p.l === clampedLocal) || volPages[clampedLocal - 1];
       }
     }

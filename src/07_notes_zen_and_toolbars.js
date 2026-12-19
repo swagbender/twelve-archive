@@ -1512,12 +1512,15 @@
     const rawNum = Number(rawStr);
     if (!rawNum || rawNum < 1) return null;
     let targetPage = null;
+    const num = Math.floor(rawNum);
     if (targetVol === "G") {
-      targetPage = PAGE_BY_G.get(Math.min(Math.max(1, Math.floor(rawNum)), PAGES.length));
+      targetPage = PAGE_BY_G.get(Math.min(Math.max(1, num), PAGES.length));
     } else {
       const volPages = PAGES.filter(p => (p.v || "I") === targetVol);
-      if (volPages.length) {
-        const clampedLocal = Math.min(Math.max(1, Math.floor(rawNum)), volPages.length);
+      if (volPages.length && num > volPages.length && num <= PAGES.length) {
+        targetPage = PAGE_BY_G.get(num);
+      } else if (volPages.length) {
+        const clampedLocal = Math.min(Math.max(1, num), volPages.length);
         targetPage = volPages.find(p => p.l === clampedLocal) || volPages[clampedLocal - 1];
       }
     }
