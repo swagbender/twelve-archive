@@ -123,7 +123,7 @@ if db.exists():
             "SELECT COUNT(*), COALESCE(MAX(updated_at),''), COALESCE(SUM(LENGTH(ocr_text)),0), COALESCE(SUM(LENGTH(boxes_json)),0) FROM pages"
         ).fetchone()
     h.update(f"db:{row[0]}:{row[1]}:{row[2]}:{row[3]}".encode())
-for rel in ["data/ocr_fixes.json", "tools/extract_authors.py", "tools/extract_figures.py", "tools/extract_themes.py", "tools/extract_dates.py"]:
+for rel in ["tools/extract_authors.py", "tools/extract_figures.py", "tools/extract_themes.py", "tools/extract_dates.py"]:
     p = root / rel
     if p.exists():
         h.update(rel.encode())
