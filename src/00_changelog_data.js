@@ -1,6 +1,65 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261218171347-auto4bf19b",
+    "date": "2026-12-18",
+    "time": "5:20 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261218171217-2",
+    "date": "2026-12-18",
+    "time": "5:12 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: BUT I DO ξ → BUT I DO",
+    "pages": [
+      {
+        "label": "p.871",
+        "g": 871
+      },
+      {
+        "label": "p.871",
+        "g": 871
+      }
+    ]
+  },
+  {
+    "id": "20261218171217-1",
+    "date": "2026-12-18",
+    "time": "5:12 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: demonstrated or explained ; obvious → demonstrated or explained; obvious",
+    "pages": [
+      {
+        "label": "p.867",
+        "g": 867
+      },
+      {
+        "label": "p.867",
+        "g": 867
+      }
+    ]
+  },
+  {
+    "id": "20261218171217-0",
+    "date": "2026-12-18",
+    "time": "5:12 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: self- Inverse Function → Self- Inverse Function",
+    "pages": [
+      {
+        "label": "p.866",
+        "g": 866
+      },
+      {
+        "label": "p.866",
+        "g": 866
+      }
+    ]
+  },
+  {
     "id": "20261218165939-auto4bf19b",
     "date": "2026-12-18",
     "time": "5:03 PM",

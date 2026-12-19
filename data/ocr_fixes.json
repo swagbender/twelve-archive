@@ -893,8 +893,20 @@
       "WON"
     ],
     [
-      "\\bfasterthan\\-light\\s+drive\\b",
+      "\\bfaster(?:-\\s*|\\s*)than\\-light\\s+drive\\b",
       "faster-than-light drive"
+    ],
+    [
+      "\\bself\\-\\s+Inverse\\s+Function\\b",
+      "Self- Inverse Function"
+    ],
+    [
+      "\\bdemonstrated\\s+or\\s+explained\\s+;\\s+obvious\\b",
+      "demonstrated or explained; obvious"
+    ],
+    [
+      "\\bBUT\\s+I\\s+DO\\s+ξ\\b",
+      "BUT I DO"
     ]
   ]
 }
