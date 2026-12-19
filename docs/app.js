@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261219110301-autoca0c40",
+    "date": "2026-12-19",
+    "time": "11:03 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: cloud sync, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261219105125-auto4bf19b",
     "date": "2026-12-19",
     "time": "10:53 AM",
@@ -11976,7 +11984,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
         const rUpdated = Number(remoteData._updatedAt || remoteData.updatedAt || 0);
         const map = new Map();
         if (Array.isArray(lArr)) for (const x of lArr) if (x && x.bad) map.set(x.bad, x);
-        const allowRemoteUnion = !(Array.isArray(lArr) && lArr.length === 0 && clearedAt > 0 && (!rUpdated || clearedAt >= rUpdated));
+        const allowRemoteUnion = !(Array.isArray(lArr) && lArr.length === 0 && lCleared > 0 && lCleared > rCleared && rUpdated > 0 && lCleared >= rUpdated);
         if (allowRemoteUnion && Array.isArray(rArr)) {
           for (const x of rArr) if (x && x.bad && !map.has(x.bad)) map.set(x.bad, x);
         }

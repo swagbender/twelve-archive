@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
+- **[UI]** `11:03 AM` Updated UI & reader components: cloud sync, sw.js
 - **[UI]** `10:53 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `10:49 AM` Fixed OCR: 2 / 6 / 22 → 2/6/22 _(p.919)_
 - **[OCR Fix]** `10:49 AM` Fixed OCR: 2 / 5 / 22 → 2/5/22 _(p.919)_
