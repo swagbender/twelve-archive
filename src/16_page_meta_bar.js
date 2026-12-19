@@ -195,7 +195,9 @@
 
     // Replace the raw "YYYY-MM-DD to YYYY-MM-DD" text node inside #peek-sub in-place
     if (meta.dt) {
-      const displayDt = formatDateWithCount(key, meta.dt);
+      const baseDt = formatDateWithCount(key, meta.dt);
+      const extraDates = Array.isArray(meta.dts) ? meta.dts.slice(1) : [];
+      const displayDt = extraDates.length ? `${baseDt} / ${extraDates.join(" / ")}` : baseDt;
       const dayInfo = getDayPageInfo(key, meta.dt);
       const countNote = dayInfo ? ` \u00b7 ${dayInfo.total} ${dayInfo.total === 1 ? "page" : "pages"} on ${dayInfo.norm}` : "";
       const walker = document.createTreeWalker(subEl, NodeFilter.SHOW_TEXT, null);

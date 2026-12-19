@@ -56,8 +56,8 @@ def parse_range_bounds(range_str):
             pass
     return None
 
-def parse_page_date(text, bounds):
-    # Check top 500 chars first (header area), then full page
+def parse_page_dates(text, bounds):
+    # Check top 500 chars first (header area), then full page; preserve distinct dates in order
     for zone in (text[:500], text):
         candidates = []
         for m in MONTH_NAME_RE.finditer(zone):
@@ -73,6 +73,7 @@ def parse_page_date(text, bounds):
                 yr += 2000
             candidates.append((m2.start(), yr, mon, day))
         candidates.sort(key=lambda item: item[0])
+        seen = []
         for _pos, yr, mon, day in candidates:
             try:
                 dt = datetime(yr, mon, day)
@@ -80,8 +81,12 @@ def parse_page_date(text, bounds):
                 continue
             if bounds and not (bounds[0] <= dt.toordinal() <= bounds[1]):
                 continue
-            return dt.strftime("%b %-d, %Y")
-    return None
+            label = dt.strftime("%b %-d, %Y")
+            if label not in seen:
+                seen.append(label)
+        if seen:
+            return seen
+    return []
 
 def main():
     pages = load_pages()
@@ -98,7 +103,8 @@ def main():
         range_str = p.get("d", "")
         bounds = parse_range_bounds(range_str)
 
-        found = parse_page_date(txt, bounds)
+        found_dates = parse_page_dates(txt, bounds)
+        found = found_dates[0] if found_dates else None
         if found:
             last_date_by_vol[vol] = found
             date_label = found
@@ -128,6 +134,8 @@ def main():
         if date_label:
             entry["dt"] = date_label
             entry["ex"] = 1 if date_exact else 0
+            if found and len(found_dates) > 1:
+                entry["dts"] = found_dates
         if refs:
             entry["sc"] = refs[:6]
         if entry:
