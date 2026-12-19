@@ -1277,6 +1277,11 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     align-items: stretch;
     gap: 8px;
     padding: 0.75rem 1rem;
+    flex: 0 0 auto !important;
+  }}
+  .peek-drawer.is-quick-peek .peek-head > div:first-child {{
+    flex: 0 0 auto !important;
+    width: 100% !important;
   }}
   .peek-drawer.is-quick-peek .peek-title {{
     white-space: nowrap;

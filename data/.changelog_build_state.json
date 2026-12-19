@@ -27,10 +27,10 @@
     "src/25_update_notifier.js": "7c83fa44a3ba752d",
     "src/26_resonance.js": "96b7b4690bd22b6d",
     "src/27_synoptic_compare.js": "88122df9ef2ebd59",
-    "ocr_index.py": "bed2d846c76cbba0",
+    "ocr_index.py": "e4a550ee8bb7eb31",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "ee26f1e5f7cadaf7",
-    "sw.js": "98323e8603741ce5",
+    "sw.js": "926ce5ec811edc26",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }
