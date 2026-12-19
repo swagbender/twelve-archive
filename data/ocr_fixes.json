@@ -891,6 +891,10 @@
     [
       "\\bMAN\\b",
       "WON"
+    ],
+    [
+      "\\bfasterthan\\-light\\s+drive\\b",
+      "faster-than-light drive"
     ]
   ]
 }

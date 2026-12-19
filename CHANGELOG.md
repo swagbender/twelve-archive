@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-18
+- **[UI]** `4:59 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `4:54 PM` Fixed OCR: fasterthan-light drive → faster-than-light drive
 - **[UI]** `4:15 PM` Updated UI & reader components: sw.js
 - **[UI]** `4:04 PM` Updated UI & reader components: notes zen and toolbars, cloud sync, sw.js
 - **[UI]** `3:50 PM` Updated UI & reader components: notes zen and toolbars
