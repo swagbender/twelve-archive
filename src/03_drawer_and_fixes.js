@@ -463,6 +463,7 @@
 
   // --- In-Drawer "Fix OCR" Queue & Rule Generator ---
   const QUEUE_KEY = "twelve_ocr_fix_queue_v1";
+  const QUEUE_DELETED_KEY = "twelve_ocr_fix_queue_deleted_v1";
   const fixToggleBtn = document.getElementById("peek-fix-toggle-btn");
   const fixPanel = document.getElementById("ocr-fix-panel");
   const fixCloseBtn = document.getElementById("ocr-fix-close-btn");
@@ -503,6 +504,19 @@
 
   function markFixQueueCleared() {
     try { localStorage.setItem("twelve_ocr_fix_queue_cleared_at_v1", String(Date.now())); } catch (_e) {}
+    try {
+      const sync = window.Twelve && window.Twelve.cloudSync;
+      if (sync && typeof sync.pushNow === "function") sync.pushNow().catch(() => {});
+    } catch (_e) {}
+  }
+
+  function markFixQueueDeleted(bad) {
+    if (!bad) return;
+    try {
+      const map = JSON.parse(localStorage.getItem(QUEUE_DELETED_KEY) || "{}") || {};
+      map[bad] = Date.now();
+      localStorage.setItem(QUEUE_DELETED_KEY, JSON.stringify(map));
+    } catch (_e) {}
     try {
       const sync = window.Twelve && window.Twelve.cloudSync;
       if (sync && typeof sync.pushNow === "function") sync.pushNow().catch(() => {});
@@ -553,8 +567,10 @@
       btn.addEventListener("click", () => {
         const i = Number(btn.dataset.rmQidx);
         if (!Number.isNaN(i)) {
+          const removed = fixQueue[i];
           fixQueue.splice(i, 1);
           saveFixQueue();
+          if (removed && removed.bad) markFixQueueDeleted(removed.bad);
           renderFixQueue();
         }
       });

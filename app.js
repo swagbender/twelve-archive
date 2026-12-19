@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261219154908-auto4bf19b",
     "date": "2026-12-19",
-    "time": "3:50 PM",
+    "time": "3:57 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -4728,6 +4728,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 
   // --- In-Drawer "Fix OCR" Queue & Rule Generator ---
   const QUEUE_KEY = "twelve_ocr_fix_queue_v1";
+  const QUEUE_DELETED_KEY = "twelve_ocr_fix_queue_deleted_v1";
   const fixToggleBtn = document.getElementById("peek-fix-toggle-btn");
   const fixPanel = document.getElementById("ocr-fix-panel");
   const fixCloseBtn = document.getElementById("ocr-fix-close-btn");
@@ -4768,6 +4769,19 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 
   function markFixQueueCleared() {
     try { localStorage.setItem("twelve_ocr_fix_queue_cleared_at_v1", String(Date.now())); } catch (_e) {}
+    try {
+      const sync = window.Twelve && window.Twelve.cloudSync;
+      if (sync && typeof sync.pushNow === "function") sync.pushNow().catch(() => {});
+    } catch (_e) {}
+  }
+
+  function markFixQueueDeleted(bad) {
+    if (!bad) return;
+    try {
+      const map = JSON.parse(localStorage.getItem(QUEUE_DELETED_KEY) || "{}") || {};
+      map[bad] = Date.now();
+      localStorage.setItem(QUEUE_DELETED_KEY, JSON.stringify(map));
+    } catch (_e) {}
     try {
       const sync = window.Twelve && window.Twelve.cloudSync;
       if (sync && typeof sync.pushNow === "function") sync.pushNow().catch(() => {});
@@ -4818,8 +4832,10 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       btn.addEventListener("click", () => {
         const i = Number(btn.dataset.rmQidx);
         if (!Number.isNaN(i)) {
+          const removed = fixQueue[i];
           fixQueue.splice(i, 1);
           saveFixQueue();
+          if (removed && removed.bad) markFixQueueDeleted(removed.bad);
           renderFixQueue();
         }
       });
@@ -12342,6 +12358,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
     "twelve_recent_pages_v1",
     "twelve_ocr_fix_queue_v1",
     "twelve_ocr_fix_queue_cleared_at_v1",
+    "twelve_ocr_fix_queue_deleted_v1",
   ];
 
   function getToken() {
@@ -12402,18 +12419,39 @@ scReaderBackdrop.addEventListener("click", (e) => {
       const lVal = localStorage.getItem(k);
       if (rVal === lVal) continue;
 
+      if (k === "twelve_ocr_fix_queue_deleted_v1") {
+        const lDel = safeParse(lVal, {}) || {};
+        const rDel = safeParse(rVal, {}) || {};
+        const mergedDel = Object.assign({}, lDel);
+        for (const [bad, ts] of Object.entries(rDel)) {
+          mergedDel[bad] = Math.max(Number(mergedDel[bad] || 0), Number(ts || 0));
+        }
+        const mergedDelJson = JSON.stringify(mergedDel);
+        if (mergedDelJson !== lVal) {
+          try { localStorage.setItem(k, mergedDelJson); } catch (_e) {}
+          changed = true;
+        }
+        continue;
+      }
+
       if (k === "twelve_ocr_fix_queue_v1") {
         const lArr = safeParse(lVal, []);
         const rArr = safeParse(rVal, []);
+        const lDel = safeParse(localStorage.getItem("twelve_ocr_fix_queue_deleted_v1"), {}) || {};
+        const rDel = safeParse(remoteData["twelve_ocr_fix_queue_deleted_v1"], {}) || {};
+        const deletedMap = Object.assign({}, lDel);
+        for (const [bad, ts] of Object.entries(rDel)) {
+          deletedMap[bad] = Math.max(Number(deletedMap[bad] || 0), Number(ts || 0));
+        }
         const lCleared = Number(localStorage.getItem("twelve_ocr_fix_queue_cleared_at_v1") || 0);
         const rCleared = Number(remoteData["twelve_ocr_fix_queue_cleared_at_v1"] || 0);
         const clearedAt = Math.max(lCleared, rCleared);
         const rUpdated = Number(remoteData._updatedAt || remoteData.updatedAt || 0);
         const map = new Map();
-        if (Array.isArray(lArr)) for (const x of lArr) if (x && x.bad) map.set(x.bad, x);
+        if (Array.isArray(lArr)) for (const x of lArr) if (x && x.bad && !deletedMap[x.bad]) map.set(x.bad, x);
         const allowRemoteUnion = !(Array.isArray(lArr) && lArr.length === 0 && clearedAt > 0 && lCleared >= rCleared);
         if (allowRemoteUnion && Array.isArray(rArr)) {
-          for (const x of rArr) if (x && x.bad && !map.has(x.bad)) map.set(x.bad, x);
+          for (const x of rArr) if (x && x.bad && !deletedMap[x.bad] && !map.has(x.bad)) map.set(x.bad, x);
         }
         const merged = Array.from(map.values());
         const mergedJson = JSON.stringify(merged);

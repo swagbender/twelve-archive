@@ -3,7 +3,7 @@
     "src/00_page_meta.js": "0f7a750aeeddc28f",
     "src/01_search.js": "5cdcb9433c6d170e",
     "src/02_aliveness.js": "590e50bb267bbcb1",
-    "src/03_drawer_and_fixes.js": "69bafb7b25ba4e02",
+    "src/03_drawer_and_fixes.js": "fc7556ea8434aefe",
     "src/04_browse_drawer.js": "e7f4519d345b0fa8",
     "src/05_navigation_and_insights.js": "0e680f31aaca08af",
     "src/06_pdf_renderer.js": "05839b5c31e855e8",
@@ -11,7 +11,7 @@
     "src/08_scroll_stream.js": "71004f66270fb77b",
     "src/09_scripture.js": "34e912642f1d364e",
     "src/10_dictionary.js": "8d5e8a8b9d6f38fa",
-    "src/11_cloud_sync.js": "9f6aac4ed8c7fe0f",
+    "src/11_cloud_sync.js": "8dc590973a7eb411",
     "src/12_arc_map.js": "391b70775f432400",
     "src/13_enigram_prologue.js": "ffac656f1e8cb99e",
     "src/14_authors.js": "8e291b2183d14d17",
@@ -30,7 +30,7 @@
     "ocr_index.py": "9341487417e55e60",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "c5aff6f9a72cf8b6",
-    "sw.js": "1c89cd0571da10c5",
+    "sw.js": "9337063d5fe9f632",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }
