@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261218183408-auto3d1fbc",
+    "date": "2026-12-18",
+    "time": "6:35 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, cloud sync, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261218182132-auto05ee7a",
     "date": "2026-12-18",
     "time": "6:22 PM",
@@ -4088,6 +4096,14 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 
   } catch (_e) {}
 
+  function markFixQueueCleared() {
+    try { localStorage.setItem("twelve_ocr_fix_queue_cleared_at_v1", String(Date.now())); } catch (_e) {}
+    try {
+      const sync = window.Twelve && window.Twelve.cloudSync;
+      if (sync && typeof sync.pushNow === "function") sync.pushNow().catch(() => {});
+    } catch (_e) {}
+  }
+
   function saveFixQueue() {
     try {
       localStorage.setItem(QUEUE_KEY, JSON.stringify(fixQueue));
@@ -4420,6 +4436,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     navigator.clipboard.writeText(cmd).then(() => {
       fixQueue = [];
       saveFixQueue();
+      markFixQueueCleared();
       renderFixQueue();
       showFixStatus(`Copied batch command for ${pairs.length} fix(es) & cleared queue! Paste into Terminal.`, 3600);
     });
@@ -4428,6 +4445,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   if (queueClearBtn) queueClearBtn.addEventListener("click", () => {
     fixQueue = [];
     saveFixQueue();
+    markFixQueueCleared();
     renderFixQueue();
     showFixStatus("Cleared fix queue.");
   });
@@ -11631,6 +11649,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
     "twelve_saved_passages_v1",
     "twelve_recent_pages_v1",
     "twelve_ocr_fix_queue_v1",
+    "twelve_ocr_fix_queue_cleared_at_v1",
   ];
 
   function getToken() {
@@ -11694,13 +11713,20 @@ scReaderBackdrop.addEventListener("click", (e) => {
       if (k === "twelve_ocr_fix_queue_v1") {
         const lArr = safeParse(lVal, []);
         const rArr = safeParse(rVal, []);
+        const lCleared = Number(localStorage.getItem("twelve_ocr_fix_queue_cleared_at_v1") || 0);
+        const rCleared = Number(remoteData["twelve_ocr_fix_queue_cleared_at_v1"] || 0);
+        const clearedAt = Math.max(lCleared, rCleared);
+        const rUpdated = Number(remoteData._updatedAt || remoteData.updatedAt || 0);
         const map = new Map();
         if (Array.isArray(lArr)) for (const x of lArr) if (x && x.bad) map.set(x.bad, x);
-        if (Array.isArray(rArr)) for (const x of rArr) if (x && x.bad && !map.has(x.bad)) map.set(x.bad, x);
+        const allowRemoteUnion = !(Array.isArray(lArr) && lArr.length === 0 && clearedAt > 0 && (!rUpdated || clearedAt >= rUpdated));
+        if (allowRemoteUnion && Array.isArray(rArr)) {
+          for (const x of rArr) if (x && x.bad && !map.has(x.bad)) map.set(x.bad, x);
+        }
         const merged = Array.from(map.values());
         const mergedJson = JSON.stringify(merged);
         if (mergedJson !== lVal) {
-          localStorage.setItem(k, mergedJson);
+          try { localStorage.setItem(k, mergedJson); } catch (_e) {}
           changed = true;
           try { window.dispatchEvent(new Event("twelve-sync-queue-updated")); } catch (_e) {}
         }

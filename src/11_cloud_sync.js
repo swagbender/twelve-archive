@@ -11,6 +11,7 @@
     "twelve_saved_passages_v1",
     "twelve_recent_pages_v1",
     "twelve_ocr_fix_queue_v1",
+    "twelve_ocr_fix_queue_cleared_at_v1",
   ];
 
   function getToken() {
@@ -74,13 +75,20 @@
       if (k === "twelve_ocr_fix_queue_v1") {
         const lArr = safeParse(lVal, []);
         const rArr = safeParse(rVal, []);
+        const lCleared = Number(localStorage.getItem("twelve_ocr_fix_queue_cleared_at_v1") || 0);
+        const rCleared = Number(remoteData["twelve_ocr_fix_queue_cleared_at_v1"] || 0);
+        const clearedAt = Math.max(lCleared, rCleared);
+        const rUpdated = Number(remoteData._updatedAt || remoteData.updatedAt || 0);
         const map = new Map();
         if (Array.isArray(lArr)) for (const x of lArr) if (x && x.bad) map.set(x.bad, x);
-        if (Array.isArray(rArr)) for (const x of rArr) if (x && x.bad && !map.has(x.bad)) map.set(x.bad, x);
+        const allowRemoteUnion = !(Array.isArray(lArr) && lArr.length === 0 && clearedAt > 0 && (!rUpdated || clearedAt >= rUpdated));
+        if (allowRemoteUnion && Array.isArray(rArr)) {
+          for (const x of rArr) if (x && x.bad && !map.has(x.bad)) map.set(x.bad, x);
+        }
         const merged = Array.from(map.values());
         const mergedJson = JSON.stringify(merged);
         if (mergedJson !== lVal) {
-          localStorage.setItem(k, mergedJson);
+          try { localStorage.setItem(k, mergedJson); } catch (_e) {}
           changed = true;
           try { window.dispatchEvent(new Event("twelve-sync-queue-updated")); } catch (_e) {}
         }

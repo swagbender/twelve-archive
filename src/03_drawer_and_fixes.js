@@ -501,6 +501,14 @@
 
   } catch (_e) {}
 
+  function markFixQueueCleared() {
+    try { localStorage.setItem("twelve_ocr_fix_queue_cleared_at_v1", String(Date.now())); } catch (_e) {}
+    try {
+      const sync = window.Twelve && window.Twelve.cloudSync;
+      if (sync && typeof sync.pushNow === "function") sync.pushNow().catch(() => {});
+    } catch (_e) {}
+  }
+
   function saveFixQueue() {
     try {
       localStorage.setItem(QUEUE_KEY, JSON.stringify(fixQueue));
@@ -833,6 +841,7 @@
     navigator.clipboard.writeText(cmd).then(() => {
       fixQueue = [];
       saveFixQueue();
+      markFixQueueCleared();
       renderFixQueue();
       showFixStatus(`Copied batch command for ${pairs.length} fix(es) & cleared queue! Paste into Terminal.`, 3600);
     });
@@ -841,6 +850,7 @@
   if (queueClearBtn) queueClearBtn.addEventListener("click", () => {
     fixQueue = [];
     saveFixQueue();
+    markFixQueueCleared();
     renderFixQueue();
     showFixStatus("Cleared fix queue.");
   });

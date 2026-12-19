@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-18
+- **[UI]** `6:35 PM` Updated UI & reader components: drawer and fixes, cloud sync, sw.js
 - **[UI]** `6:22 PM` Updated UI & reader components: navigation and insights, notes zen and toolbars, sw.js
 - **[UI]** `6:17 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `6:06 PM` Fixed OCR: Self-Evident : Not → Self-Evident: Not _(p.867)_
