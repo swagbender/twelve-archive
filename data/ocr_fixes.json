@@ -975,6 +975,10 @@
     [
       "\\bHumor\\s+:\\s+Divine\\b",
       "Humor: Divine"
+    ],
+    [
+      "\\bMana\\-\\s+Personality\\b",
+      "Mana-Personality"
     ]
   ]
 }

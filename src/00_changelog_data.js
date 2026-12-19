@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261219112538-auto4bf19b",
+    "date": "2026-12-19",
+    "time": "11:27 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261219112403-0",
+    "date": "2026-12-19",
+    "time": "11:24 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Mana- Personality → Mana-Personality",
+    "pages": [
+      {
+        "label": "p.933",
+        "g": 933
+      }
+    ]
+  },
+  {
     "id": "20261219111401-auto4bf19b",
     "date": "2026-12-19",
     "time": "11:14 AM",

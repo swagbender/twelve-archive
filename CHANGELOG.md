@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
+- **[UI]** `11:27 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `11:24 AM` Fixed OCR: Mana- Personality → Mana-Personality _(p.933)_
 - **[UI]** `11:14 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:10 AM` Fixed OCR: Humor : Divine → Humor: Divine _(p.930)_
 - **[OCR Fix]** `11:10 AM` Fixed OCR: 2 / 9 / 22 → 2/9/22 _(p.927)_
