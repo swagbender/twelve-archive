@@ -2,6 +2,66 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261218180939-auto4bf19b",
+    "date": "2026-12-18",
+    "time": "6:09 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261218180645-3",
+    "date": "2026-12-18",
+    "time": "6:06 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Self-Evident : Not → Self-Evident: Not",
+    "pages": [
+      {
+        "label": "p.867",
+        "g": 867
+      }
+    ]
+  },
+  {
+    "id": "20261218180645-2",
+    "date": "2026-12-18",
+    "time": "6:06 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: See : Experience or witness. → See: Experience or witness.",
+    "pages": [
+      {
+        "label": "p.874",
+        "g": 874
+      }
+    ]
+  },
+  {
+    "id": "20261218180645-1",
+    "date": "2026-12-18",
+    "time": "6:06 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: demonstrated or explained ; obvious → demonstrated or explained; obvious",
+    "pages": [
+      {
+        "label": "p.867",
+        "g": 867
+      }
+    ]
+  },
+  {
+    "id": "20261218180645-0",
+    "date": "2026-12-18",
+    "time": "6:06 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: self- Inverse Function → Self- Inverse Function",
+    "pages": [
+      {
+        "label": "p.866",
+        "g": 866
+      }
+    ]
+  },
+  {
     "id": "20261218175927-autoca0c40",
     "date": "2026-12-18",
     "time": "6:00 PM",

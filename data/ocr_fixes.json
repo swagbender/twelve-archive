@@ -907,6 +907,14 @@
     [
       "\\bBUT\\s+I\\s+DO\\s+ξ\\b",
       "BUT I DO"
+    ],
+    [
+      "\\bSee\\s+:\\s+Experience\\s+or\\s+witness\\.",
+      "See: Experience or witness."
+    ],
+    [
+      "\\bSelf\\-Evident\\s+:\\s+Not\\b",
+      "Self-Evident: Not"
     ]
   ]
 }
