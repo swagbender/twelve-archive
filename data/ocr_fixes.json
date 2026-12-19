@@ -927,6 +927,10 @@
     [
       "\\bto\\s+me\\s+;\\s+to\\s+have\\b",
       "to me: to have"
+    ],
+    [
+      "\\bwithin\\s+infinite\\b",
+      "Within infinite"
     ]
   ]
 }

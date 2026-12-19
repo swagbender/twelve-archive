@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-18
+- **[OCR Fix]** `9:16 PM` Fixed OCR: within infinite → Within infinite _(p.885)_
 - **[UI]** `9:10 PM` Updated UI & reader components: sw.js
 - **[UI]** `9:06 PM` Updated UI & reader components: page meta, sw.js
 - **[UI]** `8:55 PM` Updated UI & reader components: scroll stream
