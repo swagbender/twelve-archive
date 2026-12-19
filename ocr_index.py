@@ -1397,10 +1397,30 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       padding: 0.65rem 0.85rem;
       flex-wrap: wrap;
       gap: 6px;
+      flex: 0 0 auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      justify-content: flex-start !important;
+    }}
+    .peek-head > *,
+    .peek-drawer.is-quick-peek .peek-head > * {{
+      flex-wrap: wrap !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
     }}
     .peek-title {{
       font-size: 0.78rem;
       width: 100%;
+    }}
+    .peek-drawer.is-quick-peek .peek-title {{
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+    }}
+    .peek-saved-menu {{
+      left: 0 !important;
+      right: auto !important;
+      width: min(340px, calc(100vw - 24px)) !important;
     }}
   }}
   .peek-more-menu {{
