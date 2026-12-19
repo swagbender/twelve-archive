@@ -123,7 +123,7 @@ def main():
             explicit_count += 1
         elif vol in last_date_by_vol:
             is_cont = prev_was_cont_by_vol.get(vol, False)
-            date_label = f"{last_date_by_vol[vol]} (cont.)" if is_cont else f"~{last_date_by_vol[vol]}"
+            date_label = f"{last_date_by_vol[vol]} (cont.)" if is_cont else last_date_by_vol[vol]
             date_exact = is_cont
             carried_count += 1
         else:
