@@ -667,7 +667,7 @@ PYEOF
   if [ -d "$ROOT/ref" ]; then
     mkdir -p "$ROOT/docs/ref" && rsync -a --exclude="dict.json" "$ROOT/ref/" "$ROOT/docs/ref/" && rm -f "$ROOT/docs/ref/dict.json"
   fi
-  git -C "$ROOT" add ocr_index.py update_archive.sh build_app.py tools/ data/ test_ui.py CHANGELOG.md INDEX.md manifest.json app.js sw.js src docs/index.html docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js docs/ref
+  git -C "$ROOT" add ocr_index.py update_archive.sh build_app.py tools/ data/ test_ui.py CHANGELOG.md INDEX.md manifest.json app.js pages_data.js sw.js src docs/index.html docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js docs/ref
   if ! git -C "$ROOT" diff --cached --quiet; then
     git -C "$ROOT" commit -m "Update Twelve searchable archive index"
     git -C "$ROOT" push
