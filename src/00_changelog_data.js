@@ -1,6 +1,53 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261218221323-auto4bf19b",
+    "date": "2026-12-18",
+    "time": "10:13 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261218221001-2",
+    "date": "2026-12-18",
+    "time": "10:10 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: 1/ 22/ 22 → 1/22/22",
+    "pages": [
+      {
+        "label": "p.900",
+        "g": 900
+      }
+    ]
+  },
+  {
+    "id": "20261218221001-1",
+    "date": "2026-12-18",
+    "time": "10:10 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: 1/ 19/ 22 → 1/19/22",
+    "pages": [
+      {
+        "label": "p.900",
+        "g": 900
+      }
+    ]
+  },
+  {
+    "id": "20261218221001-0",
+    "date": "2026-12-18",
+    "time": "10:10 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: 1/ 17/ 22 → 1/17/22",
+    "pages": [
+      {
+        "label": "p.900",
+        "g": 900
+      }
+    ]
+  },
+  {
     "id": "20261218220206-auto36027b",
     "date": "2026-12-18",
     "time": "10:02 PM",
