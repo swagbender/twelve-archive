@@ -35,7 +35,7 @@ def main():
     bucket = r2_kpi.get_bucket_name() or "twelve-archive"
     endpoint = r2_kpi.get_env_value("TWELVE_R2_ENDPOINT") or r2_kpi.kc("twelve-archive-r2-endpoint", required=False) or ""
     account_id = r2_kpi.extract_account_id(endpoint) or r2_kpi.kc("twelve-archive-cf-account-id", required=False)
-    token = get_wrangler_token()
+    token = os.environ.get("CLOUDFLARE_API_TOKEN") or get_wrangler_token()
 
     if not (account_id and token):
         print("[r2-prune] Skipped (missing account_id or wrangler oauth_token).")
