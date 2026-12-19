@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261218180939-auto4bf19b",
     "date": "2026-12-18",
-    "time": "6:09 PM",
+    "time": "6:17 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -5416,6 +5416,11 @@ document.addEventListener("keydown", (e) => {
     if (!token) return;
     if (_syncPushTimer) clearTimeout(_syncPushTimer);
     _syncPushTimer = setTimeout(() => {
+      const sync = window.Twelve && window.Twelve.cloudSync;
+      if (sync && typeof sync.pushNow === "function") {
+        sync.pushNow().catch(() => {});
+        return;
+      }
       fetch(SYNC_API, {
         method: "PUT",
         headers: {
@@ -5423,8 +5428,9 @@ document.addEventListener("keydown", (e) => {
           "Authorization": "Bearer " + token,
         },
         body: JSON.stringify(st),
+        keepalive: true,
       }).catch(() => {});
-    }, 1200);
+    }, 2500);
   }
 
   function pullCloudProgress() {
@@ -5458,7 +5464,9 @@ document.addEventListener("keydown", (e) => {
     } catch (_e) {}
   })();
 
-  pullCloudProgress();
+  if (!(window.Twelve && window.Twelve.cloudSync)) {
+    pullCloudProgress();
+  }
 
   const setPlaceBtn = document.getElementById("peek-set-place-btn");
   if (setPlaceBtn) {

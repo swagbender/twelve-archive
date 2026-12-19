@@ -555,6 +555,11 @@
     if (!token) return;
     if (_syncPushTimer) clearTimeout(_syncPushTimer);
     _syncPushTimer = setTimeout(() => {
+      const sync = window.Twelve && window.Twelve.cloudSync;
+      if (sync && typeof sync.pushNow === "function") {
+        sync.pushNow().catch(() => {});
+        return;
+      }
       fetch(SYNC_API, {
         method: "PUT",
         headers: {
@@ -562,8 +567,9 @@
           "Authorization": "Bearer " + token,
         },
         body: JSON.stringify(st),
+        keepalive: true,
       }).catch(() => {});
-    }, 1200);
+    }, 2500);
   }
 
   function pullCloudProgress() {
@@ -597,7 +603,9 @@
     } catch (_e) {}
   })();
 
-  pullCloudProgress();
+  if (!(window.Twelve && window.Twelve.cloudSync)) {
+    pullCloudProgress();
+  }
 
   const setPlaceBtn = document.getElementById("peek-set-place-btn");
   if (setPlaceBtn) {

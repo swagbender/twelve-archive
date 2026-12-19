@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-18
-- **[UI]** `6:09 PM` Updated UI & reader components: sw.js
+- **[UI]** `6:17 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `6:06 PM` Fixed OCR: Self-Evident : Not → Self-Evident: Not _(p.867)_
 - **[OCR Fix]** `6:06 PM` Fixed OCR: See : Experience or witness. → See: Experience or witness. _(p.874)_
 - **[OCR Fix]** `6:06 PM` Fixed OCR: demonstrated or explained ; obvious → demonstrated or explained; obvious _(p.867)_
