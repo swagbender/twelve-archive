@@ -1315,8 +1315,8 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     width: 100% !important;
   }}
   .peek-drawer.is-quick-peek #peek-pdf-canvas {{
-    width: 100% !important;
-    max-width: 100% !important;
+    width: 100%;
+    max-width: 100%;
     height: auto !important;
     margin: 0 auto !important;
   }}
