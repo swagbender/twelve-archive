@@ -1,6 +1,40 @@
 {
   "entries": [
     {
+      "id": "20261218190400-auto4bf19b",
+      "date": "2026-12-18",
+      "time": "7:05 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261218190225-0",
+      "date": "2026-12-18",
+      "time": "7:02 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: out-ofbody experiences → out-of-body experiences",
+      "pages": [
+        {
+          "label": "p.882",
+          "g": 882
+        }
+      ]
+    },
+    {
+      "id": "20261218190225-1",
+      "date": "2026-12-18",
+      "time": "7:02 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: to me ; to have → to me: to have",
+      "pages": [
+        {
+          "label": "p.883",
+          "g": 883
+        }
+      ]
+    },
+    {
       "id": "20261218184417-auto4bf19b",
       "date": "2026-12-18",
       "time": "6:44 PM",

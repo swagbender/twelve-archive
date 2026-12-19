@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-18
+- **[UI]** `7:05 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `7:02 PM` Fixed OCR: to me ; to have → to me: to have _(p.883)_
+- **[OCR Fix]** `7:02 PM` Fixed OCR: out-ofbody experiences → out-of-body experiences _(p.882)_
 - **[UI]** `6:44 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `6:41 PM` Fixed OCR: Self- Inverse → Self-Inverse _(p.866)_
 - **[UI]** `6:35 PM` Updated UI & reader components: drawer and fixes, cloud sync, sw.js

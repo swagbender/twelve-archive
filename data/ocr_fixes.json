@@ -919,6 +919,14 @@
     [
       "\\bSelf\\-\\s+Inverse\\b",
       "Self-Inverse"
+    ],
+    [
+      "\\bout\\-ofbody\\s+experiences\\b",
+      "out-of-body experiences"
+    ],
+    [
+      "\\bto\\s+me\\s+;\\s+to\\s+have\\b",
+      "to me: to have"
     ]
   ]
 }
