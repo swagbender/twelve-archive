@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
+- **[UI]** `3:04 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `3:02 PM` Fixed OCR: fact. -- That → fact...That _(p.971)_
 - **[UI]** `2:39 PM` Updated UI & reader components: update_archive.sh, sw.js
 - **[UI]** `2:25 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:23 PM` Fixed OCR: [diagram: cross with center] → [diagram: cross with center]

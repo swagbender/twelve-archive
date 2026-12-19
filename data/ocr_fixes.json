@@ -1031,6 +1031,10 @@
     [
       "\\[diagram:\\s+cross\\s+with\\s+center\\]",
       "[diagram: cross with center]\n\n- Center\n     -0 (Zero)\n     -BALANCE\n     -INTONATION"
+    ],
+    [
+      "\\bfact\\.\\s+\\-\\-\\s+That\\b",
+      "fact...That"
     ]
   ]
 }
