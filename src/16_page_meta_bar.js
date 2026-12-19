@@ -188,7 +188,7 @@
     let noteEntry = null;
     try {
       const notesMap = JSON.parse(localStorage.getItem("twelve_page_notes_v1") || "{}");
-      if (notesMap && notesMap[key] && String(notesMap[key].text || "").trim()) {
+      if (notesMap && notesMap[key] && !notesMap[key].deleted && String(notesMap[key].text || "").trim()) {
         noteEntry = notesMap[key];
       }
     } catch (_e) {}

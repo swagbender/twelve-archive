@@ -179,7 +179,7 @@
 
   function updateGlobalNotesBadge(allMap) {
     const all = allMap || loadAllPageNotes();
-    const totalCount = Object.keys(all).length;
+    const totalCount = Object.values(all).filter((it) => it && !it.deleted).length;
     if (notesCount) notesCount.textContent = `${totalCount} noted page${totalCount === 1 ? "" : "s"}`;
     const hdrNotesBtn = document.getElementById("main-notes-index-btn");
     if (hdrNotesBtn) hdrNotesBtn.textContent = `Notes (${totalCount})`;

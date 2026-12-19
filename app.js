@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261218155515-auto1a66ba",
     "date": "2026-12-18",
-    "time": "3:59 PM",
+    "time": "4:04 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: notes zen and toolbars, cloud sync, sw.js",
     "pages": []
@@ -6362,7 +6362,7 @@ document.addEventListener("keydown", (e) => {
 
   function updateGlobalNotesBadge(allMap) {
     const all = allMap || loadAllPageNotes();
-    const totalCount = Object.keys(all).length;
+    const totalCount = Object.values(all).filter((it) => it && !it.deleted).length;
     if (notesCount) notesCount.textContent = `${totalCount} noted page${totalCount === 1 ? "" : "s"}`;
     const hdrNotesBtn = document.getElementById("main-notes-index-btn");
     if (hdrNotesBtn) hdrNotesBtn.textContent = `Notes (${totalCount})`;
@@ -14246,7 +14246,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
     let noteEntry = null;
     try {
       const notesMap = JSON.parse(localStorage.getItem("twelve_page_notes_v1") || "{}");
-      if (notesMap && notesMap[key] && String(notesMap[key].text || "").trim()) {
+      if (notesMap && notesMap[key] && !notesMap[key].deleted && String(notesMap[key].text || "").trim()) {
         noteEntry = notesMap[key];
       }
     } catch (_e) {}
