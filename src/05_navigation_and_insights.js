@@ -367,6 +367,7 @@
         window.openGotoModal();
       }
     } else if (e.key === "Escape") {
+      if (e.defaultPrevented) return;
       const scModal = document.getElementById("twelve-shortcut-modal");
       if (scModal && scModal.classList.contains("open")) {
         e.preventDefault();

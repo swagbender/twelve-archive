@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261218182132-auto05ee7a",
+    "date": "2026-12-18",
+    "time": "6:22 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: navigation and insights, notes zen and toolbars, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261218180939-auto4bf19b",
     "date": "2026-12-18",
     "time": "6:17 PM",
@@ -5228,6 +5236,7 @@ document.addEventListener("keydown", (e) => {
         window.openGotoModal();
       }
     } else if (e.key === "Escape") {
+      if (e.defaultPrevented) return;
       const scModal = document.getElementById("twelve-shortcut-modal");
       if (scModal && scModal.classList.contains("open")) {
         e.preventDefault();
@@ -7962,6 +7971,7 @@ document.addEventListener("keydown", (e) => {
       ["twelve-goto-modal", "open"],
       ["twelve-notes-modal", "open"],
       ["enigram-prologue-modal", "is-open"],
+      ["twelve-cf-sync-modal", "open"],
     ]) {
       const mEl = document.getElementById(mid);
       if (mEl && mEl.classList.contains(cls)) {
@@ -7973,7 +7983,7 @@ document.addEventListener("keydown", (e) => {
     }
 
     // 2. Display-toggled overlay modals (Passage Preview, Atlas, Lineage, Themes, Authors)
-    for (const mid of ["twelve-notes-index-modal", "twelve-passage-preview-overlay", "twelve-atlas-modal", "twelve-lineage-modal", "twelve-themes-modal", "twelve-authors-modal"]) {
+    for (const mid of ["twelve-notes-index-modal", "twelve-passage-preview-overlay", "twelve-atlas-modal", "twelve-lineage-modal", "twelve-themes-modal", "twelve-authors-modal", "twelve-figures-modal", "twelve-about-modal"]) {
       const mEl = document.getElementById(mid);
       if (mEl && mEl.style.display && mEl.style.display !== "none") {
         e.preventDefault();
