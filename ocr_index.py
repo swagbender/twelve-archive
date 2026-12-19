@@ -1320,12 +1320,6 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     height: auto !important;
     margin: 0 auto !important;
   }}
-  .peek-drawer.is-quick-peek #peek-pdf-canvas.is-manual-zoom {{
-    width: auto !important;
-  }}
-  .peek-drawer.is-quick-peek #peek-pdf-canvas.is-manual-zoom {{
-    max-width: none !important;
-  }}
   .peek-drawer.is-quick-peek #peek-pdf-canvas-2 {{
     display: none !important;
   }}
