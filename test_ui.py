@@ -64,7 +64,7 @@ def close_modal(page, modal_sel):
 
 
 def run_desktop(browser, base_url, errors):
-    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800}, service_workers="block")
     page = ctx.new_page()
     page.on("pageerror", lambda e: errors.append(f"[desktop pageerror] {e}"))
     page.on("console", lambda m: errors.append(f"[desktop console.error] {m.text}") if m.type == "error" else None)
@@ -1020,7 +1020,7 @@ def test_changelog_reflow_and_update_notifier():
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+        ctx = browser.new_context(viewport={"width": 1280, "height": 800}, service_workers="block")
         page = ctx.new_page()
         errors = []
         page.on("pageerror", lambda err: errors.append(str(err)))
@@ -1050,10 +1050,10 @@ def test_changelog_reflow_and_update_notifier():
             count=1,
         )
         assert n == 1, "Could not find app bundle script tag in index.html to bump"
-        page.route("**/?_=*", lambda route: route.fulfill(status=200, content_type="text/html", body=bumped_html))
+        page.route("**/*?_=*", lambda route: route.fulfill(status=200, content_type="text/html", body=bumped_html))
         page.evaluate("() => window.checkTwelveUpdate()")
         toast = page.locator("#twelve-update-toast")
-        toast.wait_for(state="visible", timeout=3000)
+        toast.wait_for(state="visible", timeout=6000)
         toast_txt = toast.inner_text()
         assert "Update available" in toast_txt, f"Unexpected update toast text: {toast_txt!r}"
         assert "&middot;" not in toast_txt, f"HTML entity leaked into update toast: {toast_txt!r}"

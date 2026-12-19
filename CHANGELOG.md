@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-18
-- **[UI]** `5:24 PM` Updated UI & reader components: sw.js
+- **[UI]** `5:34 PM` Updated UI & reader components: sw.js
 - **[UI]** `5:20 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:12 PM` Fixed OCR: BUT I DO ξ → BUT I DO _(p.871)_
 - **[OCR Fix]** `5:12 PM` Fixed OCR: demonstrated or explained ; obvious → demonstrated or explained; obvious _(p.867)_
