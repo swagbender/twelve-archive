@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261219140628-auto4bf19b",
+    "date": "2026-12-19",
+    "time": "2:06 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261219140312-0",
+    "date": "2026-12-19",
+    "time": "2:03 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Strength of connection is determined → Strength of connection determined",
+    "pages": [
+      {
+        "label": "p.949",
+        "g": 949
+      }
+    ]
+  },
+  {
     "id": "20261219135515-auto4bf19b",
     "date": "2026-12-19",
     "time": "1:56 PM",

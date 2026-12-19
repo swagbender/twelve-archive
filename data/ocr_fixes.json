@@ -1023,6 +1023,10 @@
     [
       "•\\s+•\\s+Connection\\s+\\[sketch:\\s+winged\\s+symbol\\s+on\\s+staff\\]\\s+is\\s+a\\s+point\\s+of\\s+action\\.\\s+In\\s+between\\s+is\\s+indeterminate\\s+length\\.\\s+•\\s+Strengh\\s+of\\s+connection\\s+is\\s+determined\\s+by\\s+connection\\s+itself\\.",
       "• Connection [sketch: winged symbol on staff] is a point of action. In between is indeterminate length.\n\n• Strength of connection is determined by connection itself."
+    ],
+    [
+      "\\bStrength\\s+of\\s+connection\\s+is\\s+determined\\b",
+      "Strength of connection determined"
     ]
   ]
 }

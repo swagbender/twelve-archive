@@ -400,6 +400,7 @@ if [[ "$PUBLISH" -eq 1 ]]; then
   if [ -f "$ROOT/pages_data.js" ] && [ -d "$ROOT/docs" ] && ! cmp -s "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"; then
     cp -f "$ROOT/pages_data.js" "$ROOT/docs/pages_data.js"
   fi
+_PUB_T0=$SECONDS
 echo "5.9/6 Running pre-publish integrity & browser UI checks..."
 # Static cross-module scope lint: catch IIFE private variables referenced across src/*.js
 python3 - <<'LINT_PY'
@@ -619,6 +620,8 @@ for html_rel in ["index.html", "docs/index.html"]:
 
 print(f"Pre-publish check passed (docs/pages_data.js = {len(pd):,} bytes, app={app_h}, pages_data={pd_h}).")
 PY_VERIFY
+  echo "[timing] 5.9/6 pre-publish checks: $((SECONDS - _PUB_T0))s"
+  _PUB_T1=$SECONDS
   echo "6/6 Publishing updated index to GitHub Pages..."
   python3 "$ROOT/tools/build_changelog.py" --stamp-publish
   python3 "$ROOT/build_app.py"
@@ -631,12 +634,14 @@ PY_VERIFY
       PD_HASH=$(shasum -a 256 "$ROOT/docs/pages_data.js" | cut -c1-8)
       APP_HASH=$(shasum -a 256 "$ROOT/docs/app.js" | cut -c1-8)
       R2_BASE="${TWELVE_R2_BASE_URL%/}"
+      _R2_T0=$SECONDS
       if ! rclone lsf "$TWELVE_R2_BUCKET/assets/pages_data.${PD_HASH}.js" --s3-no-check-bucket 2>/dev/null | grep -Fq "pages_data.${PD_HASH}.js"; then
         rclone copyto "$ROOT/docs/pages_data.js" "$TWELVE_R2_BUCKET/assets/pages_data.${PD_HASH}.js"           --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000, immutable"           --header-upload "Content-Type: application/javascript; charset=utf-8" >/dev/null
       fi
       if ! rclone lsf "$TWELVE_R2_BUCKET/assets/app.${APP_HASH}.js" --s3-no-check-bucket 2>/dev/null | grep -Fq "app.${APP_HASH}.js"; then
         rclone copyto "$ROOT/docs/app.js" "$TWELVE_R2_BUCKET/assets/app.${APP_HASH}.js"           --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000, immutable"           --header-upload "Content-Type: application/javascript; charset=utf-8" >/dev/null
       fi
+      echo "[timing] R2 check/upload: $((SECONDS - _R2_T0))s"
       python3 - "$ROOT/docs/index.html" "$R2_BASE" "$PD_HASH" "$APP_HASH" <<'PYEOF'
 import sys, pathlib
 p = pathlib.Path(sys.argv[1])
@@ -667,10 +672,12 @@ PYEOF
   if [ -d "$ROOT/ref" ]; then
     mkdir -p "$ROOT/docs/ref" && rsync -a --exclude="dict.json" "$ROOT/ref/" "$ROOT/docs/ref/" && rm -f "$ROOT/docs/ref/dict.json"
   fi
-  git -C "$ROOT" add ocr_index.py update_archive.sh build_app.py tools/ data/ test_ui.py CHANGELOG.md INDEX.md manifest.json app.js pages_data.js sw.js src docs/index.html docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js docs/ref
+  git -C "$ROOT" add ocr_index.py update_archive.sh build_app.py tools/ data/ test_ui.py CHANGELOG.md INDEX.md manifest.json app.js pages_data.js sw.js src docs/index.html docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js ref docs/ref
   if ! git -C "$ROOT" diff --cached --quiet; then
     git -C "$ROOT" commit -m "Update Twelve searchable archive index"
+    _GIT_T0=$SECONDS
     git -C "$ROOT" push
+    echo "[timing] git push: $((SECONDS - _GIT_T0))s"
     echo "GitHub Pages publish complete."
   else
     echo "No docs changes to commit."

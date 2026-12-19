@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
+- **[UI]** `2:06 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `2:03 PM` Fixed OCR: Strength of connection is determined → Strength of connection determined _(p.949)_
 - **[UI]** `1:56 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `1:53 PM` Fixed OCR: • • Connection [sketch: winged symbol on staff] is a point of action. In between is indeterminate length.
 
