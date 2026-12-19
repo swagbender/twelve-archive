@@ -2,6 +2,66 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261219154908-auto4bf19b",
+    "date": "2026-12-19",
+    "time": "3:50 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261219154739-3",
+    "date": "2026-12-19",
+    "time": "3:47 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Miracle : A surprising → Miracle: A surprising",
+    "pages": [
+      {
+        "label": "p.981",
+        "g": 981
+      }
+    ]
+  },
+  {
+    "id": "20261219154739-2",
+    "date": "2026-12-19",
+    "time": "3:47 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: religious truths → Religious truths",
+    "pages": [
+      {
+        "label": "p.976",
+        "g": 976
+      }
+    ]
+  },
+  {
+    "id": "20261219154739-1",
+    "date": "2026-12-19",
+    "time": "3:47 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: made. there are → made. There are",
+    "pages": [
+      {
+        "label": "p.976",
+        "g": 976
+      }
+    ]
+  },
+  {
+    "id": "20261219154739-0",
+    "date": "2026-12-19",
+    "time": "3:47 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: below. thus thou → below. Thus thou",
+    "pages": [
+      {
+        "label": "p.975",
+        "g": 975
+      }
+    ]
+  },
+  {
     "id": "20261219150253-auto4bf19b",
     "date": "2026-12-19",
     "time": "3:04 PM",

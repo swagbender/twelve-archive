@@ -1035,6 +1035,22 @@
     [
       "\\bfact\\.\\s+\\-\\-\\s+That\\b",
       "fact...That"
+    ],
+    [
+      "\\bbelow\\.\\s+thus\\s+thou\\b",
+      "below. Thus thou"
+    ],
+    [
+      "\\bmade\\.\\s+there\\s+are\\b",
+      "made. There are"
+    ],
+    [
+      "\\breligious\\s+truths\\b",
+      "Religious truths"
+    ],
+    [
+      "\\bMiracle\\s+:\\s+A\\s+surprising\\b",
+      "Miracle: A surprising"
     ]
   ]
 }
