@@ -1027,6 +1027,10 @@
     [
       "\\bStrength\\s+of\\s+connection\\s+is\\s+determined\\b",
       "Strength of connection determined"
+    ],
+    [
+      "\\[diagram:\\s+cross\\s+with\\s+center\\]",
+      "[diagram: cross with center]\n\n- Center\n     -0 (Zero)\n     -BALANCE\n     -INTONATION"
     ]
   ]
 }

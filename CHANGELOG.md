@@ -3,6 +3,14 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
+- **[UI]** `2:39 PM` Updated UI & reader components: update_archive.sh, sw.js
+- **[UI]** `2:25 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `2:23 PM` Fixed OCR: [diagram: cross with center] → [diagram: cross with center]
+
+- Center
+     -0 (Zero)
+     -BALANCE
+     -INTONATION _(p.965)_
 - **[UI]** `2:06 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:03 PM` Fixed OCR: Strength of connection is determined → Strength of connection determined _(p.949)_
 - **[UI]** `1:56 PM` Updated UI & reader components: sw.js

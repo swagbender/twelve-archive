@@ -1,6 +1,35 @@
 {
   "entries": [
     {
+      "id": "20261219143808-autoc64c2d",
+      "date": "2026-12-19",
+      "time": "2:39 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: update_archive.sh, sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261219142545-auto4bf19b",
+      "date": "2026-12-19",
+      "time": "2:25 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261219142354-0",
+      "date": "2026-12-19",
+      "time": "2:23 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: [diagram: cross with center] → [diagram: cross with center]\n\n- Center\n     -0 (Zero)\n     -BALANCE\n     -INTONATION",
+      "pages": [
+        {
+          "label": "p.965",
+          "g": 965
+        }
+      ]
+    },
+    {
       "id": "20261219140628-auto4bf19b",
       "date": "2026-12-19",
       "time": "2:06 PM",

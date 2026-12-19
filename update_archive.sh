@@ -308,8 +308,8 @@ PY_LIN
       export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-secret-access-key" -w)"
       export RCLONE_CONFIG_R2_ENDPOINT="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-endpoint" -w)"
       export RCLONE_CONFIG_R2_NO_CHECK_BUCKET="true"
-      rclone sync "$ROOT/web_ready/searchable_volumes" "$TWELVE_R2_BUCKET/web_ready/searchable_volumes" --checksum --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000" --progress
-      rclone sync "$ROOT/web_ready/searchable_pdfs" "$TWELVE_R2_BUCKET/web_ready/searchable_pdfs" --checksum --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000" --progress
+      rclone sync "$ROOT/web_ready/searchable_volumes" "$TWELVE_R2_BUCKET/web_ready/searchable_volumes" --checksum --s3-no-check-bucket --contimeout 15s --timeout 30s --low-level-retries 2 --retries 2 --header-upload "Cache-Control: public, max-age=31536000" --progress
+      rclone sync "$ROOT/web_ready/searchable_pdfs" "$TWELVE_R2_BUCKET/web_ready/searchable_pdfs" --checksum --s3-no-check-bucket --contimeout 15s --timeout 30s --low-level-retries 2 --retries 2 --header-upload "Cache-Control: public, max-age=31536000" --progress
       cp -f "$SEARCH_PDF_STAMP" "$R2_STAMP"
     fi
   fi
@@ -635,11 +635,11 @@ PY_VERIFY
       APP_HASH=$(shasum -a 256 "$ROOT/docs/app.js" | cut -c1-8)
       R2_BASE="${TWELVE_R2_BASE_URL%/}"
       _R2_T0=$SECONDS
-      if ! rclone lsf "$TWELVE_R2_BUCKET/assets/pages_data.${PD_HASH}.js" --s3-no-check-bucket 2>/dev/null | grep -Fq "pages_data.${PD_HASH}.js"; then
-        rclone copyto "$ROOT/docs/pages_data.js" "$TWELVE_R2_BUCKET/assets/pages_data.${PD_HASH}.js"           --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000, immutable"           --header-upload "Content-Type: application/javascript; charset=utf-8" >/dev/null
+      if ! rclone lsf "$TWELVE_R2_BUCKET/assets/pages_data.${PD_HASH}.js" --s3-no-check-bucket --contimeout 15s --timeout 30s --low-level-retries 2 --retries 2 2>/dev/null | grep -Fq "pages_data.${PD_HASH}.js"; then
+        rclone copyto "$ROOT/docs/pages_data.js" "$TWELVE_R2_BUCKET/assets/pages_data.${PD_HASH}.js"           --s3-no-check-bucket --contimeout 15s --timeout 30s --low-level-retries 2 --retries 2 --header-upload "Cache-Control: public, max-age=31536000, immutable"           --header-upload "Content-Type: application/javascript; charset=utf-8" >/dev/null
       fi
-      if ! rclone lsf "$TWELVE_R2_BUCKET/assets/app.${APP_HASH}.js" --s3-no-check-bucket 2>/dev/null | grep -Fq "app.${APP_HASH}.js"; then
-        rclone copyto "$ROOT/docs/app.js" "$TWELVE_R2_BUCKET/assets/app.${APP_HASH}.js"           --s3-no-check-bucket --header-upload "Cache-Control: public, max-age=31536000, immutable"           --header-upload "Content-Type: application/javascript; charset=utf-8" >/dev/null
+      if ! rclone lsf "$TWELVE_R2_BUCKET/assets/app.${APP_HASH}.js" --s3-no-check-bucket --contimeout 15s --timeout 30s --low-level-retries 2 --retries 2 2>/dev/null | grep -Fq "app.${APP_HASH}.js"; then
+        rclone copyto "$ROOT/docs/app.js" "$TWELVE_R2_BUCKET/assets/app.${APP_HASH}.js"           --s3-no-check-bucket --contimeout 15s --timeout 30s --low-level-retries 2 --retries 2 --header-upload "Cache-Control: public, max-age=31536000, immutable"           --header-upload "Content-Type: application/javascript; charset=utf-8" >/dev/null
       fi
       echo "[timing] R2 check/upload: $((SECONDS - _R2_T0))s"
       python3 - "$ROOT/docs/index.html" "$R2_BASE" "$PD_HASH" "$APP_HASH" <<'PYEOF'
