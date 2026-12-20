@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `3:03 PM` Updated UI & reader components: sw.js
 - **[UI]** `2:48 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:46 PM` Fixed OCR: Cause + Effect (Root) (Fruit) → Cause (Root) + Effect (Fruit) _(p.1143)_
 - **[OCR Fix]** `2:46 PM` Fixed OCR: - Sum total of your → • Sum total of your _(p.1139)_
