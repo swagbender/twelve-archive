@@ -1477,6 +1477,15 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   #peek-more-menu #peek-cloud-sync-btn {{ order: 90; }}
   #peek-more-menu #peek-shortcuts-btn {{ order: 91; }}
   #peek-more-menu #peek-changelog-btn {{ order: 999; }}
+  /* --- Tools Menu Group Dividers --- */
+  #peek-more-menu #peek-scripture-reader-btn,
+  #peek-more-menu #peek-set-place-btn,
+  #peek-more-menu #peek-fix-toggle-btn,
+  #peek-more-menu #peek-cloud-sync-btn {{
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }}
   .peek-more-menu {{
     display: none;
     position: absolute;

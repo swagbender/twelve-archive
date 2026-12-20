@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220155140-auto8f1203",
+    "date": "2026-12-20",
+    "time": "3:57 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, pdf renderer, ocr_index.py, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261220154036-4",
     "date": "2026-12-20",
     "time": "3:42 PM",
@@ -6308,6 +6316,25 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     return btoa(bin);
   }
 
+
+  window.restoreLastOcrBatch = function() {
+    try {
+      const raw = JSON.parse(localStorage.getItem("twelve_ocr_last_batch_v1") || "null");
+      if (!raw || !Array.isArray(raw.items) || !raw.items.length) {
+        showFixStatus("No saved batch to restore.", 2500);
+        return null;
+      }
+      fixQueue = raw.items;
+      saveFixQueue();
+      renderFixQueue();
+      showFixStatus(`Restored ${fixQueue.length} fix(es) from last copied batch.`, 3200);
+      return raw.cmd || null;
+    } catch (_e) {
+      showFixStatus("Could not restore last batch.", 2500);
+      return null;
+    }
+  };
+
   if (queueCopyBatchBtn) queueCopyBatchBtn.addEventListener("click", () => {
     if (!fixQueue.length) return;
     const pairs = fixQueue.map(x => [x.bad, x.good, x.g || null]);
@@ -6315,6 +6342,13 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const preview = pairs.map(([b, g, pg], i) => `  ${i + 1}. ${pg ? "[p." + pg + "] " : ""}${JSON.stringify(b)} -> ${JSON.stringify(g)}`).join("\n");
     const cmd = `printf '%s\n' ${JSON.stringify("Queued OCR fixes:\n" + preview)} && printf "Apply these fixes? [y/N] " && read -r ans && [[ "$ans" == [yY] ]] && fix-ocr-batch '${b64}' || echo "Cancelled."`;
     navigator.clipboard.writeText(cmd).then(() => {
+      try {
+        localStorage.setItem("twelve_ocr_last_batch_v1", JSON.stringify({
+          savedAt: new Date().toISOString(),
+          items: fixQueue,
+          cmd
+        }));
+      } catch (_e) {}
       fixQueue = [];
       saveFixQueue();
       markFixQueueCleared();
@@ -7511,20 +7545,16 @@ document.addEventListener("keydown", (e) => {
   const drawer = document.getElementById("peek-drawer");
   // --- E. Inline PDF.js Scan Reader (with automatic progress tracking) ---
   const VIEW_MODE_KEY = "twelve_peek_view_mode_v1";
-  const FULLPAGE_KEY = "twelve_peek_fullpage_v1";
   const SPREAD_KEY = "twelve_peek_spread_v1";
   const viewModeBtn = document.getElementById("peek-view-mode-btn");
   const spreadBtn = document.getElementById("peek-spread-btn");
-  const fullPageBtn = document.getElementById("peek-fullpage-btn");
   const pdfCanvasRow = document.getElementById("pdf-canvas-row");
   const pdfCanvas2El = document.getElementById("peek-pdf-canvas-2");
   const ocrSpreadWrap = document.getElementById("ocr-spread-wrap");
   const peekPre2El = document.getElementById("peek-pre-2");
 
-  let isFullPage = false;
   let isSpread = false;
   try {
-    isFullPage = localStorage.getItem(FULLPAGE_KEY) === "1";
     isSpread = localStorage.getItem(SPREAD_KEY) === "1";
   } catch (_e) {}
 
@@ -7544,14 +7574,6 @@ document.addEventListener("keydown", (e) => {
     });
   }
 
-  if (fullPageBtn) {
-    fullPageBtn.addEventListener("click", () => {
-      isFullPage = !isFullPage;
-      try { localStorage.setItem(FULLPAGE_KEY, isFullPage ? "1" : "0"); } catch (_e) {}
-      applyViewModeLayout();
-      if ((window.Twelve && window.Twelve.activePeekPage)) renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
-    });
-  }
   const peekBodyEl = document.getElementById("peek-body");
   const peekPreEl = document.getElementById("peek-pre");
   const pdfPaneEl = document.getElementById("peek-pdf-pane");
@@ -7673,7 +7695,7 @@ document.addEventListener("keydown", (e) => {
       });
 
       docPromise.catch(() => {
-        if (pdfDocCache.get(pdfUrl) === docPromise) pdfDocCache.delete(versionedUrl);
+        if (pdfDocCache.get(versionedUrl) === docPromise) pdfDocCache.delete(versionedUrl);
       });
       pdfDocCache.set(versionedUrl, docPromise);
     }
@@ -7723,15 +7745,11 @@ document.addEventListener("keydown", (e) => {
     const effectiveSpread = isSpread && !(drawer && drawer.classList.contains("is-quick-peek"));
     if (drawer) {
       drawer.classList.toggle("is-fullpage", window.__twelveDrawerMode === "reader" ? true : false);
-      drawer.classList.toggle("is-wide", !isFullPage && (viewMode === "split" || effectiveSpread));
+      drawer.classList.toggle("is-wide", (viewMode === "split" || effectiveSpread));
     }
     if (spreadBtn) {
       spreadBtn.textContent = isSpread ? "2-Page Spread" : "1-Page";
       spreadBtn.classList.toggle("is-starred", isSpread);
-    }
-    if (fullPageBtn) {
-      fullPageBtn.textContent = isFullPage ? "Exit Full Page" : "Full Page";
-      fullPageBtn.classList.toggle("is-starred", isFullPage);
     }
     peekBodyEl.classList.toggle("is-split", viewMode === "split");
     if (pdfCanvasRow) pdfCanvasRow.classList.toggle("is-spread", effectiveSpread);
@@ -8151,7 +8169,7 @@ document.addEventListener("keydown", (e) => {
       const prefix = document.body.dataset.baseUrl || "";
       const relPath = p1.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
       const pdfUrl = `${prefix}${encodeURI(relPath)}`;
-      pdfDocCache.delete(versionedUrl);
+      pdfDocCache.delete(withPdfVersion(pdfUrl));
       if (pdfCanvasEl) pdfCanvasEl.style.opacity = "1";
       if (pdfCanvas2El) pdfCanvas2El.style.opacity = "1";
       pdfStatusEl.innerHTML = `PDF load stalled (<button type="button" id="pdf-retry-btn" style="background:none;border:none;padding:0;color:var(--gold-soft);text-decoration:underline;cursor:pointer;font:inherit;">Retry</button> · <a style="color:#8ab4f8;" href="${pdfUrl}#page=${p1.sp || 1}" target="_blank">open PDF</a>)`;

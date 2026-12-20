@@ -3,10 +3,10 @@
     "src/00_page_meta.js": "0f7a750aeeddc28f",
     "src/01_search.js": "5cdcb9433c6d170e",
     "src/02_aliveness.js": "590e50bb267bbcb1",
-    "src/03_drawer_and_fixes.js": "ba485c704075b237",
+    "src/03_drawer_and_fixes.js": "cbc626fe85d2e49e",
     "src/04_browse_drawer.js": "e7f4519d345b0fa8",
     "src/05_navigation_and_insights.js": "843cc896ca629fdf",
-    "src/06_pdf_renderer.js": "c3886f81c705cf0c",
+    "src/06_pdf_renderer.js": "a2f43c692ac49736",
     "src/07_notes_zen_and_toolbars.js": "e7765f764b907ce7",
     "src/08_scroll_stream.js": "0231fb7d7b5b45ea",
     "src/09_scripture.js": "64859ed99662c7e7",
@@ -28,10 +28,10 @@
     "src/26_resonance.js": "96b7b4690bd22b6d",
     "src/27_synoptic_compare.js": "88122df9ef2ebd59",
     "src/stamp_overrides.js": "db3f7f847fba3bce",
-    "ocr_index.py": "fbbb55cc7b4dbc3e",
+    "ocr_index.py": "87a452a8e448e0d0",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "eece74ec6764c17c",
-    "sw.js": "f534ef62746146b9",
+    "sw.js": "5c8fcfeba8e10d51",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }

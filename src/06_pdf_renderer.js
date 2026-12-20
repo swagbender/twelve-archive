@@ -3,20 +3,16 @@
   const drawer = document.getElementById("peek-drawer");
   // --- E. Inline PDF.js Scan Reader (with automatic progress tracking) ---
   const VIEW_MODE_KEY = "twelve_peek_view_mode_v1";
-  const FULLPAGE_KEY = "twelve_peek_fullpage_v1";
   const SPREAD_KEY = "twelve_peek_spread_v1";
   const viewModeBtn = document.getElementById("peek-view-mode-btn");
   const spreadBtn = document.getElementById("peek-spread-btn");
-  const fullPageBtn = document.getElementById("peek-fullpage-btn");
   const pdfCanvasRow = document.getElementById("pdf-canvas-row");
   const pdfCanvas2El = document.getElementById("peek-pdf-canvas-2");
   const ocrSpreadWrap = document.getElementById("ocr-spread-wrap");
   const peekPre2El = document.getElementById("peek-pre-2");
 
-  let isFullPage = false;
   let isSpread = false;
   try {
-    isFullPage = localStorage.getItem(FULLPAGE_KEY) === "1";
     isSpread = localStorage.getItem(SPREAD_KEY) === "1";
   } catch (_e) {}
 
@@ -36,14 +32,6 @@
     });
   }
 
-  if (fullPageBtn) {
-    fullPageBtn.addEventListener("click", () => {
-      isFullPage = !isFullPage;
-      try { localStorage.setItem(FULLPAGE_KEY, isFullPage ? "1" : "0"); } catch (_e) {}
-      applyViewModeLayout();
-      if ((window.Twelve && window.Twelve.activePeekPage)) renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
-    });
-  }
   const peekBodyEl = document.getElementById("peek-body");
   const peekPreEl = document.getElementById("peek-pre");
   const pdfPaneEl = document.getElementById("peek-pdf-pane");
@@ -165,7 +153,7 @@
       });
 
       docPromise.catch(() => {
-        if (pdfDocCache.get(pdfUrl) === docPromise) pdfDocCache.delete(versionedUrl);
+        if (pdfDocCache.get(versionedUrl) === docPromise) pdfDocCache.delete(versionedUrl);
       });
       pdfDocCache.set(versionedUrl, docPromise);
     }
@@ -215,15 +203,11 @@
     const effectiveSpread = isSpread && !(drawer && drawer.classList.contains("is-quick-peek"));
     if (drawer) {
       drawer.classList.toggle("is-fullpage", window.__twelveDrawerMode === "reader" ? true : false);
-      drawer.classList.toggle("is-wide", !isFullPage && (viewMode === "split" || effectiveSpread));
+      drawer.classList.toggle("is-wide", (viewMode === "split" || effectiveSpread));
     }
     if (spreadBtn) {
       spreadBtn.textContent = isSpread ? "2-Page Spread" : "1-Page";
       spreadBtn.classList.toggle("is-starred", isSpread);
-    }
-    if (fullPageBtn) {
-      fullPageBtn.textContent = isFullPage ? "Exit Full Page" : "Full Page";
-      fullPageBtn.classList.toggle("is-starred", isFullPage);
     }
     peekBodyEl.classList.toggle("is-split", viewMode === "split");
     if (pdfCanvasRow) pdfCanvasRow.classList.toggle("is-spread", effectiveSpread);
@@ -643,7 +627,7 @@
       const prefix = document.body.dataset.baseUrl || "";
       const relPath = p1.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
       const pdfUrl = `${prefix}${encodeURI(relPath)}`;
-      pdfDocCache.delete(versionedUrl);
+      pdfDocCache.delete(withPdfVersion(pdfUrl));
       if (pdfCanvasEl) pdfCanvasEl.style.opacity = "1";
       if (pdfCanvas2El) pdfCanvas2El.style.opacity = "1";
       pdfStatusEl.innerHTML = `PDF load stalled (<button type="button" id="pdf-retry-btn" style="background:none;border:none;padding:0;color:var(--gold-soft);text-decoration:underline;cursor:pointer;font:inherit;">Retry</button> · <a style="color:#8ab4f8;" href="${pdfUrl}#page=${p1.sp || 1}" target="_blank">open PDF</a>)`;

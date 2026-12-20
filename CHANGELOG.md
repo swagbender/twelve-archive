@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `3:57 PM` Updated UI & reader components: drawer and fixes, pdf renderer, ocr_index.py, sw.js
 - **[OCR Fix]** `3:42 PM` Fixed OCR: your God. → your God." _(p.1165)_
 - **[OCR Fix]** `3:40 PM` Fixed OCR: "I said to their → I said to their _(p.1165)_
 - **[OCR Fix]** `3:40 PM` Fixed OCR: " Yet you ask → • "Yet you ask _(p.1164)_

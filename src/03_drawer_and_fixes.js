@@ -849,6 +849,25 @@
     return btoa(bin);
   }
 
+
+  window.restoreLastOcrBatch = function() {
+    try {
+      const raw = JSON.parse(localStorage.getItem("twelve_ocr_last_batch_v1") || "null");
+      if (!raw || !Array.isArray(raw.items) || !raw.items.length) {
+        showFixStatus("No saved batch to restore.", 2500);
+        return null;
+      }
+      fixQueue = raw.items;
+      saveFixQueue();
+      renderFixQueue();
+      showFixStatus(`Restored ${fixQueue.length} fix(es) from last copied batch.`, 3200);
+      return raw.cmd || null;
+    } catch (_e) {
+      showFixStatus("Could not restore last batch.", 2500);
+      return null;
+    }
+  };
+
   if (queueCopyBatchBtn) queueCopyBatchBtn.addEventListener("click", () => {
     if (!fixQueue.length) return;
     const pairs = fixQueue.map(x => [x.bad, x.good, x.g || null]);
@@ -856,6 +875,13 @@
     const preview = pairs.map(([b, g, pg], i) => `  ${i + 1}. ${pg ? "[p." + pg + "] " : ""}${JSON.stringify(b)} -> ${JSON.stringify(g)}`).join("\n");
     const cmd = `printf '%s\n' ${JSON.stringify("Queued OCR fixes:\n" + preview)} && printf "Apply these fixes? [y/N] " && read -r ans && [[ "$ans" == [yY] ]] && fix-ocr-batch '${b64}' || echo "Cancelled."`;
     navigator.clipboard.writeText(cmd).then(() => {
+      try {
+        localStorage.setItem("twelve_ocr_last_batch_v1", JSON.stringify({
+          savedAt: new Date().toISOString(),
+          items: fixQueue,
+          cmd
+        }));
+      } catch (_e) {}
       fixQueue = [];
       saveFixQueue();
       markFixQueueCleared();

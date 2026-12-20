@@ -1240,6 +1240,38 @@ def test_docs_shell_and_sw_lifecycle():
     print("PASS: test_docs_shell_and_sw_lifecycle (docs/ R2 URL + sw.js + 0 errors)")
 
 
+
+def test_menu_order_and_notes_count():
+    import re
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        page.goto(f"{ensure_server()}/index.html?p=1&mode=reader", wait_until="domcontentloaded", timeout=25000)
+        page.evaluate("window.openCodexReader(1)")
+        page.wait_for_selector("#peek-more-btn", state="visible", timeout=10000)
+        page.click("#peek-more-btn")
+        page.wait_for_selector("#peek-more-menu.open", state="visible", timeout=5000)
+
+        assert page.locator("#peek-fullpage-btn").count() == 0, "Dead #peek-fullpage-btn should be removed"
+
+        notes_text = page.locator("#peek-notes-toggle-btn").inner_text().strip()
+        assert re.match(r"^Notes \(\d+\)(\s*•)?$", notes_text), f"Unexpected Notes button label: {notes_text!r}"
+
+        info = page.evaluate("""() => {
+            const menu = document.getElementById("peek-more-menu");
+            const btns = Array.from(menu.querySelectorAll("button")).filter(b => getComputedStyle(b).display !== "none");
+            btns.sort((a, b) => (parseInt(getComputedStyle(a).order, 10) || 0) - (parseInt(getComputedStyle(b).order, 10) || 0));
+            return {
+                lastId: btns.length ? btns[btns.length - 1].id : null,
+                changelogOrder: getComputedStyle(document.getElementById("peek-changelog-btn")).order,
+                ids: btns.map(b => b.id || b.textContent.trim())
+            };
+        }""")
+        assert info["lastId"] == "peek-changelog-btn", f"Expected What's New last in #peek-more-menu, got {info['lastId']} (order={info['ids']})"
+        browser.close()
+
+
 def run_all_with_shared_browser():
     import contextlib
     import playwright.sync_api as pw_sync
@@ -1278,6 +1310,7 @@ def run_all_with_shared_browser():
             ("Resonance & synoptic compare", test_resonance_and_synoptic_compare),
             ("Drawer scroll lock & zoom", test_drawer_scroll_lock_and_zoom),
             ("Docs shell & SW lifecycle", test_docs_shell_and_sw_lifecycle),
+            ("menu order & notes count", test_menu_order_and_notes_count),
             ("Desktop & mobile smoke suite", main),
         ]
         total = len(tests)
