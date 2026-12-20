@@ -2450,8 +2450,8 @@ scReaderBackdrop.addEventListener("click", (e) => {
       btn.addEventListener("click", () => {
         const target = Number(btn.dataset.secStart);
         pop.remove();
-        if (target > 0 && typeof openPeekByGlobalPage === "function") {
-          openPeekByGlobalPage(target);
+        if (target > 0 && typeof window.__twelveJumpToPage === "function") {
+          window.__twelveJumpToPage(target);
         }
       });
     });

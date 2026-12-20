@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261219161436-autodbe728",
     "date": "2026-12-19",
-    "time": "4:19 PM",
+    "time": "4:23 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: scripture, sw.js",
     "pages": []
@@ -12119,8 +12119,8 @@ scReaderBackdrop.addEventListener("click", (e) => {
       btn.addEventListener("click", () => {
         const target = Number(btn.dataset.secStart);
         pop.remove();
-        if (target > 0 && typeof openPeekByGlobalPage === "function") {
-          openPeekByGlobalPage(target);
+        if (target > 0 && typeof window.__twelveJumpToPage === "function") {
+          window.__twelveJumpToPage(target);
         }
       });
     });
@@ -17256,6 +17256,7 @@ window.__twelveConcordanceUnified = true;
     return null;
   }
 
+  window.__twelveJumpToPage = jumpToGlobalPage;
   function jumpToGlobalPage(g, scrollTop = 0) {
     const targetG = resolveGlobalPage(g);
     if (!targetG) return;

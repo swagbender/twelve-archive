@@ -72,6 +72,7 @@
     return null;
   }
 
+  window.__twelveJumpToPage = jumpToGlobalPage;
   function jumpToGlobalPage(g, scrollTop = 0) {
     const targetG = resolveGlobalPage(g);
     if (!targetG) return;
