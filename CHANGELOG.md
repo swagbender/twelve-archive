@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
-- **[UI]** `5:57 PM` Updated UI & reader components: sw.js
+- **[UI]** `5:59 PM` Updated UI & reader components: sw.js
 - **[UI]** `5:32 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:30 PM` Fixed OCR: Meaning : What → Meaning: What _(p.1003)_
 - **[OCR Fix]** `5:30 PM` Fixed OCR: Definition : An → Definition: An _(p.1003)_
