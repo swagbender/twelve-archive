@@ -3,6 +3,11 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[OCR Fix]** `3:08 PM` Fixed OCR: - Retaliation includes → • Retaliation includes _(p.1154)_
+- **[OCR Fix]** `3:06 PM` Fixed OCR: - As a young man marries → • As a young man marries _(p.1154)_
+- **[OCR Fix]** `3:06 PM` Fixed OCR: Peace : Freedom → Peace: Freedom _(p.1148)_
+- **[OCR Fix]** `3:06 PM` Fixed OCR: dead— that is novel and → dead — that is novel and _(p.1147)_
+- **[OCR Fix]** `3:06 PM` Fixed OCR: " I will deal with → "I will deal with _(p.1146)_
 - **[UI]** `3:03 PM` Updated UI & reader components: sw.js
 - **[UI]** `2:48 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:46 PM` Fixed OCR: Cause + Effect (Root) (Fruit) → Cause (Root) + Effect (Fruit) _(p.1143)_

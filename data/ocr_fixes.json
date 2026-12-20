@@ -1299,6 +1299,26 @@
     [
       "\\bCause\\s+\\+\\s+Effect\\s+\\(Root\\)\\s+\\(Fruit\\)",
       "Cause (Root) + Effect (Fruit)"
+    ],
+    [
+      "\"\\s+I\\s+will\\s+deal\\s+with\\b",
+      "\"I will deal with"
+    ],
+    [
+      "\\bdead—\\s+that\\s+is\\s+novel\\s+and\\b",
+      "dead — that is novel and"
+    ],
+    [
+      "\\bPeace\\s+:\\s+Freedom\\b",
+      "Peace: Freedom"
+    ],
+    [
+      "\\-\\s+As\\s+a\\s+young\\s+man\\s+marries\\b",
+      "• As a young man marries"
+    ],
+    [
+      "\\-\\s+Retaliation\\s+includes\\b",
+      "• Retaliation includes"
     ]
   ]
 }

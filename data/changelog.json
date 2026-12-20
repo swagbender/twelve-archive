@@ -1,6 +1,71 @@
 {
   "entries": [
     {
+      "id": "20261220150659-0",
+      "date": "2026-12-20",
+      "time": "3:06 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: \" I will deal with → \"I will deal with",
+      "pages": [
+        {
+          "label": "p.1146",
+          "g": 1146
+        }
+      ]
+    },
+    {
+      "id": "20261220150659-1",
+      "date": "2026-12-20",
+      "time": "3:06 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: dead— that is novel and → dead — that is novel and",
+      "pages": [
+        {
+          "label": "p.1147",
+          "g": 1147
+        }
+      ]
+    },
+    {
+      "id": "20261220150659-2",
+      "date": "2026-12-20",
+      "time": "3:06 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Peace : Freedom → Peace: Freedom",
+      "pages": [
+        {
+          "label": "p.1148",
+          "g": 1148
+        }
+      ]
+    },
+    {
+      "id": "20261220150659-3",
+      "date": "2026-12-20",
+      "time": "3:06 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - As a young man marries → • As a young man marries",
+      "pages": [
+        {
+          "label": "p.1154",
+          "g": 1154
+        }
+      ]
+    },
+    {
+      "id": "20261220150659-4",
+      "date": "2026-12-20",
+      "time": "3:08 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Retaliation includes → • Retaliation includes",
+      "pages": [
+        {
+          "label": "p.1154",
+          "g": 1154
+        }
+      ]
+    },
+    {
       "id": "20261220150250-auto4bf19b",
       "date": "2026-12-20",
       "time": "3:03 PM",
