@@ -2,6 +2,66 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220135504-auto4bf19b",
+    "date": "2026-12-20",
+    "time": "1:57 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261220135327-3",
+    "date": "2026-12-20",
+    "time": "1:53 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: selfregulating → self-regulating",
+    "pages": [
+      {
+        "label": "p.1118",
+        "g": 1118
+      }
+    ]
+  },
+  {
+    "id": "20261220135327-2",
+    "date": "2026-12-20",
+    "time": "1:53 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - For dreams are always → • For dreams are always",
+    "pages": [
+      {
+        "label": "p.1118",
+        "g": 1118
+      }
+    ]
+  },
+  {
+    "id": "20261220135327-1",
+    "date": "2026-12-20",
+    "time": "1:53 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: development- When babies → development. When babies",
+    "pages": [
+      {
+        "label": "p.1111",
+        "g": 1111
+      }
+    ]
+  },
+  {
+    "id": "20261220135327-0",
+    "date": "2026-12-20",
+    "time": "1:53 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: 3/12 /22 → 3/12/22",
+    "pages": [
+      {
+        "label": "p.1106",
+        "g": 1106
+      }
+    ]
+  },
+  {
     "id": "20261220121903-auto4bf19b",
     "date": "2026-12-20",
     "time": "12:20 PM",

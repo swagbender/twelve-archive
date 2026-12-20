@@ -1251,6 +1251,22 @@
     [
       "\\bthere\\s+is\\s+danger\\b",
       "There is danger"
+    ],
+    [
+      "\\b3/12\\s+/22\\b",
+      "3/12/22"
+    ],
+    [
+      "\\bdevelopment\\-\\s+When\\s+babies\\b",
+      "development. When babies"
+    ],
+    [
+      "\\-\\s+For\\s+dreams\\s+are\\s+always\\b",
+      "• For dreams are always"
+    ],
+    [
+      "\\bselfregulating\\b",
+      "self-regulating"
     ]
   ]
 }

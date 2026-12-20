@@ -3,6 +3,11 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `1:57 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `1:53 PM` Fixed OCR: selfregulating → self-regulating _(p.1118)_
+- **[OCR Fix]** `1:53 PM` Fixed OCR: - For dreams are always → • For dreams are always _(p.1118)_
+- **[OCR Fix]** `1:53 PM` Fixed OCR: development- When babies → development. When babies _(p.1111)_
+- **[OCR Fix]** `1:53 PM` Fixed OCR: 3/12 /22 → 3/12/22 _(p.1106)_
 - **[UI]** `12:20 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `12:18 PM` Fixed OCR: there is danger → There is danger _(p.1101)_
 - **[OCR Fix]** `12:18 PM` Fixed OCR: - Auto-Immune Disorders → • Auto-Immune Disorders _(p.1096)_
