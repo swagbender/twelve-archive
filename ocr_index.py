@@ -1451,6 +1451,32 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       padding: 0.4rem 0.7rem !important;
     }}
   }}
+  /* --- Logical Tools Menu Ordering --- */
+  .peek-more-menu.open {{
+    display: flex !important;
+    flex-direction: column;
+  }}
+  #peek-more-menu #peek-spread-btn {{ order: 10; }}
+  #peek-more-menu #peek-scroll-btn {{ order: 11; }}
+  #peek-more-menu #peek-reflow-btn {{ order: 12; }}
+  #peek-more-menu #peek-zen-btn {{ order: 13; }}
+  #peek-more-menu #peek-scripture-reader-btn {{ order: 20; }}
+  #peek-more-menu #main-dict-btn {{ order: 21; }}
+  #peek-more-menu #peek-concordance-btn {{ order: 22; }}
+  #peek-more-menu #lineage-close-btn {{ order: 23; }}
+  #peek-more-menu #atlas-close-btn {{ order: 24; }}
+  #peek-more-menu #peek-notes-toggle-btn {{ order: 25; }}
+  #peek-more-menu #peek-resonance-btn {{ order: 26; }}
+  #peek-more-menu #peek-synoptic-btn {{ order: 27; }}
+  #peek-more-menu #peek-set-place-btn {{ order: 30; }}
+  #peek-more-menu #peek-copy-link-btn {{ order: 31; }}
+  #peek-more-menu #peek-cite-btn {{ order: 32; }}
+  #peek-more-menu #peek-clear-hl-btn {{ order: 33; }}
+  #peek-more-menu #peek-fix-toggle-btn {{ order: 40; }}
+  #peek-more-menu #so-title {{ order: 41; }}
+  #peek-more-menu #peek-cloud-sync-btn {{ order: 90; }}
+  #peek-more-menu #peek-shortcuts-btn {{ order: 91; }}
+  #peek-more-menu #peek-changelog-btn {{ order: 999; }}
   .peek-more-menu {{
     display: none;
     position: absolute;
@@ -2422,7 +2448,6 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
         <div id="peek-more-menu" class="peek-more-menu" role="menu">
           <button type="button" id="peek-spread-btn" class="btn-card-act" title="Toggle 1-page or 2-page notebook spread (shortcut: s)">1-Page</button>
           <button type="button" id="peek-scroll-btn" class="btn-card-act" title="Switch between left/right Page Flip and continuous Vertical Scroll (shortcut: c)">Mode: Flip</button>
-          <button type="button" id="peek-fullpage-btn" class="btn-card-act" title="Expand reader to full page (shortcut: m)">Full Page</button>
           <button type="button" id="peek-reflow-btn" class="btn-card-act" title="Reflow ragged OCR line breaks into smooth paragraphs (shortcut: r)">Reflow</button>
           <button type="button" id="peek-zen-btn" class="btn-card-act" title="Hide toolbars for distraction-free reading (shortcut: z)">Zen</button>
           <button type="button" id="peek-scripture-reader-btn" class="btn-card-act" title="Open Bible & Quran Reader (shortcut: b)">Scripture (b)</button>

@@ -277,12 +277,6 @@
         e.preventDefault();
         fixToggleBtn.click();
       }
-    } else if (e.key === "m") {
-      const fullPageBtn = document.getElementById("peek-fullpage-btn");
-      if (drawer && drawer.classList.contains("open") && fullPageBtn) {
-        e.preventDefault();
-        fullPageBtn.click();
-      }
     } else if (e.key === "s") {
       const spreadBtn = document.getElementById("peek-spread-btn");
       if (drawer && drawer.classList.contains("open") && spreadBtn) {

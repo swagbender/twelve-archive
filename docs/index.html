@@ -1071,6 +1071,32 @@
       padding: 0.4rem 0.7rem !important;
     }
   }
+  /* --- Logical Tools Menu Ordering --- */
+  .peek-more-menu.open {
+    display: flex !important;
+    flex-direction: column;
+  }
+  #peek-more-menu #peek-spread-btn { order: 10; }
+  #peek-more-menu #peek-scroll-btn { order: 11; }
+  #peek-more-menu #peek-reflow-btn { order: 12; }
+  #peek-more-menu #peek-zen-btn { order: 13; }
+  #peek-more-menu #peek-scripture-reader-btn { order: 20; }
+  #peek-more-menu #main-dict-btn { order: 21; }
+  #peek-more-menu #peek-concordance-btn { order: 22; }
+  #peek-more-menu #lineage-close-btn { order: 23; }
+  #peek-more-menu #atlas-close-btn { order: 24; }
+  #peek-more-menu #peek-notes-toggle-btn { order: 25; }
+  #peek-more-menu #peek-resonance-btn { order: 26; }
+  #peek-more-menu #peek-synoptic-btn { order: 27; }
+  #peek-more-menu #peek-set-place-btn { order: 30; }
+  #peek-more-menu #peek-copy-link-btn { order: 31; }
+  #peek-more-menu #peek-cite-btn { order: 32; }
+  #peek-more-menu #peek-clear-hl-btn { order: 33; }
+  #peek-more-menu #peek-fix-toggle-btn { order: 40; }
+  #peek-more-menu #so-title { order: 41; }
+  #peek-more-menu #peek-cloud-sync-btn { order: 90; }
+  #peek-more-menu #peek-shortcuts-btn { order: 91; }
+  #peek-more-menu #peek-changelog-btn { order: 999; }
   .peek-more-menu {
     display: none;
     position: absolute;
@@ -1878,7 +1904,7 @@
     <span class="pill" title="Twelve is one continuous manuscript; the division into volumes and split parts exists solely to keep PDF file sizes manageable.">Volumes I &ndash; III</span>
     <span class="pill">9,610 Indexed Pages</span>
     <span class="pill">2021 &ndash; 2026</span>
-    <span id="site-version-pill" class="pill" title="Build v2.914 &bull; Commit 4a74b67+ &bull; Bundle 6cd0fdbb &bull; 2026-12-20">v2.914 &middot; 4a74b67+</span>
+    <span id="site-version-pill" class="pill" title="Build v2.915 &bull; Commit 4337499+ &bull; Bundle 0caed09a &bull; 2026-12-20">v2.915 &middot; 4337499+</span>
     <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){m.style.display='flex';m.setAttribute('aria-hidden','false');}" title="About & Colophon" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About</button>
     <button type="button" id="scribe-status-pill" class="pill scribe-only" onclick="if(window.toggleTwelveScribeMode)window.toggleTwelveScribeMode(false);" title="Scribe Mode is active (Shift+S to toggle, click to return to Reader View)" style="cursor:pointer;background:rgba(212,175,55,0.22);border-color:rgba(212,175,55,0.75);color:#f3d98b;font:inherit;font-weight:600;">Scribe Mode</button>
   </div>
@@ -2042,7 +2068,6 @@
         <div id="peek-more-menu" class="peek-more-menu" role="menu">
           <button type="button" id="peek-spread-btn" class="btn-card-act" title="Toggle 1-page or 2-page notebook spread (shortcut: s)">1-Page</button>
           <button type="button" id="peek-scroll-btn" class="btn-card-act" title="Switch between left/right Page Flip and continuous Vertical Scroll (shortcut: c)">Mode: Flip</button>
-          <button type="button" id="peek-fullpage-btn" class="btn-card-act" title="Expand reader to full page (shortcut: m)">Full Page</button>
           <button type="button" id="peek-reflow-btn" class="btn-card-act" title="Reflow ragged OCR line breaks into smooth paragraphs (shortcut: r)">Reflow</button>
           <button type="button" id="peek-zen-btn" class="btn-card-act" title="Hide toolbars for distraction-free reading (shortcut: z)">Zen</button>
           <button type="button" id="peek-scripture-reader-btn" class="btn-card-act" title="Open Bible & Quran Reader (shortcut: b)">Scripture (b)</button>
@@ -2174,7 +2199,7 @@
 </aside>
 <script src="https://cdn.twelvearchive.org/assets/pages_data.71a62b2b.js" defer onerror="this.onerror=null;this.src='pages_data.js?v=71a62b2b'"></script>
 <script src="authors_data.js"></script>
-<script src="https://cdn.twelvearchive.org/assets/app.6cd0fdbb.js" defer onerror="this.onerror=null;this.src='app.js?v=6cd0fdbb'"></script>
+<script src="https://cdn.twelvearchive.org/assets/app.0caed09a.js" defer onerror="this.onerror=null;this.src='app.js?v=0caed09a'"></script>
 
 <div id="twelve-about-modal" aria-hidden="true" onclick="if(event.target===this){this.style.display='none';this.setAttribute('aria-hidden','true');}" onkeydown="if(event.key==='Escape'){this.style.display='none';this.setAttribute('aria-hidden','true');}" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(4,5,8,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem;overflow-y:auto;">
   <div role="dialog" aria-modal="true" aria-labelledby="twelve-about-title" style="max-width:540px;width:100%;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#12151e;border:1px solid rgba(212,175,55,0.32);border-radius:14px;padding:1.35rem 1.4rem;box-shadow:0 24px 64px rgba(0,0,0,0.65);color:#eceef4;font-family:'Inter',-apple-system,sans-serif;line-height:1.6;">
@@ -2189,7 +2214,7 @@
       <em>Twelve</em> is a continuous handwritten codex and searchable digital archive spanning <strong>Volumes I &ndash; III</strong> (2021&ndash;2026) across more than 9,600 indexed pages.
     </p>
     <div id="twelve-about-version" style="margin:0 0 0.85rem;padding:0.45rem 0.7rem;border-radius:8px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.22);font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#e7cf86;">
-      Build v2.914 &bull; Commit 4a74b67+ &bull; Bundle 6cd0fdbb &bull; 2026-12-20
+      Build v2.915 &bull; Commit 4337499+ &bull; Bundle 0caed09a &bull; 2026-12-20
     </div>
     <p style="margin:0 0 0.75rem;font-size:0.86rem;color:#a8b0c4;">
       Each entry pairs the original handwritten manuscript scan alongside an aligned OCR transcription, enabling full-text search, direct page permalinks (<code>?p=</code>), split-screen reading, and integrated scripture and dictionary lookup.
