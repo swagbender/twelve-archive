@@ -3,6 +3,12 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `10:01 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:57 AM` Fixed OCR: firesymbol → fire-symbol _(p.1052)_
+- **[OCR Fix]** `9:57 AM` Fixed OCR: - In the myths → • In the myths _(p.1051)_
+- **[OCR Fix]** `9:57 AM` Fixed OCR: - Root: The basic → • Root: The basic _(p.1050)_
+- **[OCR Fix]** `9:57 AM` Fixed OCR: originated ; for → originated; for _(p.1044)_
+- **[OCR Fix]** `9:57 AM` Fixed OCR: senses ; it only → senses; it only _(p.1044)_
 - **[UI]** `9:40 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:37 AM` Fixed OCR: wellknown → well-known _(p.1042)_
 - **[OCR Fix]** `9:37 AM` Fixed OCR: it positive → if positive _(p.1041)_

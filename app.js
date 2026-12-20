@@ -2,6 +2,79 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220095917-auto4bf19b",
+    "date": "2026-12-20",
+    "time": "10:01 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261220095741-4",
+    "date": "2026-12-20",
+    "time": "9:57 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: firesymbol → fire-symbol",
+    "pages": [
+      {
+        "label": "p.1052",
+        "g": 1052
+      }
+    ]
+  },
+  {
+    "id": "20261220095741-3",
+    "date": "2026-12-20",
+    "time": "9:57 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - In the myths → • In the myths",
+    "pages": [
+      {
+        "label": "p.1051",
+        "g": 1051
+      }
+    ]
+  },
+  {
+    "id": "20261220095741-2",
+    "date": "2026-12-20",
+    "time": "9:57 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Root: The basic → • Root: The basic",
+    "pages": [
+      {
+        "label": "p.1050",
+        "g": 1050
+      }
+    ]
+  },
+  {
+    "id": "20261220095741-1",
+    "date": "2026-12-20",
+    "time": "9:57 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: originated ; for → originated; for",
+    "pages": [
+      {
+        "label": "p.1044",
+        "g": 1044
+      }
+    ]
+  },
+  {
+    "id": "20261220095741-0",
+    "date": "2026-12-20",
+    "time": "9:57 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: senses ; it only → senses; it only",
+    "pages": [
+      {
+        "label": "p.1044",
+        "g": 1044
+      }
+    ]
+  },
+  {
     "id": "20261220094039-auto4bf19b",
     "date": "2026-12-20",
     "time": "9:40 AM",

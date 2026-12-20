@@ -1143,6 +1143,26 @@
     [
       "\\bwellknown\\b",
       "well-known"
+    ],
+    [
+      "\\bsenses\\s+;\\s+it\\s+only\\b",
+      "senses; it only"
+    ],
+    [
+      "\\boriginated\\s+;\\s+for\\b",
+      "originated; for"
+    ],
+    [
+      "\\-\\s+Root:\\s+The\\s+basic\\b",
+      "• Root: The basic"
+    ],
+    [
+      "\\-\\s+In\\s+the\\s+myths\\b",
+      "• In the myths"
+    ],
+    [
+      "\\bfiresymbol\\b",
+      "fire-symbol"
     ]
   ]
 }
