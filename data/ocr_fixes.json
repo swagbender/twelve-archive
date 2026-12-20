@@ -1083,6 +1083,10 @@
     [
       "\\bSELF\\-\\s+EXPRESSION\\b",
       "SELF-EXPRESSION"
+    ],
+    [
+      "\\bthe\\s+emotional\\b",
+      "The emotional"
     ]
   ]
 }

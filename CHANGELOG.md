@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
+- **[OCR Fix]** `8:53 PM` Fixed OCR: the emotional → The emotional _(p.1010)_
 - **[UI]** `8:46 PM` Updated UI & reader components: sw.js
 - **[UI]** `8:35 PM` Updated UI & reader components: pdf renderer
 - **[UI]** `8:06 PM` Updated UI & reader components: pdf renderer, sw.js
