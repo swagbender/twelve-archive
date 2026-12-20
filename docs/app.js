@@ -2,6 +2,71 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220154036-4",
+    "date": "2026-12-20",
+    "time": "3:42 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: your God. → your God.\"",
+    "pages": [
+      {
+        "label": "p.1165",
+        "g": 1165
+      }
+    ]
+  },
+  {
+    "id": "20261220154036-3",
+    "date": "2026-12-20",
+    "time": "3:40 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: \"I said to their → I said to their",
+    "pages": [
+      {
+        "label": "p.1165",
+        "g": 1165
+      }
+    ]
+  },
+  {
+    "id": "20261220154036-2",
+    "date": "2026-12-20",
+    "time": "3:40 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: \" Yet you ask → • \"Yet you ask",
+    "pages": [
+      {
+        "label": "p.1164",
+        "g": 1164
+      }
+    ]
+  },
+  {
+    "id": "20261220154036-1",
+    "date": "2026-12-20",
+    "time": "3:40 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Psychological Integrity → • Psychological Integrity",
+    "pages": [
+      {
+        "label": "p.1158",
+        "g": 1158
+      }
+    ]
+  },
+  {
+    "id": "20261220154036-0",
+    "date": "2026-12-20",
+    "time": "3:40 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - [sketch: Child of Mine] → • [sketch: Child of Mine]",
+    "pages": [
+      {
+        "label": "p.1158",
+        "g": 1158
+      }
+    ]
+  },
+  {
     "id": "20261220153422-auto4bf19b",
     "date": "2026-12-20",
     "time": "3:36 PM",

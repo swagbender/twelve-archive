@@ -3,6 +3,11 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[OCR Fix]** `3:42 PM` Fixed OCR: your God. → your God." _(p.1165)_
+- **[OCR Fix]** `3:40 PM` Fixed OCR: "I said to their → I said to their _(p.1165)_
+- **[OCR Fix]** `3:40 PM` Fixed OCR: " Yet you ask → • "Yet you ask _(p.1164)_
+- **[OCR Fix]** `3:40 PM` Fixed OCR: - Psychological Integrity → • Psychological Integrity _(p.1158)_
+- **[OCR Fix]** `3:40 PM` Fixed OCR: - [sketch: Child of Mine] → • [sketch: Child of Mine] _(p.1158)_
 - **[UI]** `3:36 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `3:32 PM` Fixed OCR: - Blessed are those → • Blessed are those _(p.1156)_
 - **[OCR Fix]** `3:32 PM` Fixed OCR: { A + D = A { A - D = A → { A + 0 = A { A - 0 = A _(p.1155)_

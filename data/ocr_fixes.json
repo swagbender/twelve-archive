@@ -1327,6 +1327,26 @@
     [
       "\\-\\s+Blessed\\s+are\\s+those\\b",
       "• Blessed are those"
+    ],
+    [
+      "\\-\\s+\\[sketch:\\s+Child\\s+of\\s+Mine\\]",
+      "• [sketch: Child of Mine]"
+    ],
+    [
+      "\\-\\s+Psychological\\s+Integrity\\b",
+      "• Psychological Integrity"
+    ],
+    [
+      "\"\\s+Yet\\s+you\\s+ask\\b",
+      "• \"Yet you ask"
+    ],
+    [
+      "\"I\\s+said\\s+to\\s+their\\b",
+      "I said to their"
+    ],
+    [
+      "\\byour\\s+God\\.",
+      "your God.\""
     ]
   ]
 }
