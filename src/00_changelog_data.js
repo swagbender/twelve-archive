@@ -1,6 +1,79 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220094039-auto4bf19b",
+    "date": "2026-12-20",
+    "time": "9:40 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261220093709-4",
+    "date": "2026-12-20",
+    "time": "9:37 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: wellknown → well-known",
+    "pages": [
+      {
+        "label": "p.1042",
+        "g": 1042
+      }
+    ]
+  },
+  {
+    "id": "20261220093709-3",
+    "date": "2026-12-20",
+    "time": "9:37 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: it positive → if positive",
+    "pages": [
+      {
+        "label": "p.1041",
+        "g": 1041
+      }
+    ]
+  },
+  {
+    "id": "20261220093709-2",
+    "date": "2026-12-20",
+    "time": "9:37 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Any kind of excitement → • Any kind of excitement",
+    "pages": [
+      {
+        "label": "p.1035",
+        "g": 1035
+      }
+    ]
+  },
+  {
+    "id": "20261220093709-1",
+    "date": "2026-12-20",
+    "time": "9:37 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: allenveloping → all-enveloping",
+    "pages": [
+      {
+        "label": "p.1038",
+        "g": 1038
+      }
+    ]
+  },
+  {
+    "id": "20261220093709-0",
+    "date": "2026-12-20",
+    "time": "9:37 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Just as the sun, → • Just as the sun,",
+    "pages": [
+      {
+        "label": "p.1038",
+        "g": 1038
+      }
+    ]
+  },
+  {
     "id": "20261220093020-auto4bf19b",
     "date": "2026-12-20",
     "time": "9:32 AM",

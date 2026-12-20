@@ -1123,6 +1123,26 @@
     [
       "\\-\\s+Primitive\\s+methods\\b",
       "• Primitive methods"
+    ],
+    [
+      "\\-\\s+Just\\s+as\\s+the\\s+sun,",
+      "• Just as the sun,"
+    ],
+    [
+      "\\ballenveloping\\b",
+      "all-enveloping"
+    ],
+    [
+      "\\-\\s+Any\\s+kind\\s+of\\s+excitement\\b",
+      "• Any kind of excitement"
+    ],
+    [
+      "\\bit\\s+positive\\b",
+      "if positive"
+    ],
+    [
+      "\\bwellknown\\b",
+      "well-known"
     ]
   ]
 }

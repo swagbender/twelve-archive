@@ -3,6 +3,12 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `9:40 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:37 AM` Fixed OCR: wellknown → well-known _(p.1042)_
+- **[OCR Fix]** `9:37 AM` Fixed OCR: it positive → if positive _(p.1041)_
+- **[OCR Fix]** `9:37 AM` Fixed OCR: - Any kind of excitement → • Any kind of excitement _(p.1035)_
+- **[OCR Fix]** `9:37 AM` Fixed OCR: allenveloping → all-enveloping _(p.1038)_
+- **[OCR Fix]** `9:37 AM` Fixed OCR: - Just as the sun, → • Just as the sun, _(p.1038)_
 - **[UI]** `9:32 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:28 AM` Fixed OCR: - Primitive methods → • Primitive methods _(p.1035)_
 - **[OCR Fix]** `9:28 AM` Fixed OCR: purest Attainment → Purest Attainment _(p.1030)_
