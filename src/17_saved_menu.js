@@ -1,6 +1,20 @@
 (function initReaderSavedMenu() {
   const STORAGE_KEY = "twelve_codex_bookmarks_v1";
   const RECENT_KEY = "twelve_recent_pages_v1";
+  const PLACES_KEY = "twelve_places_history_v1";
+
+  function getPlaceHistory() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PLACES_KEY) || "[]");
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .map((it) => ({ g: Number(it && it.g), ts: Number(it && it.ts) || Date.now() }))
+        .filter((it) => Number.isFinite(it.g) && it.g > 0)
+        .slice(0, 5);
+    } catch (_) {
+      return [];
+    }
+  }
   const MAX_RECENT = 15;
   const btn = document.getElementById("peek-saved-menu-btn");
   const menu = document.getElementById("peek-saved-menu");
@@ -106,6 +120,18 @@
       html += recentHeader + '<div style="padding:6px 8px;font-size:0.74rem;color:var(--muted);">No recent page history yet.</div>';
     }
 
+    // Section 1.5: Set Places (last 5 Set Place pins)
+    const places = getPlaceHistory();
+    const placesHeader = `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px 4px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.12);border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
+      <span>SET PLACES (${places.length})</span>
+      ${places.length ? '<button type="button" id="peek-clear-places-btn" class="btn-card-act" style="padding:1px 6px;font-size:0.64rem;">Clear</button>' : "<span>Last 5</span>"}
+    </div>`;
+    if (places.length) {
+      html += placesHeader + places.map((item) => renderPageRow(item.g, { ago: formatAgo(item.ts) })).join("");
+    } else {
+      html += placesHeader + '<div style="padding:6px 8px;font-size:0.74rem;color:var(--muted);">Click <strong>Set Place</strong> to pin up to 5 spots here.</div>';
+    }
+
     // Section 2: Saved Bookmarks
     const savedHeader = `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px 4px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.12);border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
       <span>SAVED PAGES (${saved.length})</span>
@@ -118,6 +144,15 @@
     }
 
     menu.innerHTML = html;
+    const clrPlaces = menu.querySelector("#peek-clear-places-btn");
+    if (clrPlaces) {
+      clrPlaces.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        try { localStorage.removeItem(PLACES_KEY); } catch (_) {}
+        renderSavedMenu();
+      });
+    }
   }
 
   function openMenu() {

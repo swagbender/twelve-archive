@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261219190006-autod994ab",
     "date": "2026-12-19",
-    "time": "7:00 PM",
+    "time": "7:06 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: stamp overrides, update_archive.sh, sw.js",
     "pages": []
@@ -6338,6 +6338,13 @@ document.addEventListener("keydown", (e) => {
     setPlaceBtn.addEventListener("click", () => {
       if (!activePeekPage) return;
       saveReaderPage(activePeekPage, peekBody ? (peekBody.scrollTop || 0) : 0, true);
+      try {
+        const PLACES_KEY = "twelve_places_history_v1";
+        const cur = JSON.parse(localStorage.getItem(PLACES_KEY) || "[]");
+        const list = (Array.isArray(cur) ? cur : []).filter((it) => Number(it && it.g) !== Number(activePeekPage));
+        list.unshift({ g: Number(activePeekPage), ts: Date.now() });
+        localStorage.setItem(PLACES_KEY, JSON.stringify(list.slice(0, 5)));
+      } catch (_) {}
       const orig = setPlaceBtn.textContent;
       setPlaceBtn.textContent = "Place Set!";
       setPlaceBtn.classList.add("is-starred");
@@ -15595,6 +15602,20 @@ scReaderBackdrop.addEventListener("click", (e) => {
 (function initReaderSavedMenu() {
   const STORAGE_KEY = "twelve_codex_bookmarks_v1";
   const RECENT_KEY = "twelve_recent_pages_v1";
+  const PLACES_KEY = "twelve_places_history_v1";
+
+  function getPlaceHistory() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PLACES_KEY) || "[]");
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .map((it) => ({ g: Number(it && it.g), ts: Number(it && it.ts) || Date.now() }))
+        .filter((it) => Number.isFinite(it.g) && it.g > 0)
+        .slice(0, 5);
+    } catch (_) {
+      return [];
+    }
+  }
   const MAX_RECENT = 15;
   const btn = document.getElementById("peek-saved-menu-btn");
   const menu = document.getElementById("peek-saved-menu");
@@ -15700,6 +15721,18 @@ scReaderBackdrop.addEventListener("click", (e) => {
       html += recentHeader + '<div style="padding:6px 8px;font-size:0.74rem;color:var(--muted);">No recent page history yet.</div>';
     }
 
+    // Section 1.5: Set Places (last 5 Set Place pins)
+    const places = getPlaceHistory();
+    const placesHeader = `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px 4px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.12);border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
+      <span>SET PLACES (${places.length})</span>
+      ${places.length ? '<button type="button" id="peek-clear-places-btn" class="btn-card-act" style="padding:1px 6px;font-size:0.64rem;">Clear</button>' : "<span>Last 5</span>"}
+    </div>`;
+    if (places.length) {
+      html += placesHeader + places.map((item) => renderPageRow(item.g, { ago: formatAgo(item.ts) })).join("");
+    } else {
+      html += placesHeader + '<div style="padding:6px 8px;font-size:0.74rem;color:var(--muted);">Click <strong>Set Place</strong> to pin up to 5 spots here.</div>';
+    }
+
     // Section 2: Saved Bookmarks
     const savedHeader = `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px 4px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.12);border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
       <span>SAVED PAGES (${saved.length})</span>
@@ -15712,6 +15745,15 @@ scReaderBackdrop.addEventListener("click", (e) => {
     }
 
     menu.innerHTML = html;
+    const clrPlaces = menu.querySelector("#peek-clear-places-btn");
+    if (clrPlaces) {
+      clrPlaces.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        try { localStorage.removeItem(PLACES_KEY); } catch (_) {}
+        renderSavedMenu();
+      });
+    }
   }
 
   function openMenu() {
@@ -19220,7 +19262,7 @@ window.__twelveConcordanceUnified = true;
     style.id = STYLE_ID;
     style.textContent = `
       #${MODAL_ID}[hidden] { display: none !important; }
-      #${MODAL_ID} { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; }
+      #${MODAL_ID} { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; }
       #${MODAL_ID} .so-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
       #${MODAL_ID} .so-dialog {
         position: relative; width: min(520px, 92vw); max-height: 80vh; overflow: auto;
@@ -19248,7 +19290,8 @@ window.__twelveConcordanceUnified = true;
   function jumpToStampPage(pageNum) {
     const modal = document.getElementById(MODAL_ID);
     if (modal) modal.hidden = true;
-    if (typeof window.openReaderAtPage === 'function') window.openReaderAtPage(pageNum);
+    if (typeof window.openCodexReader === 'function') window.openCodexReader(pageNum, 0);
+    else if (typeof window.openReaderAtPage === 'function') window.openReaderAtPage(pageNum);
     else if (typeof window.goToPage === 'function') window.goToPage(pageNum);
     else window.location.hash = `#page=${pageNum}`;
   }
@@ -19345,6 +19388,12 @@ window.__twelveConcordanceUnified = true;
     btn.className = 'btn-card-act';
     btn.title = 'View pages with bottom-left stamp overrides';
     btn.textContent = 'Stamp Overrides';
+    btn.dataset.soBound = '1';
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal();
+    });
     anchor.parentNode.appendChild(btn);
   }
 

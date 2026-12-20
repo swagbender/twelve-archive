@@ -9,7 +9,7 @@
     style.id = STYLE_ID;
     style.textContent = `
       #${MODAL_ID}[hidden] { display: none !important; }
-      #${MODAL_ID} { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; }
+      #${MODAL_ID} { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; }
       #${MODAL_ID} .so-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
       #${MODAL_ID} .so-dialog {
         position: relative; width: min(520px, 92vw); max-height: 80vh; overflow: auto;
@@ -37,7 +37,8 @@
   function jumpToStampPage(pageNum) {
     const modal = document.getElementById(MODAL_ID);
     if (modal) modal.hidden = true;
-    if (typeof window.openReaderAtPage === 'function') window.openReaderAtPage(pageNum);
+    if (typeof window.openCodexReader === 'function') window.openCodexReader(pageNum, 0);
+    else if (typeof window.openReaderAtPage === 'function') window.openReaderAtPage(pageNum);
     else if (typeof window.goToPage === 'function') window.goToPage(pageNum);
     else window.location.hash = `#page=${pageNum}`;
   }
@@ -134,6 +135,12 @@
     btn.className = 'btn-card-act';
     btn.title = 'View pages with bottom-left stamp overrides';
     btn.textContent = 'Stamp Overrides';
+    btn.dataset.soBound = '1';
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal();
+    });
     anchor.parentNode.appendChild(btn);
   }
 

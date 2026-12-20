@@ -613,6 +613,13 @@
     setPlaceBtn.addEventListener("click", () => {
       if (!activePeekPage) return;
       saveReaderPage(activePeekPage, peekBody ? (peekBody.scrollTop || 0) : 0, true);
+      try {
+        const PLACES_KEY = "twelve_places_history_v1";
+        const cur = JSON.parse(localStorage.getItem(PLACES_KEY) || "[]");
+        const list = (Array.isArray(cur) ? cur : []).filter((it) => Number(it && it.g) !== Number(activePeekPage));
+        list.unshift({ g: Number(activePeekPage), ts: Date.now() });
+        localStorage.setItem(PLACES_KEY, JSON.stringify(list.slice(0, 5)));
+      } catch (_) {}
       const orig = setPlaceBtn.textContent;
       setPlaceBtn.textContent = "Place Set!";
       setPlaceBtn.classList.add("is-starred");
