@@ -1,6 +1,66 @@
 {
   "entries": [
     {
+      "id": "20261220121903-auto4bf19b",
+      "date": "2026-12-20",
+      "time": "12:20 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261220121858-0",
+      "date": "2026-12-20",
+      "time": "12:18 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: ∴ Therefore you → ... Therefore you",
+      "pages": [
+        {
+          "label": "p.1093",
+          "g": 1093
+        }
+      ]
+    },
+    {
+      "id": "20261220121858-1",
+      "date": "2026-12-20",
+      "time": "12:18 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Acts in reverse → • Acts in reverse",
+      "pages": [
+        {
+          "label": "p.1094",
+          "g": 1094
+        }
+      ]
+    },
+    {
+      "id": "20261220121858-2",
+      "date": "2026-12-20",
+      "time": "12:18 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Auto-Immune Disorders → • Auto-Immune Disorders",
+      "pages": [
+        {
+          "label": "p.1096",
+          "g": 1096
+        }
+      ]
+    },
+    {
+      "id": "20261220121858-3",
+      "date": "2026-12-20",
+      "time": "12:18 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: there is danger → There is danger",
+      "pages": [
+        {
+          "label": "p.1101",
+          "g": 1101
+        }
+      ]
+    },
+    {
       "id": "20261220114923-auto4bf19b",
       "date": "2026-12-20",
       "time": "11:51 AM",

@@ -3,6 +3,11 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `12:20 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `12:18 PM` Fixed OCR: there is danger → There is danger _(p.1101)_
+- **[OCR Fix]** `12:18 PM` Fixed OCR: - Auto-Immune Disorders → • Auto-Immune Disorders _(p.1096)_
+- **[OCR Fix]** `12:18 PM` Fixed OCR: - Acts in reverse → • Acts in reverse _(p.1094)_
+- **[OCR Fix]** `12:18 PM` Fixed OCR: ∴ Therefore you → ... Therefore you _(p.1093)_
 - **[UI]** `11:51 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:48 AM` Fixed OCR: person. you are → person. You are _(p.1090)_
 - **[OCR Fix]** `11:48 AM` Fixed OCR: these movements → These movements _(p.1090)_

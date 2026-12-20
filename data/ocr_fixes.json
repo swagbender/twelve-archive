@@ -1235,6 +1235,22 @@
     [
       "\\bperson\\.\\s+you\\s+are\\b",
       "person. You are"
+    ],
+    [
+      "∴\\s+Therefore\\s+you\\b",
+      "... Therefore you"
+    ],
+    [
+      "\\-\\s+Acts\\s+in\\s+reverse\\b",
+      "• Acts in reverse"
+    ],
+    [
+      "\\-\\s+Auto\\-Immune\\s+Disorders\\b",
+      "• Auto-Immune Disorders"
+    ],
+    [
+      "\\bthere\\s+is\\s+danger\\b",
+      "There is danger"
     ]
   ]
 }
