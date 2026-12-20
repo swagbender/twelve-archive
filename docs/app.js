@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261219165423-autodbe728",
+    "date": "2026-12-19",
+    "time": "4:55 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261219161436-autodbe728",
     "date": "2026-12-19",
     "time": "4:23 PM",
@@ -12082,10 +12090,10 @@ scReaderBackdrop.addEventListener("click", (e) => {
 
   window.__twelveGetCodexCitations = buildCodexCitationIndex;
   const ARCHIVE_SECTIONS = [
-    { start: 1, end: 282, label: "Notes & Fragments" },
-    { start: 283, end: 712, label: "Cohesive Writing" },
-    { start: 713, end: 984, label: "Notes & Fragments" },
-    { start: 985, end: Infinity, label: "Cohesive Writing" },
+    { start: 1, end: 282, label: "Outlines & Notes" },
+    { start: 283, end: 712, label: "Continuous Prose" },
+    { start: 713, end: 984, label: "Outlines & Notes" },
+    { start: 985, end: Infinity, label: "Continuous Prose" },
   ];
 
   function getSectionLabelForPage(g) {

@@ -2413,10 +2413,10 @@ scReaderBackdrop.addEventListener("click", (e) => {
 
   window.__twelveGetCodexCitations = buildCodexCitationIndex;
   const ARCHIVE_SECTIONS = [
-    { start: 1, end: 282, label: "Notes & Fragments" },
-    { start: 283, end: 712, label: "Cohesive Writing" },
-    { start: 713, end: 984, label: "Notes & Fragments" },
-    { start: 985, end: Infinity, label: "Cohesive Writing" },
+    { start: 1, end: 282, label: "Outlines & Notes" },
+    { start: 283, end: 712, label: "Continuous Prose" },
+    { start: 713, end: 984, label: "Outlines & Notes" },
+    { start: 985, end: Infinity, label: "Continuous Prose" },
   ];
 
   function getSectionLabelForPage(g) {
