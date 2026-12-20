@@ -597,6 +597,7 @@
   };
 
   function renderScriptureBarForPage(g) {
+    try { updateSectionTagForPage(g); } catch (_e) {}
     if (typeof PAGE_BY_G === "undefined" || !peekBodyEl) return;
     const p = PAGE_BY_G.get(Number(g));
     if (!p) return;
@@ -2411,6 +2412,35 @@ scReaderBackdrop.addEventListener("click", (e) => {
   });
 
   window.__twelveGetCodexCitations = buildCodexCitationIndex;
+  function getSectionLabelForPage(g) {
+    const n = Number(g) || 0;
+    if (n >= 1 && n <= 282) return "Notes & Fragments";
+    if (n >= 283 && n <= 712) return "Cohesive Writing";
+    if (n >= 713 && n <= 984) return "Notes & Fragments";
+    if (n >= 985) return "Cohesive Writing";
+    return "";
+  }
+
+  function updateSectionTagForPage(g) {
+    const label = getSectionLabelForPage(g);
+    const metaBtn = document.getElementById("peek-meta-toggle-btn");
+    if (!metaBtn || !metaBtn.parentNode) return;
+    let el = document.getElementById("twelve-section-tag");
+    if (!label) {
+      if (el) el.style.display = "none";
+      return;
+    }
+    if (!el) {
+      el = document.createElement("span");
+      el.id = "twelve-section-tag";
+      el.style.cssText = "display:inline-flex;align-items:center;font-size:0.66rem;letter-spacing:0.03em;padding:1px 7px;margin-right:6px;border-radius:999px;border:1px solid rgba(212,175,55,0.35);color:rgba(212,175,55,0.9);background:rgba(212,175,55,0.08);white-space:nowrap;user-select:none;";
+      metaBtn.parentNode.insertBefore(el, metaBtn);
+    }
+    el.textContent = label;
+    el.title = `Archive section (p.${Number(g)})`;
+    el.style.display = "inline-flex";
+  }
+
   window.__twelveRenderScriptureForPage = renderScriptureBarForPage;
 
   // Render immediately if #peek-drawer was already opened during initial URL state hydration
