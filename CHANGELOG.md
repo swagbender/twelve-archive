@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `3:36 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `3:32 PM` Fixed OCR: - Blessed are those → • Blessed are those _(p.1156)_
+- **[OCR Fix]** `3:32 PM` Fixed OCR: { A + D = A { A - D = A → { A + 0 = A { A - 0 = A _(p.1155)_
 - **[OCR Fix]** `3:08 PM` Fixed OCR: - Retaliation includes → • Retaliation includes _(p.1154)_
 - **[OCR Fix]** `3:06 PM` Fixed OCR: - As a young man marries → • As a young man marries _(p.1154)_
 - **[OCR Fix]** `3:06 PM` Fixed OCR: Peace : Freedom → Peace: Freedom _(p.1148)_

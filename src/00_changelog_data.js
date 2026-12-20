@@ -1,6 +1,40 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220153422-auto4bf19b",
+    "date": "2026-12-20",
+    "time": "3:36 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261220153245-1",
+    "date": "2026-12-20",
+    "time": "3:32 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Blessed are those → • Blessed are those",
+    "pages": [
+      {
+        "label": "p.1156",
+        "g": 1156
+      }
+    ]
+  },
+  {
+    "id": "20261220153245-0",
+    "date": "2026-12-20",
+    "time": "3:32 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: { A + D = A { A - D = A → { A + 0 = A { A - 0 = A",
+    "pages": [
+      {
+        "label": "p.1155",
+        "g": 1155
+      }
+    ]
+  },
+  {
     "id": "20261220150659-4",
     "date": "2026-12-20",
     "time": "3:08 PM",
