@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `9:11 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:09 AM` Fixed OCR: fierybodied → fiery-bodied _(p.1021)_
+- **[OCR Fix]** `9:09 AM` Fixed OCR: doublebodied → double-bodied _(p.1021)_
 - **[UI]** `7:55 AM` Updated UI & reader components: ocr_index.py, sw.js
 
 ## 2026-12-19

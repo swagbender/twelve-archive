@@ -1095,6 +1095,14 @@
     [
       "\\bthis\\s+was\\b",
       "This was"
+    ],
+    [
+      "\\bdoublebodied\\b",
+      "double-bodied"
+    ],
+    [
+      "\\bfierybodied\\b",
+      "fiery-bodied"
     ]
   ]
 }
