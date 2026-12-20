@@ -2,6 +2,53 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261219183820-auto4bf19b",
+    "date": "2026-12-19",
+    "time": "6:40 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261219183815-2",
+    "date": "2026-12-19",
+    "time": "6:38 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: SELF- EXPRESSION → SELF-EXPRESSION",
+    "pages": [
+      {
+        "label": "p.1006",
+        "g": 1006
+      }
+    ]
+  },
+  {
+    "id": "20261219183815-1",
+    "date": "2026-12-19",
+    "time": "6:38 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Auto Suggestion : The → Auto Suggestion: The",
+    "pages": [
+      {
+        "label": "p.1005",
+        "g": 1005
+      }
+    ]
+  },
+  {
+    "id": "20261219183815-0",
+    "date": "2026-12-19",
+    "time": "6:38 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Nothing less will do ; there → Nothing less will do; there",
+    "pages": [
+      {
+        "label": "p.1005",
+        "g": 1005
+      }
+    ]
+  },
+  {
     "id": "20261219175100-auto4bf19b",
     "date": "2026-12-19",
     "time": "5:59 PM",

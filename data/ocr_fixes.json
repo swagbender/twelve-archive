@@ -1071,6 +1071,18 @@
     [
       "\\bMeaning\\s+:\\s+What\\b",
       "Meaning: What"
+    ],
+    [
+      "\\bNothing\\s+less\\s+will\\s+do\\s+;\\s+there\\b",
+      "Nothing less will do; there"
+    ],
+    [
+      "\\bAuto\\s+Suggestion\\s+:\\s+The\\b",
+      "Auto Suggestion: The"
+    ],
+    [
+      "\\bSELF\\-\\s+EXPRESSION\\b",
+      "SELF-EXPRESSION"
     ]
   ]
 }

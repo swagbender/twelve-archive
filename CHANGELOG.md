@@ -3,6 +3,10 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
+- **[UI]** `6:40 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `6:38 PM` Fixed OCR: SELF- EXPRESSION → SELF-EXPRESSION _(p.1006)_
+- **[OCR Fix]** `6:38 PM` Fixed OCR: Auto Suggestion : The → Auto Suggestion: The _(p.1005)_
+- **[OCR Fix]** `6:38 PM` Fixed OCR: Nothing less will do ; there → Nothing less will do; there _(p.1005)_
 - **[UI]** `5:59 PM` Updated UI & reader components: sw.js
 - **[UI]** `5:32 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:30 PM` Fixed OCR: Meaning : What → Meaning: What _(p.1003)_
