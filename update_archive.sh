@@ -710,3 +710,7 @@ if [ "$VERBOSE" -eq 1 ]; then
 else
   printf "\r\033[K[████████████████████] 100%%  Done in %ss\n" "${_up12_sec}"
 fi
+
+# Sync stamp override tracker to docs/data/
+mkdir -p "$PWD/docs/data"
+[ -f "$PWD/data/stamp_overrides.json" ] && cp "$PWD/data/stamp_overrides.json" "$PWD/docs/data/stamp_overrides.json"
