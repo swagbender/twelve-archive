@@ -1,6 +1,53 @@
 {
   "entries": [
     {
+      "id": "20261220144804-auto4bf19b",
+      "date": "2026-12-20",
+      "time": "2:48 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261220144611-0",
+      "date": "2026-12-20",
+      "time": "2:46 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: sight. therefore we never → sight. Therefore we never",
+      "pages": [
+        {
+          "label": "p.1138",
+          "g": 1138
+        }
+      ]
+    },
+    {
+      "id": "20261220144611-1",
+      "date": "2026-12-20",
+      "time": "2:46 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Sum total of your → • Sum total of your",
+      "pages": [
+        {
+          "label": "p.1139",
+          "g": 1139
+        }
+      ]
+    },
+    {
+      "id": "20261220144611-2",
+      "date": "2026-12-20",
+      "time": "2:46 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Cause + Effect (Root) (Fruit) → Cause (Root) + Effect (Fruit)",
+      "pages": [
+        {
+          "label": "p.1143",
+          "g": 1143
+        }
+      ]
+    },
+    {
       "id": "20261220143714-autod76785",
       "date": "2026-12-20",
       "time": "2:41 PM",

@@ -1287,6 +1287,18 @@
     [
       "\\-\\s+Before\\s+we\\s+construct\\b",
       "• Before we construct"
+    ],
+    [
+      "\\bsight\\.\\s+therefore\\s+we\\s+never\\b",
+      "sight. Therefore we never"
+    ],
+    [
+      "\\-\\s+Sum\\s+total\\s+of\\s+your\\b",
+      "• Sum total of your"
+    ],
+    [
+      "\\bCause\\s+\\+\\s+Effect\\s+\\(Root\\)\\s+\\(Fruit\\)",
+      "Cause (Root) + Effect (Fruit)"
     ]
   ]
 }
