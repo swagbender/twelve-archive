@@ -186,6 +186,10 @@
     if (notesCount) notesCount.textContent = `${totalCount} noted page${totalCount === 1 ? "" : "s"}`;
     const hdrNotesBtn = document.getElementById("main-notes-index-btn");
     if (hdrNotesBtn) hdrNotesBtn.textContent = `Notes (${totalCount})`;
+    if (notesToggleBtn) {
+      const hasDot = notesToggleBtn.textContent.includes("•");
+      notesToggleBtn.textContent = `Notes (${totalCount})${hasDot ? " •" : ""}`;
+    }
   }
 
   function saveAllPageNotes(map) {
@@ -224,7 +228,8 @@
     const entry = all[String(p.g)];
     const hasNote = Boolean(entry && entry.text && entry.text.trim());
     if (notesToggleBtn) {
-      notesToggleBtn.textContent = hasNote ? "Notes •" : "Notes";
+      const totalCount = Object.values(all).filter((it) => it && !it.deleted).length;
+      notesToggleBtn.textContent = `Notes (${totalCount})${hasNote ? " •" : ""}`;
       notesToggleBtn.classList.toggle("is-starred", hasNote || (notesPanel && notesPanel.classList.contains("open")));
     }
     if (notesLabel) notesLabel.textContent = `Vol ${p.v} p. ${p.l} (Global #${p.g})`;

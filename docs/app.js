@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261220143714-autod76785",
     "date": "2026-12-20",
-    "time": "2:38 PM",
+    "time": "2:41 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: navigation and insights, ocr_index.py, sw.js",
     "pages": []
@@ -8248,6 +8248,10 @@ document.addEventListener("keydown", (e) => {
     if (notesCount) notesCount.textContent = `${totalCount} noted page${totalCount === 1 ? "" : "s"}`;
     const hdrNotesBtn = document.getElementById("main-notes-index-btn");
     if (hdrNotesBtn) hdrNotesBtn.textContent = `Notes (${totalCount})`;
+    if (notesToggleBtn) {
+      const hasDot = notesToggleBtn.textContent.includes("•");
+      notesToggleBtn.textContent = `Notes (${totalCount})${hasDot ? " •" : ""}`;
+    }
   }
 
   function saveAllPageNotes(map) {
@@ -8286,7 +8290,8 @@ document.addEventListener("keydown", (e) => {
     const entry = all[String(p.g)];
     const hasNote = Boolean(entry && entry.text && entry.text.trim());
     if (notesToggleBtn) {
-      notesToggleBtn.textContent = hasNote ? "Notes •" : "Notes";
+      const totalCount = Object.values(all).filter((it) => it && !it.deleted).length;
+      notesToggleBtn.textContent = `Notes (${totalCount})${hasNote ? " •" : ""}`;
       notesToggleBtn.classList.toggle("is-starred", hasNote || (notesPanel && notesPanel.classList.contains("open")));
     }
     if (notesLabel) notesLabel.textContent = `Vol ${p.v} p. ${p.l} (Global #${p.g})`;

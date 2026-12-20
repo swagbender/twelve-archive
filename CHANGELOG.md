@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
-- **[UI]** `2:38 PM` Updated UI & reader components: navigation and insights, ocr_index.py, sw.js
+- **[UI]** `2:41 PM` Updated UI & reader components: navigation and insights, ocr_index.py, sw.js
 - **[UI]** `2:19 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:16 PM` Fixed OCR: - Before we construct → • Before we construct _(p.1138)_
 - **[OCR Fix]** `2:16 PM` Fixed OCR: the spirit underlying → The spirit underlying _(p.1135)_
