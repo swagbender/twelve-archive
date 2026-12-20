@@ -3,6 +3,12 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `9:32 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:28 AM` Fixed OCR: - Primitive methods → • Primitive methods _(p.1035)_
+- **[OCR Fix]** `9:28 AM` Fixed OCR: purest Attainment → Purest Attainment _(p.1030)_
+- **[OCR Fix]** `9:28 AM` Fixed OCR: Shvetashvatara : The → Shvetashvatara: The _(p.1030)_
+- **[OCR Fix]** `9:28 AM` Fixed OCR: - All passion is a challenge → • All passion is a challenge _(p.1027)_
+- **[OCR Fix]** `9:28 AM` Fixed OCR: the symbols it produces → The symbols it produces _(p.1026)_
 - **[UI]** `9:11 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:09 AM` Fixed OCR: fierybodied → fiery-bodied _(p.1021)_
 - **[OCR Fix]** `9:09 AM` Fixed OCR: doublebodied → double-bodied _(p.1021)_

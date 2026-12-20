@@ -1,6 +1,79 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220093020-auto4bf19b",
+    "date": "2026-12-20",
+    "time": "9:32 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261220092843-4",
+    "date": "2026-12-20",
+    "time": "9:28 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Primitive methods → • Primitive methods",
+    "pages": [
+      {
+        "label": "p.1035",
+        "g": 1035
+      }
+    ]
+  },
+  {
+    "id": "20261220092843-3",
+    "date": "2026-12-20",
+    "time": "9:28 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: purest Attainment → Purest Attainment",
+    "pages": [
+      {
+        "label": "p.1030",
+        "g": 1030
+      }
+    ]
+  },
+  {
+    "id": "20261220092843-2",
+    "date": "2026-12-20",
+    "time": "9:28 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Shvetashvatara : The → Shvetashvatara: The",
+    "pages": [
+      {
+        "label": "p.1030",
+        "g": 1030
+      }
+    ]
+  },
+  {
+    "id": "20261220092843-1",
+    "date": "2026-12-20",
+    "time": "9:28 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - All passion is a challenge → • All passion is a challenge",
+    "pages": [
+      {
+        "label": "p.1027",
+        "g": 1027
+      }
+    ]
+  },
+  {
+    "id": "20261220092843-0",
+    "date": "2026-12-20",
+    "time": "9:28 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: the symbols it produces → The symbols it produces",
+    "pages": [
+      {
+        "label": "p.1026",
+        "g": 1026
+      }
+    ]
+  },
+  {
     "id": "20261220090922-auto4bf19b",
     "date": "2026-12-20",
     "time": "9:11 AM",

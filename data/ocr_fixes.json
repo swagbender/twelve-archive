@@ -1103,6 +1103,26 @@
     [
       "\\bfierybodied\\b",
       "fiery-bodied"
+    ],
+    [
+      "\\bthe\\s+symbols\\s+it\\s+produces\\b",
+      "The symbols it produces"
+    ],
+    [
+      "\\-\\s+All\\s+passion\\s+is\\s+a\\s+challenge\\b",
+      "• All passion is a challenge"
+    ],
+    [
+      "\\bShvetashvatara\\s+:\\s+The\\b",
+      "Shvetashvatara: The"
+    ],
+    [
+      "\\bpurest\\s+Attainment\\b",
+      "Purest Attainment"
+    ],
+    [
+      "\\-\\s+Primitive\\s+methods\\b",
+      "• Primitive methods"
     ]
   ]
 }
