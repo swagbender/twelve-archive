@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261220095917-auto4bf19b",
     "date": "2026-12-20",
-    "time": "10:01 AM",
+    "time": "10:04 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -4981,6 +4981,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     }
     const titleVolTot = getVolTotal(p.v);
     peekTitle.textContent = `Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (p. ${p.l}${titleVolTot ? ` of ${titleVolTot.toLocaleString()}` : ""})`;
+    peekTitle.title = peekTitle.textContent;
     const splitHref = `${PREFIX}${encodeURI(p.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/"))}#page=${p.sp}`;
     const fullHref = p.vf ? `${PREFIX}${encodeURI(p.vf)}#page=${p.l}` : "";
     const backStack = window.__twelveJumpBackStack || (window.__twelveJumpBackStack = []);
@@ -9831,6 +9832,7 @@ document.addEventListener("keydown", (e) => {
               peekTitle.textContent = p2
                 ? `Pages ${p.g.toLocaleString()}–${p2.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (pp. ${p.l}–${p2.l})`
                 : `Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (p. ${p.l})`;
+              peekTitle.title = peekTitle.textContent;
             }
             if (peekPos) {
               peekPos.textContent = p2

@@ -80,6 +80,7 @@
               peekTitle.textContent = p2
                 ? `Pages ${p.g.toLocaleString()}–${p2.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (pp. ${p.l}–${p2.l})`
                 : `Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} — Vol ${p.v} (p. ${p.l})`;
+              peekTitle.title = peekTitle.textContent;
             }
             if (peekPos) {
               peekPos.textContent = p2
