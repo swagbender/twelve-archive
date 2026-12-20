@@ -1087,6 +1087,14 @@
     [
       "\\bthe\\s+emotional\\b",
       "The emotional"
+    ],
+    [
+      "\"this\\s+quality\\b",
+      "\"This quality"
+    ],
+    [
+      "\\bthis\\s+was\\b",
+      "This was"
     ]
   ]
 }

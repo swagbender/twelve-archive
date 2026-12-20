@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
+- **[UI]** `9:57 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:55 PM` Fixed OCR: this was → This was _(p.1016)_
+- **[OCR Fix]** `9:55 PM` Fixed OCR: "this quality → "This quality _(p.1015)_
 - **[OCR Fix]** `8:53 PM` Fixed OCR: the emotional → The emotional _(p.1010)_
 - **[UI]** `8:46 PM` Updated UI & reader components: sw.js
 - **[UI]** `8:35 PM` Updated UI & reader components: pdf renderer
