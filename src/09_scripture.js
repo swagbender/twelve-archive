@@ -2412,13 +2412,60 @@ scReaderBackdrop.addEventListener("click", (e) => {
   });
 
   window.__twelveGetCodexCitations = buildCodexCitationIndex;
+  const ARCHIVE_SECTIONS = [
+    { start: 1, end: 282, label: "Notes & Fragments" },
+    { start: 283, end: 712, label: "Cohesive Writing" },
+    { start: 713, end: 984, label: "Notes & Fragments" },
+    { start: 985, end: Infinity, label: "Cohesive Writing" },
+  ];
+
   function getSectionLabelForPage(g) {
     const n = Number(g) || 0;
-    if (n >= 1 && n <= 282) return "Notes & Fragments";
-    if (n >= 283 && n <= 712) return "Cohesive Writing";
-    if (n >= 713 && n <= 984) return "Notes & Fragments";
-    if (n >= 985) return "Cohesive Writing";
-    return "";
+    const hit = ARCHIVE_SECTIONS.find(sec => n >= sec.start && n <= sec.end);
+    return hit ? hit.label : "";
+  }
+
+  function toggleSectionPopover(anchorEl, currentG) {
+    const existing = document.getElementById("twelve-section-popover");
+    if (existing) {
+      existing.remove();
+      return;
+    }
+    const pop = document.createElement("div");
+    pop.id = "twelve-section-popover";
+    pop.style.cssText = "position:fixed;z-index:2147483647;min-width:220px;padding:6px;border-radius:8px;background:#161b22;border:1px solid rgba(212,175,55,0.45);box-shadow:0 10px 28px rgba(0,0,0,0.75);display:flex;flex-direction:column;gap:4px;";
+    const rect = anchorEl.getBoundingClientRect();
+    pop.style.top = `${Math.min(window.innerHeight - 200, rect.bottom + 6)}px`;
+    pop.style.left = `${Math.max(8, Math.min(window.innerWidth - 236, rect.left))}px`;
+
+    const cur = Number(currentG) || 0;
+    pop.innerHTML = ARCHIVE_SECTIONS.map(sec => {
+      const range = sec.end === Infinity ? `p. ${sec.start}+` : `pp. ${sec.start}–${sec.end}`;
+      const isActive = cur >= sec.start && cur <= sec.end;
+      const bg = isActive ? "rgba(212,175,55,0.16)" : "transparent";
+      return `<button type="button" data-sec-start="${sec.start}" style="text-align:left;background:${bg};border:1px solid ${isActive ? "rgba(212,175,55,0.45)" : "transparent"};color:#e6edf3;border-radius:5px;padding:5px 8px;font-size:0.74rem;cursor:pointer;display:flex;justify-content:space-between;gap:10px;"><span>${range}</span><span style="color:rgba(212,175,55,0.92);">${sec.label}</span></button>`;
+    }).join("");
+
+    pop.querySelectorAll("[data-sec-start]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = Number(btn.dataset.secStart);
+        pop.remove();
+        if (target > 0 && typeof openPeekByGlobalPage === "function") {
+          openPeekByGlobalPage(target);
+        }
+      });
+    });
+
+    document.body.appendChild(pop);
+    setTimeout(() => {
+      const onDocClick = (ev) => {
+        if (!pop.contains(ev.target) && ev.target !== anchorEl) {
+          pop.remove();
+          document.removeEventListener("click", onDocClick);
+        }
+      };
+      document.addEventListener("click", onDocClick);
+    }, 0);
   }
 
   function updateSectionTagForPage(g) {
@@ -2431,13 +2478,19 @@ scReaderBackdrop.addEventListener("click", (e) => {
       return;
     }
     if (!el) {
-      el = document.createElement("span");
+      el = document.createElement("button");
+      el.type = "button";
       el.id = "twelve-section-tag";
-      el.style.cssText = "display:inline-flex;align-items:center;font-size:0.66rem;letter-spacing:0.03em;padding:1px 7px;margin-right:6px;border-radius:999px;border:1px solid rgba(212,175,55,0.35);color:rgba(212,175,55,0.9);background:rgba(212,175,55,0.08);white-space:nowrap;user-select:none;";
+      el.style.cssText = "display:inline-flex;align-items:center;font-size:0.66rem;letter-spacing:0.03em;padding:1px 7px;margin-right:6px;border-radius:999px;border:1px solid rgba(212,175,55,0.35);color:rgba(212,175,55,0.9);background:rgba(212,175,55,0.08);white-space:nowrap;cursor:pointer;";
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        toggleSectionPopover(el, el.dataset.currentG);
+      });
       metaBtn.parentNode.insertBefore(el, metaBtn);
     }
+    el.dataset.currentG = String(Number(g) || 0);
     el.textContent = label;
-    el.title = `Archive section (p.${Number(g)})`;
+    el.title = `Archive section (p.${Number(g)}) — click to view all ranges`;
     el.style.display = "inline-flex";
   }
 

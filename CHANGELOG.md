@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
-- **[UI]** `4:15 PM` Updated UI & reader components: scripture, sw.js
+- **[UI]** `4:19 PM` Updated UI & reader components: scripture, sw.js
 - **[UI]** `3:57 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `3:47 PM` Fixed OCR: Miracle : A surprising → Miracle: A surprising _(p.981)_
 - **[OCR Fix]** `3:47 PM` Fixed OCR: religious truths → Religious truths _(p.976)_
