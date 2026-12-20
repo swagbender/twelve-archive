@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261219191206-auto41be6d",
+    "date": "2026-12-19",
+    "time": "7:13 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: pdf renderer, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261219190006-autod994ab",
     "date": "2026-12-19",
     "time": "7:06 PM",
@@ -6592,12 +6600,20 @@ document.addEventListener("keydown", (e) => {
   let renderSeq = 0;
   let renderedCanvasG = null;
 
+  function withPdfVersion(pdfUrl) {
+    const v = window.TWELVE_PDF_VERSION || "20261219-1";
+    if (!pdfUrl || /[?&]v=/.test(pdfUrl)) return pdfUrl;
+    const sep = pdfUrl.includes("?") ? "&" : "?";
+    return `${pdfUrl}${sep}v=${encodeURIComponent(v)}`;
+  }
+
   function getOrLoadPdfDoc(pdfjs, pdfUrl, timeoutMs = 90000) {
-    let docPromise = pdfDocCache.get(pdfUrl);
+    const versionedUrl = withPdfVersion(pdfUrl);
+    let docPromise = pdfDocCache.get(versionedUrl);
     if (!docPromise) {
       const attemptLoad = () => {
         const loadingTask = pdfjs.getDocument({
-          url: pdfUrl,
+          url: versionedUrl,
           rangeChunkSize: 128 * 1024,
           disableAutoFetch: true,
           disableStream: false,
@@ -6622,9 +6638,9 @@ document.addEventListener("keydown", (e) => {
       });
 
       docPromise.catch(() => {
-        if (pdfDocCache.get(pdfUrl) === docPromise) pdfDocCache.delete(pdfUrl);
+        if (pdfDocCache.get(pdfUrl) === docPromise) pdfDocCache.delete(versionedUrl);
       });
-      pdfDocCache.set(pdfUrl, docPromise);
+      pdfDocCache.set(versionedUrl, docPromise);
     }
     return docPromise;
   }
@@ -7100,7 +7116,7 @@ document.addEventListener("keydown", (e) => {
       const prefix = document.body.dataset.baseUrl || "";
       const relPath = p1.f.replace("web_ready/numbered_pdfs/", "web_ready/searchable_pdfs/");
       const pdfUrl = `${prefix}${encodeURI(relPath)}`;
-      pdfDocCache.delete(pdfUrl);
+      pdfDocCache.delete(versionedUrl);
       if (pdfCanvasEl) pdfCanvasEl.style.opacity = "1";
       if (pdfCanvas2El) pdfCanvas2El.style.opacity = "1";
       pdfStatusEl.innerHTML = `PDF load stalled (<button type="button" id="pdf-retry-btn" style="background:none;border:none;padding:0;color:var(--gold-soft);text-decoration:underline;cursor:pointer;font:inherit;">Retry</button> · <a style="color:#8ab4f8;" href="${pdfUrl}#page=${p1.sp || 1}" target="_blank">open PDF</a>)`;

@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
+- **[UI]** `7:13 PM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `7:06 PM` Updated UI & reader components: stamp overrides, update_archive.sh, sw.js
 - **[UI]** `6:40 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `6:38 PM` Fixed OCR: SELF- EXPRESSION → SELF-EXPRESSION _(p.1006)_
