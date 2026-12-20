@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261220074619-autod08fad",
     "date": "2026-12-20",
-    "time": "7:47 AM",
+    "time": "7:54 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: ocr_index.py, sw.js",
     "pages": []
@@ -5736,6 +5736,12 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   menuBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     buildHlMenu();
+    if (!menuEl.classList.contains("open") && window.matchMedia("(max-width: 768px)").matches) {
+      const rect = menuBtn.getBoundingClientRect();
+      menuEl.style.top = `${Math.round(rect.bottom + 6)}px`;
+    } else if (menuEl.classList.contains("open")) {
+      menuEl.style.top = "";
+    }
     const isOpen = menuEl.classList.toggle("open");
     menuBtn.setAttribute("aria-expanded", String(isOpen));
     if (isOpen) {
@@ -9443,6 +9449,7 @@ document.addEventListener("keydown", (e) => {
       if (!moreMenu || !moreBtn) return;
       moreMenu.classList.remove("open");
       moreMenu.style.display = "";
+      moreMenu.style.top = "";
       moreBtn.setAttribute("aria-expanded", "false");
     }
 
@@ -9451,6 +9458,12 @@ document.addEventListener("keydown", (e) => {
         e.stopPropagation();
         const next = !moreMenu.classList.contains("open");
         moreMenu.style.display = "";
+        if (next && window.matchMedia("(max-width: 768px)").matches) {
+          const rect = moreBtn.getBoundingClientRect();
+          moreMenu.style.top = `${Math.round(rect.bottom + 6)}px`;
+        } else {
+          moreMenu.style.top = "";
+        }
         moreMenu.classList.toggle("open", next);
         moreBtn.setAttribute("aria-expanded", next ? "true" : "false");
       });
@@ -15872,6 +15885,12 @@ scReaderBackdrop.addEventListener("click", (e) => {
     const moreBtn = document.getElementById("peek-more-btn");
     if (moreMenu) moreMenu.classList.remove("open");
     if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
+    if (window.matchMedia("(max-width: 768px)").matches) {
+      const rect = btn.getBoundingClientRect();
+      menu.style.top = `${Math.round(rect.bottom + 6)}px`;
+    } else {
+      menu.style.top = "";
+    }
     menu.classList.add("open");
     btn.setAttribute("aria-expanded", "true");
     renderSavedMenu();

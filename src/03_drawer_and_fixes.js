@@ -1216,6 +1216,12 @@
   menuBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     buildHlMenu();
+    if (!menuEl.classList.contains("open") && window.matchMedia("(max-width: 768px)").matches) {
+      const rect = menuBtn.getBoundingClientRect();
+      menuEl.style.top = `${Math.round(rect.bottom + 6)}px`;
+    } else if (menuEl.classList.contains("open")) {
+      menuEl.style.top = "";
+    }
     const isOpen = menuEl.classList.toggle("open");
     menuBtn.setAttribute("aria-expanded", String(isOpen));
     if (isOpen) {

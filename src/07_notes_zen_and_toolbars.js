@@ -2102,6 +2102,7 @@
       if (!moreMenu || !moreBtn) return;
       moreMenu.classList.remove("open");
       moreMenu.style.display = "";
+      moreMenu.style.top = "";
       moreBtn.setAttribute("aria-expanded", "false");
     }
 
@@ -2110,6 +2111,12 @@
         e.stopPropagation();
         const next = !moreMenu.classList.contains("open");
         moreMenu.style.display = "";
+        if (next && window.matchMedia("(max-width: 768px)").matches) {
+          const rect = moreBtn.getBoundingClientRect();
+          moreMenu.style.top = `${Math.round(rect.bottom + 6)}px`;
+        } else {
+          moreMenu.style.top = "";
+        }
         moreMenu.classList.toggle("open", next);
         moreBtn.setAttribute("aria-expanded", next ? "true" : "false");
       });

@@ -160,6 +160,12 @@
     const moreBtn = document.getElementById("peek-more-btn");
     if (moreMenu) moreMenu.classList.remove("open");
     if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
+    if (window.matchMedia("(max-width: 768px)").matches) {
+      const rect = btn.getBoundingClientRect();
+      menu.style.top = `${Math.round(rect.bottom + 6)}px`;
+    } else {
+      menu.style.top = "";
+    }
     menu.classList.add("open");
     btn.setAttribute("aria-expanded", "true");
     renderSavedMenu();

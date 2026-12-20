@@ -1416,22 +1416,17 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       overflow: visible !important;
       text-overflow: clip !important;
     }}
-    .peek-more-menu {{
-      left: 0 !important;
-      right: auto !important;
-      width: min(260px, calc(100vw - 24px)) !important;
-      max-height: 70vh;
-      overflow-y: auto;
-    }}
-    .peek-saved-menu {{
-      left: auto !important;
-      right: 0 !important;
-      width: min(340px, calc(100vw - 24px)) !important;
-    }}
+    .peek-more-menu,
+    .peek-saved-menu,
     #peek-hl-menu {{
-      left: 0 !important;
-      right: auto !important;
-      width: min(340px, calc(100vw - 24px)) !important;
+      position: fixed !important;
+      left: 12px !important;
+      right: 12px !important;
+      width: auto !important;
+      max-width: calc(100vw - 24px) !important;
+      max-height: 70vh !important;
+      overflow-y: auto !important;
+      box-sizing: border-box !important;
     }}
     .peek-drawer.is-quick-peek .peek-head {{
       padding: 0.45rem 0.7rem !important;
