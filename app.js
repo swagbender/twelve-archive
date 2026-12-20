@@ -2,6 +2,79 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220141752-auto4bf19b",
+    "date": "2026-12-20",
+    "time": "2:19 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261220141625-4",
+    "date": "2026-12-20",
+    "time": "2:16 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Before we construct → • Before we construct",
+    "pages": [
+      {
+        "label": "p.1138",
+        "g": 1138
+      }
+    ]
+  },
+  {
+    "id": "20261220141625-3",
+    "date": "2026-12-20",
+    "time": "2:16 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: the spirit underlying → The spirit underlying",
+    "pages": [
+      {
+        "label": "p.1135",
+        "g": 1135
+      }
+    ]
+  },
+  {
+    "id": "20261220141625-2",
+    "date": "2026-12-20",
+    "time": "2:16 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Through his language → • Through his language",
+    "pages": [
+      {
+        "label": "p.1133",
+        "g": 1133
+      }
+    ]
+  },
+  {
+    "id": "20261220141625-1",
+    "date": "2026-12-20",
+    "time": "2:16 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: investigation - Study and → investigation. Study and",
+    "pages": [
+      {
+        "label": "p.1130",
+        "g": 1130
+      }
+    ]
+  },
+  {
+    "id": "20261220141625-0",
+    "date": "2026-12-20",
+    "time": "2:16 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: • \" I mean that there is → • \"I mean that there is",
+    "pages": [
+      {
+        "label": "p.1120",
+        "g": 1120
+      }
+    ]
+  },
+  {
     "id": "20261220135504-auto4bf19b",
     "date": "2026-12-20",
     "time": "1:57 PM",

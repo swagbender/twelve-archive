@@ -3,6 +3,12 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `2:19 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `2:16 PM` Fixed OCR: - Before we construct → • Before we construct _(p.1138)_
+- **[OCR Fix]** `2:16 PM` Fixed OCR: the spirit underlying → The spirit underlying _(p.1135)_
+- **[OCR Fix]** `2:16 PM` Fixed OCR: - Through his language → • Through his language _(p.1133)_
+- **[OCR Fix]** `2:16 PM` Fixed OCR: investigation - Study and → investigation. Study and _(p.1130)_
+- **[OCR Fix]** `2:16 PM` Fixed OCR: • " I mean that there is → • "I mean that there is _(p.1120)_
 - **[UI]** `1:57 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `1:53 PM` Fixed OCR: selfregulating → self-regulating _(p.1118)_
 - **[OCR Fix]** `1:53 PM` Fixed OCR: - For dreams are always → • For dreams are always _(p.1118)_

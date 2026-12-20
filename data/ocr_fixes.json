@@ -1267,6 +1267,26 @@
     [
       "\\bselfregulating\\b",
       "self-regulating"
+    ],
+    [
+      "•\\s+\"\\s+I\\s+mean\\s+that\\s+there\\s+is\\b",
+      "• \"I mean that there is"
+    ],
+    [
+      "\\binvestigation\\s+\\-\\s+Study\\s+and\\b",
+      "investigation. Study and"
+    ],
+    [
+      "\\-\\s+Through\\s+his\\s+language\\b",
+      "• Through his language"
+    ],
+    [
+      "\\bthe\\s+spirit\\s+underlying\\b",
+      "The spirit underlying"
+    ],
+    [
+      "\\-\\s+Before\\s+we\\s+construct\\b",
+      "• Before we construct"
     ]
   ]
 }
