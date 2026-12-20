@@ -3,6 +3,40 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `10:26 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `10:23 AM` Fixed OCR: Nigeria : 5%
+- Northern Africa : 5%
+- Mali : 5%
+- Cameroon, Congo & Western Bantu Peoples : 5% → Nigeria: 5%
+- Northern Africa: 5%
+- Mali: 5%
+- Cameroon, Congo & Western Bantu Peoples: 5% _(p.1068)_
+- **[OCR Fix]** `10:23 AM` Fixed OCR: MOM (DNA Ancestry)
+- Spain : 37%
+- Portugal: 22%
+- Senegal : 6%
+- Benin & Togo : 6%
+- Indigenous Haiti & Dominican Republic : 5% → MOM (DNA Ancestry)
+- Spain: 37%
+- Portugal: 22%
+- Senegal: 6%
+- Benin & Togo: 6%
+- Indigenous Haiti & Dominican Republic: 5% _(p.1067)_
+- **[OCR Fix]** `10:23 AM` Fixed OCR: Nigeria : 31%
+- Southern China : 22%
+- Cameroon, Congo & Western Bantu Peoples : 13%
+- England & Northwestern Europe : 6%
+- Mali : 6%
+- Germanic Europe : 5%
+- Ireland : 4% → Nigeria: 31%
+- Southern China: 22%
+- Cameroon, Congo & Western Bantu Peoples: 13%
+- England & Northwestern Europe: 6%
+- Mali: 6%
+- Germanic Europe: 5%
+- Ireland: 4% _(p.1067)_
+- **[OCR Fix]** `10:23 AM` Fixed OCR: the Self, as a → The Self, as a _(p.1064)_
+- **[OCR Fix]** `10:23 AM` Fixed OCR: - This tendency to autonomy → • This tendency to autonomy _(p.1063)_
 - **[UI]** `10:17 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `10:15 AM` Fixed OCR: the same thing → The same thing _(p.1057)_
 - **[OCR Fix]** `10:15 AM` Fixed OCR: Being --- Vicious → Being...Vicious _(p.1054)_

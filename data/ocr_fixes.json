@@ -1171,6 +1171,26 @@
     [
       "\\bthe\\s+same\\s+thing\\b",
       "The same thing"
+    ],
+    [
+      "\\-\\s+This\\s+tendency\\s+to\\s+autonomy\\b",
+      "• This tendency to autonomy"
+    ],
+    [
+      "\\bthe\\s+Self,\\s+as\\s+a\\b",
+      "The Self, as a"
+    ],
+    [
+      "\\bNigeria\\s+:\\s+31%\\s+\\-\\s+Southern\\s+China\\s+:\\s+22%\\s+\\-\\s+Cameroon,\\s+Congo\\s+\\&\\s+Western\\s+Bantu\\s+Peoples\\s+:\\s+13%\\s+\\-\\s+England\\s+\\&\\s+Northwestern\\s+Europe\\s+:\\s+6%\\s+\\-\\s+Mali\\s+:\\s+6%\\s+\\-\\s+Germanic\\s+Europe\\s+:\\s+5%\\s+\\-\\s+Ireland\\s+:\\s+4%",
+      "Nigeria: 31%\n- Southern China: 22%\n- Cameroon, Congo & Western Bantu Peoples: 13%\n- England & Northwestern Europe: 6%\n- Mali: 6%\n- Germanic Europe: 5%\n- Ireland: 4%"
+    ],
+    [
+      "\\bMOM\\s+\\(DNA\\s+Ancestry\\)\\s+\\-\\s+Spain\\s+:\\s+37%\\s+\\-\\s+Portugal:\\s+22%\\s+\\-\\s+Senegal\\s+:\\s+6%\\s+\\-\\s+Benin\\s+\\&\\s+Togo\\s+:\\s+6%\\s+\\-\\s+Indigenous\\s+Haiti\\s+\\&\\s+Dominican\\s+Republic\\s+:\\s+5%",
+      "MOM (DNA Ancestry)\n- Spain: 37%\n- Portugal: 22%\n- Senegal: 6%\n- Benin & Togo: 6%\n- Indigenous Haiti & Dominican Republic: 5%"
+    ],
+    [
+      "\\bNigeria\\s+:\\s+5%\\s+\\-\\s+Northern\\s+Africa\\s+:\\s+5%\\s+\\-\\s+Mali\\s+:\\s+5%\\s+\\-\\s+Cameroon,\\s+Congo\\s+\\&\\s+Western\\s+Bantu\\s+Peoples\\s+:\\s+5%",
+      "Nigeria: 5%\n- Northern Africa: 5%\n- Mali: 5%\n- Cameroon, Congo & Western Bantu Peoples: 5%"
     ]
   ]
 }

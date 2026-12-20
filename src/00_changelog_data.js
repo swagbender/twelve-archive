@@ -1,6 +1,79 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220102629-auto4bf19b",
+    "date": "2026-12-20",
+    "time": "10:26 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261220102306-4",
+    "date": "2026-12-20",
+    "time": "10:23 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Nigeria : 5%\n- Northern Africa : 5%\n- Mali : 5%\n- Cameroon, Congo & Western Bantu Peoples : 5% → Nigeria: 5%\n- Northern Africa: 5%\n- Mali: 5%\n- Cameroon, Congo & Western Bantu Peoples: 5%",
+    "pages": [
+      {
+        "label": "p.1068",
+        "g": 1068
+      }
+    ]
+  },
+  {
+    "id": "20261220102306-3",
+    "date": "2026-12-20",
+    "time": "10:23 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: MOM (DNA Ancestry)\n- Spain : 37%\n- Portugal: 22%\n- Senegal : 6%\n- Benin & Togo : 6%\n- Indigenous Haiti & Dominican Republic : 5% → MOM (DNA Ancestry)\n- Spain: 37%\n- Portugal: 22%\n- Senegal: 6%\n- Benin & Togo: 6%\n- Indigenous Haiti & Dominican Republic: 5%",
+    "pages": [
+      {
+        "label": "p.1067",
+        "g": 1067
+      }
+    ]
+  },
+  {
+    "id": "20261220102306-2",
+    "date": "2026-12-20",
+    "time": "10:23 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Nigeria : 31%\n- Southern China : 22%\n- Cameroon, Congo & Western Bantu Peoples : 13%\n- England & Northwestern Europe : 6%\n- Mali : 6%\n- Germanic Europe : 5%\n- Ireland : 4% → Nigeria: 31%\n- Southern China: 22%\n- Cameroon, Congo & Western Bantu Peoples: 13%\n- England & Northwestern Europe: 6%\n- Mali: 6%\n- Germanic Europe: 5%\n- Ireland: 4%",
+    "pages": [
+      {
+        "label": "p.1067",
+        "g": 1067
+      }
+    ]
+  },
+  {
+    "id": "20261220102306-1",
+    "date": "2026-12-20",
+    "time": "10:23 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: the Self, as a → The Self, as a",
+    "pages": [
+      {
+        "label": "p.1064",
+        "g": 1064
+      }
+    ]
+  },
+  {
+    "id": "20261220102306-0",
+    "date": "2026-12-20",
+    "time": "10:23 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - This tendency to autonomy → • This tendency to autonomy",
+    "pages": [
+      {
+        "label": "p.1063",
+        "g": 1063
+      }
+    ]
+  },
+  {
     "id": "20261220101515-auto4bf19b",
     "date": "2026-12-20",
     "time": "10:17 AM",
