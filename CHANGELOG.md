@@ -3,6 +3,15 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `11:51 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `11:48 AM` Fixed OCR: person. you are → person. You are _(p.1090)_
+- **[OCR Fix]** `11:48 AM` Fixed OCR: these movements → These movements _(p.1090)_
+- **[OCR Fix]** `11:48 AM` Fixed OCR: - "The truth is you're a god and you're confused." → • "The truth is you're a god and you're confused." _(p.1088)_
+- **[OCR Fix]** `11:48 AM` Fixed OCR: - Temporary Magic Spell
+- Limited Identity
+- Insurance → • Temporary Magic Spell
+• Limited Identity
+• Insurance _(p.1088)_
 - **[UI]** `11:36 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:33 AM` Fixed OCR: [diagram: Lens and functions] → [diagram: Lens and functions]
 

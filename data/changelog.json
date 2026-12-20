@@ -1,6 +1,66 @@
 {
   "entries": [
     {
+      "id": "20261220114923-auto4bf19b",
+      "date": "2026-12-20",
+      "time": "11:51 AM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261220114800-0",
+      "date": "2026-12-20",
+      "time": "11:48 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Temporary Magic Spell\n- Limited Identity\n- Insurance → • Temporary Magic Spell\n• Limited Identity\n• Insurance",
+      "pages": [
+        {
+          "label": "p.1088",
+          "g": 1088
+        }
+      ]
+    },
+    {
+      "id": "20261220114800-1",
+      "date": "2026-12-20",
+      "time": "11:48 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - \"The truth is you're a god and you're confused.\" → • \"The truth is you're a god and you're confused.\"",
+      "pages": [
+        {
+          "label": "p.1088",
+          "g": 1088
+        }
+      ]
+    },
+    {
+      "id": "20261220114800-2",
+      "date": "2026-12-20",
+      "time": "11:48 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: these movements → These movements",
+      "pages": [
+        {
+          "label": "p.1090",
+          "g": 1090
+        }
+      ]
+    },
+    {
+      "id": "20261220114800-3",
+      "date": "2026-12-20",
+      "time": "11:48 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: person. you are → person. You are",
+      "pages": [
+        {
+          "label": "p.1090",
+          "g": 1090
+        }
+      ]
+    },
+    {
       "id": "20261220113431-auto4bf19b",
       "date": "2026-12-20",
       "time": "11:36 AM",

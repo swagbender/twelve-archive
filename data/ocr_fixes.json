@@ -1219,6 +1219,22 @@
     [
       "\\[diagram:\\s+Lens\\s+and\\s+functions\\]",
       "[diagram: Lens and functions]\n\n• Lens\n• Endopsychic Functions\n• MEMORY"
+    ],
+    [
+      "\\-\\s+Temporary\\s+Magic\\s+Spell\\s+\\-\\s+Limited\\s+Identity\\s+\\-\\s+Insurance\\b",
+      "• Temporary Magic Spell\n• Limited Identity\n• Insurance"
+    ],
+    [
+      "\\-\\s+\"The\\s+truth\\s+is\\s+you're\\s+a\\s+god\\s+and\\s+you're\\s+confused\\.\"",
+      "• \"The truth is you're a god and you're confused.\""
+    ],
+    [
+      "\\bthese\\s+movements\\b",
+      "These movements"
+    ],
+    [
+      "\\bperson\\.\\s+you\\s+are\\b",
+      "person. You are"
     ]
   ]
 }
