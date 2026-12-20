@@ -128,7 +128,7 @@
   let renderedCanvasG = null;
 
   function withPdfVersion(pdfUrl) {
-    const v = window.TWELVE_PDF_VERSION || "20261219-3";
+    const v = window.TWELVE_PDF_VERSION || "20261219-4";
     if (!pdfUrl || /[?&]v=/.test(pdfUrl)) return pdfUrl;
     const sep = pdfUrl.includes("?") ? "&" : "?";
     return `${pdfUrl}${sep}v=${encodeURIComponent(v)}`;
