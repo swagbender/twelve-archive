@@ -2,6 +2,105 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220113431-auto4bf19b",
+    "date": "2026-12-20",
+    "time": "11:36 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261220113312-6",
+    "date": "2026-12-20",
+    "time": "11:33 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: [diagram: Lens and functions] → [diagram: Lens and functions]\n\n• Lens\n• Endopsychic Functions\n• MEMORY",
+    "pages": [
+      {
+        "label": "p.1083",
+        "g": 1083
+      }
+    ]
+  },
+  {
+    "id": "20261220113312-5",
+    "date": "2026-12-20",
+    "time": "11:33 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - When you observe → • When you observe",
+    "pages": [
+      {
+        "label": "p.1082",
+        "g": 1082
+      }
+    ]
+  },
+  {
+    "id": "20261220113312-4",
+    "date": "2026-12-20",
+    "time": "11:33 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Worms attack all rhythmic vibrations → • Worms attack all rhythmic vibrations",
+    "pages": [
+      {
+        "label": "p.1078",
+        "g": 1078
+      }
+    ]
+  },
+  {
+    "id": "20261220113312-3",
+    "date": "2026-12-20",
+    "time": "11:33 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - LAW IS THE ULTIMATE → • LAW IS THE ULTIMATE",
+    "pages": [
+      {
+        "label": "p.1078",
+        "g": 1078
+      }
+    ]
+  },
+  {
+    "id": "20261220113312-2",
+    "date": "2026-12-20",
+    "time": "11:33 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - The \"SPICE\" must FLOW → • The \"SPICE\" must FLOW",
+    "pages": [
+      {
+        "label": "p.1078",
+        "g": 1078
+      }
+    ]
+  },
+  {
+    "id": "20261220113312-1",
+    "date": "2026-12-20",
+    "time": "11:33 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - PRONOIA: World is → • PRONOIA: World is",
+    "pages": [
+      {
+        "label": "p.1077",
+        "g": 1077
+      }
+    ]
+  },
+  {
+    "id": "20261220113312-0",
+    "date": "2026-12-20",
+    "time": "11:33 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: parlorgame → parlor-game",
+    "pages": [
+      {
+        "label": "p.1074",
+        "g": 1074
+      }
+    ]
+  },
+  {
     "id": "20261220102629-auto4bf19b",
     "date": "2026-12-20",
     "time": "10:26 AM",

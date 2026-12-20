@@ -3,6 +3,18 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `11:36 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `11:33 AM` Fixed OCR: [diagram: Lens and functions] → [diagram: Lens and functions]
+
+• Lens
+• Endopsychic Functions
+• MEMORY _(p.1083)_
+- **[OCR Fix]** `11:33 AM` Fixed OCR: - When you observe → • When you observe _(p.1082)_
+- **[OCR Fix]** `11:33 AM` Fixed OCR: - Worms attack all rhythmic vibrations → • Worms attack all rhythmic vibrations _(p.1078)_
+- **[OCR Fix]** `11:33 AM` Fixed OCR: - LAW IS THE ULTIMATE → • LAW IS THE ULTIMATE _(p.1078)_
+- **[OCR Fix]** `11:33 AM` Fixed OCR: - The "SPICE" must FLOW → • The "SPICE" must FLOW _(p.1078)_
+- **[OCR Fix]** `11:33 AM` Fixed OCR: - PRONOIA: World is → • PRONOIA: World is _(p.1077)_
+- **[OCR Fix]** `11:33 AM` Fixed OCR: parlorgame → parlor-game _(p.1074)_
 - **[UI]** `10:26 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `10:23 AM` Fixed OCR: Nigeria : 5%
 - Northern Africa : 5%

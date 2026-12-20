@@ -1191,6 +1191,34 @@
     [
       "\\bNigeria\\s+:\\s+5%\\s+\\-\\s+Northern\\s+Africa\\s+:\\s+5%\\s+\\-\\s+Mali\\s+:\\s+5%\\s+\\-\\s+Cameroon,\\s+Congo\\s+\\&\\s+Western\\s+Bantu\\s+Peoples\\s+:\\s+5%",
       "Nigeria: 5%\n- Northern Africa: 5%\n- Mali: 5%\n- Cameroon, Congo & Western Bantu Peoples: 5%"
+    ],
+    [
+      "\\bparlorgame\\b",
+      "parlor-game"
+    ],
+    [
+      "\\-\\s+PRONOIA:\\s+World\\s+is\\b",
+      "• PRONOIA: World is"
+    ],
+    [
+      "\\-\\s+The\\s+\"SPICE\"\\s+must\\s+FLOW\\b",
+      "• The \"SPICE\" must FLOW"
+    ],
+    [
+      "\\-\\s+LAW\\s+IS\\s+THE\\s+ULTIMATE\\b",
+      "• LAW IS THE ULTIMATE"
+    ],
+    [
+      "\\-\\s+Worms\\s+attack\\s+all\\s+rhythmic\\s+vibrations\\b",
+      "• Worms attack all rhythmic vibrations"
+    ],
+    [
+      "\\-\\s+When\\s+you\\s+observe\\b",
+      "• When you observe"
+    ],
+    [
+      "\\[diagram:\\s+Lens\\s+and\\s+functions\\]",
+      "[diagram: Lens and functions]\n\n• Lens\n• Endopsychic Functions\n• MEMORY"
     ]
   ]
 }
