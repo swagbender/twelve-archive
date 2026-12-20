@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `10:17 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `10:15 AM` Fixed OCR: the same thing → The same thing _(p.1057)_
+- **[OCR Fix]** `10:15 AM` Fixed OCR: Being --- Vicious → Being...Vicious _(p.1054)_
 - **[UI]** `10:04 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:57 AM` Fixed OCR: firesymbol → fire-symbol _(p.1052)_
 - **[OCR Fix]** `9:57 AM` Fixed OCR: - In the myths → • In the myths _(p.1051)_

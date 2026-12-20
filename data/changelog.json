@@ -1,6 +1,40 @@
 {
   "entries": [
     {
+      "id": "20261220101515-auto4bf19b",
+      "date": "2026-12-20",
+      "time": "10:17 AM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261220101509-0",
+      "date": "2026-12-20",
+      "time": "10:15 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Being --- Vicious → Being...Vicious",
+      "pages": [
+        {
+          "label": "p.1054",
+          "g": 1054
+        }
+      ]
+    },
+    {
+      "id": "20261220101509-1",
+      "date": "2026-12-20",
+      "time": "10:15 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: the same thing → The same thing",
+      "pages": [
+        {
+          "label": "p.1057",
+          "g": 1057
+        }
+      ]
+    },
+    {
       "id": "20261220095917-auto4bf19b",
       "date": "2026-12-20",
       "time": "10:04 AM",
