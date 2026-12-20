@@ -1416,7 +1416,19 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       overflow: visible !important;
       text-overflow: clip !important;
     }}
+    .peek-more-menu {{
+      left: 0 !important;
+      right: auto !important;
+      width: min(260px, calc(100vw - 24px)) !important;
+      max-height: 70vh;
+      overflow-y: auto;
+    }}
     .peek-saved-menu {{
+      left: auto !important;
+      right: 0 !important;
+      width: min(340px, calc(100vw - 24px)) !important;
+    }}
+    #peek-hl-menu {{
       left: 0 !important;
       right: auto !important;
       width: min(340px, calc(100vw - 24px)) !important;
