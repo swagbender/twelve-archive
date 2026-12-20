@@ -1051,6 +1051,26 @@
     [
       "\\bMiracle\\s+:\\s+A\\s+surprising\\b",
       "Miracle: A surprising"
+    ],
+    [
+      "\\bthe\\s+\"filus\\s+solis\\s+et\\s+lunae\"\\s+is\\b",
+      "The \"filus solis et lunae\" is"
+    ],
+    [
+      "\\bquickknowing\\b",
+      "quick-knowing"
+    ],
+    [
+      "\\bthe\\s+answer\\b",
+      "The answer"
+    ],
+    [
+      "\\bDefinition\\s+:\\s+An\\b",
+      "Definition: An"
+    ],
+    [
+      "\\bMeaning\\s+:\\s+What\\b",
+      "Meaning: What"
     ]
   ]
 }

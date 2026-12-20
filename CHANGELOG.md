@@ -3,6 +3,12 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-19
+- **[UI]** `5:32 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `5:30 PM` Fixed OCR: Meaning : What → Meaning: What _(p.1003)_
+- **[OCR Fix]** `5:30 PM` Fixed OCR: Definition : An → Definition: An _(p.1003)_
+- **[OCR Fix]** `5:30 PM` Fixed OCR: the answer → The answer _(p.1003)_
+- **[OCR Fix]** `5:30 PM` Fixed OCR: quickknowing → quick-knowing _(p.994)_
+- **[OCR Fix]** `5:30 PM` Fixed OCR: the "filus solis et lunae" is → The "filus solis et lunae" is _(p.991)_
 - **[UI]** `4:55 PM` Updated UI & reader components: scripture, sw.js
 - **[UI]** `4:23 PM` Updated UI & reader components: scripture, sw.js
 - **[UI]** `3:57 PM` Updated UI & reader components: sw.js

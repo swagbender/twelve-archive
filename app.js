@@ -2,6 +2,79 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261219173041-auto4bf19b",
+    "date": "2026-12-19",
+    "time": "5:32 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261219173035-4",
+    "date": "2026-12-19",
+    "time": "5:30 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Meaning : What → Meaning: What",
+    "pages": [
+      {
+        "label": "p.1003",
+        "g": 1003
+      }
+    ]
+  },
+  {
+    "id": "20261219173035-3",
+    "date": "2026-12-19",
+    "time": "5:30 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Definition : An → Definition: An",
+    "pages": [
+      {
+        "label": "p.1003",
+        "g": 1003
+      }
+    ]
+  },
+  {
+    "id": "20261219173035-2",
+    "date": "2026-12-19",
+    "time": "5:30 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: the answer → The answer",
+    "pages": [
+      {
+        "label": "p.1003",
+        "g": 1003
+      }
+    ]
+  },
+  {
+    "id": "20261219173035-1",
+    "date": "2026-12-19",
+    "time": "5:30 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: quickknowing → quick-knowing",
+    "pages": [
+      {
+        "label": "p.994",
+        "g": 994
+      }
+    ]
+  },
+  {
+    "id": "20261219173035-0",
+    "date": "2026-12-19",
+    "time": "5:30 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: the \"filus solis et lunae\" is → The \"filus solis et lunae\" is",
+    "pages": [
+      {
+        "label": "p.991",
+        "g": 991
+      }
+    ]
+  },
+  {
     "id": "20261219165423-autodbe728",
     "date": "2026-12-19",
     "time": "4:55 PM",
