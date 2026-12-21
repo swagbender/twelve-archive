@@ -658,17 +658,18 @@
         .replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "")
         .replace(/['’]s$/i, "");
       const query = (cleanSel || sel).slice(0, 80);
-      if (typeof closePeekDrawer === "function") closePeekDrawer();
-      const inputEl = qEl || document.getElementById("q");
-      if (inputEl) {
-        inputEl.value = query;
-        inputEl.dispatchEvent(new Event("input", { bubbles: true }));
-        if (typeof runSearch === "function") {
-          runSearch();
-        } else if (typeof window.runSearch === "function") {
-          window.runSearch();
+      if (typeof window.__twelveOpenInReaderSearch === "function") {
+        window.__twelveOpenInReaderSearch(query);
+      } else {
+        const panel = document.getElementById("twelve-inreader-search-panel");
+        const inp = document.getElementById("twelve-inreader-q");
+        if (panel) panel.style.display = "flex";
+        if (inp) {
+          inp.value = query;
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          inp.focus();
+          inp.select();
         }
-        inputEl.focus();
       }
     } else if (act === "cite") {
       const p = currentPeekG ? PAGE_BY_G.get(Number(currentPeekG)) : null;

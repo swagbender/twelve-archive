@@ -1051,4 +1051,17 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       setTimeout(() => { inp.focus(); inp.select(); }, 20);
     }
   };
+
+  window.__twelveOpenInReaderSearch = function(query) {
+    ensureInReaderPanel();
+    const p = document.getElementById("twelve-inreader-search-panel");
+    const inp = document.getElementById("twelve-inreader-q");
+    if (p) p.style.display = "flex";
+    if (inp && typeof query === "string") {
+      inp.value = query;
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      inp.focus();
+      inp.select();
+    }
+  };
 })();

@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261221090250-autoa0512d",
     "date": "2026-12-21",
-    "time": "9:03 AM",
+    "time": "9:11 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: drawer and fixes, sw.js",
     "pages": []
@@ -5983,6 +5983,19 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       setTimeout(() => { inp.focus(); inp.select(); }, 20);
     }
   };
+
+  window.__twelveOpenInReaderSearch = function(query) {
+    ensureInReaderPanel();
+    const p = document.getElementById("twelve-inreader-search-panel");
+    const inp = document.getElementById("twelve-inreader-q");
+    if (p) p.style.display = "flex";
+    if (inp && typeof query === "string") {
+      inp.value = query;
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      inp.focus();
+      inp.select();
+    }
+  };
 })();
 (function initCodexAliveness() {
   if (typeof PAGES === "undefined" || !PAGES.length) return;
@@ -6813,17 +6826,18 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
         .replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "")
         .replace(/['’]s$/i, "");
       const query = (cleanSel || sel).slice(0, 80);
-      if (typeof closePeekDrawer === "function") closePeekDrawer();
-      const inputEl = qEl || document.getElementById("q");
-      if (inputEl) {
-        inputEl.value = query;
-        inputEl.dispatchEvent(new Event("input", { bubbles: true }));
-        if (typeof runSearch === "function") {
-          runSearch();
-        } else if (typeof window.runSearch === "function") {
-          window.runSearch();
+      if (typeof window.__twelveOpenInReaderSearch === "function") {
+        window.__twelveOpenInReaderSearch(query);
+      } else {
+        const panel = document.getElementById("twelve-inreader-search-panel");
+        const inp = document.getElementById("twelve-inreader-q");
+        if (panel) panel.style.display = "flex";
+        if (inp) {
+          inp.value = query;
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          inp.focus();
+          inp.select();
         }
-        inputEl.focus();
       }
     } else if (act === "cite") {
       const p = currentPeekG ? PAGE_BY_G.get(Number(currentPeekG)) : null;
