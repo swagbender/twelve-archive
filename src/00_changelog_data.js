@@ -1,6 +1,14 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220180750-autodbe728",
+    "date": "2026-12-20",
+    "time": "6:09 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261220175236-auto4bf19b",
     "date": "2026-12-20",
     "time": "5:54 PM",

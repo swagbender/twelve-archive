@@ -9,7 +9,7 @@
     "src/06_pdf_renderer.js": "4513e35221052680",
     "src/07_notes_zen_and_toolbars.js": "e7765f764b907ce7",
     "src/08_scroll_stream.js": "0231fb7d7b5b45ea",
-    "src/09_scripture.js": "64859ed99662c7e7",
+    "src/09_scripture.js": "600402cadaf7a758",
     "src/10_dictionary.js": "8d5e8a8b9d6f38fa",
     "src/11_cloud_sync.js": "8dc590973a7eb411",
     "src/12_arc_map.js": "391b70775f432400",
@@ -31,7 +31,7 @@
     "ocr_index.py": "87a452a8e448e0d0",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "eece74ec6764c17c",
-    "sw.js": "a4a5932df42eadea",
+    "sw.js": "965fedc0d49af86f",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }

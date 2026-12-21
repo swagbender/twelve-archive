@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220180750-autodbe728",
+    "date": "2026-12-20",
+    "time": "6:09 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261220175236-auto4bf19b",
     "date": "2026-12-20",
     "time": "5:54 PM",
@@ -11714,6 +11722,27 @@ document.addEventListener("keydown", (e) => {
     }
   };
 
+  // Lazy-loaded manual scripture overrides (e.g. unstated allusions like Isaiah 54:16)
+  let _scriptureOverridesData = null;
+  let _scriptureOverridesPromise = null;
+  function loadScriptureOverrides(onReadyG) {
+    if (_scriptureOverridesData) return _scriptureOverridesData;
+    if (!_scriptureOverridesPromise) {
+      _scriptureOverridesPromise = fetch("data/scripture_overrides.json")
+        .then(r => (r.ok ? r.json() : {}))
+        .then(d => {
+          _scriptureOverridesData = d || {};
+          if (onReadyG && typeof renderScriptureBarForPage === "function") {
+            const cur = _scriptureOverridesData[String(onReadyG)];
+            if (cur && cur.length) renderScriptureBarForPage(onReadyG);
+          }
+          return _scriptureOverridesData;
+        })
+        .catch(() => { _scriptureOverridesData = {}; return _scriptureOverridesData; });
+    }
+    return null;
+  }
+
   function renderScriptureBarForPage(g) {
     try { updateSectionTagForPage(g); } catch (_e) {}
     if (typeof PAGE_BY_G === "undefined" || !peekBodyEl) return;
@@ -11723,7 +11752,11 @@ document.addEventListener("keydown", (e) => {
     const pNext = spreadActive ? PAGE_BY_G.get(Number(g) + 1) : null;
     const t1 = getPageOcrText(p);
     const t2 = getPageOcrText(pNext);
-    const combinedText = t2 ? `${t1}\n${t2}` : t1;
+    const ovData = loadScriptureOverrides(Number(g));
+    const ov1 = (ovData && ovData[String(Number(g))]) || [];
+    const ov2 = (pNext && ovData && ovData[String(Number(g) + 1)]) || [];
+    const ovText = [...ov1, ...ov2].join("\n");
+    const combinedText = [t1, t2, ovText].filter(Boolean).join("\n");
 
     const existingBar = document.getElementById("peek-scripture-bar");
     if (existingBar) existingBar.remove();

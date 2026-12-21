@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `6:09 PM` Updated UI & reader components: scripture, sw.js
 - **[UI]** `5:54 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:52 PM` Fixed OCR: - It is a great mistake → • It is a great mistake _(p.1188)_
 - **[OCR Fix]** `5:52 PM` Fixed OCR: - Israel = Variable → • Israel = Variable _(p.1187)_
