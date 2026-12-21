@@ -1,6 +1,92 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221093230-auto4bf19b",
+    "date": "2026-12-21",
+    "time": "9:34 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261221093225-5",
+    "date": "2026-12-21",
+    "time": "9:32 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: the question of relationship → The question of relationship",
+    "pages": [
+      {
+        "label": "p.1275",
+        "g": 1275
+      }
+    ]
+  },
+  {
+    "id": "20261221093225-4",
+    "date": "2026-12-21",
+    "time": "9:32 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: ...and impels him → ... and impels him",
+    "pages": [
+      {
+        "label": "p.1271",
+        "g": 1271
+      }
+    ]
+  },
+  {
+    "id": "20261221093225-3",
+    "date": "2026-12-21",
+    "time": "9:32 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: ...factor exists → ... factor exists",
+    "pages": [
+      {
+        "label": "p.1261",
+        "g": 1261
+      }
+    ]
+  },
+  {
+    "id": "20261221093225-2",
+    "date": "2026-12-21",
+    "time": "9:32 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - The Question of Medical Intervention → • The Question of Medical Intervention",
+    "pages": [
+      {
+        "label": "p.1268",
+        "g": 1268
+      }
+    ]
+  },
+  {
+    "id": "20261221093225-1",
+    "date": "2026-12-21",
+    "time": "9:32 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Abreaction: A psychoanalytical → • Abreaction: A psychoanalytical",
+    "pages": [
+      {
+        "label": "p.1268",
+        "g": 1268
+      }
+    ]
+  },
+  {
+    "id": "20261221093225-0",
+    "date": "2026-12-21",
+    "time": "9:32 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: -.. the minds → ... the minds",
+    "pages": [
+      {
+        "label": "p.1265",
+        "g": 1265
+      }
+    ]
+  },
+  {
     "id": "20261221090250-autoa0512d",
     "date": "2026-12-21",
     "time": "9:11 AM",

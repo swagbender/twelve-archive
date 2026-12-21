@@ -3,6 +3,13 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `9:34 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:32 AM` Fixed OCR: the question of relationship → The question of relationship _(p.1275)_
+- **[OCR Fix]** `9:32 AM` Fixed OCR: ...and impels him → ... and impels him _(p.1271)_
+- **[OCR Fix]** `9:32 AM` Fixed OCR: ...factor exists → ... factor exists _(p.1261)_
+- **[OCR Fix]** `9:32 AM` Fixed OCR: - The Question of Medical Intervention → • The Question of Medical Intervention _(p.1268)_
+- **[OCR Fix]** `9:32 AM` Fixed OCR: - Abreaction: A psychoanalytical → • Abreaction: A psychoanalytical _(p.1268)_
+- **[OCR Fix]** `9:32 AM` Fixed OCR: -.. the minds → ... the minds _(p.1265)_
 - **[UI]** `9:11 AM` Updated UI & reader components: drawer and fixes, sw.js
 - **[UI]** `8:50 AM` Updated UI & reader components: sw.js
 - **[UI]** `7:39 AM` Updated UI & reader components: authors, sw.js

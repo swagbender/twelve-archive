@@ -1507,6 +1507,30 @@
     [
       "\\b1853\\-1915\\b",
       "Margin Note: Years 1853-1915"
+    ],
+    [
+      "\\-\\.\\.\\s+the\\s+minds\\b",
+      "... the minds"
+    ],
+    [
+      "\\-\\s+Abreaction:\\s+A\\s+psychoanalytical\\b",
+      "• Abreaction: A psychoanalytical"
+    ],
+    [
+      "\\-\\s+The\\s+Question\\s+of\\s+Medical\\s+Intervention\\b",
+      "• The Question of Medical Intervention"
+    ],
+    [
+      "\\.\\.\\.factor\\s+exists\\b",
+      "... factor exists"
+    ],
+    [
+      "\\.\\.\\.and\\s+impels\\s+him\\b",
+      "... and impels him"
+    ],
+    [
+      "\\bthe\\s+question\\s+of\\s+relationship\\b",
+      "The question of relationship"
     ]
   ]
 }
