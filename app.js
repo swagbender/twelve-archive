@@ -2,6 +2,53 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220192249-auto4bf19b",
+    "date": "2026-12-20",
+    "time": "7:24 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261220192124-2",
+    "date": "2026-12-20",
+    "time": "7:21 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Iniquity : Immoral → Iniquity: Immoral",
+    "pages": [
+      {
+        "label": "p.1221",
+        "g": 1221
+      }
+    ]
+  },
+  {
+    "id": "20261220192124-1",
+    "date": "2026-12-20",
+    "time": "7:21 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: -.. his name... There are → ...his name...There are",
+    "pages": [
+      {
+        "label": "p.1221",
+        "g": 1221
+      }
+    ]
+  },
+  {
+    "id": "20261220192124-0",
+    "date": "2026-12-20",
+    "time": "7:21 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: \"Seek me and live\"; → Seek me and live;",
+    "pages": [
+      {
+        "label": "p.1220",
+        "g": 1220
+      }
+    ]
+  },
+  {
     "id": "20261220190016-auto4bf19b",
     "date": "2026-12-20",
     "time": "7:02 PM",

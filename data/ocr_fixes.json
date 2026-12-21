@@ -1419,6 +1419,18 @@
     [
       "\\-\\s+\"Are\\s+all\\s+forms\\s+of\\b",
       "• \"Are all forms of"
+    ],
+    [
+      "\"Seek\\s+me\\s+and\\s+live\";",
+      "Seek me and live;"
+    ],
+    [
+      "\\-\\.\\.\\s+his\\s+name\\.\\.\\.\\s+There\\s+are\\b",
+      "...his name...There are"
+    ],
+    [
+      "\\bIniquity\\s+:\\s+Immoral\\b",
+      "Iniquity: Immoral"
     ]
   ]
 }
