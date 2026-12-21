@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221090250-autoa0512d",
+    "date": "2026-12-21",
+    "time": "9:03 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261221084641-auto4bf19b",
     "date": "2026-12-21",
     "time": "8:50 AM",
@@ -6799,10 +6807,23 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       }
       openFixPanelWithSelection(sel);
     } else if (act === "search") {
-      if (qEl) {
-        qEl.value = sel.length > 80 ? sel.slice(0, 80) : sel;
-        if (typeof closePeekDrawer === "function") closePeekDrawer();
-        if (typeof runSearch === "function") runSearch();
+      const cleanSel = sel
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "")
+        .replace(/['’]s$/i, "");
+      const query = (cleanSel || sel).slice(0, 80);
+      if (typeof closePeekDrawer === "function") closePeekDrawer();
+      const inputEl = qEl || document.getElementById("q");
+      if (inputEl) {
+        inputEl.value = query;
+        inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+        if (typeof runSearch === "function") {
+          runSearch();
+        } else if (typeof window.runSearch === "function") {
+          window.runSearch();
+        }
+        inputEl.focus();
       }
     } else if (act === "cite") {
       const p = currentPeekG ? PAGE_BY_G.get(Number(currentPeekG)) : null;
