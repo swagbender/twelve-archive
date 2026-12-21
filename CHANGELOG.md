@@ -3,6 +3,10 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `9:44 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:40 AM` Fixed OCR: adulthood - And not → adulthood. And not _(p.1279)_
+- **[OCR Fix]** `9:40 AM` Fixed OCR: selfimportance → self-importance _(p.1278)_
+- **[OCR Fix]** `9:40 AM` Fixed OCR: the practice → The practice _(p.1278)_
 - **[UI]** `9:34 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:32 AM` Fixed OCR: the question of relationship → The question of relationship _(p.1275)_
 - **[OCR Fix]** `9:32 AM` Fixed OCR: ...and impels him → ... and impels him _(p.1271)_

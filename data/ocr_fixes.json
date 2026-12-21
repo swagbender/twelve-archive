@@ -1531,6 +1531,18 @@
     [
       "\\bthe\\s+question\\s+of\\s+relationship\\b",
       "The question of relationship"
+    ],
+    [
+      "\\bthe\\s+practice\\b",
+      "The practice"
+    ],
+    [
+      "\\bselfimportance\\b",
+      "self-importance"
+    ],
+    [
+      "\\badulthood\\s+\\-\\s+And\\s+not\\b",
+      "adulthood. And not"
     ]
   ]
 }

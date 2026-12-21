@@ -1,6 +1,53 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221094423-auto4bf19b",
+    "date": "2026-12-21",
+    "time": "9:44 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261221094043-2",
+    "date": "2026-12-21",
+    "time": "9:40 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: adulthood - And not → adulthood. And not",
+    "pages": [
+      {
+        "label": "p.1279",
+        "g": 1279
+      }
+    ]
+  },
+  {
+    "id": "20261221094043-1",
+    "date": "2026-12-21",
+    "time": "9:40 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: selfimportance → self-importance",
+    "pages": [
+      {
+        "label": "p.1278",
+        "g": 1278
+      }
+    ]
+  },
+  {
+    "id": "20261221094043-0",
+    "date": "2026-12-21",
+    "time": "9:40 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: the practice → The practice",
+    "pages": [
+      {
+        "label": "p.1278",
+        "g": 1278
+      }
+    ]
+  },
+  {
     "id": "20261221093230-auto4bf19b",
     "date": "2026-12-21",
     "time": "9:34 AM",
