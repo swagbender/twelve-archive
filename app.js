@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220171220-auto41be6d",
+    "date": "2026-12-20",
+    "time": "5:12 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: pdf renderer, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261220164457-auto4bf19b",
     "date": "2026-12-20",
     "time": "4:45 PM",
@@ -7915,6 +7923,34 @@ document.addEventListener("keydown", (e) => {
     return { hits, firstY };
   }
 
+  // Lazy-loaded visual scan errata overlays (e.g. missing punctuation on scanned pages)
+  let _scanErrataPromise = null;
+  let _scanErrataData = null;
+  function loadScanErrata() {
+    if (_scanErrataData) return Promise.resolve(_scanErrataData);
+    if (!_scanErrataPromise) {
+      _scanErrataPromise = fetch("data/scan_errata.json")
+        .then(r => (r.ok ? r.json() : {}))
+        .then(d => { _scanErrataData = d || {}; return _scanErrataData; })
+        .catch(() => { _scanErrataData = {}; return _scanErrataData; });
+    }
+    return _scanErrataPromise;
+  }
+  function applyScanErrata(ctx, canvas, globalPage) {
+    const items = _scanErrataData && _scanErrataData[String(globalPage)];
+    if (!items || !items.length) return;
+    ctx.save();
+    for (const m of items) {
+      const px = (m.size || 0.024) * canvas.height;
+      ctx.font = `${m.weight || "400"} ${px}px ${m.font || 'Georgia, "Times New Roman", serif'}`;
+      ctx.fillStyle = m.color || "#1a1a1a";
+      ctx.globalAlpha = m.opacity != null ? m.opacity : 0.88;
+      ctx.textBaseline = "middle";
+      ctx.fillText(m.text, m.x * canvas.width, m.y * canvas.height);
+    }
+    ctx.restore();
+  }
+
   // LRU offscreen canvas cache + in-flight deduplication & cancellation
   const pdfPageRenderCache = new Map(); // key -> { canvas, page, viewport, pdfUrl, targetPageNum, numPages, dpr }
   const inFlightPdfRenders = new Map();
@@ -7982,6 +8018,8 @@ document.addEventListener("keydown", (e) => {
           activeRenderTasks.delete(cacheKey);
         }
       }
+      await loadScanErrata();
+      applyScanErrata(offCtx, offscreen, p.g);
       const entry = { canvas: offscreen, page, viewport, pdfUrl, targetPageNum, numPages: pdfDoc.numPages, dpr };
       touchPdfRenderCache(cacheKey, entry);
       return entry;

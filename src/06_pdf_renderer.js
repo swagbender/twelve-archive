@@ -294,6 +294,34 @@
     return { hits, firstY };
   }
 
+  // Lazy-loaded visual scan errata overlays (e.g. missing punctuation on scanned pages)
+  let _scanErrataPromise = null;
+  let _scanErrataData = null;
+  function loadScanErrata() {
+    if (_scanErrataData) return Promise.resolve(_scanErrataData);
+    if (!_scanErrataPromise) {
+      _scanErrataPromise = fetch("data/scan_errata.json")
+        .then(r => (r.ok ? r.json() : {}))
+        .then(d => { _scanErrataData = d || {}; return _scanErrataData; })
+        .catch(() => { _scanErrataData = {}; return _scanErrataData; });
+    }
+    return _scanErrataPromise;
+  }
+  function applyScanErrata(ctx, canvas, globalPage) {
+    const items = _scanErrataData && _scanErrataData[String(globalPage)];
+    if (!items || !items.length) return;
+    ctx.save();
+    for (const m of items) {
+      const px = (m.size || 0.024) * canvas.height;
+      ctx.font = `${m.weight || "400"} ${px}px ${m.font || 'Georgia, "Times New Roman", serif'}`;
+      ctx.fillStyle = m.color || "#1a1a1a";
+      ctx.globalAlpha = m.opacity != null ? m.opacity : 0.88;
+      ctx.textBaseline = "middle";
+      ctx.fillText(m.text, m.x * canvas.width, m.y * canvas.height);
+    }
+    ctx.restore();
+  }
+
   // LRU offscreen canvas cache + in-flight deduplication & cancellation
   const pdfPageRenderCache = new Map(); // key -> { canvas, page, viewport, pdfUrl, targetPageNum, numPages, dpr }
   const inFlightPdfRenders = new Map();
@@ -361,6 +389,8 @@
           activeRenderTasks.delete(cacheKey);
         }
       }
+      await loadScanErrata();
+      applyScanErrata(offCtx, offscreen, p.g);
       const entry = { canvas: offscreen, page, viewport, pdfUrl, targetPageNum, numPages: pdfDoc.numPages, dpr };
       touchPdfRenderCache(cacheKey, entry);
       return entry;
