@@ -1,13 +1,13 @@
 # Twelve — Book of Remembrance: Master Archive Index
 
-- **Generated:** 2026-12-16T18:03:13-08:00
+- **Generated:** 2026-12-21T15:08:17-08:00
 - **Grand Total:** 9,610 pages across 3 volumes and 36 split parts
 
 ## Monolithic Volumes (`numbered_originals/`)
 
 | Volume | File | Date Span | Global Pages | Count | Size |
 | :--- | :--- | :--- | :--- | ---: | ---: |
-| Volume I | `Twelve - Book of Remembrance Volume I (2021-05-02 to 2023-08-08).pdf` | 2021-05-02 to 2023-08-08 | 1–3,678 | 3,678 | 343.9 MB |
+| Volume I | `Twelve - Book of Remembrance Volume I (2021-05-02 to 2023-08-08).pdf` | 2021-05-02 to 2023-08-08 | 1–3,678 | 3,678 | 342.3 MB |
 | Volume II | `Twelve - Book of Remembrance Volume II (2023-08-09 to 2024-06-03).pdf` | 2023-08-09 to 2024-06-03 | 3,679–6,847 | 3,169 | 322.0 MB |
 | Volume III | `Twelve - Book of Remembrance Volume III (2024-06-03 to 2026-11-06).pdf` | 2024-06-03 to 2026-11-06 | 6,848–9,610 | 2,763 | 296.0 MB |
 
@@ -16,7 +16,7 @@
 | # | Volume | Date Span | Local Pages | Global Pages | Count | Size | File |
 | ---: | :--- | :--- | :--- | :--- | ---: | ---: | :--- |
 | 01 | Vol I | 2021-05-02 to 2021-08-25 | 1–307 | **1–307** | 307 | 21.2 MB | `web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0001-0307 (2021-05-02 to 2021-08-25).pdf` |
-| 02 | Vol I | 2021-08-25 to 2021-09-15 | 308–614 | **308–614** | 307 | 32.5 MB | `web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0308-0614 (2021-08-25 to 2021-09-15).pdf` |
+| 02 | Vol I | 2021-08-25 to 2021-09-15 | 308–614 | **308–614** | 307 | 32.4 MB | `web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0308-0614 (2021-08-25 to 2021-09-15).pdf` |
 | 03 | Vol I | 2021-09-15 to 2022-02-06 | 615–921 | **615–921** | 307 | 24.9 MB | `web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0615-0921 (2021-09-15 to 2022-02-06).pdf` |
 | 04 | Vol I | 2022-02-06 to 2022-04-03 | 922–1,228 | **922–1,228** | 307 | 26.0 MB | `web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0922-1228 (2022-02-06 to 2022-04-03).pdf` |
 | 05 | Vol I | 2022-04-03 to 2022-05-10 | 1,229–1,535 | **1,229–1,535** | 307 | 27.8 MB | `web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 1229-1535 (2022-04-03 to 2022-05-10).pdf` |

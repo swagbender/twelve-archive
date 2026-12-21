@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-16T18:03:13-08:00",
+  "generated_at": "2026-12-21T15:08:17-08:00",
   "grand_total_pages": 9610,
   "warnings": [],
   "tiers": {
     "Originals": {
       "file_count": 3,
       "total_pages": 9610,
-      "total_bytes": 1003308820,
+      "total_bytes": 1000534153,
       "files": [
         {
           "path": "Originals/Twelve - Book of Remembrance Volume I.pdf",
@@ -14,8 +14,8 @@
           "pages": 3678,
           "global_start": 1,
           "global_end": 3678,
-          "bytes": 358592829,
-          "sha256": "9aea75318f4ab0d56fe050d4a9273b55d21ad42cdc3c717972ab5b3de8eaa5a0"
+          "bytes": 355818162,
+          "sha256": "45305cba093e9c87de09daf6c4f50bc3e22423c81fb657e9632559c7450a9519"
         },
         {
           "path": "Originals/Twelve - Book of Remembrance Volume II.pdf",
@@ -40,7 +40,7 @@
     "numbered_originals": {
       "file_count": 3,
       "total_pages": 9610,
-      "total_bytes": 1008696633,
+      "total_bytes": 1007078691,
       "files": [
         {
           "path": "numbered_originals/Twelve - Book of Remembrance Volume I (2021-05-02 to 2023-08-08).pdf",
@@ -48,8 +48,8 @@
           "pages": 3678,
           "global_start": 1,
           "global_end": 3678,
-          "bytes": 360587333,
-          "sha256": "11ab855be2c2dd80a97f21aad06061bfbb698254817616a2dec288e0e63d011c"
+          "bytes": 358969391,
+          "sha256": "cd047935ddb97c8cc781e6208e4ab080e3b5a68346d9fc6a8068d848f6f8ca7c"
         },
         {
           "path": "numbered_originals/Twelve - Book of Remembrance Volume II (2023-08-09 to 2024-06-03).pdf",
@@ -74,13 +74,13 @@
     "web_ready/numbered_pdfs": {
       "file_count": 36,
       "total_pages": 9610,
-      "total_bytes": 1003778232,
+      "total_bytes": 1003702801,
       "files": [
         {
           "path": "web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0001-0307 (2021-05-02 to 2021-08-25).pdf",
           "pages": 307,
-          "bytes": 22190469,
-          "sha256": "fe1903b6be779307c25105b3ae6467dbedf37d0f705172d94aec68ca2e63d1a5",
+          "bytes": 22184335,
+          "sha256": "70e54c0ea383f0cde5ea56d780afb1aaf2f9f428066d757a23e9848d4fbff7f7",
           "volume": "I",
           "local_start": 1,
           "local_end": 307,
@@ -91,8 +91,8 @@
         {
           "path": "web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0308-0614 (2021-08-25 to 2021-09-15).pdf",
           "pages": 307,
-          "bytes": 34027583,
-          "sha256": "6f4a5f013a2a2bc6449dd3709ff7c4ae3a8c4029c86dbab72e56f020a838d95f",
+          "bytes": 34021427,
+          "sha256": "c83f01b3543f18de7b57c952bde069e89f01f240ed98c61ad0622367ecebda91",
           "volume": "I",
           "local_start": 308,
           "local_end": 614,
@@ -103,8 +103,8 @@
         {
           "path": "web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0615-0921 (2021-09-15 to 2022-02-06).pdf",
           "pages": 307,
-          "bytes": 26075702,
-          "sha256": "de907b2da05111d122918af71fcbbfdb1a8c3e8206c1a49182246ed779fcec5a",
+          "bytes": 26069546,
+          "sha256": "c046bb93c994c73928e39a04375e799fe7d4019809edadbe3b6733ae2e58b7f2",
           "volume": "I",
           "local_start": 615,
           "local_end": 921,
@@ -115,8 +115,8 @@
         {
           "path": "web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0922-1228 (2022-02-06 to 2022-04-03).pdf",
           "pages": 307,
-          "bytes": 27311494,
-          "sha256": "63dced706838360e17bb50b1485be8c15ac72fe6716b502765a0b80953b84c69",
+          "bytes": 27305338,
+          "sha256": "ddb9556878d7bc1530c1250d52cf670d330b157476a9d20f4cc81bacc4a21adc",
           "volume": "I",
           "local_start": 922,
           "local_end": 1228,
@@ -127,8 +127,8 @@
         {
           "path": "web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 1229-1535 (2022-04-03 to 2022-05-10).pdf",
           "pages": 307,
-          "bytes": 29135083,
-          "sha256": "2f3f060be028ceadefb17fb5238d5873f65519a225a48d9ab7ad7a346908f1ee",
+          "bytes": 29127226,
+          "sha256": "32197afcaa3e7ddfeeb9800fcf301f1714cfc4972e8d996ae60652f855970337",
           "volume": "I",
           "local_start": 1229,
           "local_end": 1535,
@@ -139,8 +139,8 @@
         {
           "path": "web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 1536-1842 (2022-05-10 to 2022-08-12).pdf",
           "pages": 307,
-          "bytes": 30312452,
-          "sha256": "e2dadc31ad0991b3915361b0fb364db54d3ae754a14a6db582330211e5880a24",
+          "bytes": 30306296,
+          "sha256": "d0b15f4bd9f32b7b2554c0dc00a235a7ba61659c6cd4a69d8b51f39c6f0c4789",
           "volume": "I",
           "local_start": 1536,
           "local_end": 1842,
@@ -151,8 +151,8 @@
         {
           "path": "web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 1843-2149 (2022-08-12 to 2022-12-12).pdf",
           "pages": 307,
-          "bytes": 32461891,
-          "sha256": "5d01724dd80c463c96705430583a863b451149c64a7ac11798234195a49dea79",
+          "bytes": 32455735,
+          "sha256": "caa519685bc5bc985b14d9312ab71022e2cf0207924808c64f64247d1fb2719d",
           "volume": "I",
           "local_start": 1843,
           "local_end": 2149,
@@ -163,8 +163,8 @@
         {
           "path": "web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 2150-2456 (2022-12-12 to 2023-02-06).pdf",
           "pages": 307,
-          "bytes": 33866414,
-          "sha256": "b3b7d912011c5b045e3e60ae2f066d9bffb22d0da8c21eddcb8d7b7ff0add87b",
+          "bytes": 33860258,
+          "sha256": "e740e6631f99e51b9ff1e0e94160fcca937ba3fa4463384f1c1d867371cc88fd",
           "volume": "I",
           "local_start": 2150,
           "local_end": 2456,
@@ -175,8 +175,8 @@
         {
           "path": "web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 2457-2763 (2023-02-06 to 2023-03-15).pdf",
           "pages": 307,
-          "bytes": 33531299,
-          "sha256": "aa61390226f84aa41c9de3adeb02a285a202e14c43662307596dbf80b0ff6b8d",
+          "bytes": 33525143,
+          "sha256": "8d408e46cb0fe05f94b82c684013e98237b77ce4061f28a88a9328d43d29266d",
           "volume": "I",
           "local_start": 2457,
           "local_end": 2763,
@@ -187,8 +187,8 @@
         {
           "path": "web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 2764-3070 (2023-03-16 to 2023-05-05).pdf",
           "pages": 307,
-          "bytes": 32915163,
-          "sha256": "e0320695af3561e4392b0b85357cec48a916f85bc2d3d0ecc55cf8bb82409118",
+          "bytes": 32909007,
+          "sha256": "1da52b18138df6a282faeee5cf9bcd2559f6355e98fb0676036bc59681b59950",
           "volume": "I",
           "local_start": 2764,
           "local_end": 3070,
@@ -199,8 +199,8 @@
         {
           "path": "web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 3071-3377 (2023-05-05 to 2023-07-15).pdf",
           "pages": 307,
-          "bytes": 27797206,
-          "sha256": "2859880084289dee915775fc26910ae664a23bcb19b7801046dee4efb562c1a6",
+          "bytes": 27791050,
+          "sha256": "af9209efefd761a480246f4d33f152dbc667874413a719640d20141296b4c6fe",
           "volume": "I",
           "local_start": 3071,
           "local_end": 3377,
@@ -211,8 +211,8 @@
         {
           "path": "web_ready/numbered_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 3378-3678 (2023-07-15 to 2023-08-08).pdf",
           "pages": 301,
-          "bytes": 29067216,
-          "sha256": "dc6e4cd0ee783e9e8e030db497e4dd8acdcd7c54652a2b5faaa4eb06f6519829",
+          "bytes": 29061180,
+          "sha256": "0f5202b3111068b73c8c33e73bd39264d1c5541dcef89c949ad6566938193a9f",
           "volume": "I",
           "local_start": 3378,
           "local_end": 3678,
