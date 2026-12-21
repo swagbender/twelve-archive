@@ -3,6 +3,16 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `10:03 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:59 PM` Fixed OCR: "subconscious" ego came out just when the movement in Germany had reached its climax.
+
+All → "subconscious" ego came out just when the movement in Germany had reached its climax.
+
+1853-1915
+
+All _(p.1261)_
+- **[OCR Fix]** `9:59 PM` Fixed OCR: Schrenck - Notzing → Schrenck-Notzing _(p.1261)_
+- **[OCR Fix]** `9:59 PM` Fixed OCR: - - factor exists → ...factor exists _(p.1261)_
 - **[UI]** `9:49 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:45 PM` Fixed OCR: selfassurance → self-assurance _(p.1256)_
 - **[UI]** `9:27 PM` Updated UI & reader components: sw.js

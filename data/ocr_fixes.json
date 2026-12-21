@@ -1491,6 +1491,18 @@
     [
       "\\bselfassurance\\b",
       "self-assurance"
+    ],
+    [
+      "\\-\\s+\\-\\s+factor\\s+exists\\b",
+      "...factor exists"
+    ],
+    [
+      "\\bSchrenck\\s+\\-\\s+Notzing\\b",
+      "Schrenck-Notzing"
+    ],
+    [
+      "\"subconscious\"\\s+ego\\s+came\\s+out\\s+just\\s+when\\s+the\\s+movement\\s+in\\s+Germany\\s+had\\s+reached\\s+its\\s+climax\\.\\s+All\\b",
+      "\"subconscious\" ego came out just when the movement in Germany had reached its climax.\n\n1853-1915\n\nAll"
     ]
   ]
 }

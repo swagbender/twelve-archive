@@ -2,6 +2,53 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220220100-auto4bf19b",
+    "date": "2026-12-20",
+    "time": "10:03 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261220215924-2",
+    "date": "2026-12-20",
+    "time": "9:59 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: \"subconscious\" ego came out just when the movement in Germany had reached its climax.\n\nAll → \"subconscious\" ego came out just when the movement in Germany had reached its climax.\n\n1853-1915\n\nAll",
+    "pages": [
+      {
+        "label": "p.1261",
+        "g": 1261
+      }
+    ]
+  },
+  {
+    "id": "20261220215924-1",
+    "date": "2026-12-20",
+    "time": "9:59 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Schrenck - Notzing → Schrenck-Notzing",
+    "pages": [
+      {
+        "label": "p.1261",
+        "g": 1261
+      }
+    ]
+  },
+  {
+    "id": "20261220215924-0",
+    "date": "2026-12-20",
+    "time": "9:59 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - - factor exists → ...factor exists",
+    "pages": [
+      {
+        "label": "p.1261",
+        "g": 1261
+      }
+    ]
+  },
+  {
     "id": "20261220214724-auto4bf19b",
     "date": "2026-12-20",
     "time": "9:49 PM",
