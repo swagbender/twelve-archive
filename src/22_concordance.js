@@ -23,7 +23,7 @@ window.__twelveConcordanceUnified = true;
         badge: "✍",
         name: a.name,
         sub: [a.era, a.domain].filter(Boolean).join(" · "),
-        desc: "",
+        desc: a.bio || "",
         count: a.count || pSet.size,
         pages: a.pages || [],
         pagesSet: pSet,

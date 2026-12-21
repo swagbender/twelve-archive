@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261221073354-autofdaa6c",
     "date": "2026-12-21",
-    "time": "7:34 AM",
+    "time": "7:39 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: authors, sw.js",
     "pages": []
@@ -18930,7 +18930,7 @@ window.__twelveConcordanceUnified = true;
         badge: "✍",
         name: a.name,
         sub: [a.era, a.domain].filter(Boolean).join(" · "),
-        desc: "",
+        desc: a.bio || "",
         count: a.count || pSet.size,
         pages: a.pages || [],
         pagesSet: pSet,
