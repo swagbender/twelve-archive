@@ -1,3 +1,4 @@
+setopt interactive_comments
 # Twelve Archive shell helpers
 # Sourced from ~/.zshrc; version-controlled in the Twelve repository.
 
