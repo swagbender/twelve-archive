@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220160145-auto4bf19b",
+    "date": "2026-12-20",
+    "time": "4:01 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
     "id": "20261220155140-auto8f1203",
     "date": "2026-12-20",
     "time": "3:57 PM",
@@ -6006,6 +6014,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   }
 
   function renderFixQueue() {
+    if (typeof syncRestoreBatchBtn === 'function') syncRestoreBatchBtn();
     const n = fixQueue.length;
     if (fixToggleBtn) {
       fixToggleBtn.textContent = n > 0 ? `Fix OCR (${n})` : "Fix OCR";
@@ -6335,6 +6344,41 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     }
   };
 
+  // --- Restore Last Copied Batch Button (visible even when active queue is empty) ---
+  var restoreBatchBtn = document.getElementById("ocr-restore-last-batch");
+  if (!restoreBatchBtn && queueBoxEl && queueBoxEl.parentNode) {
+    restoreBatchBtn = document.createElement("button");
+    restoreBatchBtn.type = "button";
+    restoreBatchBtn.id = "ocr-restore-last-batch";
+    restoreBatchBtn.className = "btn-card-act";
+    restoreBatchBtn.style.cssText = "display:none;align-self:flex-start;margin-top:6px;font-size:0.72rem;";
+    restoreBatchBtn.title = "Restore the last copied OCR batch back into the queue";
+    restoreBatchBtn.addEventListener("click", () => {
+      if (typeof window.restoreLastOcrBatch === "function") {
+        window.restoreLastOcrBatch();
+        syncRestoreBatchBtn();
+      }
+    });
+    queueBoxEl.parentNode.insertBefore(restoreBatchBtn, queueBoxEl.nextSibling);
+  }
+
+  function syncRestoreBatchBtn() {
+    if (!restoreBatchBtn) return;
+    try {
+      const raw = JSON.parse(localStorage.getItem("twelve_ocr_last_batch_v1") || "null");
+      const count = raw && Array.isArray(raw.items) ? raw.items.length : 0;
+      if (count > 0 && fixQueue.length === 0) {
+        restoreBatchBtn.textContent = `Restore Last Batch (${count})`;
+        restoreBatchBtn.style.display = "inline-flex";
+      } else {
+        restoreBatchBtn.style.display = "none";
+      }
+    } catch (_e) {
+      restoreBatchBtn.style.display = "none";
+    }
+  }
+  syncRestoreBatchBtn();
+
   if (queueCopyBatchBtn) queueCopyBatchBtn.addEventListener("click", () => {
     if (!fixQueue.length) return;
     const pairs = fixQueue.map(x => [x.bad, x.good, x.g || null]);
@@ -6353,6 +6397,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       saveFixQueue();
       markFixQueueCleared();
       renderFixQueue();
+      syncRestoreBatchBtn();
       showFixStatus(`Copied batch command for ${pairs.length} fix(es) & cleared queue! Paste into Terminal.`, 3600);
     });
   });
