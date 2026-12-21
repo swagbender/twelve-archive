@@ -556,39 +556,63 @@
 
   function triggerPageTurnOverlay(dir) {
     if (!pdfCanvasRow || !pdfCanvasEl || !pdfCanvasEl.width || !pdfCanvasEl.height) return;
-    pdfCanvasRow.querySelectorAll(".twelve-page-turn-overlay").forEach(el => el.remove());
+    pdfCanvasRow.querySelectorAll(".twelve-page-turn-leaf, .twelve-page-turn-shadow, .twelve-page-turn-overlay").forEach(el => el.remove());
 
     const rowRect = pdfCanvasRow.getBoundingClientRect();
-    const c1Rect = pdfCanvasEl.getBoundingClientRect();
     const showSecond = pdfCanvas2El && pdfCanvas2El.style.display !== "none" && pdfCanvas2El.width > 0;
-    const c2Rect = showSecond ? pdfCanvas2El.getBoundingClientRect() : null;
 
-    const totalW = showSecond && c2Rect ? Math.round(c2Rect.right - c1Rect.left) : Math.round(c1Rect.width);
-    const totalH = Math.round(Math.max(c1Rect.height, c2Rect ? c2Rect.height : 0));
-    if (totalW < 20 || totalH < 20 || rowRect.width < 20) return;
+    // In 2-page spread mode, flip only the turning leaf anchored at the center spine.
+    const srcCanvas = showSecond ? (dir === "next" ? pdfCanvas2El : pdfCanvasEl) : pdfCanvasEl;
+    const srcRect = srcCanvas.getBoundingClientRect();
+    const w = Math.round(srcRect.width);
+    const h = Math.round(srcRect.height);
+    if (w < 20 || h < 20 || rowRect.width < 20) return;
 
-    const overlay = document.createElement("div");
-    overlay.className = `twelve-page-turn-overlay ${dir === "next" ? "is-next" : "is-prev"}`;
-    overlay.style.width = `${totalW}px`;
-    overlay.style.height = `${totalH}px`;
+    const leftPx = Math.round(srcRect.left - rowRect.left + pdfCanvasRow.scrollLeft);
+    const topPx = Math.round(srcRect.top - rowRect.top + pdfCanvasRow.scrollTop);
+
+    // Cast shadow across the underlying page while the leaf swings away
+    const shadow = document.createElement("div");
+    shadow.className = `twelve-page-turn-shadow ${dir === "next" ? "is-next" : "is-prev"}`;
+    shadow.style.left = `${leftPx}px`;
+    shadow.style.top = `${topPx}px`;
+    shadow.style.width = `${w}px`;
+    shadow.style.height = `${h}px`;
+
+    // Two-sided turning leaf
+    const leaf = document.createElement("div");
+    leaf.className = `twelve-page-turn-leaf ${dir === "next" ? "is-next" : "is-prev"}`;
+    leaf.style.left = `${leftPx}px`;
+    leaf.style.top = `${topPx}px`;
+    leaf.style.width = `${w}px`;
+    leaf.style.height = `${h}px`;
+
+    const front = document.createElement("div");
+    front.className = "twelve-page-turn-face twelve-page-turn-front";
 
     const snap = document.createElement("canvas");
-    snap.width = showSecond ? pdfCanvasEl.width + pdfCanvas2El.width : pdfCanvasEl.width;
-    snap.height = showSecond ? Math.max(pdfCanvasEl.height, pdfCanvas2El.height) : pdfCanvasEl.height;
+    snap.width = srcCanvas.width;
+    snap.height = srcCanvas.height;
     snap.style.width = "100%";
     snap.style.height = "100%";
     snap.style.display = "block";
+    snap.getContext("2d").drawImage(srcCanvas, 0, 0);
+    front.appendChild(snap);
 
-    const sctx = snap.getContext("2d");
-    sctx.drawImage(pdfCanvasEl, 0, 0);
-    if (showSecond) sctx.drawImage(pdfCanvas2El, pdfCanvasEl.width, 0);
+    const back = document.createElement("div");
+    back.className = "twelve-page-turn-face twelve-page-turn-back";
 
-    overlay.appendChild(snap);
-    pdfCanvasRow.appendChild(overlay);
+    leaf.appendChild(front);
+    leaf.appendChild(back);
+    pdfCanvasRow.appendChild(shadow);
+    pdfCanvasRow.appendChild(leaf);
 
-    const cleanup = () => overlay.remove();
-    overlay.addEventListener("animationend", cleanup, { once: true });
-    setTimeout(cleanup, 360);
+    const cleanup = () => {
+      leaf.remove();
+      shadow.remove();
+    };
+    leaf.addEventListener("animationend", cleanup, { once: true });
+    setTimeout(cleanup, 620);
   }
 
   async function renderPdfScanForPage(g) {

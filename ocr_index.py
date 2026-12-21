@@ -1460,56 +1460,89 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   #peek-more-menu #peek-flip-anim-btn {{ order: 11; }}
   #pdf-canvas-row {{
     position: relative;
-    perspective: 1800px;
+    perspective: 1400px;
+    perspective-origin: center center;
   }}
-  .twelve-page-turn-overlay {{
+  .twelve-page-turn-leaf {{
     position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
     pointer-events: none;
-    z-index: 20;
+    z-index: 25;
     transform-style: preserve-3d;
-    backface-visibility: hidden;
-    will-change: transform, opacity;
-    overflow: hidden;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    will-change: transform;
   }}
-  .twelve-page-turn-overlay::after {{
+  .twelve-page-turn-face {{
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  }}
+  .twelve-page-turn-front {{
+    transform: rotateY(0deg);
+    background: #faf7f0;
+  }}
+  .twelve-page-turn-back {{
+    transform: rotateY(180deg);
+    background: linear-gradient(90deg, #ede6d6 0%, #f7f3ea 28%, #efe9dc 100%);
+    border-left: 1px solid rgba(0, 0, 0, 0.08);
+  }}
+  .twelve-page-turn-front::after,
+  .twelve-page-turn-back::after {{
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0;
   }}
-  .twelve-page-turn-overlay.is-next {{
+  .twelve-page-turn-leaf.is-next {{
     transform-origin: left center;
-    animation: twelvePageFlipNext 280ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    animation: twelveLeafFlipNext 520ms cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
   }}
-  .twelve-page-turn-overlay.is-next::after {{
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.08) 45%, rgba(255, 255, 255, 0.06) 100%);
-    animation: twelvePageShadow 280ms ease-out forwards;
+  .twelve-page-turn-leaf.is-next .twelve-page-turn-front::after {{
+    background: linear-gradient(90deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.06) 35%, rgba(255,255,255,0.14) 85%, rgba(0,0,0,0.08) 100%);
+    animation: twelveFaceSheen 520ms ease-in-out forwards;
   }}
-  .twelve-page-turn-overlay.is-prev {{
+  .twelve-page-turn-leaf.is-prev {{
     transform-origin: right center;
-    animation: twelvePageFlipPrev 280ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    animation: twelveLeafFlipPrev 520ms cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
   }}
-  .twelve-page-turn-overlay.is-prev::after {{
-    background: linear-gradient(270deg, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.08) 45%, rgba(255, 255, 255, 0.06) 100%);
-    animation: twelvePageShadow 280ms ease-out forwards;
+  .twelve-page-turn-leaf.is-prev .twelve-page-turn-front::after {{
+    background: linear-gradient(270deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.06) 35%, rgba(255,255,255,0.14) 85%, rgba(0,0,0,0.08) 100%);
+    animation: twelveFaceSheen 520ms ease-in-out forwards;
   }}
-  @keyframes twelvePageFlipNext {{
-    0%   {{ transform: translateX(-50%) rotateY(0deg); opacity: 1; }}
-    100% {{ transform: translateX(-50%) rotateY(-78deg); opacity: 0; }}
+  .twelve-page-turn-shadow {{
+    position: absolute;
+    pointer-events: none;
+    z-index: 20;
+    animation: twelveCastShadow 520ms ease-out forwards;
   }}
-  @keyframes twelvePageFlipPrev {{
-    0%   {{ transform: translateX(-50%) rotateY(0deg); opacity: 1; }}
-    100% {{ transform: translateX(-50%) rotateY(78deg); opacity: 0; }}
+  .twelve-page-turn-shadow.is-next {{
+    background: linear-gradient(90deg, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0) 100%);
   }}
-  @keyframes twelvePageShadow {{
+  .twelve-page-turn-shadow.is-prev {{
+    background: linear-gradient(270deg, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0) 100%);
+  }}
+  @keyframes twelveLeafFlipNext {{
+    0%   {{ transform: rotateY(0deg) skewY(0deg); opacity: 1; }}
+    42%  {{ transform: rotateY(-88deg) skewY(-2deg); opacity: 1; }}
+    88%  {{ transform: rotateY(-165deg) skewY(0deg); opacity: 1; }}
+    100% {{ transform: rotateY(-175deg) skewY(0deg); opacity: 0; }}
+  }}
+  @keyframes twelveLeafFlipPrev {{
+    0%   {{ transform: rotateY(0deg) skewY(0deg); opacity: 1; }}
+    42%  {{ transform: rotateY(88deg) skewY(2deg); opacity: 1; }}
+    88%  {{ transform: rotateY(165deg) skewY(0deg); opacity: 1; }}
+    100% {{ transform: rotateY(175deg) skewY(0deg); opacity: 0; }}
+  }}
+  @keyframes twelveFaceSheen {{
     0%   {{ opacity: 0; }}
     45%  {{ opacity: 1; }}
-    100% {{ opacity: 0.25; }}
+    100% {{ opacity: 0.4; }}
+  }}
+  @keyframes twelveCastShadow {{
+    0%   {{ opacity: 0.85; }}
+    60%  {{ opacity: 0.35; }}
+    100% {{ opacity: 0; }}
   }}
   #peek-more-menu #peek-scroll-btn {{ order: 11; }}
   #peek-more-menu #peek-reflow-btn {{ order: 12; }}
