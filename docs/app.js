@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261221114423-auto4bf19b",
     "date": "2026-12-21",
-    "time": "11:46 AM",
+    "time": "11:50 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -18890,13 +18890,14 @@ scReaderBackdrop.addEventListener("click", (e) => {
       }
 
       // 2. Tables & Taxonomies
+      const isScriptureHub = scriptures.length >= 2 || (scriptures.length >= 1 && relCount >= 4);
       const enumMatches = lines.filter(ln => {
         if (!/^(?:\s*(?:[0-9]{1,2}[.)]|[IVX]{1,4}[.)]|[-*•])\s+)/.test(ln)) return false;
         if (/^\s*[-—–]\s*(?:[1-3]\s+)?[A-Z][a-zA-Z. ]+\s+\d+:\d+/.test(ln)) return false;
         return true;
       }).length;
       const multiColLines = lines.filter(ln => /\s{4,}|\x09|\|/.test(ln)).length;
-      if (enumMatches >= 4 || multiColLines >= 3) {
+      if ((enumMatches >= 4 && !isScriptureHub) || multiColLines >= 3) {
         const score = enumMatches * 2 + multiColLines * 3;
         const badges = [];
         if (enumMatches >= 4) badges.push(`${enumMatches} itemized rows`);

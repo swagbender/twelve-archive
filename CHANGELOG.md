@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
-- **[UI]** `11:46 AM` Updated UI & reader components: sw.js
+- **[UI]** `11:50 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:42 AM` Fixed OCR: - The Sabbath was made → • The Sabbath was made _(p.1324)_
 - **[OCR Fix]** `11:42 AM` Fixed OCR: - The people were amazed → • The people were amazed _(p.1324)_
 - **[OCR Fix]** `11:42 AM` Fixed OCR: - YOUR HIGHER SELF → • YOUR HIGHER SELF _(p.1324)_
