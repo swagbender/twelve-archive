@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `5:20 PM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `4:45 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `4:05 PM` Fixed OCR: 3 / 31 / 22 → 3/31/22 _(p.1170)_
 - **[OCR Fix]** `4:03 PM` Fixed OCR: pre- Christian motif → pre-Christian motif _(p.1166)_

@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261220171220-auto41be6d",
     "date": "2026-12-20",
-    "time": "5:12 PM",
+    "time": "5:20 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: pdf renderer, sw.js",
     "pages": []
