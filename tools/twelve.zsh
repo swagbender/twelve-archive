@@ -335,3 +335,34 @@ for old in sorted(bak_dir.glob("vlm_overrides_*.json"))[:-30]:
 print(f"Backed up {vp.stat().st_size:,} bytes -> {dst}")
 PY_VBAK
 }
+
+_log_twelve_changelog() {
+  _require_twelve_dir || return 1
+  python3 "$TWELVE_DIR/tools/log_changelog.py" "$1" "$2" "$3"
+}
+
+gver() {
+  _require_twelve_dir || return 1
+  git -C "$TWELVE_DIR" status -s -b && echo "v2.$(git -C "$TWELVE_DIR" rev-list --count HEAD) · $(git -C "$TWELVE_DIR" rev-parse --short HEAD)$(git -C "$TWELVE_DIR" diff-index --quiet HEAD -- || echo "+") — $(git -C "$TWELVE_DIR" log -1 --format="%cs: %s")"
+}
+
+# Patch a single page in vlm_overrides.json without touching ocr_fixes.json or other VLM pages
+fix-vlm() {
+  _require_twelve_dir || return 1
+  if [ $# -lt 3 ]; then
+    echo "Usage: fix-vlm <global_page> '<old_text>' '<new_text>'"
+    return 1
+  fi
+  local page_label
+  page_label=$(python3 "$TWELVE_DIR/tools/fix_vlm.py" "$1" "$2" "$3") || return 1
+  python3 "$TWELVE_DIR/ocr_index.py" --patch-pages "$1"
+  python3 "$TWELVE_DIR/tools/fix_vlm.py" --log "$1" "$page_label" "$2" "$3"
+  local _ans
+  printf "Run qpub12 now? [y/N]: "
+  read -r _ans
+  if [[ "$_ans" =~ ^[Yy]$ ]]; then
+    qpub12
+  else
+    echo "Queued locally — run qpub12 when ready to push."
+  fi
+}
