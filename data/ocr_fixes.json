@@ -1635,6 +1635,30 @@
     [
       "\\-\\s+WATER\\s+OF\\s+LIFE\\b",
       "• WATER OF LIFE"
+    ],
+    [
+      "\\bconsciousnessquality\\b",
+      "consciousness-quality"
+    ],
+    [
+      "\\bthe\\s+intensity\\s+of\\s+their\\s+color\\b",
+      "The intensity of their color"
+    ],
+    [
+      "\\-\\s+SCRIPTURE\\s+is\\s+a\\s+Moral\\b",
+      "• SCRIPTURE is a Moral"
+    ],
+    [
+      "\\-\\s+YOUR\\s+HIGHER\\s+SELF\\b",
+      "• YOUR HIGHER SELF"
+    ],
+    [
+      "\\-\\s+The\\s+people\\s+were\\s+amazed\\b",
+      "• The people were amazed"
+    ],
+    [
+      "\\-\\s+The\\s+Sabbath\\s+was\\s+made\\b",
+      "• The Sabbath was made"
     ]
   ]
 }

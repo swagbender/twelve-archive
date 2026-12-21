@@ -3,6 +3,13 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `11:46 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `11:42 AM` Fixed OCR: - The Sabbath was made → • The Sabbath was made _(p.1324)_
+- **[OCR Fix]** `11:42 AM` Fixed OCR: - The people were amazed → • The people were amazed _(p.1324)_
+- **[OCR Fix]** `11:42 AM` Fixed OCR: - YOUR HIGHER SELF → • YOUR HIGHER SELF _(p.1324)_
+- **[OCR Fix]** `11:42 AM` Fixed OCR: - SCRIPTURE is a Moral → • SCRIPTURE is a Moral _(p.1323)_
+- **[OCR Fix]** `11:42 AM` Fixed OCR: the intensity of their color → The intensity of their color _(p.1323)_
+- **[OCR Fix]** `11:42 AM` Fixed OCR: consciousnessquality → consciousness-quality _(p.1322)_
 - **[UI]** `11:29 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:25 AM` Fixed OCR: - WATER OF LIFE → • WATER OF LIFE _(p.1313)_
 - **[OCR Fix]** `11:25 AM` Fixed OCR: - WATER: UNOBSTRUCTED → • WATER: UNOBSTRUCTED _(p.1312)_

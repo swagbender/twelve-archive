@@ -1,6 +1,92 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221114423-auto4bf19b",
+    "date": "2026-12-21",
+    "time": "11:46 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261221114259-5",
+    "date": "2026-12-21",
+    "time": "11:42 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - The Sabbath was made → • The Sabbath was made",
+    "pages": [
+      {
+        "label": "p.1324",
+        "g": 1324
+      }
+    ]
+  },
+  {
+    "id": "20261221114259-4",
+    "date": "2026-12-21",
+    "time": "11:42 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - The people were amazed → • The people were amazed",
+    "pages": [
+      {
+        "label": "p.1324",
+        "g": 1324
+      }
+    ]
+  },
+  {
+    "id": "20261221114259-3",
+    "date": "2026-12-21",
+    "time": "11:42 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - YOUR HIGHER SELF → • YOUR HIGHER SELF",
+    "pages": [
+      {
+        "label": "p.1324",
+        "g": 1324
+      }
+    ]
+  },
+  {
+    "id": "20261221114259-2",
+    "date": "2026-12-21",
+    "time": "11:42 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - SCRIPTURE is a Moral → • SCRIPTURE is a Moral",
+    "pages": [
+      {
+        "label": "p.1323",
+        "g": 1323
+      }
+    ]
+  },
+  {
+    "id": "20261221114259-1",
+    "date": "2026-12-21",
+    "time": "11:42 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: the intensity of their color → The intensity of their color",
+    "pages": [
+      {
+        "label": "p.1323",
+        "g": 1323
+      }
+    ]
+  },
+  {
+    "id": "20261221114259-0",
+    "date": "2026-12-21",
+    "time": "11:42 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: consciousnessquality → consciousness-quality",
+    "pages": [
+      {
+        "label": "p.1322",
+        "g": 1322
+      }
+    ]
+  },
+  {
     "id": "20261221112736-auto4bf19b",
     "date": "2026-12-21",
     "time": "11:29 AM",
