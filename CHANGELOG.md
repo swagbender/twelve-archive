@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
-- **[UI]** `11:03 AM` Updated UI & reader components: pdf renderer, sw.js
+- **[UI]** `11:11 AM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `10:46 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `10:43 AM` Fixed OCR: wellthought → well-thought _(p.1295)_
 - **[OCR Fix]** `10:43 AM` Fixed OCR: - The sun will no more → • The sun will no more _(p.1294)_
