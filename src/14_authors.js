@@ -96,7 +96,7 @@
     const filtered = data.authors.filter((a) => {
       if (vol && (!a.vols || !a.vols[vol])) return false;
       if (!q) return true;
-      const hay = `${a.name} ${a.era || ""} ${a.domain || ""} ${(a.aliases || []).join(" ")}`.toLowerCase();
+      const hay = `${a.name} ${a.era || ""} ${a.domain || ""} ${a.bio || ""} ${(a.aliases || []).join(" ")}`.toLowerCase();
       return hay.includes(q);
     });
 
@@ -128,6 +128,7 @@
               ${pages.length ? `<button type="button" class="btn-card-act twelve-author-preview-btn" data-author="${escHtml(a.name)}" style="font-size:0.68rem;padding:2px 8px;color:#f3d98b;border-color:rgba(212,175,55,0.4);">Preview Passages</button>` : ""}
             </div>
           </div>
+          ${a.bio ? `<div class="twelve-author-bio" style="font-size:0.8rem;color:#b8c2d6;line-height:1.45;margin-top:6px;">${escHtml(a.bio)}</div>` : ""}
           ${pages.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;">${pills}${extra}</div>` : `<div style="font-size:0.78rem;color:#7d89a0;margin-top:6px;">0 direct OCR matches yet</div>`}
         </div>
       `;
