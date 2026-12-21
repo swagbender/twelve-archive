@@ -19,7 +19,7 @@
     "src/16_page_meta_bar.js": "9814ff8baebd8838",
     "src/17_saved_menu.js": "0799ee18d0748a09",
     "src/19_etymology_tree.js": "f27ea4ab0a3db5bc",
-    "src/20_diagram_atlas.js": "3ae243e28302460a",
+    "src/20_diagram_atlas.js": "5e1a09f089da0c95",
     "src/21_figures.js": "b09c714b58181511",
     "src/22_concordance.js": "5308c5658d429f6c",
     "src/23_command_palette.js": "968caf05a5e7d736",
@@ -31,7 +31,7 @@
     "ocr_index.py": "87a452a8e448e0d0",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "48e5b44b10320e34",
-    "sw.js": "e4bf414e7eb7346a",
+    "sw.js": "66c00bb86c6ee60a",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }

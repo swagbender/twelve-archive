@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261220192249-auto4bf19b",
     "date": "2026-12-20",
-    "time": "7:24 PM",
+    "time": "7:30 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -17869,7 +17869,11 @@ scReaderBackdrop.addEventListener("click", (e) => {
       }
 
       // 2. Tables & Taxonomies
-      const enumMatches = (txt.match(enumLineRe) || []).length;
+      const enumMatches = lines.filter(ln => {
+        if (!/^(?:\s*(?:[0-9]{1,2}[.)]|[IVX]{1,4}[.)]|[-*•])\s+)/.test(ln)) return false;
+        if (/^\s*[-—–]\s*(?:[1-3]\s+)?[A-Z][a-zA-Z. ]+\s+\d+:\d+/.test(ln)) return false;
+        return true;
+      }).length;
       const multiColLines = lines.filter(ln => /\s{4,}|\x09|\|/.test(ln)).length;
       if (enumMatches >= 4 || multiColLines >= 3) {
         const score = enumMatches * 2 + multiColLines * 3;

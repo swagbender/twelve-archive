@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
-- **[UI]** `7:24 PM` Updated UI & reader components: sw.js
+- **[UI]** `7:30 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `7:21 PM` Fixed OCR: Iniquity : Immoral → Iniquity: Immoral _(p.1221)_
 - **[OCR Fix]** `7:21 PM` Fixed OCR: -.. his name... There are → ...his name...There are _(p.1221)_
 - **[OCR Fix]** `7:21 PM` Fixed OCR: "Seek me and live"; → Seek me and live; _(p.1220)_
