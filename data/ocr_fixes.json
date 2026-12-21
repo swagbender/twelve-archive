@@ -1659,6 +1659,30 @@
     [
       "\\-\\s+The\\s+Sabbath\\s+was\\s+made\\b",
       "• The Sabbath was made"
+    ],
+    [
+      "\\-\\s+This\\s+is\\s+what\\s+the\\s+kingdom\\b",
+      "• This is what the kingdom"
+    ],
+    [
+      "\\-\\s+Senses\\s+are\\s+used\\b",
+      "• Senses are used"
+    ],
+    [
+      "\\bPsychosynthesis\\s+:\\s+Every\\b",
+      "Psychosynthesis: Every"
+    ],
+    [
+      "\\bLoophole\\s+:\\s+An\\s+ambiguity\\b",
+      "Loophole: An ambiguity"
+    ],
+    [
+      "\\-\\s+No\\s+man's\\s+land\\b",
+      "• No man's land"
+    ],
+    [
+      "\\bextended\\s+to\\s+:\\s+As\\s+a\\s+man\\b",
+      "extended to: As a man"
     ]
   ]
 }

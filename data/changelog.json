@@ -1,6 +1,92 @@
 {
   "entries": [
     {
+      "id": "20261221121408-auto4bf19b",
+      "date": "2026-12-21",
+      "time": "12:16 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261221121402-0",
+      "date": "2026-12-21",
+      "time": "12:14 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - This is what the kingdom → • This is what the kingdom",
+      "pages": [
+        {
+          "label": "p.1326",
+          "g": 1326
+        }
+      ]
+    },
+    {
+      "id": "20261221121402-1",
+      "date": "2026-12-21",
+      "time": "12:14 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Senses are used → • Senses are used",
+      "pages": [
+        {
+          "label": "p.1329",
+          "g": 1329
+        }
+      ]
+    },
+    {
+      "id": "20261221121402-2",
+      "date": "2026-12-21",
+      "time": "12:14 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Psychosynthesis : Every → Psychosynthesis: Every",
+      "pages": [
+        {
+          "label": "p.1330",
+          "g": 1330
+        }
+      ]
+    },
+    {
+      "id": "20261221121402-3",
+      "date": "2026-12-21",
+      "time": "12:14 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Loophole : An ambiguity → Loophole: An ambiguity",
+      "pages": [
+        {
+          "label": "p.1334",
+          "g": 1334
+        }
+      ]
+    },
+    {
+      "id": "20261221121402-4",
+      "date": "2026-12-21",
+      "time": "12:14 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - No man's land → • No man's land",
+      "pages": [
+        {
+          "label": "p.1336",
+          "g": 1336
+        }
+      ]
+    },
+    {
+      "id": "20261221121402-5",
+      "date": "2026-12-21",
+      "time": "12:14 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: extended to : As a man → extended to: As a man",
+      "pages": [
+        {
+          "label": "p.1337",
+          "g": 1337
+        }
+      ]
+    },
+    {
       "id": "20261221114423-auto4bf19b",
       "date": "2026-12-21",
       "time": "11:52 AM",

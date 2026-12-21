@@ -3,6 +3,13 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `12:16 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `12:14 PM` Fixed OCR: extended to : As a man → extended to: As a man _(p.1337)_
+- **[OCR Fix]** `12:14 PM` Fixed OCR: - No man's land → • No man's land _(p.1336)_
+- **[OCR Fix]** `12:14 PM` Fixed OCR: Loophole : An ambiguity → Loophole: An ambiguity _(p.1334)_
+- **[OCR Fix]** `12:14 PM` Fixed OCR: Psychosynthesis : Every → Psychosynthesis: Every _(p.1330)_
+- **[OCR Fix]** `12:14 PM` Fixed OCR: - Senses are used → • Senses are used _(p.1329)_
+- **[OCR Fix]** `12:14 PM` Fixed OCR: - This is what the kingdom → • This is what the kingdom _(p.1326)_
 - **[UI]** `11:52 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:42 AM` Fixed OCR: - The Sabbath was made → • The Sabbath was made _(p.1324)_
 - **[OCR Fix]** `11:42 AM` Fixed OCR: - The people were amazed → • The people were amazed _(p.1324)_
