@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261220210533-auto377418",
     "date": "2026-12-20",
-    "time": "9:08 PM",
+    "time": "9:13 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: pdf renderer, ocr_index.py, sw.js",
     "pages": []
@@ -8675,7 +8675,7 @@ document.addEventListener("keydown", (e) => {
 
   function syncFlipAnimBtn() {
     if (!flipAnimBtn) return;
-    flipAnimBtn.textContent = flipAnimEnabled ? "Turn: On" : "Turn: Off";
+    flipAnimBtn.textContent = flipAnimEnabled ? "Page Flip: On" : "Page Flip: Off";
     flipAnimBtn.classList.toggle("is-starred", flipAnimEnabled);
   }
   syncFlipAnimBtn();

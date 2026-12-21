@@ -542,7 +542,7 @@
 
   function syncFlipAnimBtn() {
     if (!flipAnimBtn) return;
-    flipAnimBtn.textContent = flipAnimEnabled ? "Turn: On" : "Turn: Off";
+    flipAnimBtn.textContent = flipAnimEnabled ? "Page Flip: On" : "Page Flip: Off";
     flipAnimBtn.classList.toggle("is-starred", flipAnimEnabled);
   }
   syncFlipAnimBtn();

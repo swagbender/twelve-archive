@@ -1463,11 +1463,16 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     perspective: 1400px;
     perspective-origin: center center;
   }}
+  #pdf-canvas-row {{
+    overflow-x: clip;
+    -webkit-perspective: 1400px;
+  }}
   .twelve-page-turn-leaf {{
     position: absolute;
     pointer-events: none;
-    z-index: 25;
+    z-index: 40;
     transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
     will-change: transform;
   }}
   .twelve-page-turn-face {{
@@ -1479,11 +1484,13 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
   }}
   .twelve-page-turn-front {{
-    transform: rotateY(0deg);
+    transform: rotateY(0deg) translateZ(1px);
+    -webkit-transform: rotateY(0deg) translateZ(1px);
     background: #faf7f0;
   }}
   .twelve-page-turn-back {{
-    transform: rotateY(180deg);
+    transform: rotateY(180deg) translateZ(1px);
+    -webkit-transform: rotateY(180deg) translateZ(1px);
     background: linear-gradient(90deg, #ede6d6 0%, #f7f3ea 28%, #efe9dc 100%);
     border-left: 1px solid rgba(0, 0, 0, 0.08);
   }}
@@ -2543,7 +2550,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
         <button type="button" id="peek-more-btn" class="btn-card-act" aria-expanded="false" title="Reader layout, tools, and shortcuts">&#8943; Tools</button>
         <div id="peek-more-menu" class="peek-more-menu" role="menu">
           <button type="button" id="peek-spread-btn" class="btn-card-act" title="Toggle 1-page or 2-page notebook spread (shortcut: s)">1-Page</button>
-          <button type="button" id="peek-flip-anim-btn" class="btn-card-act" title="Toggle 3D page-turn animation">Turn: On</button>
+          <button type="button" id="peek-flip-anim-btn" class="btn-card-act" title="Toggle 3D page-turn animation">Page Flip: On</button>
           <button type="button" id="peek-scroll-btn" class="btn-card-act" title="Switch between left/right Page Flip and continuous Vertical Scroll (shortcut: c)">Mode: Flip</button>
           <button type="button" id="peek-reflow-btn" class="btn-card-act" title="Reflow ragged OCR line breaks into smooth paragraphs (shortcut: r)">Reflow</button>
           <button type="button" id="peek-zen-btn" class="btn-card-act" title="Hide toolbars for distraction-free reading (shortcut: z)">Zen</button>
