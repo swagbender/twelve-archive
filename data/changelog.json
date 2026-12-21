@@ -1,6 +1,66 @@
 {
   "entries": [
     {
+      "id": "20261220201222-auto4bf19b",
+      "date": "2026-12-20",
+      "time": "8:14 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261220201046-0",
+      "date": "2026-12-20",
+      "time": "8:10 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: is ablethough → is able - though",
+      "pages": [
+        {
+          "label": "p.1233",
+          "g": 1233
+        }
+      ]
+    },
+    {
+      "id": "20261220201046-1",
+      "date": "2026-12-20",
+      "time": "8:10 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Even though our → • Even though our",
+      "pages": [
+        {
+          "label": "p.1235",
+          "g": 1235
+        }
+      ]
+    },
+    {
+      "id": "20261220201046-2",
+      "date": "2026-12-20",
+      "time": "8:10 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Subset A → • Subset A",
+      "pages": [
+        {
+          "label": "p.1238",
+          "g": 1238
+        }
+      ]
+    },
+    {
+      "id": "20261220201046-3",
+      "date": "2026-12-20",
+      "time": "8:10 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - These phenomena → • These phenomena",
+      "pages": [
+        {
+          "label": "p.1239",
+          "g": 1239
+        }
+      ]
+    },
+    {
       "id": "20261220195522-auto4bf19b",
       "date": "2026-12-20",
       "time": "7:55 PM",

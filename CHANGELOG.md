@@ -3,6 +3,11 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `8:14 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `8:10 PM` Fixed OCR: - These phenomena → • These phenomena _(p.1239)_
+- **[OCR Fix]** `8:10 PM` Fixed OCR: - Subset A → • Subset A _(p.1238)_
+- **[OCR Fix]** `8:10 PM` Fixed OCR: - Even though our → • Even though our _(p.1235)_
+- **[OCR Fix]** `8:10 PM` Fixed OCR: is ablethough → is able - though _(p.1233)_
 - **[UI]** `7:55 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `7:53 PM` Fixed OCR: the Lord, who → The Lord, who _(p.1229)_
 - **[OCR Fix]** `7:53 PM` Fixed OCR: you are to do : Speak → you are to do: Speak _(p.1228)_

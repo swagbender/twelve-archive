@@ -1451,6 +1451,22 @@
     [
       "\\bthe\\s+Lord,\\s+who\\b",
       "The Lord, who"
+    ],
+    [
+      "\\bis\\s+ablethough\\b",
+      "is able - though"
+    ],
+    [
+      "\\-\\s+Even\\s+though\\s+our\\b",
+      "• Even though our"
+    ],
+    [
+      "\\-\\s+Subset\\s+A\\b",
+      "• Subset A"
+    ],
+    [
+      "\\-\\s+These\\s+phenomena\\b",
+      "• These phenomena"
     ]
   ]
 }
