@@ -1483,6 +1483,10 @@
     [
       "\\-\\s+It\\s+is\\s+a\\s+psychological\\b",
       "• It is a psychological"
+    ],
+    [
+      "\\bthemfor\\s+intellectuals\\b",
+      "them - for intellectuals"
     ]
   ]
 }

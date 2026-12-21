@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `9:27 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:25 PM` Fixed OCR: themfor intellectuals → them - for intellectuals _(p.1251)_
 - **[UI]** `9:13 PM` Updated UI & reader components: pdf renderer, ocr_index.py, sw.js
 - **[UI]** `8:40 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `8:37 PM` Fixed OCR: - It is a psychological → • It is a psychological _(p.1248)_
