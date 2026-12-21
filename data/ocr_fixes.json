@@ -1431,6 +1431,26 @@
     [
       "\\bIniquity\\s+:\\s+Immoral\\b",
       "Iniquity: Immoral"
+    ],
+    [
+      "\\-\\s+If\\s+you\\s+will\\s+walk\\b",
+      "• If you will walk"
+    ],
+    [
+      "\\-\\s+Not\\s+by\\s+might\\b",
+      "• Not by might"
+    ],
+    [
+      "\\-\\s+These\\s+are\\s+the\\b",
+      "• These are the"
+    ],
+    [
+      "\\byou\\s+are\\s+to\\s+do\\s+:\\s+Speak\\b",
+      "you are to do: Speak"
+    ],
+    [
+      "\\bthe\\s+Lord,\\s+who\\b",
+      "The Lord, who"
     ]
   ]
 }

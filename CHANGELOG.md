@@ -3,6 +3,12 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `7:55 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `7:53 PM` Fixed OCR: the Lord, who → The Lord, who _(p.1229)_
+- **[OCR Fix]** `7:53 PM` Fixed OCR: you are to do : Speak → you are to do: Speak _(p.1228)_
+- **[OCR Fix]** `7:53 PM` Fixed OCR: - These are the → • These are the _(p.1226)_
+- **[OCR Fix]** `7:53 PM` Fixed OCR: - Not by might → • Not by might _(p.1226)_
+- **[OCR Fix]** `7:53 PM` Fixed OCR: - If you will walk → • If you will walk _(p.1226)_
 - **[UI]** `7:43 PM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `7:30 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `7:21 PM` Fixed OCR: Iniquity : Immoral → Iniquity: Immoral _(p.1221)_

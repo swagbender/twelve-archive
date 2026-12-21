@@ -1,6 +1,79 @@
 {
   "entries": [
     {
+      "id": "20261220195522-auto4bf19b",
+      "date": "2026-12-20",
+      "time": "7:55 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261220195328-0",
+      "date": "2026-12-20",
+      "time": "7:53 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - If you will walk → • If you will walk",
+      "pages": [
+        {
+          "label": "p.1226",
+          "g": 1226
+        }
+      ]
+    },
+    {
+      "id": "20261220195328-1",
+      "date": "2026-12-20",
+      "time": "7:53 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Not by might → • Not by might",
+      "pages": [
+        {
+          "label": "p.1226",
+          "g": 1226
+        }
+      ]
+    },
+    {
+      "id": "20261220195328-2",
+      "date": "2026-12-20",
+      "time": "7:53 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - These are the → • These are the",
+      "pages": [
+        {
+          "label": "p.1226",
+          "g": 1226
+        }
+      ]
+    },
+    {
+      "id": "20261220195328-3",
+      "date": "2026-12-20",
+      "time": "7:53 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: you are to do : Speak → you are to do: Speak",
+      "pages": [
+        {
+          "label": "p.1228",
+          "g": 1228
+        }
+      ]
+    },
+    {
+      "id": "20261220195328-4",
+      "date": "2026-12-20",
+      "time": "7:53 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: the Lord, who → The Lord, who",
+      "pages": [
+        {
+          "label": "p.1229",
+          "g": 1229
+        }
+      ]
+    },
+    {
       "id": "20261220194334-auto41be6d",
       "date": "2026-12-20",
       "time": "7:43 PM",
