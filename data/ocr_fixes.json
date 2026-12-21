@@ -1487,6 +1487,10 @@
     [
       "\\bthemfor\\s+intellectuals\\b",
       "them - for intellectuals"
+    ],
+    [
+      "\\bselfassurance\\b",
+      "self-assurance"
     ]
   ]
 }
