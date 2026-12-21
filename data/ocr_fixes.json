@@ -1543,6 +1543,26 @@
     [
       "\\badulthood\\s+\\-\\s+And\\s+not\\b",
       "adulthood. And not"
+    ],
+    [
+      "\\bvertical\\s+reference\\b",
+      "Vertical reference"
+    ],
+    [
+      "\\-\\s+Do\\s+not\\s+fear,",
+      "• Do not fear,"
+    ],
+    [
+      "\\-\\s+This\\s+is\\s+what\\s+the\\b",
+      "• This is what the"
+    ],
+    [
+      "\\-\\s+The\\s+sun\\s+will\\s+no\\s+more\\b",
+      "• The sun will no more"
+    ],
+    [
+      "\\bwellthought\\b",
+      "well-thought"
     ]
   ]
 }

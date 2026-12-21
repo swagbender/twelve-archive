@@ -3,6 +3,12 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `10:46 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `10:43 AM` Fixed OCR: wellthought → well-thought _(p.1295)_
+- **[OCR Fix]** `10:43 AM` Fixed OCR: - The sun will no more → • The sun will no more _(p.1294)_
+- **[OCR Fix]** `10:43 AM` Fixed OCR: - This is what the → • This is what the _(p.1290)_
+- **[OCR Fix]** `10:43 AM` Fixed OCR: - Do not fear, → • Do not fear, _(p.1289)_
+- **[OCR Fix]** `10:43 AM` Fixed OCR: vertical reference → Vertical reference _(p.1285)_
 - **[UI]** `9:44 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:40 AM` Fixed OCR: adulthood - And not → adulthood. And not _(p.1279)_
 - **[OCR Fix]** `9:40 AM` Fixed OCR: selfimportance → self-importance _(p.1278)_

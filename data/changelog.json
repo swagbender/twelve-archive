@@ -1,6 +1,79 @@
 {
   "entries": [
     {
+      "id": "20261221104455-auto4bf19b",
+      "date": "2026-12-21",
+      "time": "10:46 AM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261221104317-0",
+      "date": "2026-12-21",
+      "time": "10:43 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: vertical reference → Vertical reference",
+      "pages": [
+        {
+          "label": "p.1285",
+          "g": 1285
+        }
+      ]
+    },
+    {
+      "id": "20261221104317-1",
+      "date": "2026-12-21",
+      "time": "10:43 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Do not fear, → • Do not fear,",
+      "pages": [
+        {
+          "label": "p.1289",
+          "g": 1289
+        }
+      ]
+    },
+    {
+      "id": "20261221104317-2",
+      "date": "2026-12-21",
+      "time": "10:43 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - This is what the → • This is what the",
+      "pages": [
+        {
+          "label": "p.1290",
+          "g": 1290
+        }
+      ]
+    },
+    {
+      "id": "20261221104317-3",
+      "date": "2026-12-21",
+      "time": "10:43 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - The sun will no more → • The sun will no more",
+      "pages": [
+        {
+          "label": "p.1294",
+          "g": 1294
+        }
+      ]
+    },
+    {
+      "id": "20261221104317-4",
+      "date": "2026-12-21",
+      "time": "10:43 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: wellthought → well-thought",
+      "pages": [
+        {
+          "label": "p.1295",
+          "g": 1295
+        }
+      ]
+    },
+    {
       "id": "20261221094423-auto4bf19b",
       "date": "2026-12-21",
       "time": "9:44 AM",
