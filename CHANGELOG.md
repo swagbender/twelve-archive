@@ -3,6 +3,16 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `11:29 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `11:25 AM` Fixed OCR: - WATER OF LIFE → • WATER OF LIFE _(p.1313)_
+- **[OCR Fix]** `11:25 AM` Fixed OCR: - WATER: UNOBSTRUCTED → • WATER: UNOBSTRUCTED _(p.1312)_
+- **[OCR Fix]** `11:25 AM` Fixed OCR: - EARTH: OBSTRUCTED → • EARTH: OBSTRUCTED _(p.1312)_
+- **[OCR Fix]** `11:25 AM` Fixed OCR: - Orthic Motion → • Orthic Motion _(p.1312)_
+- **[OCR Fix]** `11:25 AM` Fixed OCR: Acme : the point → Acme: The point _(p.1311)_
+- **[OCR Fix]** `11:25 AM` Fixed OCR: - EXISTENCE = CREATION → • EXISTENCE = CREATION _(p.1310)_
+- **[OCR Fix]** `11:25 AM` Fixed OCR: - Requires a HIGH ENOUGH → • Requires a HIGH ENOUGH _(p.1310)_
+- **[OCR Fix]** `11:25 AM` Fixed OCR: future. then you → future. Then you _(p.1308)_
+- **[OCR Fix]** `11:25 AM` Fixed OCR: the Power of Ra → The Power of Ra _(p.1307)_
 - **[OCR Fix]** `11:24 AM` Fixed OCR: - Indignation : Anger → • Indignation: Anger _(p.1306)_
 - **[OCR Fix]** `11:20 AM` Fixed OCR: - Curse : Punishment → • Curse: Punishment _(p.1306)_
 - **[OCR Fix]** `11:20 AM` Fixed OCR: - How can you say → • How can you say _(p.1306)_

@@ -1599,6 +1599,42 @@
     [
       "\\-\\s+Indignation\\s+:\\s+Anger\\b",
       "• Indignation: Anger"
+    ],
+    [
+      "\\bthe\\s+Power\\s+of\\s+Ra\\b",
+      "The Power of Ra"
+    ],
+    [
+      "\\bfuture\\.\\s+then\\s+you\\b",
+      "future. Then you"
+    ],
+    [
+      "\\-\\s+Requires\\s+a\\s+HIGH\\s+ENOUGH\\b",
+      "• Requires a HIGH ENOUGH"
+    ],
+    [
+      "\\-\\s+EXISTENCE\\s+=\\s+CREATION\\b",
+      "• EXISTENCE = CREATION"
+    ],
+    [
+      "\\bAcme\\s+:\\s+the\\s+point\\b",
+      "Acme: The point"
+    ],
+    [
+      "\\-\\s+Orthic\\s+Motion\\b",
+      "• Orthic Motion"
+    ],
+    [
+      "\\-\\s+EARTH:\\s+OBSTRUCTED\\b",
+      "• EARTH: OBSTRUCTED"
+    ],
+    [
+      "\\-\\s+WATER:\\s+UNOBSTRUCTED\\b",
+      "• WATER: UNOBSTRUCTED"
+    ],
+    [
+      "\\-\\s+WATER\\s+OF\\s+LIFE\\b",
+      "• WATER OF LIFE"
     ]
   ]
 }

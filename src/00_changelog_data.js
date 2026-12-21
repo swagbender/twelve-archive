@@ -1,6 +1,131 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221112736-auto4bf19b",
+    "date": "2026-12-21",
+    "time": "11:29 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261221112558-8",
+    "date": "2026-12-21",
+    "time": "11:25 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - WATER OF LIFE → • WATER OF LIFE",
+    "pages": [
+      {
+        "label": "p.1313",
+        "g": 1313
+      }
+    ]
+  },
+  {
+    "id": "20261221112558-7",
+    "date": "2026-12-21",
+    "time": "11:25 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - WATER: UNOBSTRUCTED → • WATER: UNOBSTRUCTED",
+    "pages": [
+      {
+        "label": "p.1312",
+        "g": 1312
+      }
+    ]
+  },
+  {
+    "id": "20261221112558-6",
+    "date": "2026-12-21",
+    "time": "11:25 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - EARTH: OBSTRUCTED → • EARTH: OBSTRUCTED",
+    "pages": [
+      {
+        "label": "p.1312",
+        "g": 1312
+      }
+    ]
+  },
+  {
+    "id": "20261221112558-5",
+    "date": "2026-12-21",
+    "time": "11:25 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Orthic Motion → • Orthic Motion",
+    "pages": [
+      {
+        "label": "p.1312",
+        "g": 1312
+      }
+    ]
+  },
+  {
+    "id": "20261221112558-4",
+    "date": "2026-12-21",
+    "time": "11:25 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Acme : the point → Acme: The point",
+    "pages": [
+      {
+        "label": "p.1311",
+        "g": 1311
+      }
+    ]
+  },
+  {
+    "id": "20261221112558-3",
+    "date": "2026-12-21",
+    "time": "11:25 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - EXISTENCE = CREATION → • EXISTENCE = CREATION",
+    "pages": [
+      {
+        "label": "p.1310",
+        "g": 1310
+      }
+    ]
+  },
+  {
+    "id": "20261221112558-2",
+    "date": "2026-12-21",
+    "time": "11:25 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Requires a HIGH ENOUGH → • Requires a HIGH ENOUGH",
+    "pages": [
+      {
+        "label": "p.1310",
+        "g": 1310
+      }
+    ]
+  },
+  {
+    "id": "20261221112558-1",
+    "date": "2026-12-21",
+    "time": "11:25 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: future. then you → future. Then you",
+    "pages": [
+      {
+        "label": "p.1308",
+        "g": 1308
+      }
+    ]
+  },
+  {
+    "id": "20261221112558-0",
+    "date": "2026-12-21",
+    "time": "11:25 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: the Power of Ra → The Power of Ra",
+    "pages": [
+      {
+        "label": "p.1307",
+        "g": 1307
+      }
+    ]
+  },
+  {
     "id": "20261221112043-8",
     "date": "2026-12-21",
     "time": "11:24 AM",
