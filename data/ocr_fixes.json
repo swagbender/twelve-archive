@@ -1355,6 +1355,34 @@
     [
       "\\b3\\s+/\\s+31\\s+/\\s+22\\b",
       "3/31/22"
+    ],
+    [
+      "\\braison\\s+d'être:\\s+the\\b",
+      "Raison d'être: the"
+    ],
+    [
+      "\\-\\s+But\\s+I\\s+will\\s+judge\\b",
+      "• But I will judge"
+    ],
+    [
+      "\\-\\s+As\\s+for\\s+you\\b",
+      "• As for you"
+    ],
+    [
+      "\\-\\s+For\\s+this\\s+is\\s+what\\b",
+      "• For this is what"
+    ],
+    [
+      "\\-\\s+The\\s+Lord\\s+Will\\b",
+      "• The Lord Will"
+    ],
+    [
+      "\\-\\s+Israel\\s+=\\s+Variable\\b",
+      "• Israel = Variable"
+    ],
+    [
+      "\\-\\s+It\\s+is\\s+a\\s+great\\s+mistake\\b",
+      "• It is a great mistake"
     ]
   ]
 }

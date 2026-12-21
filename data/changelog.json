@@ -1,6 +1,105 @@
 {
   "entries": [
     {
+      "id": "20261220175236-auto4bf19b",
+      "date": "2026-12-20",
+      "time": "5:54 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261220175231-0",
+      "date": "2026-12-20",
+      "time": "5:52 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: raison d'être: the → Raison d'être: the",
+      "pages": [
+        {
+          "label": "p.1183",
+          "g": 1183
+        }
+      ]
+    },
+    {
+      "id": "20261220175231-1",
+      "date": "2026-12-20",
+      "time": "5:52 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - But I will judge → • But I will judge",
+      "pages": [
+        {
+          "label": "p.1184",
+          "g": 1184
+        }
+      ]
+    },
+    {
+      "id": "20261220175231-2",
+      "date": "2026-12-20",
+      "time": "5:52 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - As for you → • As for you",
+      "pages": [
+        {
+          "label": "p.1184",
+          "g": 1184
+        }
+      ]
+    },
+    {
+      "id": "20261220175231-3",
+      "date": "2026-12-20",
+      "time": "5:52 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - For this is what → • For this is what",
+      "pages": [
+        {
+          "label": "p.1185",
+          "g": 1185
+        }
+      ]
+    },
+    {
+      "id": "20261220175231-4",
+      "date": "2026-12-20",
+      "time": "5:52 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - The Lord Will → • The Lord Will",
+      "pages": [
+        {
+          "label": "p.1187",
+          "g": 1187
+        }
+      ]
+    },
+    {
+      "id": "20261220175231-5",
+      "date": "2026-12-20",
+      "time": "5:52 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Israel = Variable → • Israel = Variable",
+      "pages": [
+        {
+          "label": "p.1187",
+          "g": 1187
+        }
+      ]
+    },
+    {
+      "id": "20261220175231-6",
+      "date": "2026-12-20",
+      "time": "5:52 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - It is a great mistake → • It is a great mistake",
+      "pages": [
+        {
+          "label": "p.1188",
+          "g": 1188
+        }
+      ]
+    },
+    {
       "id": "20261220171220-auto41be6d",
       "date": "2026-12-20",
       "time": "5:20 PM",

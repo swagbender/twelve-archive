@@ -3,6 +3,14 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `5:54 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `5:52 PM` Fixed OCR: - It is a great mistake → • It is a great mistake _(p.1188)_
+- **[OCR Fix]** `5:52 PM` Fixed OCR: - Israel = Variable → • Israel = Variable _(p.1187)_
+- **[OCR Fix]** `5:52 PM` Fixed OCR: - The Lord Will → • The Lord Will _(p.1187)_
+- **[OCR Fix]** `5:52 PM` Fixed OCR: - For this is what → • For this is what _(p.1185)_
+- **[OCR Fix]** `5:52 PM` Fixed OCR: - As for you → • As for you _(p.1184)_
+- **[OCR Fix]** `5:52 PM` Fixed OCR: - But I will judge → • But I will judge _(p.1184)_
+- **[OCR Fix]** `5:52 PM` Fixed OCR: raison d'être: the → Raison d'être: the _(p.1183)_
 - **[UI]** `5:20 PM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `4:45 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `4:05 PM` Fixed OCR: 3 / 31 / 22 → 3/31/22 _(p.1170)_
