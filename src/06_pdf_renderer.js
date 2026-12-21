@@ -528,10 +528,86 @@
     };
   }
 
+  const FLIP_ANIM_KEY = "twelve_peek_flip_anim_v1";
+  const flipAnimBtn = document.getElementById("peek-flip-anim-btn");
+  let flipAnimEnabled = (() => {
+    try {
+      const saved = localStorage.getItem(FLIP_ANIM_KEY);
+      if (saved === "0") return false;
+      if (saved === "1") return true;
+    } catch (_) {}
+    return !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  })();
+  let lastRenderedFlipPage = null;
+
+  function syncFlipAnimBtn() {
+    if (!flipAnimBtn) return;
+    flipAnimBtn.textContent = flipAnimEnabled ? "Turn: On" : "Turn: Off";
+    flipAnimBtn.classList.toggle("is-starred", flipAnimEnabled);
+  }
+  syncFlipAnimBtn();
+  if (flipAnimBtn) {
+    flipAnimBtn.addEventListener("click", () => {
+      flipAnimEnabled = !flipAnimEnabled;
+      try { localStorage.setItem(FLIP_ANIM_KEY, flipAnimEnabled ? "1" : "0"); } catch (_) {}
+      syncFlipAnimBtn();
+    });
+  }
+
+  function triggerPageTurnOverlay(dir) {
+    if (!pdfCanvasRow || !pdfCanvasEl || !pdfCanvasEl.width || !pdfCanvasEl.height) return;
+    pdfCanvasRow.querySelectorAll(".twelve-page-turn-overlay").forEach(el => el.remove());
+
+    const rowRect = pdfCanvasRow.getBoundingClientRect();
+    const c1Rect = pdfCanvasEl.getBoundingClientRect();
+    const showSecond = pdfCanvas2El && pdfCanvas2El.style.display !== "none" && pdfCanvas2El.width > 0;
+    const c2Rect = showSecond ? pdfCanvas2El.getBoundingClientRect() : null;
+
+    const totalW = showSecond && c2Rect ? Math.round(c2Rect.right - c1Rect.left) : Math.round(c1Rect.width);
+    const totalH = Math.round(Math.max(c1Rect.height, c2Rect ? c2Rect.height : 0));
+    if (totalW < 20 || totalH < 20 || rowRect.width < 20) return;
+
+    const overlay = document.createElement("div");
+    overlay.className = `twelve-page-turn-overlay ${dir === "next" ? "is-next" : "is-prev"}`;
+    overlay.style.width = `${totalW}px`;
+    overlay.style.height = `${totalH}px`;
+
+    const snap = document.createElement("canvas");
+    snap.width = showSecond ? pdfCanvasEl.width + pdfCanvas2El.width : pdfCanvasEl.width;
+    snap.height = showSecond ? Math.max(pdfCanvasEl.height, pdfCanvas2El.height) : pdfCanvasEl.height;
+    snap.style.width = "100%";
+    snap.style.height = "100%";
+    snap.style.display = "block";
+
+    const sctx = snap.getContext("2d");
+    sctx.drawImage(pdfCanvasEl, 0, 0);
+    if (showSecond) sctx.drawImage(pdfCanvas2El, pdfCanvasEl.width, 0);
+
+    overlay.appendChild(snap);
+    pdfCanvasRow.appendChild(overlay);
+
+    const cleanup = () => overlay.remove();
+    overlay.addEventListener("animationend", cleanup, { once: true });
+    setTimeout(cleanup, 360);
+  }
+
   async function renderPdfScanForPage(g) {
     if (viewMode === "ocr" || !pdfCanvasEl || !pdfStatusEl || typeof PAGE_BY_G === "undefined") return;
-    const p1 = PAGE_BY_G.get(Number(g));
+    const nextG = Number(g);
+    const p1 = PAGE_BY_G.get(nextG);
     if (!p1) return;
+
+    const isScrollMode = document.body.classList.contains("is-scroll-mode") || (typeof scrollMode !== "undefined" && scrollMode);
+    if (
+      flipAnimEnabled &&
+      !isScrollMode &&
+      lastRenderedFlipPage !== null &&
+      nextG !== lastRenderedFlipPage &&
+      Math.abs(nextG - lastRenderedFlipPage) <= 2
+    ) {
+      triggerPageTurnOverlay(nextG > lastRenderedFlipPage ? "next" : "prev");
+    }
+    lastRenderedFlipPage = nextG;
 
     const effectiveSpread = isSpread && !(drawer && drawer.classList.contains("is-quick-peek"));
     const p2 = effectiveSpread ? PAGE_BY_G.get(Number(g) + 1) : null;

@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `9:06 PM` Updated UI & reader components: pdf renderer, ocr_index.py, sw.js
 - **[UI]** `8:40 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `8:37 PM` Fixed OCR: - It is a psychological → • It is a psychological _(p.1248)_
 - **[OCR Fix]** `8:37 PM` Fixed OCR: - The "Invisibles" further → • The "Invisibles" further _(p.1243)_

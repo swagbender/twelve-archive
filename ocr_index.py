@@ -1457,6 +1457,60 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     flex-direction: column;
   }}
   #peek-more-menu #peek-spread-btn {{ order: 10; }}
+  #peek-more-menu #peek-flip-anim-btn {{ order: 11; }}
+  #pdf-canvas-row {{
+    position: relative;
+    perspective: 1800px;
+  }}
+  .twelve-page-turn-overlay {{
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 20;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }}
+  .twelve-page-turn-overlay::after {{
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+  }}
+  .twelve-page-turn-overlay.is-next {{
+    transform-origin: left center;
+    animation: twelvePageFlipNext 280ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  }}
+  .twelve-page-turn-overlay.is-next::after {{
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.08) 45%, rgba(255, 255, 255, 0.06) 100%);
+    animation: twelvePageShadow 280ms ease-out forwards;
+  }}
+  .twelve-page-turn-overlay.is-prev {{
+    transform-origin: right center;
+    animation: twelvePageFlipPrev 280ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  }}
+  .twelve-page-turn-overlay.is-prev::after {{
+    background: linear-gradient(270deg, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.08) 45%, rgba(255, 255, 255, 0.06) 100%);
+    animation: twelvePageShadow 280ms ease-out forwards;
+  }}
+  @keyframes twelvePageFlipNext {{
+    0%   {{ transform: translateX(-50%) rotateY(0deg); opacity: 1; }}
+    100% {{ transform: translateX(-50%) rotateY(-78deg); opacity: 0; }}
+  }}
+  @keyframes twelvePageFlipPrev {{
+    0%   {{ transform: translateX(-50%) rotateY(0deg); opacity: 1; }}
+    100% {{ transform: translateX(-50%) rotateY(78deg); opacity: 0; }}
+  }}
+  @keyframes twelvePageShadow {{
+    0%   {{ opacity: 0; }}
+    45%  {{ opacity: 1; }}
+    100% {{ opacity: 0.25; }}
+  }}
   #peek-more-menu #peek-scroll-btn {{ order: 11; }}
   #peek-more-menu #peek-reflow-btn {{ order: 12; }}
   #peek-more-menu #peek-zen-btn {{ order: 13; }}
@@ -2456,6 +2510,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
         <button type="button" id="peek-more-btn" class="btn-card-act" aria-expanded="false" title="Reader layout, tools, and shortcuts">&#8943; Tools</button>
         <div id="peek-more-menu" class="peek-more-menu" role="menu">
           <button type="button" id="peek-spread-btn" class="btn-card-act" title="Toggle 1-page or 2-page notebook spread (shortcut: s)">1-Page</button>
+          <button type="button" id="peek-flip-anim-btn" class="btn-card-act" title="Toggle 3D page-turn animation">Turn: On</button>
           <button type="button" id="peek-scroll-btn" class="btn-card-act" title="Switch between left/right Page Flip and continuous Vertical Scroll (shortcut: c)">Mode: Flip</button>
           <button type="button" id="peek-reflow-btn" class="btn-card-act" title="Reflow ragged OCR line breaks into smooth paragraphs (shortcut: r)">Reflow</button>
           <button type="button" id="peek-zen-btn" class="btn-card-act" title="Hide toolbars for distraction-free reading (shortcut: z)">Zen</button>
