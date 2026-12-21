@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
-- **[UI]** `12:55 PM` Updated UI & reader components: pdf renderer, sw.js
+- **[UI]** `1:02 PM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `12:37 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `12:33 PM` Fixed OCR: employercondoned → employer-condoned _(p.1348)_
 - **[OCR Fix]** `12:33 PM` Fixed OCR: - It is the Spirit → • It is the Spirit _(p.1347)_
