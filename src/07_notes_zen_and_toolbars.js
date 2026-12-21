@@ -225,7 +225,8 @@
     const p = PAGE_BY_G.get(Number(g));
     if (!p) return;
 
-    const entry = all[String(p.g)];
+    const rawEntry = all[String(p.g)];
+    const entry = (rawEntry && !rawEntry.deleted) ? rawEntry : null;
     const hasNote = Boolean(entry && entry.text && entry.text.trim());
     if (notesToggleBtn) {
       const totalCount = Object.values(all).filter((it) => it && !it.deleted).length;
@@ -356,9 +357,14 @@
         if (val.trim()) {
           all[String(p.g)] = { g: p.g, v: p.v, l: p.l, d: p.d, text: val, ts: Date.now() };
         } else {
-          delete all[String(p.g)];
+          const prev = all[String(p.g)];
+          if (prev && !prev.deleted) {
+            all[String(p.g)] = Object.assign({}, prev, { g: p.g, deleted: true, ts: Date.now() });
+          }
         }
         saveAllPageNotes(all);
+        if (typeof window.refreshPageMetaBar === "function") window.refreshPageMetaBar();
+        if (typeof window.scheduleCloudSync === "function") window.scheduleCloudSync();
         syncNotesUiForPage(p.g);
         if (notesStatus) {
           notesStatus.textContent = "Saved";
@@ -371,10 +377,15 @@
   if (notesClearBtn) {
     notesClearBtn.addEventListener("click", () => {
       if (!(window.Twelve && window.Twelve.activePeekPage)) return;
+      const gKey = String(window.Twelve && window.Twelve.activePeekPage);
       const all = loadAllPageNotes();
-      delete all[String((window.Twelve && window.Twelve.activePeekPage))];
+      if (gKey in all && !(all[gKey] && all[gKey].deleted)) {
+        all[gKey] = Object.assign({}, all[gKey], { g: Number(gKey), deleted: true, ts: Date.now() });
+      }
       saveAllPageNotes(all);
-      syncNotesUiForPage((window.Twelve && window.Twelve.activePeekPage));
+      syncNotesUiForPage(Number(gKey));
+      if (typeof window.refreshPageMetaBar === "function") window.refreshPageMetaBar();
+      if (typeof window.scheduleCloudSync === "function") window.scheduleCloudSync();
       if (notesStatus) {
         notesStatus.textContent = "Cleared";
         setTimeout(() => { if (notesStatus.textContent === "Cleared") notesStatus.textContent = ""; }, 1400);

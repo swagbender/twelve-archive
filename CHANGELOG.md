@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `3:23 PM` Updated UI & reader components: notes zen and toolbars, sw.js
 - **[UI]** `3:15 PM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `2:51 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:47 PM` Fixed OCR: It's keynote was invariably → Its keynote was invariably _(p.1380)_
