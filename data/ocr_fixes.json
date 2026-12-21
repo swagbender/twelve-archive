@@ -1563,6 +1563,42 @@
     [
       "\\bwellthought\\b",
       "well-thought"
+    ],
+    [
+      "\\bdo\\s+a\\s+job\\s+\\.\\.\\.\\s+the\\b",
+      "do a job... the"
+    ],
+    [
+      "\\bI\\-\\s+AM\\s+of\\s+man\\b",
+      "I-AM of man"
+    ],
+    [
+      "\\-\\s+the\\s+Unobstructed\\b",
+      "- The Unobstructed"
+    ],
+    [
+      "\\bParallelism\\s+:\\s+Interpret\\s+psychological\\b",
+      "Parallelism: Interpret psychological"
+    ],
+    [
+      "\\-\\s+THE\\s+OBSTRUCTED\\s+UNIVERSE\\b",
+      "• THE OBSTRUCTED UNIVERSE"
+    ],
+    [
+      "\\-\\s+That\\s+which\\s+is\\s+true\\b",
+      "• That which is true"
+    ],
+    [
+      "\\-\\s+How\\s+can\\s+you\\s+say\\b",
+      "• How can you say"
+    ],
+    [
+      "\\-\\s+Curse\\s+:\\s+Punishment\\b",
+      "• Curse: Punishment"
+    ],
+    [
+      "\\-\\s+Indignation\\s+:\\s+Anger\\b",
+      "• Indignation: Anger"
     ]
   ]
 }

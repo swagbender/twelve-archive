@@ -3,6 +3,15 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[OCR Fix]** `11:24 AM` Fixed OCR: - Indignation : Anger → • Indignation: Anger _(p.1306)_
+- **[OCR Fix]** `11:20 AM` Fixed OCR: - Curse : Punishment → • Curse: Punishment _(p.1306)_
+- **[OCR Fix]** `11:20 AM` Fixed OCR: - How can you say → • How can you say _(p.1306)_
+- **[OCR Fix]** `11:20 AM` Fixed OCR: - That which is true → • That which is true _(p.1305)_
+- **[OCR Fix]** `11:20 AM` Fixed OCR: - THE OBSTRUCTED UNIVERSE → • THE OBSTRUCTED UNIVERSE _(p.1304)_
+- **[OCR Fix]** `11:20 AM` Fixed OCR: Parallelism : Interpret psychological → Parallelism: Interpret psychological _(p.1303)_
+- **[OCR Fix]** `11:20 AM` Fixed OCR: - the Unobstructed → - The Unobstructed _(p.1303)_
+- **[OCR Fix]** `11:20 AM` Fixed OCR: I- AM of man → I-AM of man _(p.1301)_
+- **[OCR Fix]** `11:20 AM` Fixed OCR: do a job ... the → do a job... the _(p.1297)_
 - **[UI]** `11:16 AM` Updated UI & reader components: sw.js
 - **[UI]** `11:11 AM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `10:46 AM` Updated UI & reader components: sw.js

@@ -2,6 +2,123 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221112043-8",
+    "date": "2026-12-21",
+    "time": "11:24 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Indignation : Anger → • Indignation: Anger",
+    "pages": [
+      {
+        "label": "p.1306",
+        "g": 1306
+      }
+    ]
+  },
+  {
+    "id": "20261221112043-7",
+    "date": "2026-12-21",
+    "time": "11:20 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Curse : Punishment → • Curse: Punishment",
+    "pages": [
+      {
+        "label": "p.1306",
+        "g": 1306
+      }
+    ]
+  },
+  {
+    "id": "20261221112043-6",
+    "date": "2026-12-21",
+    "time": "11:20 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - How can you say → • How can you say",
+    "pages": [
+      {
+        "label": "p.1306",
+        "g": 1306
+      }
+    ]
+  },
+  {
+    "id": "20261221112043-5",
+    "date": "2026-12-21",
+    "time": "11:20 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - That which is true → • That which is true",
+    "pages": [
+      {
+        "label": "p.1305",
+        "g": 1305
+      }
+    ]
+  },
+  {
+    "id": "20261221112043-4",
+    "date": "2026-12-21",
+    "time": "11:20 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - THE OBSTRUCTED UNIVERSE → • THE OBSTRUCTED UNIVERSE",
+    "pages": [
+      {
+        "label": "p.1304",
+        "g": 1304
+      }
+    ]
+  },
+  {
+    "id": "20261221112043-3",
+    "date": "2026-12-21",
+    "time": "11:20 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Parallelism : Interpret psychological → Parallelism: Interpret psychological",
+    "pages": [
+      {
+        "label": "p.1303",
+        "g": 1303
+      }
+    ]
+  },
+  {
+    "id": "20261221112043-2",
+    "date": "2026-12-21",
+    "time": "11:20 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - the Unobstructed → - The Unobstructed",
+    "pages": [
+      {
+        "label": "p.1303",
+        "g": 1303
+      }
+    ]
+  },
+  {
+    "id": "20261221112043-1",
+    "date": "2026-12-21",
+    "time": "11:20 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: I- AM of man → I-AM of man",
+    "pages": [
+      {
+        "label": "p.1301",
+        "g": 1301
+      }
+    ]
+  },
+  {
+    "id": "20261221112043-0",
+    "date": "2026-12-21",
+    "time": "11:20 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: do a job ... the → do a job... the",
+    "pages": [
+      {
+        "label": "p.1297",
+        "g": 1297
+      }
+    ]
+  },
+  {
     "id": "20261221111507-auto4bf19b",
     "date": "2026-12-21",
     "time": "11:16 AM",
