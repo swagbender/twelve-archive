@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221155246-autoca0c40",
+    "date": "2026-12-21",
+    "time": "3:53 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: cloud sync, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261221152046-auto36027b",
     "date": "2026-12-21",
     "time": "3:23 PM",
@@ -16132,7 +16140,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
     try { return JSON.stringify(collectLocalData()); } catch (_) { return ""; }
   }
 
-  function schedulePush(delayMs = 2500) {
+  function schedulePush(delayMs = 30000) {
     if (!getToken()) return;
     const cur = snapshotHash();
     if (!cur || cur === lastSnapshotJson) return;
@@ -16166,8 +16174,8 @@ scReaderBackdrop.addEventListener("click", (e) => {
 
   // Periodically detect local changes (progress, highlights, notes) without patching every module
   setInterval(() => {
-    if (getToken()) schedulePush(300000);
-  }, 300000);
+    if (getToken()) schedulePush(30000);
+  }, 600000);
 
   document.addEventListener("visibilitychange", () => {
     if (!getToken()) return;
@@ -16181,7 +16189,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
     }
   });
 
-  window.addEventListener("pagehide", () => flushPush());
+  window.addEventListener("pagehide", () => { if (dirtyForPush) flushPush(); });
   window.addEventListener("online", () => {
     if (dirtyForPush) flushPush();
     else if (getToken()) pullNow().then(() => { lastSnapshotJson = snapshotHash(); }).catch(() => {});

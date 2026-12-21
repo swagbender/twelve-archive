@@ -524,7 +524,7 @@
     try { return JSON.stringify(collectLocalData()); } catch (_) { return ""; }
   }
 
-  function schedulePush(delayMs = 2500) {
+  function schedulePush(delayMs = 30000) {
     if (!getToken()) return;
     const cur = snapshotHash();
     if (!cur || cur === lastSnapshotJson) return;
@@ -558,8 +558,8 @@
 
   // Periodically detect local changes (progress, highlights, notes) without patching every module
   setInterval(() => {
-    if (getToken()) schedulePush(300000);
-  }, 300000);
+    if (getToken()) schedulePush(30000);
+  }, 600000);
 
   document.addEventListener("visibilitychange", () => {
     if (!getToken()) return;
@@ -573,7 +573,7 @@
     }
   });
 
-  window.addEventListener("pagehide", () => flushPush());
+  window.addEventListener("pagehide", () => { if (dirtyForPush) flushPush(); });
   window.addEventListener("online", () => {
     if (dirtyForPush) flushPush();
     else if (getToken()) pullNow().then(() => { lastSnapshotJson = snapshotHash(); }).catch(() => {});
