@@ -1347,6 +1347,14 @@
     [
       "\\byour\\s+God\\.",
       "your God.\""
+    ],
+    [
+      "\\bpre\\-\\s+Christian\\s+motif\\b",
+      "pre-Christian motif"
+    ],
+    [
+      "\\b3\\s+/\\s+31\\s+/\\s+22\\b",
+      "3/31/22"
     ]
   ]
 }

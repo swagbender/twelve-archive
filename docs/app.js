@@ -2,6 +2,32 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220160349-1",
+    "date": "2026-12-20",
+    "time": "4:05 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: 3 / 31 / 22 → 3/31/22",
+    "pages": [
+      {
+        "label": "p.1170",
+        "g": 1170
+      }
+    ]
+  },
+  {
+    "id": "20261220160349-0",
+    "date": "2026-12-20",
+    "time": "4:03 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: pre- Christian motif → pre-Christian motif",
+    "pages": [
+      {
+        "label": "p.1166",
+        "g": 1166
+      }
+    ]
+  },
+  {
     "id": "20261220160145-auto4bf19b",
     "date": "2026-12-20",
     "time": "4:01 PM",

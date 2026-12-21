@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[OCR Fix]** `4:05 PM` Fixed OCR: 3 / 31 / 22 → 3/31/22 _(p.1170)_
+- **[OCR Fix]** `4:03 PM` Fixed OCR: pre- Christian motif → pre-Christian motif _(p.1166)_
 - **[UI]** `4:01 PM` Updated UI & reader components: sw.js
 - **[UI]** `3:57 PM` Updated UI & reader components: drawer and fixes, pdf renderer, ocr_index.py, sw.js
 - **[OCR Fix]** `3:42 PM` Fixed OCR: your God. → your God." _(p.1165)_
