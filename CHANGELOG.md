@@ -3,6 +3,11 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `8:40 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `8:37 PM` Fixed OCR: - It is a psychological → • It is a psychological _(p.1248)_
+- **[OCR Fix]** `8:37 PM` Fixed OCR: - The "Invisibles" further → • The "Invisibles" further _(p.1243)_
+- **[OCR Fix]** `8:37 PM` Fixed OCR: - If "uncontrolled," → • If "uncontrolled," _(p.1241)_
+- **[OCR Fix]** `8:37 PM` Fixed OCR: - UNION → • UNION _(p.1240)_
 - **[UI]** `8:14 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `8:10 PM` Fixed OCR: - These phenomena → • These phenomena _(p.1239)_
 - **[OCR Fix]** `8:10 PM` Fixed OCR: - Subset A → • Subset A _(p.1238)_

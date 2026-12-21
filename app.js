@@ -2,6 +2,66 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220203858-auto4bf19b",
+    "date": "2026-12-20",
+    "time": "8:40 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261220203722-3",
+    "date": "2026-12-20",
+    "time": "8:37 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - It is a psychological → • It is a psychological",
+    "pages": [
+      {
+        "label": "p.1248",
+        "g": 1248
+      }
+    ]
+  },
+  {
+    "id": "20261220203722-2",
+    "date": "2026-12-20",
+    "time": "8:37 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - The \"Invisibles\" further → • The \"Invisibles\" further",
+    "pages": [
+      {
+        "label": "p.1243",
+        "g": 1243
+      }
+    ]
+  },
+  {
+    "id": "20261220203722-1",
+    "date": "2026-12-20",
+    "time": "8:37 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - If \"uncontrolled,\" → • If \"uncontrolled,\"",
+    "pages": [
+      {
+        "label": "p.1241",
+        "g": 1241
+      }
+    ]
+  },
+  {
+    "id": "20261220203722-0",
+    "date": "2026-12-20",
+    "time": "8:37 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - UNION → • UNION",
+    "pages": [
+      {
+        "label": "p.1240",
+        "g": 1240
+      }
+    ]
+  },
+  {
     "id": "20261220201222-auto4bf19b",
     "date": "2026-12-20",
     "time": "8:14 PM",

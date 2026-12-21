@@ -1467,6 +1467,22 @@
     [
       "\\-\\s+These\\s+phenomena\\b",
       "• These phenomena"
+    ],
+    [
+      "\\-\\s+UNION\\b",
+      "• UNION"
+    ],
+    [
+      "\\-\\s+If\\s+\"uncontrolled,\"",
+      "• If \"uncontrolled,\""
+    ],
+    [
+      "\\-\\s+The\\s+\"Invisibles\"\\s+further\\b",
+      "• The \"Invisibles\" further"
+    ],
+    [
+      "\\-\\s+It\\s+is\\s+a\\s+psychological\\b",
+      "• It is a psychological"
     ]
   ]
 }
