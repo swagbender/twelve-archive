@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `10:13 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `10:09 PM` Fixed OCR: 1853-1915 → Margin Note: Years 1853-1915 _(p.1261)_
 - **[UI]** `10:03 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:59 PM` Fixed OCR: "subconscious" ego came out just when the movement in Germany had reached its climax.
 

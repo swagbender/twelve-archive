@@ -1,6 +1,27 @@
 {
   "entries": [
     {
+      "id": "20261220221101-auto4bf19b",
+      "date": "2026-12-20",
+      "time": "10:13 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261220220926-0",
+      "date": "2026-12-20",
+      "time": "10:09 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: 1853-1915 → Margin Note: Years 1853-1915",
+      "pages": [
+        {
+          "label": "p.1261",
+          "g": 1261
+        }
+      ]
+    },
+    {
       "id": "20261220220100-auto4bf19b",
       "date": "2026-12-20",
       "time": "10:03 PM",
