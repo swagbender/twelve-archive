@@ -3,6 +3,15 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `12:37 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `12:33 PM` Fixed OCR: employercondoned → employer-condoned _(p.1348)_
+- **[OCR Fix]** `12:33 PM` Fixed OCR: - It is the Spirit → • It is the Spirit _(p.1347)_
+- **[OCR Fix]** `12:33 PM` Fixed OCR: - At this the Jews → • At this the Jews _(p.1347)_
+- **[OCR Fix]** `12:33 PM` Fixed OCR: - Lack of discrimination → • Lack of discrimination _(p.1344)_
+- **[OCR Fix]** `12:33 PM` Fixed OCR: - Equity : Fair and impartial. → • Equity: Fair and impartial. _(p.1344)_
+- **[OCR Fix]** `12:33 PM` Fixed OCR: " NOTHING THAT HAPPENS → • NOTHING THAT HAPPENS _(p.1342)_
+- **[OCR Fix]** `12:33 PM` Fixed OCR: holierthan-thou stuff → holier-than-thou stuff _(p.1342)_
+- **[OCR Fix]** `12:33 PM` Fixed OCR: ... the simplicities of truth → ... The simplicities of truth _(p.1341)_
 - **[UI]** `12:16 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `12:14 PM` Fixed OCR: extended to : As a man → extended to: As a man _(p.1337)_
 - **[OCR Fix]** `12:14 PM` Fixed OCR: - No man's land → • No man's land _(p.1336)_

@@ -1683,6 +1683,38 @@
     [
       "\\bextended\\s+to\\s+:\\s+As\\s+a\\s+man\\b",
       "extended to: As a man"
+    ],
+    [
+      "\\.\\.\\.\\s+the\\s+simplicities\\s+of\\s+truth\\b",
+      "... The simplicities of truth"
+    ],
+    [
+      "\\bholierthan\\-thou\\s+stuff\\b",
+      "holier-than-thou stuff"
+    ],
+    [
+      "\"\\s+NOTHING\\s+THAT\\s+HAPPENS\\b",
+      "• NOTHING THAT HAPPENS"
+    ],
+    [
+      "\\-\\s+Equity\\s+:\\s+Fair\\s+and\\s+impartial\\.",
+      "• Equity: Fair and impartial."
+    ],
+    [
+      "\\-\\s+Lack\\s+of\\s+discrimination\\b",
+      "• Lack of discrimination"
+    ],
+    [
+      "\\-\\s+At\\s+this\\s+the\\s+Jews\\b",
+      "• At this the Jews"
+    ],
+    [
+      "\\-\\s+It\\s+is\\s+the\\s+Spirit\\b",
+      "• It is the Spirit"
+    ],
+    [
+      "\\bemployercondoned\\b",
+      "employer-condoned"
     ]
   ]
 }

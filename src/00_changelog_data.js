@@ -1,6 +1,118 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221123529-auto4bf19b",
+    "date": "2026-12-21",
+    "time": "12:37 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261221123352-7",
+    "date": "2026-12-21",
+    "time": "12:33 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: employercondoned → employer-condoned",
+    "pages": [
+      {
+        "label": "p.1348",
+        "g": 1348
+      }
+    ]
+  },
+  {
+    "id": "20261221123352-6",
+    "date": "2026-12-21",
+    "time": "12:33 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - It is the Spirit → • It is the Spirit",
+    "pages": [
+      {
+        "label": "p.1347",
+        "g": 1347
+      }
+    ]
+  },
+  {
+    "id": "20261221123352-5",
+    "date": "2026-12-21",
+    "time": "12:33 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - At this the Jews → • At this the Jews",
+    "pages": [
+      {
+        "label": "p.1347",
+        "g": 1347
+      }
+    ]
+  },
+  {
+    "id": "20261221123352-4",
+    "date": "2026-12-21",
+    "time": "12:33 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Lack of discrimination → • Lack of discrimination",
+    "pages": [
+      {
+        "label": "p.1344",
+        "g": 1344
+      }
+    ]
+  },
+  {
+    "id": "20261221123352-3",
+    "date": "2026-12-21",
+    "time": "12:33 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Equity : Fair and impartial. → • Equity: Fair and impartial.",
+    "pages": [
+      {
+        "label": "p.1344",
+        "g": 1344
+      }
+    ]
+  },
+  {
+    "id": "20261221123352-2",
+    "date": "2026-12-21",
+    "time": "12:33 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: \" NOTHING THAT HAPPENS → • NOTHING THAT HAPPENS",
+    "pages": [
+      {
+        "label": "p.1342",
+        "g": 1342
+      }
+    ]
+  },
+  {
+    "id": "20261221123352-1",
+    "date": "2026-12-21",
+    "time": "12:33 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: holierthan-thou stuff → holier-than-thou stuff",
+    "pages": [
+      {
+        "label": "p.1342",
+        "g": 1342
+      }
+    ]
+  },
+  {
+    "id": "20261221123352-0",
+    "date": "2026-12-21",
+    "time": "12:33 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: ... the simplicities of truth → ... The simplicities of truth",
+    "pages": [
+      {
+        "label": "p.1341",
+        "g": 1341
+      }
+    ]
+  },
+  {
     "id": "20261221121408-auto4bf19b",
     "date": "2026-12-21",
     "time": "12:16 PM",
