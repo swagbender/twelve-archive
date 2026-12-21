@@ -1395,6 +1395,30 @@
     [
       "\\bvanishedbecause\\b",
       "vanished - because"
+    ],
+    [
+      "\\breally\\s+after\\s+:\\s+the\\s+unconscious\\b",
+      "really after: the unconscious"
+    ],
+    [
+      "\\bgod\\s+of\\s+me\\s+:\\s+that\\b",
+      "god of me: that"
+    ],
+    [
+      "\\bwhat\\s+I\\s+thought\\s+:",
+      "what I thought:"
+    ],
+    [
+      "\"\\s+I\\s+am\\s+surely\\s+not\\s+a\\s+god\\b",
+      "\"I am surely not a god"
+    ],
+    [
+      "\\bfulfilled\\s+that\\s+need\\s+;\\s+you\\b",
+      "fulfilled that need; you"
+    ],
+    [
+      "\\-\\s+\"Are\\s+all\\s+forms\\s+of\\b",
+      "• \"Are all forms of"
     ]
   ]
 }

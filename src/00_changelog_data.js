@@ -1,6 +1,92 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261220190016-auto4bf19b",
+    "date": "2026-12-20",
+    "time": "7:02 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261220185840-5",
+    "date": "2026-12-20",
+    "time": "6:58 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - \"Are all forms of → • \"Are all forms of",
+    "pages": [
+      {
+        "label": "p.1209",
+        "g": 1209
+      }
+    ]
+  },
+  {
+    "id": "20261220185840-4",
+    "date": "2026-12-20",
+    "time": "6:58 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: fulfilled that need ; you → fulfilled that need; you",
+    "pages": [
+      {
+        "label": "p.1208",
+        "g": 1208
+      }
+    ]
+  },
+  {
+    "id": "20261220185840-3",
+    "date": "2026-12-20",
+    "time": "6:58 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: \" I am surely not a god → \"I am surely not a god",
+    "pages": [
+      {
+        "label": "p.1208",
+        "g": 1208
+      }
+    ]
+  },
+  {
+    "id": "20261220185840-2",
+    "date": "2026-12-20",
+    "time": "6:58 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: what I thought : → what I thought:",
+    "pages": [
+      {
+        "label": "p.1208",
+        "g": 1208
+      }
+    ]
+  },
+  {
+    "id": "20261220185840-1",
+    "date": "2026-12-20",
+    "time": "6:58 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: god of me : that → god of me: that",
+    "pages": [
+      {
+        "label": "p.1208",
+        "g": 1208
+      }
+    ]
+  },
+  {
+    "id": "20261220185840-0",
+    "date": "2026-12-20",
+    "time": "6:58 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: really after : the unconscious → really after: the unconscious",
+    "pages": [
+      {
+        "label": "p.1208",
+        "g": 1208
+      }
+    ]
+  },
+  {
     "id": "20261220183154-auto4bf19b",
     "date": "2026-12-20",
     "time": "6:33 PM",

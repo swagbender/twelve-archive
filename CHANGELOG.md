@@ -3,6 +3,13 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `7:02 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `6:58 PM` Fixed OCR: - "Are all forms of → • "Are all forms of _(p.1209)_
+- **[OCR Fix]** `6:58 PM` Fixed OCR: fulfilled that need ; you → fulfilled that need; you _(p.1208)_
+- **[OCR Fix]** `6:58 PM` Fixed OCR: " I am surely not a god → "I am surely not a god _(p.1208)_
+- **[OCR Fix]** `6:58 PM` Fixed OCR: what I thought : → what I thought: _(p.1208)_
+- **[OCR Fix]** `6:58 PM` Fixed OCR: god of me : that → god of me: that _(p.1208)_
+- **[OCR Fix]** `6:58 PM` Fixed OCR: really after : the unconscious → really after: the unconscious _(p.1208)_
 - **[UI]** `6:33 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `6:31 PM` Fixed OCR: vanishedbecause → vanished - because _(p.1204)_
 - **[OCR Fix]** `6:31 PM` Fixed OCR: the delusional → The delusional _(p.1199)_
