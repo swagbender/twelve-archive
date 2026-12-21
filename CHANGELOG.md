@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `2:20 PM` Updated UI & reader components: sw.js
 - **[UI]** `1:25 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `1:23 PM` Fixed OCR: there you saw how → There you saw how _(p.1363)_
 - **[OCR Fix]** `1:23 PM` Fixed OCR: the Lord your God → The Lord your God _(p.1363)_
