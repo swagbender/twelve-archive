@@ -3,6 +3,13 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `1:25 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `1:23 PM` Fixed OCR: there you saw how → There you saw how _(p.1363)_
+- **[OCR Fix]** `1:23 PM` Fixed OCR: the Lord your God → The Lord your God _(p.1363)_
+- **[OCR Fix]** `1:23 PM` Fixed OCR: this powerful development → This powerful development _(p.1362)_
+- **[OCR Fix]** `1:23 PM` Fixed OCR: . have a name → ... have a name _(p.1359)_
+- **[OCR Fix]** `1:23 PM` Fixed OCR: selfcriticism → self-criticism _(p.1358)_
+- **[OCR Fix]** `1:23 PM` Fixed OCR: opinionswhether → opinions - whether _(p.1353)_
 - **[UI]** `1:15 PM` Updated UI & reader components: scripture, sw.js
 - **[UI]** `1:02 PM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `12:37 PM` Updated UI & reader components: sw.js

@@ -1715,6 +1715,30 @@
     [
       "\\bemployercondoned\\b",
       "employer-condoned"
+    ],
+    [
+      "\\bopinionswhether\\b",
+      "opinions - whether"
+    ],
+    [
+      "\\bselfcriticism\\b",
+      "self-criticism"
+    ],
+    [
+      "\\.\\s+have\\s+a\\s+name\\b",
+      "... have a name"
+    ],
+    [
+      "\\bthis\\s+powerful\\s+development\\b",
+      "This powerful development"
+    ],
+    [
+      "\\bthe\\s+Lord\\s+your\\s+God\\b",
+      "The Lord your God"
+    ],
+    [
+      "\\bthere\\s+you\\s+saw\\s+how\\b",
+      "There you saw how"
     ]
   ]
 }

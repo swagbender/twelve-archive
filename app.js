@@ -2,6 +2,92 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221132538-auto4bf19b",
+    "date": "2026-12-21",
+    "time": "1:25 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261221132335-5",
+    "date": "2026-12-21",
+    "time": "1:23 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: there you saw how → There you saw how",
+    "pages": [
+      {
+        "label": "p.1363",
+        "g": 1363
+      }
+    ]
+  },
+  {
+    "id": "20261221132335-4",
+    "date": "2026-12-21",
+    "time": "1:23 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: the Lord your God → The Lord your God",
+    "pages": [
+      {
+        "label": "p.1363",
+        "g": 1363
+      }
+    ]
+  },
+  {
+    "id": "20261221132335-3",
+    "date": "2026-12-21",
+    "time": "1:23 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: this powerful development → This powerful development",
+    "pages": [
+      {
+        "label": "p.1362",
+        "g": 1362
+      }
+    ]
+  },
+  {
+    "id": "20261221132335-2",
+    "date": "2026-12-21",
+    "time": "1:23 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: . have a name → ... have a name",
+    "pages": [
+      {
+        "label": "p.1359",
+        "g": 1359
+      }
+    ]
+  },
+  {
+    "id": "20261221132335-1",
+    "date": "2026-12-21",
+    "time": "1:23 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: selfcriticism → self-criticism",
+    "pages": [
+      {
+        "label": "p.1358",
+        "g": 1358
+      }
+    ]
+  },
+  {
+    "id": "20261221132335-0",
+    "date": "2026-12-21",
+    "time": "1:23 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: opinionswhether → opinions - whether",
+    "pages": [
+      {
+        "label": "p.1353",
+        "g": 1353
+      }
+    ]
+  },
+  {
     "id": "20261221131448-autodbe728",
     "date": "2026-12-21",
     "time": "1:15 PM",
