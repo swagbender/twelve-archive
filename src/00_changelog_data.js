@@ -1,6 +1,40 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221144902-auto4bf19b",
+    "date": "2026-12-21",
+    "time": "2:51 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261221144724-1",
+    "date": "2026-12-21",
+    "time": "2:47 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: It's keynote was invariably → Its keynote was invariably",
+    "pages": [
+      {
+        "label": "p.1380",
+        "g": 1380
+      }
+    ]
+  },
+  {
+    "id": "20261221144724-0",
+    "date": "2026-12-21",
+    "time": "2:47 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Whatever you know → • Whatever you know",
+    "pages": [
+      {
+        "label": "p.1379",
+        "g": 1379
+      }
+    ]
+  },
+  {
     "id": "20261221143837-7",
     "date": "2026-12-21",
     "time": "2:40 PM",

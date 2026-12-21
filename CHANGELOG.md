@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `2:51 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `2:47 PM` Fixed OCR: It's keynote was invariably → Its keynote was invariably _(p.1380)_
+- **[OCR Fix]** `2:47 PM` Fixed OCR: - Whatever you know → • Whatever you know _(p.1379)_
 - **[OCR Fix]** `2:40 PM` Fixed OCR: - Entitlement: In psychology → • Entitlement: In psychology _(p.1377)_
 - **[OCR Fix]** `2:38 PM` Fixed OCR: Emperor Nero : One → Emperor Nero: One _(p.1377)_
 - **[OCR Fix]** `2:38 PM` Fixed OCR: - While Rome Burns → • While Rome Burns _(p.1377)_

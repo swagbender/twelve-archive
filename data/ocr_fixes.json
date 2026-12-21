@@ -1771,6 +1771,14 @@
     [
       "\\-\\s+Entitlement:\\s+In\\s+psychology\\b",
       "• Entitlement: In psychology"
+    ],
+    [
+      "\\-\\s+Whatever\\s+you\\s+know\\b",
+      "• Whatever you know"
+    ],
+    [
+      "\\bIt's\\s+keynote\\s+was\\s+invariably\\b",
+      "Its keynote was invariably"
     ]
   ]
 }
