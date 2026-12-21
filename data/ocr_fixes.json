@@ -1739,6 +1739,38 @@
     [
       "\\bthere\\s+you\\s+saw\\s+how\\b",
       "There you saw how"
+    ],
+    [
+      "\\bThomas\\s+Aquinas\\s+:\\s+6\\s+sins\\b",
+      "Thomas Aquinas: 6 sins"
+    ],
+    [
+      "\\bEndure\\s+:\\s+Hard\\s+\\(en\\)",
+      "Endure: Hard (en)"
+    ],
+    [
+      "\\bwarning\\-\\s+He\\s+says\\b",
+      "warning. He says"
+    ],
+    [
+      "\\-\\s+A\\s+hostile\\s+work\\b",
+      "• A hostile work"
+    ],
+    [
+      "\\-\\s+Psychopathy\\s+in\\s+the\\s+workplace\\b",
+      "• Psychopathy in the workplace"
+    ],
+    [
+      "\\-\\s+While\\s+Rome\\s+Burns\\b",
+      "• While Rome Burns"
+    ],
+    [
+      "\\bEmperor\\s+Nero\\s+:\\s+One\\b",
+      "Emperor Nero: One"
+    ],
+    [
+      "\\-\\s+Entitlement:\\s+In\\s+psychology\\b",
+      "• Entitlement: In psychology"
     ]
   ]
 }

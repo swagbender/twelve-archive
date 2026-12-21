@@ -3,6 +3,14 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[OCR Fix]** `2:40 PM` Fixed OCR: - Entitlement: In psychology → • Entitlement: In psychology _(p.1377)_
+- **[OCR Fix]** `2:38 PM` Fixed OCR: Emperor Nero : One → Emperor Nero: One _(p.1377)_
+- **[OCR Fix]** `2:38 PM` Fixed OCR: - While Rome Burns → • While Rome Burns _(p.1377)_
+- **[OCR Fix]** `2:38 PM` Fixed OCR: - Psychopathy in the workplace → • Psychopathy in the workplace _(p.1377)_
+- **[OCR Fix]** `2:38 PM` Fixed OCR: - A hostile work → • A hostile work _(p.1376)_
+- **[OCR Fix]** `2:38 PM` Fixed OCR: warning- He says → warning. He says _(p.1375)_
+- **[OCR Fix]** `2:38 PM` Fixed OCR: Endure : Hard (en) → Endure: Hard (en) _(p.1374)_
+- **[OCR Fix]** `2:38 PM` Fixed OCR: Thomas Aquinas : 6 sins → Thomas Aquinas: 6 sins _(p.1374)_
 - **[UI]** `2:37 PM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `2:27 PM` Updated UI & reader components: sw.js
 - **[UI]** `1:25 PM` Updated UI & reader components: sw.js

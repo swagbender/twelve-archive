@@ -1,6 +1,110 @@
 {
   "entries": [
     {
+      "id": "20261221143837-0",
+      "date": "2026-12-21",
+      "time": "2:38 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Thomas Aquinas : 6 sins → Thomas Aquinas: 6 sins",
+      "pages": [
+        {
+          "label": "p.1374",
+          "g": 1374
+        }
+      ]
+    },
+    {
+      "id": "20261221143837-1",
+      "date": "2026-12-21",
+      "time": "2:38 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Endure : Hard (en) → Endure: Hard (en)",
+      "pages": [
+        {
+          "label": "p.1374",
+          "g": 1374
+        }
+      ]
+    },
+    {
+      "id": "20261221143837-2",
+      "date": "2026-12-21",
+      "time": "2:38 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: warning- He says → warning. He says",
+      "pages": [
+        {
+          "label": "p.1375",
+          "g": 1375
+        }
+      ]
+    },
+    {
+      "id": "20261221143837-3",
+      "date": "2026-12-21",
+      "time": "2:38 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - A hostile work → • A hostile work",
+      "pages": [
+        {
+          "label": "p.1376",
+          "g": 1376
+        }
+      ]
+    },
+    {
+      "id": "20261221143837-4",
+      "date": "2026-12-21",
+      "time": "2:38 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Psychopathy in the workplace → • Psychopathy in the workplace",
+      "pages": [
+        {
+          "label": "p.1377",
+          "g": 1377
+        }
+      ]
+    },
+    {
+      "id": "20261221143837-5",
+      "date": "2026-12-21",
+      "time": "2:38 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - While Rome Burns → • While Rome Burns",
+      "pages": [
+        {
+          "label": "p.1377",
+          "g": 1377
+        }
+      ]
+    },
+    {
+      "id": "20261221143837-6",
+      "date": "2026-12-21",
+      "time": "2:38 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Emperor Nero : One → Emperor Nero: One",
+      "pages": [
+        {
+          "label": "p.1377",
+          "g": 1377
+        }
+      ]
+    },
+    {
+      "id": "20261221143837-7",
+      "date": "2026-12-21",
+      "time": "2:40 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Entitlement: In psychology → • Entitlement: In psychology",
+      "pages": [
+        {
+          "label": "p.1377",
+          "g": 1377
+        }
+      ]
+    },
+    {
       "id": "20261221143721-auto41be6d",
       "date": "2026-12-21",
       "time": "2:37 PM",
