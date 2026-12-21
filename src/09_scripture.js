@@ -88,7 +88,7 @@
   }
   ALL_ALIASES.sort((a, b) => b.length - a.length);
   const BIBLE_REGEX = new RegExp(
-    `(?:^|[^A-Za-z0-9_])(${ALL_ALIASES.join("|")})(?:\\.|\\b)\\s*(\\d{1,3})\\s*[:;.]\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?\\b`,
+    `(?:^|[^A-Za-z0-9_])(${ALL_ALIASES.join("|")})(?:\\.|\\b)\\s*(\\d{1,3})\\s*[:;.]\\s*(\\d{1,3})(?:\\s*[-–—,]\\s*(\\d{1,3}))?\\b`,
     "gi"
   );
   const AMBIGUOUS_CHAPTER_ONLY = new Set([

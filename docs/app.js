@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221131448-autodbe728",
+    "date": "2026-12-21",
+    "time": "1:15 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261221125511-auto41be6d",
     "date": "2026-12-21",
     "time": "1:02 PM",
@@ -12628,7 +12636,7 @@ document.addEventListener("keydown", (e) => {
   }
   ALL_ALIASES.sort((a, b) => b.length - a.length);
   const BIBLE_REGEX = new RegExp(
-    `(?:^|[^A-Za-z0-9_])(${ALL_ALIASES.join("|")})(?:\\.|\\b)\\s*(\\d{1,3})\\s*[:;.]\\s*(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?\\b`,
+    `(?:^|[^A-Za-z0-9_])(${ALL_ALIASES.join("|")})(?:\\.|\\b)\\s*(\\d{1,3})\\s*[:;.]\\s*(\\d{1,3})(?:\\s*[-–—,]\\s*(\\d{1,3}))?\\b`,
     "gi"
   );
   const AMBIGUOUS_CHAPTER_ONLY = new Set([
