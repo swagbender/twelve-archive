@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[UI]** `6:33 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `6:31 PM` Fixed OCR: vanishedbecause → vanished - because _(p.1204)_
+- **[OCR Fix]** `6:31 PM` Fixed OCR: the delusional → The delusional _(p.1199)_
 - **[OCR Fix]** `6:24 PM` Fixed OCR: the former shows → The former shows _(p.1194)_
 - **[UI]** `6:19 PM` Updated UI & reader components: sw.js
 - **[UI]** `6:18 PM` Updated UI & reader components: scripture, sw.js

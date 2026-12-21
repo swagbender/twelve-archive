@@ -1387,6 +1387,14 @@
     [
       "\\bthe\\s+former\\s+shows\\b",
       "The former shows"
+    ],
+    [
+      "\\bthe\\s+delusional\\b",
+      "The delusional"
+    ],
+    [
+      "\\bvanishedbecause\\b",
+      "vanished - because"
     ]
   ]
 }
