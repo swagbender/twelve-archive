@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-20
+- **[OCR Fix]** `6:24 PM` Fixed OCR: the former shows → The former shows _(p.1194)_
 - **[UI]** `6:19 PM` Updated UI & reader components: sw.js
 - **[UI]** `6:18 PM` Updated UI & reader components: scripture, sw.js
 - **[UI]** `5:54 PM` Updated UI & reader components: sw.js

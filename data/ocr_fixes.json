@@ -1383,6 +1383,10 @@
     [
       "\\-\\s+It\\s+is\\s+a\\s+great\\s+mistake\\b",
       "• It is a great mistake"
+    ],
+    [
+      "\\bthe\\s+former\\s+shows\\b",
+      "The former shows"
     ]
   ]
 }
