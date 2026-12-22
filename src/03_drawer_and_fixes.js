@@ -503,8 +503,23 @@
 
   } catch (_e) {}
 
-  function markFixQueueCleared() {
-    try { localStorage.setItem("twelve_ocr_fix_queue_cleared_at_v1", String(Date.now())); } catch (_e) {}
+  function markFixQueueCleared(items) {
+    const now = Date.now();
+    try {
+      const map = JSON.parse(localStorage.getItem(QUEUE_DELETED_KEY) || "{}") || {};
+      const sources = [];
+      if (Array.isArray(items)) sources.push(...items);
+      if (Array.isArray(fixQueue)) sources.push(...fixQueue);
+      try {
+        const stored = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+        if (Array.isArray(stored)) sources.push(...stored);
+      } catch (_e) {}
+      for (const x of sources) {
+        if (x && x.bad) map[x.bad] = now;
+      }
+      localStorage.setItem(QUEUE_DELETED_KEY, JSON.stringify(map));
+    } catch (_e) {}
+    try { localStorage.setItem("twelve_ocr_fix_queue_cleared_at_v1", String(now)); } catch (_e) {}
     try {
       const sync = window.Twelve && window.Twelve.cloudSync;
       if (sync && typeof sync.pushNow === "function") sync.pushNow().catch(() => {});
@@ -932,9 +947,9 @@
           cmd
         }));
       } catch (_e) {}
+      markFixQueueCleared(fixQueue);
       fixQueue = [];
       saveFixQueue();
-      markFixQueueCleared();
       renderFixQueue();
       syncRestoreBatchBtn();
       showFixStatus(`Copied batch command for ${pairs.length} fix(es) & cleared queue! Paste into Terminal.`, 3600);
@@ -942,9 +957,9 @@
   });
 
   if (queueClearBtn) queueClearBtn.addEventListener("click", () => {
+    markFixQueueCleared(fixQueue);
     fixQueue = [];
     saveFixQueue();
-    markFixQueueCleared();
     renderFixQueue();
     showFixStatus("Cleared fix queue.");
   });

@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
-- **[UI]** `7:34 PM` Updated UI & reader components: sw.js
+- **[UI]** `7:39 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `7:32 PM` Fixed OCR: - It is not the words → • It is not the words _(p.1429)_
 - **[OCR Fix]** `7:32 PM` Fixed OCR: - Doublespeak: The ability to lie → • Doublespeak: The ability to lie _(p.1424)_
 - **[OCR Fix]** `7:32 PM` Fixed OCR: then life, your true → Then life, your true _(p.1423)_
