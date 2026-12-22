@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `1:34 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `1:29 PM` Fixed OCR: ' The path of the → • The path of the _(p.1568)_
+- **[OCR Fix]** `1:29 PM` Fixed OCR: ... - things allied → ... - Things allied _(p.9591)_
 - **[UI]** `12:39 PM` Updated UI & reader components: sw.js
 - **[UI]** `12:20 PM` Updated UI & reader components: sw.js
 - **[UI]** `12:09 PM` Updated UI & reader components: sw.js

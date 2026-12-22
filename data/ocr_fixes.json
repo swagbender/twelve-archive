@@ -2091,6 +2091,14 @@
     [
       "•\\s+4th\\s+Dimension\\s+:\\s+Time\\s+•\\s+5th\\s+Dimension\\s+:\\s+Consciousness\\s+•\\s+6th\\s+Dimension\\s+:\\s+Identity\\b",
       "• 4th Dimension: Time\n\n• 5th Dimension: Consciousness\n\n• 6th Dimension: Identity"
+    ],
+    [
+      "\\.\\.\\.\\s+\\-\\s+things\\s+allied\\b",
+      "... - Things allied"
+    ],
+    [
+      "'\\s+The\\s+path\\s+of\\s+the\\b",
+      "• The path of the"
     ]
   ]
 }

@@ -1,6 +1,40 @@
 {
   "entries": [
     {
+      "id": "20261222133121-auto4bf19b",
+      "date": "2026-12-22",
+      "time": "1:34 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261222132943-0",
+      "date": "2026-12-22",
+      "time": "1:29 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: ... - things allied → ... - Things allied",
+      "pages": [
+        {
+          "label": "p.9591",
+          "g": 9591
+        }
+      ]
+    },
+    {
+      "id": "20261222132943-1",
+      "date": "2026-12-22",
+      "time": "1:29 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: ' The path of the → • The path of the",
+      "pages": [
+        {
+          "label": "p.1568",
+          "g": 1568
+        }
+      ]
+    },
+    {
       "id": "20261222122954-auto4bf19b",
       "date": "2026-12-22",
       "time": "12:39 PM",
