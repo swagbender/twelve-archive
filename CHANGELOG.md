@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `5:12 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `5:10 PM` Fixed OCR: Heaven and earth" : bounds → Heaven and earth": bounds _(p.1396)_
+- **[OCR Fix]** `5:10 PM` Fixed OCR: selfsufficient → self-sufficient _(p.1388)_
 - **[UI]** `4:37 PM` Updated UI & reader components: update_archive.sh, sw.js
 - **[UI]** `4:19 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `4:01 PM` Fixed OCR: - Reconcile conflicting → • Reconcile conflicting _(p.1388)_

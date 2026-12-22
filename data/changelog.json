@@ -1,6 +1,40 @@
 {
   "entries": [
     {
+      "id": "20261221171007-auto4bf19b",
+      "date": "2026-12-21",
+      "time": "5:12 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261221171002-0",
+      "date": "2026-12-21",
+      "time": "5:10 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: selfsufficient → self-sufficient",
+      "pages": [
+        {
+          "label": "p.1388",
+          "g": 1388
+        }
+      ]
+    },
+    {
+      "id": "20261221171002-1",
+      "date": "2026-12-21",
+      "time": "5:10 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Heaven and earth\" : bounds → Heaven and earth\": bounds",
+      "pages": [
+        {
+          "label": "p.1396",
+          "g": 1396
+        }
+      ]
+    },
+    {
       "id": "20261221163208-autoc64c2d",
       "date": "2026-12-21",
       "time": "4:37 PM",

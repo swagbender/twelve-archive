@@ -1791,6 +1791,14 @@
     [
       "\\-\\s+Reconcile\\s+conflicting\\b",
       "• Reconcile conflicting"
+    ],
+    [
+      "\\bselfsufficient\\b",
+      "self-sufficient"
+    ],
+    [
+      "\\bHeaven\\s+and\\s+earth\"\\s+:\\s+bounds\\b",
+      "Heaven and earth\": bounds"
     ]
   ]
 }
