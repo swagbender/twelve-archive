@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222145530-autoa0512d",
+    "date": "2026-12-22",
+    "time": "2:56 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261222144403-auto4bf19b",
     "date": "2026-12-22",
     "time": "2:50 PM",
@@ -10093,6 +10101,9 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       }
       #twelve-back-hist-menu button:hover { background: rgba(212,175,55,0.16); color: #fde68a; }
       #twelve-back-hist-menu .tah-snip { display: block; font-size: 0.66rem; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #twelve-anchor-pill #twelve-back-hist-wrap { margin-left: 2px; border-left: 1px solid rgba(212,175,55,0.28); padding-left: 5px; }
+      #twelve-anchor-pill #twelve-back-hist-menu { top: auto; bottom: 100%; left: 0; margin-top: 0; margin-bottom: 6px; }
+      #twelve-anchor-pill #twelve-back-hist-btn { padding: 0 3px; font-size: 0.72rem; color: inherit; background: transparent; border: none; }
     `;
     document.head.appendChild(st);
   }
@@ -10136,11 +10147,20 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
         if (g) setAnchor(g);
       });
     }
+    attachHistoryCaret();
   }
 
   function attachHistoryCaret() {
     const backBtn = document.getElementById("peek-jump-back-btn");
-    if (!backBtn || document.getElementById("twelve-back-hist-wrap")) return;
+    const pill = document.getElementById("twelve-anchor-pill");
+    const host = backBtn || pill;
+    if (!host) return;
+    const existing = document.getElementById("twelve-back-hist-wrap");
+    if (existing) {
+      if (backBtn && existing.previousElementSibling === backBtn) return;
+      if (!backBtn && existing.parentElement === pill) return;
+      existing.remove();
+    }
 
     const wrap = document.createElement("span");
     wrap.id = "twelve-back-hist-wrap";
@@ -10177,7 +10197,11 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     });
 
     wrap.appendChild(caret);
-    backBtn.insertAdjacentElement("afterend", wrap);
+    if (backBtn) {
+      backBtn.insertAdjacentElement("afterend", wrap);
+    } else if (pill) {
+      pill.appendChild(wrap);
+    }
   }
 
   document.addEventListener("click", (e) => {

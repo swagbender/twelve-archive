@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `2:56 PM` Updated UI & reader components: drawer and fixes, sw.js
 - **[UI]** `2:50 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:39 PM` Fixed OCR: ... the first, the personal → ... The first, the personal _(p.1589)_
 - **[OCR Fix]** `2:39 PM` Fixed OCR: virtue. the work of redemption → virtue. The work of redemption _(p.1587)_
