@@ -103,7 +103,7 @@
         const rUpdated = Number(remoteData._updatedAt || remoteData.updatedAt || 0);
         const map = new Map();
         if (Array.isArray(lArr)) for (const x of lArr) if (x && x.bad && !deletedMap[x.bad]) map.set(x.bad, x);
-        const allowRemoteUnion = !(Array.isArray(lArr) && lArr.length === 0 && clearedAt > 0 && lCleared >= rCleared);
+        const allowRemoteUnion = !(Array.isArray(lArr) && lArr.length === 0 && clearedAt > 0 && lCleared >= rCleared && (!rUpdated || rUpdated <= lCleared));
         if (allowRemoteUnion && Array.isArray(rArr)) {
           for (const x of rArr) if (x && x.bad && !deletedMap[x.bad] && !map.has(x.bad)) map.set(x.bad, x);
         }

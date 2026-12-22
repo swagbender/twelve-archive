@@ -11,7 +11,7 @@
     "src/08_scroll_stream.js": "0231fb7d7b5b45ea",
     "src/09_scripture.js": "8897f20413835c7d",
     "src/10_dictionary.js": "8d5e8a8b9d6f38fa",
-    "src/11_cloud_sync.js": "e63f4b9f2502a660",
+    "src/11_cloud_sync.js": "bfc0d5d970ac3f08",
     "src/12_arc_map.js": "391b70775f432400",
     "src/13_enigram_prologue.js": "ffac656f1e8cb99e",
     "src/14_authors.js": "dc4cef94fa8a9246",
@@ -31,7 +31,7 @@
     "ocr_index.py": "d653f9a71ab85c19",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "5cd14a1148e39840",
-    "sw.js": "6fad574c82b994cc",
+    "sw.js": "232b9bfec016e222",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }
