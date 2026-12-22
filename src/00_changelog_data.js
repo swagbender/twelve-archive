@@ -1,6 +1,32 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221195238-1",
+    "date": "2026-12-21",
+    "time": "7:56 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Stop trying to change → • Stop trying to change",
+    "pages": [
+      {
+        "label": "p.1432",
+        "g": 1432
+      }
+    ]
+  },
+  {
+    "id": "20261221195238-0",
+    "date": "2026-12-21",
+    "time": "7:52 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: manmade → man-made",
+    "pages": [
+      {
+        "label": "p.1432",
+        "g": 1432
+      }
+    ]
+  },
+  {
     "id": "20261221194730-auto4bf19b",
     "date": "2026-12-21",
     "time": "7:49 PM",

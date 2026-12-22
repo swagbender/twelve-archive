@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[OCR Fix]** `7:56 PM` Fixed OCR: - Stop trying to change → • Stop trying to change _(p.1432)_
+- **[OCR Fix]** `7:52 PM` Fixed OCR: manmade → man-made _(p.1432)_
 - **[UI]** `7:49 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `7:47 PM` Fixed OCR: - Ye shall not need → • Ye shall not need _(p.1430)_
 - **[OCR Fix]** `7:47 PM` Fixed OCR: - Awakened Consciousness: → • Awakened Consciousness: _(p.1430)_
