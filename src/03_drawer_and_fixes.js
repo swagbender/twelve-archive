@@ -1406,25 +1406,31 @@
   }
 
   function getHistoryItems(excludeG) {
-    let raw = [];
-    try {
-      raw = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
-      if (!Array.isArray(raw)) raw = [];
-    } catch (_) {
-      return [];
+    const combined = [];
+    for (const key of ["twelve_recent_pages_v1", HIST_KEY]) {
+      try {
+        const arr = JSON.parse(localStorage.getItem(key) || "[]");
+        if (Array.isArray(arr)) {
+          arr.forEach((item, idx) => {
+            const g = typeof item === "number" ? item : Number(item && (item.g ?? item.page ?? item.global));
+            if (!Number.isFinite(g) || g <= 0) return;
+            const ts = (item && typeof item === "object" && Number(item.ts)) ? Number(item.ts) : (arr.length - idx);
+            const snip = (item && typeof item === "object" && (item.q || item.title || item.snippet))
+              ? String(item.q || item.title || item.snippet).slice(0, 42)
+              : "";
+            combined.push({ g, ts, snip });
+          });
+        }
+      } catch (_) {}
     }
+    combined.sort((a, b) => b.ts - a.ts);
     const seen = new Set();
     const out = [];
-    for (let i = raw.length - 1; i >= 0 && out.length < 8; i--) {
-      const item = raw[i];
-      const g = typeof item === "number" ? item : Number(item && (item.g ?? item.page ?? item.global));
-      if (!Number.isFinite(g) || g <= 0 || g === excludeG || seen.has(g)) continue;
-      seen.add(g);
-      out.push({
-        g,
-        label: formatPageLabel(g),
-        snip: (item && typeof item === "object" && (item.q || item.title || item.snippet)) ? String(item.q || item.title || item.snippet).slice(0, 42) : ""
-      });
+    for (const entry of combined) {
+      if (entry.g === excludeG || seen.has(entry.g)) continue;
+      seen.add(entry.g);
+      out.push({ g: entry.g, label: formatPageLabel(entry.g), snip: entry.snip });
+      if (out.length >= 8) break;
     }
     return out;
   }
@@ -1435,7 +1441,7 @@
     st.id = "twelve-anchor-style";
     st.textContent = `
       #twelve-anchor-pill {
-        position: fixed; bottom: 18px; left: 18px; z-index: 9990;
+        position: fixed; bottom: 18px; left: 18px; z-index: 10020;
         display: none; align-items: center; gap: 6px;
         background: rgba(18, 22, 30, 0.92); color: #e7c96b;
         border: 1px solid rgba(212, 175, 55, 0.42); border-radius: 999px;
@@ -1451,7 +1457,7 @@
       #twelve-anchor-pill button:hover { color: #fff; }
       #twelve-back-hist-wrap { position: relative; display: inline-flex; align-items: center; margin-left: 2px; }
       #twelve-back-hist-menu {
-        position: absolute; top: 100%; left: 0; margin-top: 4px; z-index: 9995;
+        position: absolute; top: 100%; left: 0; margin-top: 4px; z-index: 10025;
         min-width: 220px; max-width: 300px;
         background: #141821; border: 1px solid rgba(212,175,55,0.32);
         border-radius: 8px; padding: 4px; box-shadow: 0 10px 26px rgba(0,0,0,0.55);
