@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222072005-auto95c634",
+    "date": "2026-12-22",
+    "time": "7:21 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scroll stream, page meta bar, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261221220657-auto4bf19b",
     "date": "2026-12-21",
     "time": "10:09 PM",
@@ -13175,7 +13183,7 @@ document.addEventListener("keydown", (e) => {
     card.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px;margin-bottom:10px;">
         <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:#f5d77f;">
-          Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} &bull; Vol ${escHtml(p.v)} (p. ${p.l}) &bull; <span style="color:#a8a29e;" title="${escHtml(window.formatPageDateDisplay ? window.formatPageDateDisplay(p).title : (p.d || ""))}">${escHtml(window.formatPageDateDisplay ? window.formatPageDateDisplay(p).text : (p.d || ""))}</span>
+          Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} &bull; Vol ${escHtml(p.v)} (p. ${p.l}) &bull; <span style="color:#a8a29e;" title="${escHtml(window.formatPageDateDisplay ? window.formatPageDateDisplay(p).title : (p.d || ""))}">${escHtml((() => { const base = window.formatPageDateDisplay ? window.formatPageDateDisplay(p).text : (p.d || ""); return (base && typeof window.formatDateWithCount === "function") ? window.formatDateWithCount(p.g, base) : base; })())}</span>
         </div>
         <div style="display:flex;gap:6px;">
           <button type="button" class="btn-card-act" style="padding:2px 8px;font-size:0.72rem;" onclick="copyPageCitation(${p.g}, this)">Cite</button>
@@ -19112,6 +19120,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
     }
     return `${dt} (${suffix})`;
   }
+  window.formatDateWithCount = formatDateWithCount;
 
   function updateMetadataBar(g) {
     const subEl = document.getElementById("peek-sub");

@@ -174,6 +174,7 @@
     }
     return `${dt} (${suffix})`;
   }
+  window.formatDateWithCount = formatDateWithCount;
 
   function updateMetadataBar(g) {
     const subEl = document.getElementById("peek-sub");
