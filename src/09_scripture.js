@@ -395,8 +395,21 @@
     if (ancMeta) {
       const anc = await loadLocalAncient();
       const workKey = ancMeta.workKey;
-      const sec1 = (anc && anc[workKey] && anc[workKey]["1"]) || {};
-      const sampleLines = Object.keys(sec1).map(Number).sort((a, b) => a - b).slice(0, 4).map(k => sec1[String(k)]);
+      const cv = /\s(\d+):(\d+)(?:\s*-\s*(\d+))?/.exec(cite.label || "");
+      const secKey = cv ? cv[1] : "1";
+      const secObj = (anc && anc[workKey] && anc[workKey][secKey]) || {};
+      let sampleLines;
+      if (cv) {
+        const startV = Number(cv[2]);
+        const endV = cv[3] ? Number(cv[3]) : startV;
+        sampleLines = [];
+        for (let v = startV; v <= endV; v++) {
+          if (secObj[String(v)]) sampleLines.push(`${v}. ${secObj[String(v)]}`);
+        }
+      }
+      if (!sampleLines || !sampleLines.length) {
+        sampleLines = Object.keys(secObj).map(Number).sort((a, b) => a - b).slice(0, 4).map(k => secObj[String(k)]);
+      }
       return {
         reference: workKey,
         translation: ancMeta.subtitle,

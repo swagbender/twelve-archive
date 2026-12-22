@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222154019-autodbe728",
+    "date": "2026-12-22",
+    "time": "3:41 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261222152609-autodbe728",
     "date": "2026-12-22",
     "time": "3:35 PM",
@@ -14948,8 +14956,21 @@ document.addEventListener("keydown", (e) => {
     if (ancMeta) {
       const anc = await loadLocalAncient();
       const workKey = ancMeta.workKey;
-      const sec1 = (anc && anc[workKey] && anc[workKey]["1"]) || {};
-      const sampleLines = Object.keys(sec1).map(Number).sort((a, b) => a - b).slice(0, 4).map(k => sec1[String(k)]);
+      const cv = /\s(\d+):(\d+)(?:\s*-\s*(\d+))?/.exec(cite.label || "");
+      const secKey = cv ? cv[1] : "1";
+      const secObj = (anc && anc[workKey] && anc[workKey][secKey]) || {};
+      let sampleLines;
+      if (cv) {
+        const startV = Number(cv[2]);
+        const endV = cv[3] ? Number(cv[3]) : startV;
+        sampleLines = [];
+        for (let v = startV; v <= endV; v++) {
+          if (secObj[String(v)]) sampleLines.push(`${v}. ${secObj[String(v)]}`);
+        }
+      }
+      if (!sampleLines || !sampleLines.length) {
+        sampleLines = Object.keys(secObj).map(Number).sort((a, b) => a - b).slice(0, 4).map(k => secObj[String(k)]);
+      }
       return {
         reference: workKey,
         translation: ancMeta.subtitle,
