@@ -142,7 +142,15 @@
     ["Mandukya Upanishad", /\bMandukya\b/i],
     ["Chandogya Upanishad", /\bChandogya\b/i],
     ["Aitareya Upanishad / Brahmana", /\bAitareya\b/i],
-    ["Bhagavad Gita", /\bBhagavad[-\s]?Gita\b|\bGita\b/i],
+    ["Bhagavad Gita", /\bBhagavad[-\s]?Gita\b|\bGita\b/i, (_m, text) => {
+      const before = /\bch(?:apter)?\.?\s*(\d+)[,\s]+(?:verses?|vv?\.?)\s*(\d+(?:\s*[-\u2013]\s*\d+)?)\s+(?:of\s+(?:the\s+)?)?["\u201c']?(?:Bhagavad[-\s]?Gita|Gita)\b/i.exec(text);
+      const after = /\b(?:Bhagavad[-\s]?Gita|Gita)["\u201d']?[,\s]+(?:ch(?:apter)?\.?\s*)?(\d+)\s*(?::|,\s*(?:verses?|vv?\.?)\s*)\s*(\d+(?:\s*[-\u2013]\s*\d+)?)/i.exec(text);
+      const hit = before || after;
+      if (!hit) return "Bhagavad Gita";
+      const ch = hit[1];
+      const vs = hit[2].replace(/\s+/g, "").replace(/\u2013/g, "-");
+      return `Bhagavad Gita ${ch}:${vs}`;
+    }],
     ["Rig Veda", /\bRig[-\s]?Vedas?\b/i],
     ["Vedas", /\bVedas?\b/i],
     ["Dhammapada", /\bDhammapada\b/i],

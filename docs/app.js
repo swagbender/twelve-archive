@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222152609-autodbe728",
+    "date": "2026-12-22",
+    "time": "3:27 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261222150537-auto4bf19b",
     "date": "2026-12-22",
     "time": "3:13 PM",
@@ -14687,7 +14695,15 @@ document.addEventListener("keydown", (e) => {
     ["Mandukya Upanishad", /\bMandukya\b/i],
     ["Chandogya Upanishad", /\bChandogya\b/i],
     ["Aitareya Upanishad / Brahmana", /\bAitareya\b/i],
-    ["Bhagavad Gita", /\bBhagavad[-\s]?Gita\b|\bGita\b/i],
+    ["Bhagavad Gita", /\bBhagavad[-\s]?Gita\b|\bGita\b/i, (_m, text) => {
+      const before = /\bch(?:apter)?\.?\s*(\d+)[,\s]+(?:verses?|vv?\.?)\s*(\d+(?:\s*[-\u2013]\s*\d+)?)\s+(?:of\s+(?:the\s+)?)?["\u201c']?(?:Bhagavad[-\s]?Gita|Gita)\b/i.exec(text);
+      const after = /\b(?:Bhagavad[-\s]?Gita|Gita)["\u201d']?[,\s]+(?:ch(?:apter)?\.?\s*)?(\d+)\s*(?::|,\s*(?:verses?|vv?\.?)\s*)\s*(\d+(?:\s*[-\u2013]\s*\d+)?)/i.exec(text);
+      const hit = before || after;
+      if (!hit) return "Bhagavad Gita";
+      const ch = hit[1];
+      const vs = hit[2].replace(/\s+/g, "").replace(/\u2013/g, "-");
+      return `Bhagavad Gita ${ch}:${vs}`;
+    }],
     ["Rig Veda", /\bRig[-\s]?Vedas?\b/i],
     ["Vedas", /\bVedas?\b/i],
     ["Dhammapada", /\bDhammapada\b/i],
