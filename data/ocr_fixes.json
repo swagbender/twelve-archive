@@ -1943,6 +1943,26 @@
     [
       "\\-\\-\\-\\s+potential,\"\\s+it\\s+\"goes\\b",
       "… potential,\" it \"goes"
+    ],
+    [
+      "\\.\\.\\.\\s+the\\s+revealed\\s+tracts\\b",
+      "... The revealed tracts"
+    ],
+    [
+      "\\bsocalled\\b",
+      "so-called"
+    ],
+    [
+      "\\-\\s+Spell:\\s+An\\s+ability\\b",
+      "• Spell: An ability"
+    ],
+    [
+      "\\bexpectancy\\s+\\-\\s+This\\s+stillness\\b",
+      "expectancy. This stillness"
+    ],
+    [
+      "'\\s+Do\\s+not\\s+be\\s+afraid\\b",
+      "• Do not be afraid"
     ]
   ]
 }

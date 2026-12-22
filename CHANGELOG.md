@@ -3,6 +3,11 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[OCR Fix]** `9:34 AM` Fixed OCR: ' Do not be afraid → • Do not be afraid _(p.1475)_
+- **[OCR Fix]** `9:32 AM` Fixed OCR: expectancy - This stillness → expectancy. This stillness _(p.1473)_
+- **[OCR Fix]** `9:32 AM` Fixed OCR: - Spell: An ability → • Spell: An ability _(p.1472)_
+- **[OCR Fix]** `9:32 AM` Fixed OCR: socalled → so-called _(p.1469)_
+- **[OCR Fix]** `9:32 AM` Fixed OCR: ... the revealed tracts → ... The revealed tracts _(p.1469)_
 - **[UI]** `9:26 AM` Updated UI & reader components: sw.js
 - **[UI]** `9:15 AM` Updated UI & reader components: sw.js
 - **[UI]** `8:45 AM` Updated UI & reader components: update_archive.sh, sw.js

@@ -1,6 +1,71 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222093229-4",
+    "date": "2026-12-22",
+    "time": "9:34 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: ' Do not be afraid → • Do not be afraid",
+    "pages": [
+      {
+        "label": "p.1475",
+        "g": 1475
+      }
+    ]
+  },
+  {
+    "id": "20261222093229-3",
+    "date": "2026-12-22",
+    "time": "9:32 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: expectancy - This stillness → expectancy. This stillness",
+    "pages": [
+      {
+        "label": "p.1473",
+        "g": 1473
+      }
+    ]
+  },
+  {
+    "id": "20261222093229-2",
+    "date": "2026-12-22",
+    "time": "9:32 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Spell: An ability → • Spell: An ability",
+    "pages": [
+      {
+        "label": "p.1472",
+        "g": 1472
+      }
+    ]
+  },
+  {
+    "id": "20261222093229-1",
+    "date": "2026-12-22",
+    "time": "9:32 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: socalled → so-called",
+    "pages": [
+      {
+        "label": "p.1469",
+        "g": 1469
+      }
+    ]
+  },
+  {
+    "id": "20261222093229-0",
+    "date": "2026-12-22",
+    "time": "9:32 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: ... the revealed tracts → ... The revealed tracts",
+    "pages": [
+      {
+        "label": "p.1469",
+        "g": 1469
+      }
+    ]
+  },
+  {
     "id": "20261222092547-auto4bf19b",
     "date": "2026-12-22",
     "time": "9:26 AM",
