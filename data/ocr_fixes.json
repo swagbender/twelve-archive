@@ -1895,6 +1895,26 @@
     [
       "\"\\s+You\\s+will\\s+not\\s+certainly\\b",
       "\"You will not certainly"
+    ],
+    [
+      "\\byou\\s+will\\s+die\\.\\s+'\\s+\"",
+      "you will die.'\""
+    ],
+    [
+      "\\bevil\\.\\s+\"",
+      "evil.\""
+    ],
+    [
+      "\\bflaming\\s+sword\\)\\s+;\\s+to\\s+guard\\b",
+      "flaming sword); to guard"
+    ],
+    [
+      "\\-\\s+obfuscates\\b",
+      "- Obfuscates"
+    ],
+    [
+      "\\-\\s+Astray\\s+:\\s+Away\\b",
+      "• Astray: Away"
     ]
   ]
 }

@@ -1,6 +1,79 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221211719-auto4bf19b",
+    "date": "2026-12-21",
+    "time": "9:19 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261221211713-4",
+    "date": "2026-12-21",
+    "time": "9:17 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Astray : Away → • Astray: Away",
+    "pages": [
+      {
+        "label": "p.1443",
+        "g": 1443
+      }
+    ]
+  },
+  {
+    "id": "20261221211713-3",
+    "date": "2026-12-21",
+    "time": "9:17 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - obfuscates → - Obfuscates",
+    "pages": [
+      {
+        "label": "p.1441",
+        "g": 1441
+      }
+    ]
+  },
+  {
+    "id": "20261221211713-2",
+    "date": "2026-12-21",
+    "time": "9:17 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: flaming sword) ; to guard → flaming sword); to guard",
+    "pages": [
+      {
+        "label": "p.1441",
+        "g": 1441
+      }
+    ]
+  },
+  {
+    "id": "20261221211713-1",
+    "date": "2026-12-21",
+    "time": "9:17 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: evil. \" → evil.\"",
+    "pages": [
+      {
+        "label": "p.1439",
+        "g": 1439
+      }
+    ]
+  },
+  {
+    "id": "20261221211713-0",
+    "date": "2026-12-21",
+    "time": "9:17 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: you will die. ' \" → you will die.'\"",
+    "pages": [
+      {
+        "label": "p.1439",
+        "g": 1439
+      }
+    ]
+  },
+  {
     "id": "20261221205834-auto4bf19b",
     "date": "2026-12-21",
     "time": "9:05 PM",

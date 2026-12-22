@@ -3,6 +3,12 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `9:19 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:17 PM` Fixed OCR: - Astray : Away → • Astray: Away _(p.1443)_
+- **[OCR Fix]** `9:17 PM` Fixed OCR: - obfuscates → - Obfuscates _(p.1441)_
+- **[OCR Fix]** `9:17 PM` Fixed OCR: flaming sword) ; to guard → flaming sword); to guard _(p.1441)_
+- **[OCR Fix]** `9:17 PM` Fixed OCR: evil. " → evil." _(p.1439)_
+- **[OCR Fix]** `9:17 PM` Fixed OCR: you will die. ' " → you will die.'" _(p.1439)_
 - **[UI]** `9:05 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `8:56 PM` Fixed OCR: " You will not certainly → "You will not certainly _(p.1439)_
 - **[OCR Fix]** `8:56 PM` Fixed OCR: garden , and → garden, and _(p.1439)_
