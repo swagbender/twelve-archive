@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261222120328-auto4bf19b",
     "date": "2026-12-22",
-    "time": "12:03 PM",
+    "time": "12:08 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -9828,10 +9828,20 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 
   function getCurG() {
     try {
-      return typeof currentPeekG !== "undefined" && currentPeekG ? Number(currentPeekG) : null;
-    } catch (_) {
-      return null;
-    }
+      if (typeof currentPeekG !== "undefined" && currentPeekG) return Number(currentPeekG);
+      if (window.currentPeekG) return Number(window.currentPeekG);
+      const qP = parseInt(new URLSearchParams(location.search).get("p") || "", 10);
+      if (Number.isFinite(qP) && qP > 0) return qP;
+      const drawer = document.getElementById("peek-drawer");
+      if (drawer) {
+        const m = (drawer.innerText || "").match(/Page\s+([\d,]+)\s+of\s+[\d,]+/i);
+        if (m) {
+          const n = parseInt(m[1].replace(/,/g, ""), 10);
+          if (Number.isFinite(n) && n > 0) return n;
+        }
+      }
+    } catch (_) {}
+    return null;
   }
 
   function formatPageLabel(g) {

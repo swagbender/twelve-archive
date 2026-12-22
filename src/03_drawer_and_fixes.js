@@ -1389,10 +1389,20 @@
 
   function getCurG() {
     try {
-      return typeof currentPeekG !== "undefined" && currentPeekG ? Number(currentPeekG) : null;
-    } catch (_) {
-      return null;
-    }
+      if (typeof currentPeekG !== "undefined" && currentPeekG) return Number(currentPeekG);
+      if (window.currentPeekG) return Number(window.currentPeekG);
+      const qP = parseInt(new URLSearchParams(location.search).get("p") || "", 10);
+      if (Number.isFinite(qP) && qP > 0) return qP;
+      const drawer = document.getElementById("peek-drawer");
+      if (drawer) {
+        const m = (drawer.innerText || "").match(/Page\s+([\d,]+)\s+of\s+[\d,]+/i);
+        if (m) {
+          const n = parseInt(m[1].replace(/,/g, ""), 10);
+          if (Number.isFinite(n) && n > 0) return n;
+        }
+      }
+    } catch (_) {}
+    return null;
   }
 
   function formatPageLabel(g) {
