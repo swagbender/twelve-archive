@@ -579,7 +579,34 @@ LINT_PY
   if [ "$SKIP_TESTS" -eq 1 ]; then
     echo "[--skip-tests] Skipping Playwright browser suite (text/data-only update)."
   else
-    python3 "$ROOT/test_ui.py"
+    _twelve_progress 65 "Running Playwright browser suite (test_ui.py)..."
+    echo ""
+    python3 -u - "$ROOT/test_ui.py" <<'TEST_ETA_PY'
+import re, subprocess, sys, time
+
+t0 = time.time()
+proc = subprocess.Popen(
+    [sys.executable, "-u", sys.argv[1]],
+    stdout=subprocess.PIPE,
+    stderr=subprocess.STDOUT,
+    text=True,
+    bufsize=1,
+)
+pat = re.compile(r"\b(\d+)\s*/\s*(\d+)\b")
+for line in proc.stdout:
+    line = line.rstrip("\n")
+    m = pat.search(line)
+    if m:
+        cur, total = int(m.group(1)), int(m.group(2))
+        if 0 < cur < total:
+            elapsed = time.time() - t0
+            rem = int(round(elapsed * (total - cur) / cur))
+            eta = f"{rem // 60}m {rem % 60:02d}s" if rem >= 60 else f"{rem}s"
+            print(f"{line}  [ETA ~{eta}]", flush=True)
+            continue
+    print(line, flush=True)
+sys.exit(proc.wait())
+TEST_ETA_PY
   fi
   cp -f "$ROOT/app.js" "$ROOT/docs/app.js" && cp -f "$ROOT/sw.js" "$ROOT/docs/sw.js"
   [ -f "$ROOT/sw.js" ] && cp -f "$ROOT/sw.js" "$ROOT/docs/sw.js"
