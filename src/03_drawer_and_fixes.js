@@ -862,7 +862,16 @@
       return;
     }
     const existingIdx = fixQueue.findIndex(x => x.bad === bad);
-    const entry = { bad, good, g: currentPeekG || null };
+    let resolvedG = currentPeekG || null;
+    try {
+      const sel = window.getSelection && window.getSelection();
+      const node = sel && (sel.anchorNode || sel.focusNode);
+      const el = node ? (node.nodeType === 1 ? node : node.parentElement) : null;
+      const card = el && typeof el.closest === "function" ? el.closest("[data-scroll-g]") : null;
+      const sg = card ? parseInt(card.getAttribute("data-scroll-g"), 10) : NaN;
+      if (Number.isFinite(sg) && sg > 0) resolvedG = sg;
+    } catch (_e) {}
+    const entry = { bad, good, g: resolvedG };
     if (existingIdx >= 0) fixQueue[existingIdx] = entry;
     else fixQueue.push(entry);
     saveFixQueue();
