@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `2:31 PM` Updated UI & reader components: sw.js
 - **[UI]** `2:23 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:19 PM` Fixed OCR: which affect The emotional life → which affect the emotional life _(p.1579)_
 - **[OCR Fix]** `2:19 PM` Fixed OCR: 1-3 % of the adult population ... Only → 1-3 % of the adult population... Only _(p.1575)_
