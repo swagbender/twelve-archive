@@ -1,6 +1,40 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222134143-auto4bf19b",
+    "date": "2026-12-22",
+    "time": "1:41 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261222133723-1",
+    "date": "2026-12-22",
+    "time": "1:37 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: 5 / 17 / 22 → 5/17/22",
+    "pages": [
+      {
+        "label": "p.1573",
+        "g": 1573
+      }
+    ]
+  },
+  {
+    "id": "20261222133723-0",
+    "date": "2026-12-22",
+    "time": "1:37 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Astride: with a leg → Astride: With a leg",
+    "pages": [
+      {
+        "label": "p.1570",
+        "g": 1570
+      }
+    ]
+  },
+  {
     "id": "20261222133121-auto4bf19b",
     "date": "2026-12-22",
     "time": "1:34 PM",

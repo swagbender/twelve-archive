@@ -2099,6 +2099,14 @@
     [
       "'\\s+The\\s+path\\s+of\\s+the\\b",
       "• The path of the"
+    ],
+    [
+      "\\bAstride:\\s+with\\s+a\\s+leg\\b",
+      "Astride: With a leg"
+    ],
+    [
+      "\\b5\\s+/\\s+17\\s+/\\s+22\\b",
+      "5/17/22"
     ]
   ]
 }
