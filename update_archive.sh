@@ -685,11 +685,16 @@ PYEOF
 fi
 
 mkdir -p "$ROOT/backups/shell"
+_shell_backed=0
 for _dotfile in "$HOME/.zshrc" "$HOME/.zprofile" "$HOME/.zshenv" "$HOME/.p10k.zsh" "$HOME/.gitconfig"; do
-  [ -f "$_dotfile" ] && cp -a "$_dotfile" "$ROOT/backups/shell/"
+  if [ -f "$_dotfile" ]; then
+    cp -a "$_dotfile" "$ROOT/backups/shell/"
+    _shell_backed=$((_shell_backed + 1))
+  fi
 done
 [ -d "$HOME/.oh-my-zsh/custom" ] && rsync -a --delete "$HOME/.oh-my-zsh/custom/" "$ROOT/backups/shell/oh-my-zsh-custom/"
-_twelve_run 95 "Backing up Gist state..." python3 "$ROOT/tools/backup_gist_state.py"
+echo "Backed up $_shell_backed shell dotfiles -> backups/shell/"
+_twelve_run 95 "Backing up Cloudflare KV state (JSON)..." python3 "$ROOT/tools/backup_gist_state.py"
 _twelve_run 97 "Backing up VLM overrides..." python3 - <<'VLM_BAK_PY'
 import datetime, hashlib, os, shutil
 from pathlib import Path
