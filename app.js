@@ -2,6 +2,53 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221194730-auto4bf19b",
+    "date": "2026-12-21",
+    "time": "7:49 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261221194725-2",
+    "date": "2026-12-21",
+    "time": "7:47 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Ye shall not need → • Ye shall not need",
+    "pages": [
+      {
+        "label": "p.1430",
+        "g": 1430
+      }
+    ]
+  },
+  {
+    "id": "20261221194725-1",
+    "date": "2026-12-21",
+    "time": "7:47 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Awakened Consciousness: → • Awakened Consciousness:",
+    "pages": [
+      {
+        "label": "p.1430",
+        "g": 1430
+      }
+    ]
+  },
+  {
+    "id": "20261221194725-0",
+    "date": "2026-12-21",
+    "time": "7:47 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Be still and KNOW → • Be still and KNOW",
+    "pages": [
+      {
+        "label": "p.1429",
+        "g": 1429
+      }
+    ]
+  },
+  {
     "id": "20261221193427-auto4bf19b",
     "date": "2026-12-21",
     "time": "7:39 PM",

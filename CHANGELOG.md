@@ -3,6 +3,10 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `7:49 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `7:47 PM` Fixed OCR: - Ye shall not need → • Ye shall not need _(p.1430)_
+- **[OCR Fix]** `7:47 PM` Fixed OCR: - Awakened Consciousness: → • Awakened Consciousness: _(p.1430)_
+- **[OCR Fix]** `7:47 PM` Fixed OCR: - Be still and KNOW → • Be still and KNOW _(p.1429)_
 - **[UI]** `7:39 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `7:32 PM` Fixed OCR: - It is not the words → • It is not the words _(p.1429)_
 - **[OCR Fix]** `7:32 PM` Fixed OCR: - Doublespeak: The ability to lie → • Doublespeak: The ability to lie _(p.1424)_

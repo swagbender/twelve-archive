@@ -1835,6 +1835,18 @@
     [
       "\\-\\s+It\\s+is\\s+not\\s+the\\s+words\\b",
       "• It is not the words"
+    ],
+    [
+      "\\-\\s+Be\\s+still\\s+and\\s+KNOW\\b",
+      "• Be still and KNOW"
+    ],
+    [
+      "\\-\\s+Awakened\\s+Consciousness:",
+      "• Awakened Consciousness:"
+    ],
+    [
+      "\\-\\s+Ye\\s+shall\\s+not\\s+need\\b",
+      "• Ye shall not need"
     ]
   ]
 }
