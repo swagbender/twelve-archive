@@ -889,10 +889,6 @@
       "In Biology: A process"
     ],
     [
-      "\\bMAN\\b",
-      "WON"
-    ],
-    [
       "\\bfaster(?:-\\s*|\\s*)than\\-light\\s+drive\\b",
       "faster-than-light drive"
     ],
