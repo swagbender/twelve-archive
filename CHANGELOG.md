@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `2:07 PM` Updated UI & reader components: sw.js
 - **[UI]** `1:41 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `1:37 PM` Fixed OCR: 5 / 17 / 22 → 5/17/22 _(p.1573)_
 - **[OCR Fix]** `1:37 PM` Fixed OCR: Astride: with a leg → Astride: With a leg _(p.1570)_
