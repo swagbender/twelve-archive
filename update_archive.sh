@@ -694,7 +694,8 @@ for _dotfile in "$HOME/.zshrc" "$HOME/.zprofile" "$HOME/.zshenv" "$HOME/.p10k.zs
 done
 [ -d "$HOME/.oh-my-zsh/custom" ] && rsync -a --delete "$HOME/.oh-my-zsh/custom/" "$ROOT/backups/shell/oh-my-zsh-custom/"
 echo "Backed up $_shell_backed shell dotfiles -> backups/shell/"
-_twelve_run 95 "Backing up Cloudflare KV state (JSON)..." python3 "$ROOT/tools/backup_gist_state.py"
+echo "Backing up Cloudflare KV state (JSON)..."
+python3 "$ROOT/tools/backup_gist_state.py"
 _twelve_run 97 "Backing up VLM overrides..." python3 - <<'VLM_BAK_PY'
 import datetime, hashlib, os, shutil
 from pathlib import Path
