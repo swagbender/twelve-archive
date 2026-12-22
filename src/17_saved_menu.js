@@ -134,7 +134,7 @@
 
     // Section 2: Saved Bookmarks
     const savedHeader = `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px 4px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.12);border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
-      <span>SAVED PAGES (${saved.length})</span>
+      <span>SAVED PAGES (${saved.length})</span><button type="button" id="tsm-open-btn" style="background:none;border:none;color:#f5d77f;font-size:0.7rem;cursor:pointer;text-decoration:underline;margin-left:auto;">View Full</button>
       <span>Click to jump</span>
     </div>`;
     if (saved.length) {
@@ -253,4 +253,176 @@
   const initialG = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
   if (initialG > 0) recordRecentPage(initialG);
   renderSavedMenu();
+
+  // --- Full Saved Pages Modal Overlay (works in Search & Reader) ---
+  function ensureSavedModalStyles() {
+    if (document.getElementById("twelve-saved-modal-css")) return;
+    const st = document.createElement("style");
+    st.id = "twelve-saved-modal-css";
+    st.textContent = `
+      #twelve-saved-modal {
+        position: fixed; inset: 0; z-index: 99990;
+        background: rgba(6, 8, 14, 0.82); backdrop-filter: blur(4px);
+        display: none; align-items: center; justify-content: center; padding: 16px;
+      }
+      #twelve-saved-modal.is-open { display: flex; }
+      .tsm-dialog {
+        width: min(760px, 100%); max-height: 86vh;
+        background: #0f131d; border: 1px solid rgba(212, 175, 55, 0.34);
+        border-radius: 12px; display: flex; flex-direction: column; overflow: hidden;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65); color: #e2e8f0;
+      }
+      .tsm-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 12px 16px; border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        background: rgba(16, 20, 30, 0.95);
+      }
+      .tsm-title { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: #f5d77f; font-weight: 600; }
+      .tsm-body { padding: 12px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+      .tsm-card {
+        border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 9px;
+        padding: 10px 12px; background: rgba(17, 24, 39, 0.65);
+      }
+      .tsm-meta { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #f5d77f; margin-bottom: 6px; }
+      .tsm-text { font-size: 0.88rem; line-height: 1.5; color: #e2e8f0; white-space: pre-wrap; }
+      .tsm-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+      .tsm-btn {
+        background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.35);
+        color: #f8fafc; border-radius: 6px; padding: 4px 9px; font-size: 0.74rem; cursor: pointer;
+      }
+      .tsm-btn:hover { background: rgba(212, 175, 55, 0.25); }
+      .tsm-btn-danger { border-color: rgba(248, 113, 113, 0.4); color: #fca5a5; background: rgba(127, 29, 29, 0.22); }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function escapeSavedHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  const expandedSavedPages = new Set();
+  let expandAllSaved = false;
+
+  function renderSavedModal() {
+    ensureSavedModalStyles();
+    let modal = document.getElementById("twelve-saved-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "twelve-saved-modal";
+      modal.innerHTML = `
+        <div class="tsm-dialog" role="dialog" aria-modal="true" aria-label="Saved Pages">
+          <div class="tsm-head">
+            <span class="tsm-title" id="tsm-title">SAVED PAGES (0)</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="tsm-btn" id="tsm-toggle-all">Expand All</button>
+              <button type="button" class="tsm-btn" id="tsm-close">Close</button>
+            </div>
+          </div>
+          <div class="tsm-body" id="tsm-body"></div>
+        </div>
+      `;
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("is-open");
+      });
+      modal.querySelector("#tsm-close").addEventListener("click", () => {
+        modal.classList.remove("is-open");
+      });
+      modal.querySelector("#tsm-toggle-all").addEventListener("click", () => {
+        expandAllSaved = !expandAllSaved;
+        expandedSavedPages.clear();
+        renderSavedModal();
+      });
+      document.body.appendChild(modal);
+    }
+
+    const pages = getSavedPages()
+      .map((item) => {
+        if (item && typeof item === 'object' && item.g != null) return item;
+        const g = Number(item);
+        return (typeof PAGE_BY_G !== 'undefined' && PAGE_BY_G.get) ? PAGE_BY_G.get(g) : null;
+      })
+      .filter(Boolean);
+    modal.querySelector("#tsm-title").textContent = `SAVED PAGES (${pages.length})`;
+    modal.querySelector("#tsm-toggle-all").textContent = expandAllSaved ? "Collapse All" : "Expand All";
+
+    const body = modal.querySelector("#tsm-body");
+    if (!pages.length) {
+      body.innerHTML = `<div style="padding:24px;text-align:center;color:#94a3b8;font-size:0.86rem;">No saved pages yet.</div>`;
+      return;
+    }
+
+    body.innerHTML = pages.map((p) => {
+      const fullText = (p.x || "").trim();
+      const snippet = fullText.replace(/\s+/g, " ").slice(0, 180);
+      const isExpanded = expandAllSaved || expandedSavedPages.has(p.g);
+      const display = isExpanded ? fullText : (snippet + (fullText.length > 180 ? "…" : ""));
+      return `
+        <div class="tsm-card" data-tsm-g="${p.g}">
+          <div class="tsm-meta">Page ${p.g.toLocaleString()} &bull; Vol ${p.v} (p. ${p.l}) &bull; ${escapeSavedHtml(p.d)}</div>
+          <div class="tsm-text">${escapeSavedHtml(display)}</div>
+          <div class="tsm-actions">
+            <button type="button" class="tsm-btn" data-tsm-act="toggle" data-g="${p.g}">${isExpanded ? "Show Snippet" : "Show Full Text"}</button>
+            <button type="button" class="tsm-btn" data-tsm-act="open" data-g="${p.g}">Open Page</button>
+            <button type="button" class="tsm-btn tsm-btn-danger" data-tsm-act="remove" data-g="${p.g}">Remove</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    body.querySelectorAll("[data-tsm-act]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const g = Number(b.getAttribute("data-g"));
+        const act = b.getAttribute("data-tsm-act");
+        if (act === "toggle") {
+          if (expandAllSaved) {
+            expandAllSaved = false;
+            pages.forEach((pg) => {
+              if (pg.g !== g) expandedSavedPages.add(pg.g);
+            });
+          } else if (expandedSavedPages.has(g)) {
+            expandedSavedPages.delete(g);
+          } else {
+            expandedSavedPages.add(g);
+          }
+          renderSavedModal();
+        } else if (act === "open") {
+          modal.classList.remove("is-open");
+          if (typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
+        } else if (act === "remove") {
+          if (typeof window.toggleStarPage === "function") window.toggleStarPage(g);
+          renderSavedModal();
+          renderSavedMenu();
+        }
+      });
+    });
+  }
+
+  function openSavedModal() {
+    renderSavedModal();
+    const modal = document.getElementById("twelve-saved-modal");
+    if (modal) modal.classList.add("is-open");
+  }
+
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest("#tsm-open-btn") : null;
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    openSavedModal();
+  }, true);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const modal = document.getElementById("twelve-saved-modal");
+      if (modal && modal.classList.contains("is-open")) {
+        e.stopPropagation();
+        modal.classList.remove("is-open");
+      }
+    }
+  }, true);
+
 })();
