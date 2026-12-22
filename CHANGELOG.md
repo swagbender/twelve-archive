@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
-- **[UI]** `11:02 AM` Updated UI & reader components: sw.js
+- **[UI]** `11:10 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `10:58 AM` Fixed OCR: - There's only so much → • There's only so much _(p.1516)_
 - **[OCR Fix]** `10:58 AM` Fixed OCR: - Communist Totalitarianism: → • Communist Totalitarianism: _(p.1516)_
 - **[OCR Fix]** `10:58 AM` Fixed OCR: - Holocaust: Jews → • Holocaust: Jews _(p.1516)_
