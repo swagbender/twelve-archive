@@ -1963,6 +1963,34 @@
     [
       "'\\s+Do\\s+not\\s+be\\s+afraid\\b",
       "• Do not be afraid"
+    ],
+    [
+      "\\-\\s+\\-\\s+outer\\s+world\\s+of\\s+form\\.",
+      "... outer world of form."
+    ],
+    [
+      "•\\s+Shun\\s+:\\s+Persistently\\s+avoid\\b",
+      "• Shun: Persistently avoid"
+    ],
+    [
+      "\\bDid\\s+you\\s+ask\\s+me\\s+to\\s+name\\b",
+      "• Did you ask me to name"
+    ],
+    [
+      "\\-\\s+But,\\s+you\\s+see,",
+      "• But, you see,"
+    ],
+    [
+      "\\-\\s+You\\s+want\\s+to\\s+be\\s+yourself\\b",
+      "• You want to be yourself"
+    ],
+    [
+      "\\-\\s+I\\s+live\\s+in\\s+the\\s+future\\.",
+      "• I live in the future."
+    ],
+    [
+      "\\-\\s+\"\\s+No\\s+man\\s+can\\s+walk\\b",
+      "• \"No man can walk"
     ]
   ]
 }

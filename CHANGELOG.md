@@ -3,6 +3,14 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `10:13 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `10:09 AM` Fixed OCR: - " No man can walk → • "No man can walk _(p.1495)_
+- **[OCR Fix]** `10:09 AM` Fixed OCR: - I live in the future. → • I live in the future. _(p.1495)_
+- **[OCR Fix]** `10:09 AM` Fixed OCR: - You want to be yourself → • You want to be yourself _(p.1494)_
+- **[OCR Fix]** `10:09 AM` Fixed OCR: - But, you see, → • But, you see, _(p.1494)_
+- **[OCR Fix]** `10:09 AM` Fixed OCR: Did you ask me to name → • Did you ask me to name _(p.1492)_
+- **[OCR Fix]** `10:09 AM` Fixed OCR: • Shun : Persistently avoid → • Shun: Persistently avoid _(p.1487)_
+- **[OCR Fix]** `10:09 AM` Fixed OCR: - - outer world of form. → ... outer world of form. _(p.1482)_
 - **[OCR Fix]** `9:34 AM` Fixed OCR: ' Do not be afraid → • Do not be afraid _(p.1475)_
 - **[OCR Fix]** `9:32 AM` Fixed OCR: expectancy - This stillness → expectancy. This stillness _(p.1473)_
 - **[OCR Fix]** `9:32 AM` Fixed OCR: - Spell: An ability → • Spell: An ability _(p.1472)_

@@ -2,6 +2,105 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222101106-auto4bf19b",
+    "date": "2026-12-22",
+    "time": "10:13 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261222100929-6",
+    "date": "2026-12-22",
+    "time": "10:09 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - \" No man can walk → • \"No man can walk",
+    "pages": [
+      {
+        "label": "p.1495",
+        "g": 1495
+      }
+    ]
+  },
+  {
+    "id": "20261222100929-5",
+    "date": "2026-12-22",
+    "time": "10:09 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - I live in the future. → • I live in the future.",
+    "pages": [
+      {
+        "label": "p.1495",
+        "g": 1495
+      }
+    ]
+  },
+  {
+    "id": "20261222100929-4",
+    "date": "2026-12-22",
+    "time": "10:09 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - You want to be yourself → • You want to be yourself",
+    "pages": [
+      {
+        "label": "p.1494",
+        "g": 1494
+      }
+    ]
+  },
+  {
+    "id": "20261222100929-3",
+    "date": "2026-12-22",
+    "time": "10:09 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - But, you see, → • But, you see,",
+    "pages": [
+      {
+        "label": "p.1494",
+        "g": 1494
+      }
+    ]
+  },
+  {
+    "id": "20261222100929-2",
+    "date": "2026-12-22",
+    "time": "10:09 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Did you ask me to name → • Did you ask me to name",
+    "pages": [
+      {
+        "label": "p.1492",
+        "g": 1492
+      }
+    ]
+  },
+  {
+    "id": "20261222100929-1",
+    "date": "2026-12-22",
+    "time": "10:09 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: • Shun : Persistently avoid → • Shun: Persistently avoid",
+    "pages": [
+      {
+        "label": "p.1487",
+        "g": 1487
+      }
+    ]
+  },
+  {
+    "id": "20261222100929-0",
+    "date": "2026-12-22",
+    "time": "10:09 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - - outer world of form. → ... outer world of form.",
+    "pages": [
+      {
+        "label": "p.1482",
+        "g": 1482
+      }
+    ]
+  },
+  {
     "id": "20261222093229-4",
     "date": "2026-12-22",
     "time": "9:34 AM",
