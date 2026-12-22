@@ -3,6 +3,13 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `9:00 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `8:56 PM` Fixed OCR: " You will not certainly → "You will not certainly _(p.1439)_
+- **[OCR Fix]** `8:56 PM` Fixed OCR: garden , and → garden, and _(p.1439)_
+- **[OCR Fix]** `8:56 PM` Fixed OCR: did say , ' You must → did say, 'You must _(p.1439)_
+- **[OCR Fix]** `8:56 PM` Fixed OCR: " We may eat → "We may eat _(p.1439)_
+- **[OCR Fix]** `8:56 PM` Fixed OCR: " Did God → "Did God _(p.1438)_
+- **[OCR Fix]** `8:56 PM` Fixed OCR: say, ' You must → say, 'You must _(p.1438)_
 - **[UI]** `8:49 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `8:46 PM` Fixed OCR: ' You mus → 'You mus _(p.1438)_
 - **[OCR Fix]** `8:46 PM` Fixed OCR: - " You are free → • "You are free _(p.1438)_

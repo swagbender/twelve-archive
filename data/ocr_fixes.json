@@ -1871,6 +1871,30 @@
     [
       "'\\s+You\\s+mus\\b",
       "'You mus"
+    ],
+    [
+      "\\bsay,\\s+'\\s+You\\s+must\\b",
+      "say, 'You must"
+    ],
+    [
+      "\"\\s+Did\\s+God\\b",
+      "\"Did God"
+    ],
+    [
+      "\"\\s+We\\s+may\\s+eat\\b",
+      "\"We may eat"
+    ],
+    [
+      "\\bdid\\s+say\\s+,\\s+'\\s+You\\s+must\\b",
+      "did say, 'You must"
+    ],
+    [
+      "\\bgarden\\s+,\\s+and\\b",
+      "garden, and"
+    ],
+    [
+      "\"\\s+You\\s+will\\s+not\\s+certainly\\b",
+      "\"You will not certainly"
     ]
   ]
 }

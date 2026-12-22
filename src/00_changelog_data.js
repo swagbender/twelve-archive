@@ -1,6 +1,92 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221205834-auto4bf19b",
+    "date": "2026-12-21",
+    "time": "9:00 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261221205657-5",
+    "date": "2026-12-21",
+    "time": "8:56 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: \" You will not certainly → \"You will not certainly",
+    "pages": [
+      {
+        "label": "p.1439",
+        "g": 1439
+      }
+    ]
+  },
+  {
+    "id": "20261221205657-4",
+    "date": "2026-12-21",
+    "time": "8:56 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: garden , and → garden, and",
+    "pages": [
+      {
+        "label": "p.1439",
+        "g": 1439
+      }
+    ]
+  },
+  {
+    "id": "20261221205657-3",
+    "date": "2026-12-21",
+    "time": "8:56 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: did say , ' You must → did say, 'You must",
+    "pages": [
+      {
+        "label": "p.1439",
+        "g": 1439
+      }
+    ]
+  },
+  {
+    "id": "20261221205657-2",
+    "date": "2026-12-21",
+    "time": "8:56 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: \" We may eat → \"We may eat",
+    "pages": [
+      {
+        "label": "p.1439",
+        "g": 1439
+      }
+    ]
+  },
+  {
+    "id": "20261221205657-1",
+    "date": "2026-12-21",
+    "time": "8:56 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: \" Did God → \"Did God",
+    "pages": [
+      {
+        "label": "p.1438",
+        "g": 1438
+      }
+    ]
+  },
+  {
+    "id": "20261221205657-0",
+    "date": "2026-12-21",
+    "time": "8:56 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: say, ' You must → say, 'You must",
+    "pages": [
+      {
+        "label": "p.1438",
+        "g": 1438
+      }
+    ]
+  },
+  {
     "id": "20261221204743-auto4bf19b",
     "date": "2026-12-21",
     "time": "8:49 PM",
