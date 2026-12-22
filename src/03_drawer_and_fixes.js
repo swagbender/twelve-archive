@@ -1363,3 +1363,230 @@
     }
   });
 })();
+
+
+/* === TWELVE_NAV_ANCHOR_AND_HISTORY === */
+(function () {
+  const ANCHOR_KEY = "twelve_return_anchor_v1";
+  const HIST_KEY = "twelve_places_history_v1";
+
+  function getAnchor() {
+    try {
+      const v = parseInt(sessionStorage.getItem(ANCHOR_KEY) || "", 10);
+      return Number.isFinite(v) && v > 0 ? v : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function setAnchor(g) {
+    try {
+      if (g && Number.isFinite(g)) sessionStorage.setItem(ANCHOR_KEY, String(g));
+      else sessionStorage.removeItem(ANCHOR_KEY);
+    } catch (_) {}
+    renderAnchorPill();
+  }
+
+  function getCurG() {
+    try {
+      return typeof currentPeekG !== "undefined" && currentPeekG ? Number(currentPeekG) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function formatPageLabel(g) {
+    try {
+      if (typeof PAGE_BY_G !== "undefined" && PAGE_BY_G.has(g)) {
+        const info = PAGE_BY_G.get(g);
+        if (info && info.v && info.l != null) return `Vol ${info.v} p. ${info.l}`;
+      }
+    } catch (_) {}
+    return `p. ${g}`;
+  }
+
+  function getHistoryItems(excludeG) {
+    let raw = [];
+    try {
+      raw = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
+      if (!Array.isArray(raw)) raw = [];
+    } catch (_) {
+      return [];
+    }
+    const seen = new Set();
+    const out = [];
+    for (let i = raw.length - 1; i >= 0 && out.length < 8; i--) {
+      const item = raw[i];
+      const g = typeof item === "number" ? item : Number(item && (item.g ?? item.page ?? item.global));
+      if (!Number.isFinite(g) || g <= 0 || g === excludeG || seen.has(g)) continue;
+      seen.add(g);
+      out.push({
+        g,
+        label: formatPageLabel(g),
+        snip: (item && typeof item === "object" && (item.q || item.title || item.snippet)) ? String(item.q || item.title || item.snippet).slice(0, 42) : ""
+      });
+    }
+    return out;
+  }
+
+  function ensureStyles() {
+    if (document.getElementById("twelve-anchor-style")) return;
+    const st = document.createElement("style");
+    st.id = "twelve-anchor-style";
+    st.textContent = `
+      #twelve-anchor-pill {
+        position: fixed; bottom: 18px; left: 18px; z-index: 9990;
+        display: none; align-items: center; gap: 6px;
+        background: rgba(18, 22, 30, 0.92); color: #e7c96b;
+        border: 1px solid rgba(212, 175, 55, 0.42); border-radius: 999px;
+        padding: 5px 10px; font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 0.72rem; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+        backdrop-filter: blur(8px);
+      }
+      #twelve-anchor-pill.visible { display: inline-flex; }
+      #twelve-anchor-pill button {
+        background: transparent; border: none; color: inherit; cursor: pointer;
+        font: inherit; padding: 0 2px; line-height: 1.2;
+      }
+      #twelve-anchor-pill button:hover { color: #fff; }
+      #twelve-back-hist-wrap { position: relative; display: inline-flex; align-items: center; margin-left: 2px; }
+      #twelve-back-hist-menu {
+        position: absolute; top: 100%; left: 0; margin-top: 4px; z-index: 9995;
+        min-width: 220px; max-width: 300px;
+        background: #141821; border: 1px solid rgba(212,175,55,0.32);
+        border-radius: 8px; padding: 4px; box-shadow: 0 10px 26px rgba(0,0,0,0.55);
+      }
+      #twelve-back-hist-menu button {
+        display: block; width: 100%; text-align: left;
+        background: transparent; border: none; color: #e5e7eb;
+        padding: 5px 8px; border-radius: 5px; cursor: pointer;
+        font-size: 0.73rem; line-height: 1.3;
+      }
+      #twelve-back-hist-menu button:hover { background: rgba(212,175,55,0.16); color: #fde68a; }
+      #twelve-back-hist-menu .tah-snip { display: block; font-size: 0.66rem; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  let _lastPillState = "";
+  function renderAnchorPill() {
+    ensureStyles();
+    let pill = document.getElementById("twelve-anchor-pill");
+    if (!pill) {
+      pill = document.createElement("div");
+      pill.id = "twelve-anchor-pill";
+      document.body.appendChild(pill);
+    }
+    const drawer = document.getElementById("peek-drawer");
+    const peekOpen = !!(drawer && drawer.classList.contains("open"));
+    const anchorG = getAnchor();
+    const curG = getCurG();
+    const stateKey = `${peekOpen}|${anchorG || ""}|${curG || ""}`;
+    if (stateKey === _lastPillState) return;
+    _lastPillState = stateKey;
+
+    if (!peekOpen && !anchorG) {
+      if (pill.classList.contains("visible")) pill.classList.remove("visible");
+      return;
+    }
+    if (!pill.classList.contains("visible")) pill.classList.add("visible");
+
+    if (anchorG && anchorG !== curG) {
+      pill.innerHTML = `<button type="button" id="twelve-anchor-go" title="Return to anchored page (hotkey: ')">&#8617; ${formatPageLabel(anchorG)}</button><button type="button" id="twelve-anchor-clear" title="Clear anchor">&times;</button>`;
+      document.getElementById("twelve-anchor-go")?.addEventListener("click", () => {
+        if (typeof openPeekDrawer === "function") openPeekDrawer(anchorG);
+      });
+      document.getElementById("twelve-anchor-clear")?.addEventListener("click", () => setAnchor(null));
+    } else if (anchorG && anchorG === curG) {
+      pill.innerHTML = `<button type="button" id="twelve-anchor-clear" title="Anchored here — click or press ';' to unpin">&#9875; Pinned here &times;</button>`;
+      document.getElementById("twelve-anchor-clear")?.addEventListener("click", () => setAnchor(null));
+    } else {
+      pill.innerHTML = `<button type="button" id="twelve-anchor-set" title="Drop a temporary return anchor here (hotkey: ';')">&#9875; Pin page</button>`;
+      document.getElementById("twelve-anchor-set")?.addEventListener("click", () => {
+        const g = getCurG();
+        if (g) setAnchor(g);
+      });
+    }
+  }
+
+  function attachHistoryCaret() {
+    const backBtn = document.getElementById("peek-jump-back-btn");
+    if (!backBtn || document.getElementById("twelve-back-hist-wrap")) return;
+
+    const wrap = document.createElement("span");
+    wrap.id = "twelve-back-hist-wrap";
+
+    const caret = document.createElement("button");
+    caret.type = "button";
+    caret.id = "twelve-back-hist-btn";
+    caret.className = "btn-card-act";
+    caret.style.cssText = "padding:1px 6px;font-size:0.68rem;";
+    caret.title = "Jump back to a recent page";
+    caret.innerHTML = "&#9662;";
+
+    caret.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const existing = document.getElementById("twelve-back-hist-menu");
+      if (existing) { existing.remove(); return; }
+      const items = getHistoryItems(getCurG());
+      const menu = document.createElement("div");
+      menu.id = "twelve-back-hist-menu";
+      if (!items.length) {
+        menu.innerHTML = `<div style="padding:6px 8px;font-size:0.71rem;color:#9ca3af;">No recent pages yet.</div>`;
+      } else {
+        menu.innerHTML = items.map(it =>
+          `<button type="button" data-tah-g="${it.g}"><strong>${it.label}</strong> <span style="opacity:0.65;">(#${it.g})</span>${it.snip ? `<span class="tah-snip">${it.snip.replace(/</g, "&lt;")}</span>` : ""}</button>`
+        ).join("");
+        menu.querySelectorAll("[data-tah-g]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            menu.remove();
+            if (typeof openPeekDrawer === "function") openPeekDrawer(Number(btn.dataset.tahG));
+          });
+        });
+      }
+      wrap.appendChild(menu);
+    });
+
+    wrap.appendChild(caret);
+    backBtn.insertAdjacentElement("afterend", wrap);
+  }
+
+  document.addEventListener("click", (e) => {
+    const menu = document.getElementById("twelve-back-hist-menu");
+    if (menu && !e.target.closest("#twelve-back-hist-wrap")) menu.remove();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = document.activeElement?.tagName;
+    if (["INPUT", "SELECT", "TEXTAREA"].includes(tag) || document.activeElement?.isContentEditable) return;
+    const drawer = document.getElementById("peek-drawer");
+    if (!drawer || !drawer.classList.contains("open")) return;
+
+    if (e.key === ";") {
+      const curG = getCurG();
+      if (!curG) return;
+      setAnchor(getAnchor() === curG ? null : curG);
+    } else if (e.key === "'") {
+      const anchorG = getAnchor();
+      if (anchorG && typeof openPeekDrawer === "function") openPeekDrawer(anchorG);
+    }
+  });
+
+  let _moTimer = null;
+  const mo = new MutationObserver((mutations) => {
+    const relevant = mutations.some((m) => {
+      const t = m.target;
+      if (!t || !t.closest) return true;
+      return !t.closest("#twelve-anchor-pill") && !t.closest("#twelve-back-hist-wrap");
+    });
+    if (!relevant || _moTimer) return;
+    _moTimer = setTimeout(() => {
+      _moTimer = null;
+      attachHistoryCaret();
+      renderAnchorPill();
+    }, 80);
+  });
+  mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  setTimeout(() => { attachHistoryCaret(); renderAnchorPill(); }, 200);
+})();
