@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
-- **[UI]** `6:18 PM` Updated UI & reader components: saved menu, sw.js
+- **[UI]** `6:21 PM` Updated UI & reader components: saved menu, sw.js
 - **[UI]** `5:39 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:35 PM` Fixed OCR: - That intuitive certainty → • That intuitive certainty _(p.1413)_
 - **[OCR Fix]** `5:35 PM` Fixed OCR: achieve it. the Eternal → achieve it. The Eternal _(p.1403)_

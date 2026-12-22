@@ -111,7 +111,7 @@
 
     // Section 1: Recent Pages (jump trail)
     const recentHeader = `<div style="display:flex;justify-content:space-between;align-items:center;padding:2px 4px 4px;border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
-      <span>RECENT PAGES (${recent.length})</span>
+      <span id="tsm-sec-recent">RECENT PAGES (${recent.length})</span>
       ${recent.length ? '<button type="button" id="peek-clear-recent-btn" class="btn-card-act" style="padding:1px 6px;font-size:0.64rem;">Clear</button>' : "<span>Trail</span>"}
     </div>`;
     if (recent.length) {
@@ -123,7 +123,7 @@
     // Section 1.5: Set Places (last 5 Set Place pins)
     const places = getPlaceHistory();
     const placesHeader = `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px 4px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.12);border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
-      <span>SET PLACES (${places.length})</span>
+      <span id="tsm-sec-places">SET PLACES (${places.length})</span>
       ${places.length ? '<button type="button" id="peek-clear-places-btn" class="btn-card-act" style="padding:1px 6px;font-size:0.64rem;">Clear</button>' : "<span>Last 5</span>"}
     </div>`;
     if (places.length) {
@@ -134,7 +134,7 @@
 
     // Section 2: Saved Bookmarks
     const savedHeader = `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px 4px;margin-top:4px;border-top:1px solid rgba(255,255,255,0.12);border-bottom:1px solid rgba(255,255,255,0.08);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">
-      <span>SAVED PAGES (${saved.length})</span><button type="button" id="tsm-open-btn" style="background:none;border:none;color:#f5d77f;font-size:0.7rem;cursor:pointer;text-decoration:underline;margin-left:auto;">View Full</button>
+      <span id="tsm-sec-saved">SAVED PAGES (${saved.length})</span><button type="button" id="tsm-open-btn" style="background:none;border:none;color:#f5d77f;font-size:0.7rem;cursor:pointer;text-decoration:underline;margin-left:auto;">View Full</button>
       <span>Click to jump</span>
     </div>`;
     if (saved.length) {
@@ -424,5 +424,79 @@
       }
     }
   }, true);
+
+
+  // --- Sticky 3-section jump bar (Recent / Set Places / Saved) ---
+  function ensureJumpBarStyles() {
+    if (document.getElementById("tsm-jump-css")) return;
+    const st = document.createElement("style");
+    st.id = "tsm-jump-css";
+    st.textContent = `
+      #tsm-jump-bar {
+        position: sticky; top: 0; z-index: 5;
+        display: flex; gap: 6px; padding: 6px 8px;
+        background: rgba(15, 19, 29, 0.96); backdrop-filter: blur(4px);
+        border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+      }
+      #tsm-jump-bar button {
+        flex: 1; background: rgba(212, 175, 55, 0.08);
+        border: 1px solid rgba(212, 175, 55, 0.28); border-radius: 5px;
+        color: #f5d77f; font-family: 'JetBrains Mono', monospace;
+        font-size: 0.65rem; padding: 3px 6px; cursor: pointer;
+        white-space: nowrap;
+      }
+      #tsm-jump-bar button:hover { background: rgba(212, 175, 55, 0.22); }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function injectJumpBar() {
+    ensureJumpBarStyles();
+    const first = document.getElementById("tsm-sec-recent")
+      || document.getElementById("tsm-sec-places")
+      || document.getElementById("tsm-sec-saved");
+    if (!first) return;
+    // Walk up to the scrollable menu container
+    let scroller = first.parentElement;
+    while (scroller && scroller !== document.body) {
+      const oy = getComputedStyle(scroller).overflowY;
+      if (oy === "auto" || oy === "scroll") break;
+      scroller = scroller.parentElement;
+    }
+    if (!scroller || scroller === document.body) return;
+    if (scroller.querySelector("#tsm-jump-bar")) return;
+    const bar = document.createElement("div");
+    bar.id = "tsm-jump-bar";
+    bar.innerHTML = `
+      <button type="button" data-tsm-jump="tsm-sec-recent">Recent</button>
+      <button type="button" data-tsm-jump="tsm-sec-places">Set Places</button>
+      <button type="button" data-tsm-jump="tsm-sec-saved">Saved</button>
+    `;
+    scroller.insertBefore(bar, scroller.firstChild);
+  }
+
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest("#tsm-jump-bar [data-tsm-jump]") : null;
+    if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const id = btn.getAttribute("data-tsm-jump");
+    const target = document.getElementById(id);
+    const scroller = btn.closest("#tsm-jump-bar").parentElement;
+    if (id === "tsm-sec-recent" && scroller) {
+      scroller.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (target) {
+      const barH = btn.closest("#tsm-jump-bar").offsetHeight || 0;
+      const top = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - barH - 4;
+      scroller.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    }
+  }, true);
+
+  // Re-check whenever the menu re-renders
+  const _tsmObs = new MutationObserver(() => injectJumpBar());
+  _tsmObs.observe(document.body, { childList: true, subtree: true });
+  injectJumpBar();
 
 })();
