@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261222152609-autodbe728",
     "date": "2026-12-22",
-    "time": "3:31 PM",
+    "time": "3:35 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: scripture, sw.js",
     "pages": []
@@ -16712,8 +16712,9 @@ document.addEventListener("keydown", (e) => {
       } else if (initialCite.kind === "other" && getAncientMeta(initialCite.label)) {
         scrState.corpus = "ancient";
         scrState.book = getAncientMeta(initialCite.label).workKey;
-        scrState.chapter = 1;
-        scrState.highlightVerse = null;
+        const cv = /\s(\d+):(\d+)/.exec(initialCite.label || "");
+        scrState.chapter = cv ? Number(cv[1]) : 1;
+        scrState.highlightVerse = cv ? Number(cv[2]) : null;
       }
     }
     scReaderBackdrop.classList.add("open");

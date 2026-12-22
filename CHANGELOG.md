@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
-- **[UI]** `3:31 PM` Updated UI & reader components: scripture, sw.js
+- **[UI]** `3:35 PM` Updated UI & reader components: scripture, sw.js
 - **[UI]** `3:13 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `3:02 PM` Fixed OCR: " At immeasurable distance → "At immeasurable distance _(p.1597)_
 - **[UI]** `2:56 PM` Updated UI & reader components: drawer and fixes, sw.js
