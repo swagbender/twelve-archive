@@ -2063,6 +2063,34 @@
     [
       "\\-\\s+There's\\s+only\\s+so\\s+much\\b",
       "• There's only so much"
+    ],
+    [
+      "\"we\\s+shall\\s+be\\s+changed\\b",
+      "\"We shall be changed"
+    ],
+    [
+      "\\bDevil\\s+:\\s+Lived\\b",
+      "Devil: Lived"
+    ],
+    [
+      "\\bcheat\\s+the\\s+cosmic\\s+law\\s+\\.\\.\\.",
+      "cheat the cosmic law..."
+    ],
+    [
+      "\\.\\.\\s+forgiven\\s+here\\s+and\\s+now\\b",
+      "... forgiven here and now"
+    ],
+    [
+      "\\bwellbeing\\b",
+      "well-being"
+    ],
+    [
+      "\\bphysiology\\s+\\.\\.\\.\\s+sand\\b",
+      "physiology... sand"
+    ],
+    [
+      "•\\s+4th\\s+Dimension\\s+:\\s+Time\\s+•\\s+5th\\s+Dimension\\s+:\\s+Consciousness\\s+•\\s+6th\\s+Dimension\\s+:\\s+Identity\\b",
+      "• 4th Dimension: Time\n\n• 5th Dimension: Consciousness\n\n• 6th Dimension: Identity"
     ]
   ]
 }
