@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[OCR Fix]** `7:25 AM` Fixed OCR: --- potential," it "goes → … potential," it "goes _(p.1457)_
 - **[UI]** `7:21 AM` Updated UI & reader components: scroll stream, page meta bar, sw.js
 
 ## 2026-12-21

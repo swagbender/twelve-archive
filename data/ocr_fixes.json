@@ -1943,6 +1943,10 @@
     [
       "\\-\\s+On\\s+these\\s+two\\b",
       "• On these two"
+    ],
+    [
+      "\\-\\-\\-\\s+potential,\"\\s+it\\s+\"goes\\b",
+      "… potential,\" it \"goes"
     ]
   ]
 }
