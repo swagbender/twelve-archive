@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261222150537-auto4bf19b",
     "date": "2026-12-22",
-    "time": "3:05 PM",
+    "time": "3:13 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -10172,14 +10172,11 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   }
 
   function attachHistoryCaret() {
-    const backBtn = document.getElementById("peek-jump-back-btn");
     const pill = document.getElementById("twelve-anchor-pill");
-    const host = backBtn || pill;
-    if (!host) return;
+    if (!pill) return;
     const existing = document.getElementById("twelve-back-hist-wrap");
     if (existing) {
-      if (backBtn && existing.previousElementSibling === backBtn) return;
-      if (!backBtn && existing.parentElement === pill) return;
+      if (existing.parentElement === pill) return;
       existing.remove();
     }
 
@@ -10218,11 +10215,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     });
 
     wrap.appendChild(caret);
-    if (backBtn) {
-      backBtn.insertAdjacentElement("afterend", wrap);
-    } else if (pill) {
-      pill.appendChild(wrap);
-    }
+    pill.appendChild(wrap);
   }
 
   document.addEventListener("click", (e) => {
