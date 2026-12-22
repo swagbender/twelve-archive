@@ -1,6 +1,144 @@
 {
   "entries": [
     {
+      "id": "20261222110003-auto4bf19b",
+      "date": "2026-12-22",
+      "time": "11:02 AM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261222105838-0",
+      "date": "2026-12-22",
+      "time": "10:58 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: posthypnotic → post-hypnotic",
+      "pages": [
+        {
+          "label": "p.1508",
+          "g": 1508
+        }
+      ]
+    },
+    {
+      "id": "20261222105838-1",
+      "date": "2026-12-22",
+      "time": "10:58 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Since God, One, is individual → • Since God, One, is individual",
+      "pages": [
+        {
+          "label": "p.1512",
+          "g": 1512
+        }
+      ]
+    },
+    {
+      "id": "20261222105838-2",
+      "date": "2026-12-22",
+      "time": "10:58 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Christ : Greek word for oil. → Christ: Greek word for oil.",
+      "pages": [
+        {
+          "label": "p.1515",
+          "g": 1515
+        }
+      ]
+    },
+    {
+      "id": "20261222105838-3",
+      "date": "2026-12-22",
+      "time": "10:58 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Virtually all the great societal evils :\nSlavery → Virtually all the great societal evils:\nSlavery",
+      "pages": [
+        {
+          "label": "p.1515",
+          "g": 1515
+        }
+      ]
+    },
+    {
+      "id": "20261222105838-4",
+      "date": "2026-12-22",
+      "time": "10:58 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Micro- Persona : Be good → Micro- Persona: Be good",
+      "pages": [
+        {
+          "label": "p.1515",
+          "g": 1515
+        }
+      ]
+    },
+    {
+      "id": "20261222105838-5",
+      "date": "2026-12-22",
+      "time": "10:58 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Macro • Societal : Speak → Macro • Societal: Speak",
+      "pages": [
+        {
+          "label": "p.1515",
+          "g": 1515
+        }
+      ]
+    },
+    {
+      "id": "20261222105838-6",
+      "date": "2026-12-22",
+      "time": "10:58 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Black slavery was made possible → • Black slavery was made possible",
+      "pages": [
+        {
+          "label": "p.1516",
+          "g": 1516
+        }
+      ]
+    },
+    {
+      "id": "20261222105838-7",
+      "date": "2026-12-22",
+      "time": "10:58 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Holocaust: Jews → • Holocaust: Jews",
+      "pages": [
+        {
+          "label": "p.1516",
+          "g": 1516
+        }
+      ]
+    },
+    {
+      "id": "20261222105838-8",
+      "date": "2026-12-22",
+      "time": "10:58 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - Communist Totalitarianism: → • Communist Totalitarianism:",
+      "pages": [
+        {
+          "label": "p.1516",
+          "g": 1516
+        }
+      ]
+    },
+    {
+      "id": "20261222105838-9",
+      "date": "2026-12-22",
+      "time": "10:58 AM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - There's only so much → • There's only so much",
+      "pages": [
+        {
+          "label": "p.1516",
+          "g": 1516
+        }
+      ]
+    },
+    {
       "id": "20261222103003-auto4bf19b",
       "date": "2026-12-22",
       "time": "10:32 AM",

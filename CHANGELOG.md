@@ -3,6 +3,19 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `11:02 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `10:58 AM` Fixed OCR: - There's only so much → • There's only so much _(p.1516)_
+- **[OCR Fix]** `10:58 AM` Fixed OCR: - Communist Totalitarianism: → • Communist Totalitarianism: _(p.1516)_
+- **[OCR Fix]** `10:58 AM` Fixed OCR: - Holocaust: Jews → • Holocaust: Jews _(p.1516)_
+- **[OCR Fix]** `10:58 AM` Fixed OCR: - Black slavery was made possible → • Black slavery was made possible _(p.1516)_
+- **[OCR Fix]** `10:58 AM` Fixed OCR: Macro • Societal : Speak → Macro • Societal: Speak _(p.1515)_
+- **[OCR Fix]** `10:58 AM` Fixed OCR: Micro- Persona : Be good → Micro- Persona: Be good _(p.1515)_
+- **[OCR Fix]** `10:58 AM` Fixed OCR: Virtually all the great societal evils :
+Slavery → Virtually all the great societal evils:
+Slavery _(p.1515)_
+- **[OCR Fix]** `10:58 AM` Fixed OCR: Christ : Greek word for oil. → Christ: Greek word for oil. _(p.1515)_
+- **[OCR Fix]** `10:58 AM` Fixed OCR: - Since God, One, is individual → • Since God, One, is individual _(p.1512)_
+- **[OCR Fix]** `10:58 AM` Fixed OCR: posthypnotic → post-hypnotic _(p.1508)_
 - **[UI]** `10:32 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `10:28 AM` Fixed OCR: Slavery : ( Voluntary ) Entered → Slavery: (Voluntary) Entered _(p.1507)_
 - **[OCR Fix]** `10:28 AM` Fixed OCR: Cause Célèbre : An issue → Cause Célèbre: An issue _(p.1506)_

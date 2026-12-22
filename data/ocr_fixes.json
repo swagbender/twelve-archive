@@ -2023,6 +2023,46 @@
     [
       "\\bSlavery\\s+:\\s+\\(\\s+Voluntary\\s+\\)\\s+Entered\\b",
       "Slavery: (Voluntary) Entered"
+    ],
+    [
+      "\\bposthypnotic\\b",
+      "post-hypnotic"
+    ],
+    [
+      "\\-\\s+Since\\s+God,\\s+One,\\s+is\\s+individual\\b",
+      "• Since God, One, is individual"
+    ],
+    [
+      "\\bChrist\\s+:\\s+Greek\\s+word\\s+for\\s+oil\\.",
+      "Christ: Greek word for oil."
+    ],
+    [
+      "\\bVirtually\\s+all\\s+the\\s+great\\s+societal\\s+evils\\s+:\\s+Slavery\\b",
+      "Virtually all the great societal evils:\nSlavery"
+    ],
+    [
+      "\\bMicro\\-\\s+Persona\\s+:\\s+Be\\s+good\\b",
+      "Micro- Persona: Be good"
+    ],
+    [
+      "\\bMacro\\s+•\\s+Societal\\s+:\\s+Speak\\b",
+      "Macro • Societal: Speak"
+    ],
+    [
+      "\\-\\s+Black\\s+slavery\\s+was\\s+made\\s+possible\\b",
+      "• Black slavery was made possible"
+    ],
+    [
+      "\\-\\s+Holocaust:\\s+Jews\\b",
+      "• Holocaust: Jews"
+    ],
+    [
+      "\\-\\s+Communist\\s+Totalitarianism:",
+      "• Communist Totalitarianism:"
+    ],
+    [
+      "\\-\\s+There's\\s+only\\s+so\\s+much\\b",
+      "• There's only so much"
     ]
   ]
 }
