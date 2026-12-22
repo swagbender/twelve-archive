@@ -2115,6 +2115,14 @@
     [
       "\\bwhich\\s+affect\\s+The\\s+emotional\\s+life\\b",
       "which affect the emotional life"
+    ],
+    [
+      "\\bvirtue\\.\\s+the\\s+work\\s+of\\s+redemption\\b",
+      "virtue. The work of redemption"
+    ],
+    [
+      "\\.\\.\\.\\s+the\\s+first,\\s+the\\s+personal\\b",
+      "... The first, the personal"
     ]
   ]
 }
