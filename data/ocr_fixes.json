@@ -1811,6 +1811,18 @@
     [
       "\\-\\s+That\\s+intuitive\\s+certainty\\b",
       "• That intuitive certainty"
+    ],
+    [
+      "\\-\\s+A\\s+NEW\\s+CREATION\\s+HAS\\b",
+      "• A NEW CREATION HAS"
+    ],
+    [
+      "\\-\\s+By\\s+their\\s+fruits\\b",
+      "• By their fruits"
+    ],
+    [
+      "\\-\\s+Decisions\\s+need\\s+to\\s+be\\s+based\\b",
+      "• Decisions need to be based"
     ]
   ]
 }

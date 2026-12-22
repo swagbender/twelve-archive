@@ -3,6 +3,10 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `6:24 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `6:22 PM` Fixed OCR: - Decisions need to be based → • Decisions need to be based _(p.1415)_
+- **[OCR Fix]** `6:22 PM` Fixed OCR: - By their fruits → • By their fruits _(p.1414)_
+- **[OCR Fix]** `6:22 PM` Fixed OCR: - A NEW CREATION HAS → • A NEW CREATION HAS _(p.1413)_
 - **[UI]** `6:21 PM` Updated UI & reader components: saved menu, sw.js
 - **[UI]** `5:39 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:35 PM` Fixed OCR: - That intuitive certainty → • That intuitive certainty _(p.1413)_

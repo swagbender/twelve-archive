@@ -1,6 +1,53 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221182210-auto4bf19b",
+    "date": "2026-12-21",
+    "time": "6:24 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261221182205-2",
+    "date": "2026-12-21",
+    "time": "6:22 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Decisions need to be based → • Decisions need to be based",
+    "pages": [
+      {
+        "label": "p.1415",
+        "g": 1415
+      }
+    ]
+  },
+  {
+    "id": "20261221182205-1",
+    "date": "2026-12-21",
+    "time": "6:22 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - By their fruits → • By their fruits",
+    "pages": [
+      {
+        "label": "p.1414",
+        "g": 1414
+      }
+    ]
+  },
+  {
+    "id": "20261221182205-0",
+    "date": "2026-12-21",
+    "time": "6:22 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - A NEW CREATION HAS → • A NEW CREATION HAS",
+    "pages": [
+      {
+        "label": "p.1413",
+        "g": 1413
+      }
+    ]
+  },
+  {
     "id": "20261221181157-autod61d36",
     "date": "2026-12-21",
     "time": "6:21 PM",
