@@ -3,6 +3,10 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `5:39 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `5:35 PM` Fixed OCR: - That intuitive certainty → • That intuitive certainty _(p.1413)_
+- **[OCR Fix]** `5:35 PM` Fixed OCR: achieve it. the Eternal → achieve it. The Eternal _(p.1403)_
+- **[OCR Fix]** `5:35 PM` Fixed OCR: inwardlooking → inward-looking _(p.1402)_
 - **[UI]** `5:12 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:10 PM` Fixed OCR: Heaven and earth" : bounds → Heaven and earth": bounds _(p.1396)_
 - **[OCR Fix]** `5:10 PM` Fixed OCR: selfsufficient → self-sufficient _(p.1388)_

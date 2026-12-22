@@ -1,6 +1,53 @@
 {
   "entries": [
     {
+      "id": "20261221173709-auto4bf19b",
+      "date": "2026-12-21",
+      "time": "5:39 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261221173536-0",
+      "date": "2026-12-21",
+      "time": "5:35 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: inwardlooking → inward-looking",
+      "pages": [
+        {
+          "label": "p.1402",
+          "g": 1402
+        }
+      ]
+    },
+    {
+      "id": "20261221173536-1",
+      "date": "2026-12-21",
+      "time": "5:35 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: achieve it. the Eternal → achieve it. The Eternal",
+      "pages": [
+        {
+          "label": "p.1403",
+          "g": 1403
+        }
+      ]
+    },
+    {
+      "id": "20261221173536-2",
+      "date": "2026-12-21",
+      "time": "5:35 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - That intuitive certainty → • That intuitive certainty",
+      "pages": [
+        {
+          "label": "p.1413",
+          "g": 1413
+        }
+      ]
+    },
+    {
       "id": "20261221171007-auto4bf19b",
       "date": "2026-12-21",
       "time": "5:12 PM",

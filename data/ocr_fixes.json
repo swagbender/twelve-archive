@@ -1799,6 +1799,18 @@
     [
       "\\bHeaven\\s+and\\s+earth\"\\s+:\\s+bounds\\b",
       "Heaven and earth\": bounds"
+    ],
+    [
+      "\\binwardlooking\\b",
+      "inward-looking"
+    ],
+    [
+      "\\bachieve\\s+it\\.\\s+the\\s+Eternal\\b",
+      "achieve it. The Eternal"
+    ],
+    [
+      "\\-\\s+That\\s+intuitive\\s+certainty\\b",
+      "• That intuitive certainty"
     ]
   ]
 }
