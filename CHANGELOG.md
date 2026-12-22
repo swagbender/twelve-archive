@@ -3,6 +3,13 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `9:38 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:34 PM` Fixed OCR: dramatically ; symbolically → dramatically; symbolically _(p.1446)_
+- **[OCR Fix]** `9:34 PM` Fixed OCR: .. masculine is the → ... masculine is the _(p.1446)_
+- **[OCR Fix]** `9:34 PM` Fixed OCR: is not individual : the → is not individual: the _(p.1445)_
+- **[OCR Fix]** `9:34 PM` Fixed OCR: individual. the individual → individual. The individual _(p.1445)_
+- **[OCR Fix]** `9:34 PM` Fixed OCR: certainty : the group → certainty: the group _(p.1445)_
+- **[OCR Fix]** `9:34 PM` Fixed OCR: --- falling prey to nihilistic → ... falling prey to nihilistic _(p.1445)_
 - **[UI]** `9:19 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:17 PM` Fixed OCR: - Astray : Away → • Astray: Away _(p.1443)_
 - **[OCR Fix]** `9:17 PM` Fixed OCR: - obfuscates → - Obfuscates _(p.1441)_

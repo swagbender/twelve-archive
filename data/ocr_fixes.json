@@ -1915,6 +1915,30 @@
     [
       "\\-\\s+Astray\\s+:\\s+Away\\b",
       "• Astray: Away"
+    ],
+    [
+      "\\-\\-\\-\\s+falling\\s+prey\\s+to\\s+nihilistic\\b",
+      "... falling prey to nihilistic"
+    ],
+    [
+      "\\bcertainty\\s+:\\s+the\\s+group\\b",
+      "certainty: the group"
+    ],
+    [
+      "\\bindividual\\.\\s+the\\s+individual\\b",
+      "individual. The individual"
+    ],
+    [
+      "\\bis\\s+not\\s+individual\\s+:\\s+the\\b",
+      "is not individual: the"
+    ],
+    [
+      "\\.\\.\\s+masculine\\s+is\\s+the\\b",
+      "... masculine is the"
+    ],
+    [
+      "\\bdramatically\\s+;\\s+symbolically\\b",
+      "dramatically; symbolically"
     ]
   ]
 }

@@ -1,6 +1,92 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221213612-auto4bf19b",
+    "date": "2026-12-21",
+    "time": "9:38 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261221213434-5",
+    "date": "2026-12-21",
+    "time": "9:34 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: dramatically ; symbolically → dramatically; symbolically",
+    "pages": [
+      {
+        "label": "p.1446",
+        "g": 1446
+      }
+    ]
+  },
+  {
+    "id": "20261221213434-4",
+    "date": "2026-12-21",
+    "time": "9:34 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: .. masculine is the → ... masculine is the",
+    "pages": [
+      {
+        "label": "p.1446",
+        "g": 1446
+      }
+    ]
+  },
+  {
+    "id": "20261221213434-3",
+    "date": "2026-12-21",
+    "time": "9:34 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: is not individual : the → is not individual: the",
+    "pages": [
+      {
+        "label": "p.1445",
+        "g": 1445
+      }
+    ]
+  },
+  {
+    "id": "20261221213434-2",
+    "date": "2026-12-21",
+    "time": "9:34 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: individual. the individual → individual. The individual",
+    "pages": [
+      {
+        "label": "p.1445",
+        "g": 1445
+      }
+    ]
+  },
+  {
+    "id": "20261221213434-1",
+    "date": "2026-12-21",
+    "time": "9:34 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: certainty : the group → certainty: the group",
+    "pages": [
+      {
+        "label": "p.1445",
+        "g": 1445
+      }
+    ]
+  },
+  {
+    "id": "20261221213434-0",
+    "date": "2026-12-21",
+    "time": "9:34 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: --- falling prey to nihilistic → ... falling prey to nihilistic",
+    "pages": [
+      {
+        "label": "p.1445",
+        "g": 1445
+      }
+    ]
+  },
+  {
     "id": "20261221211719-auto4bf19b",
     "date": "2026-12-21",
     "time": "9:19 PM",
