@@ -2123,6 +2123,10 @@
     [
       "\\.\\.\\.\\s+the\\s+first,\\s+the\\s+personal\\b",
       "... The first, the personal"
+    ],
+    [
+      "\"\\s+At\\s+immeasurable\\s+distance\\b",
+      "\"At immeasurable distance"
     ]
   ]
 }

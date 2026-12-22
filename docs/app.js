@@ -2,6 +2,27 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222150537-auto4bf19b",
+    "date": "2026-12-22",
+    "time": "3:05 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261222150249-0",
+    "date": "2026-12-22",
+    "time": "3:02 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: \" At immeasurable distance → \"At immeasurable distance",
+    "pages": [
+      {
+        "label": "p.1597",
+        "g": 1597
+      }
+    ]
+  },
+  {
     "id": "20261222145530-autoa0512d",
     "date": "2026-12-22",
     "time": "2:56 PM",
