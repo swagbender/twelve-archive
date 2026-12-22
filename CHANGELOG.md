@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `10:09 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `10:05 PM` Fixed OCR: - On these two → • On these two _(p.1456)_
 - **[UI]** `9:38 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:34 PM` Fixed OCR: dramatically ; symbolically → dramatically; symbolically _(p.1446)_
 - **[OCR Fix]** `9:34 PM` Fixed OCR: .. masculine is the → ... masculine is the _(p.1446)_

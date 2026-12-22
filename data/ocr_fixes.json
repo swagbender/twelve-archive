@@ -1939,6 +1939,10 @@
     [
       "\\bdramatically\\s+;\\s+symbolically\\b",
       "dramatically; symbolically"
+    ],
+    [
+      "\\-\\s+On\\s+these\\s+two\\b",
+      "• On these two"
     ]
   ]
 }
