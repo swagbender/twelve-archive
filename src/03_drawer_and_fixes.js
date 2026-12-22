@@ -1460,6 +1460,12 @@
         backdrop-filter: blur(8px);
       }
       #twelve-anchor-pill.visible { display: inline-flex; }
+      @media (max-width: 720px) {
+        #twelve-anchor-pill {
+          bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+          left: 12px;
+        }
+      }
       #twelve-anchor-pill button {
         background: transparent; border: none; color: inherit; cursor: pointer;
         font: inherit; padding: 0 2px; line-height: 1.2;
