@@ -1991,6 +1991,38 @@
     [
       "\\-\\s+\"\\s+No\\s+man\\s+can\\s+walk\\b",
       "• \"No man can walk"
+    ],
+    [
+      "\\bour\\s+energy\\-",
+      "our energy."
+    ],
+    [
+      "•\\s+Woman\\s+:\\s+womb\\s+in\\s+man\\b",
+      "• Woman: womb in man"
+    ],
+    [
+      "\\bWife\\s+:\\s+Marriage\\s+of\\s+earth\\b",
+      "Wife: Marriage of earth"
+    ],
+    [
+      "\\bHeaven\\s+\\.\\.\\.\\s+To\\s+such\\s+a\\s+man\\b",
+      "Heaven... To such a man"
+    ],
+    [
+      "\\ballthe\\s+eternal\\b",
+      "all - the eternal"
+    ],
+    [
+      "\\bMan:\\s+the\\s+Word\\b",
+      "Man: The Word"
+    ],
+    [
+      "\\bCause\\s+Célèbre\\s+:\\s+An\\s+issue\\b",
+      "Cause Célèbre: An issue"
+    ],
+    [
+      "\\bSlavery\\s+:\\s+\\(\\s+Voluntary\\s+\\)\\s+Entered\\b",
+      "Slavery: (Voluntary) Entered"
     ]
   ]
 }

@@ -3,6 +3,15 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `10:32 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `10:28 AM` Fixed OCR: Slavery : ( Voluntary ) Entered → Slavery: (Voluntary) Entered _(p.1507)_
+- **[OCR Fix]** `10:28 AM` Fixed OCR: Cause Célèbre : An issue → Cause Célèbre: An issue _(p.1506)_
+- **[OCR Fix]** `10:28 AM` Fixed OCR: Man: the Word → Man: The Word _(p.1504)_
+- **[OCR Fix]** `10:28 AM` Fixed OCR: allthe eternal → all - the eternal _(p.1503)_
+- **[OCR Fix]** `10:28 AM` Fixed OCR: Heaven ... To such a man → Heaven... To such a man _(p.1500)_
+- **[OCR Fix]** `10:28 AM` Fixed OCR: Wife : Marriage of earth → Wife: Marriage of earth _(p.1499)_
+- **[OCR Fix]** `10:28 AM` Fixed OCR: • Woman : womb in man → • Woman: womb in man _(p.1499)_
+- **[OCR Fix]** `10:28 AM` Fixed OCR: our energy- → our energy. _(p.1496)_
 - **[UI]** `10:13 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `10:09 AM` Fixed OCR: - " No man can walk → • "No man can walk _(p.1495)_
 - **[OCR Fix]** `10:09 AM` Fixed OCR: - I live in the future. → • I live in the future. _(p.1495)_
