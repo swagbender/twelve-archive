@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261222152609-autodbe728",
     "date": "2026-12-22",
-    "time": "3:27 PM",
+    "time": "3:31 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: scripture, sw.js",
     "pages": []
@@ -14918,6 +14918,7 @@ document.addEventListener("keydown", (e) => {
     if (!label) return null;
     if (ANCIENT_WORK_META[label]) return ANCIENT_WORK_META[label];
     if (label.startsWith("Egyptian Book of the Dead")) return ANCIENT_WORK_META["Egyptian Book of the Dead (Papyrus of Ani)"];
+    if (label.startsWith("Bhagavad Gita")) return ANCIENT_WORK_META["Bhagavad Gita"];
     return null;
   }
 

@@ -365,6 +365,7 @@
     if (!label) return null;
     if (ANCIENT_WORK_META[label]) return ANCIENT_WORK_META[label];
     if (label.startsWith("Egyptian Book of the Dead")) return ANCIENT_WORK_META["Egyptian Book of the Dead (Papyrus of Ani)"];
+    if (label.startsWith("Bhagavad Gita")) return ANCIENT_WORK_META["Bhagavad Gita"];
     return null;
   }
 
