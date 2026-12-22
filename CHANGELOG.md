@@ -3,6 +3,10 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `7:34 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `7:32 PM` Fixed OCR: - It is not the words → • It is not the words _(p.1429)_
+- **[OCR Fix]** `7:32 PM` Fixed OCR: - Doublespeak: The ability to lie → • Doublespeak: The ability to lie _(p.1424)_
+- **[OCR Fix]** `7:32 PM` Fixed OCR: then life, your true → Then life, your true _(p.1423)_
 - **[UI]** `7:31 PM` Updated UI & reader components: cloud sync, sw.js
 - **[UI]** `6:24 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `6:22 PM` Fixed OCR: - Decisions need to be based → • Decisions need to be based _(p.1415)_

@@ -1,6 +1,53 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221193427-auto4bf19b",
+    "date": "2026-12-21",
+    "time": "7:34 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261221193220-2",
+    "date": "2026-12-21",
+    "time": "7:32 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - It is not the words → • It is not the words",
+    "pages": [
+      {
+        "label": "p.1429",
+        "g": 1429
+      }
+    ]
+  },
+  {
+    "id": "20261221193220-1",
+    "date": "2026-12-21",
+    "time": "7:32 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Doublespeak: The ability to lie → • Doublespeak: The ability to lie",
+    "pages": [
+      {
+        "label": "p.1424",
+        "g": 1424
+      }
+    ]
+  },
+  {
+    "id": "20261221193220-0",
+    "date": "2026-12-21",
+    "time": "7:32 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: then life, your true → Then life, your true",
+    "pages": [
+      {
+        "label": "p.1423",
+        "g": 1423
+      }
+    ]
+  },
+  {
     "id": "20261221192420-autoca0c40",
     "date": "2026-12-21",
     "time": "7:31 PM",

@@ -1823,6 +1823,18 @@
     [
       "\\-\\s+Decisions\\s+need\\s+to\\s+be\\s+based\\b",
       "• Decisions need to be based"
+    ],
+    [
+      "\\bthen\\s+life,\\s+your\\s+true\\b",
+      "Then life, your true"
+    ],
+    [
+      "\\-\\s+Doublespeak:\\s+The\\s+ability\\s+to\\s+lie\\b",
+      "• Doublespeak: The ability to lie"
+    ],
+    [
+      "\\-\\s+It\\s+is\\s+not\\s+the\\s+words\\b",
+      "• It is not the words"
     ]
   ]
 }
