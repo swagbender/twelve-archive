@@ -45,15 +45,18 @@ start_arg = sys.argv[3] if len(sys.argv) > 3 else ""
 filled = round(20 * pct / 100)
 bar = "█" * filled + "░" * (20 - filled)
 eta_str = ""
+def _fmt(sec):
+    s = int(round(sec))
+    return f"{s // 60}m {s % 60:02d}s" if s >= 60 else f"{s}s"
+
 if 0 < pct < 100 and start_arg:
     try:
         elapsed = max(0.0, time.time() - float(start_arg))
         if elapsed >= 1.0:
-            rem = int(round(elapsed * (100 - pct) / pct))
-            if rem >= 60:
-                eta_str = f"  ETA ~{rem // 60}m {rem % 60:02d}s"
-            else:
-                eta_str = f"  ETA ~{rem}s"
+            rem = elapsed * (100 - pct) / pct
+            eta_str = f"  {_fmt(elapsed)} elapsed  ETA ~{_fmt(rem)}"
+        else:
+            eta_str = f"  {_fmt(elapsed)} elapsed"
     except ValueError:
         pass
 sys.stdout.write(f"\r\033[K[{bar}] {pct:3d}%{eta_str}  {label}")
@@ -600,9 +603,12 @@ for line in proc.stdout:
         cur, total = int(m.group(1)), int(m.group(2))
         if 0 < cur < total:
             elapsed = time.time() - t0
-            rem = int(round(elapsed * (total - cur) / cur))
-            eta = f"{rem // 60}m {rem % 60:02d}s" if rem >= 60 else f"{rem}s"
-            print(f"{line}  [ETA ~{eta}]", flush=True)
+            rem = elapsed * (total - cur) / cur
+            e_s = int(round(elapsed))
+            r_s = int(round(rem))
+            el_str = f"{e_s // 60}m {e_s % 60:02d}s" if e_s >= 60 else f"{e_s}s"
+            eta_str = f"{r_s // 60}m {r_s % 60:02d}s" if r_s >= 60 else f"{r_s}s"
+            print(f"{line}  [{el_str} elapsed | ETA ~{eta_str}]", flush=True)
             continue
     print(line, flush=True)
 sys.exit(proc.wait())

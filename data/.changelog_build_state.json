@@ -30,8 +30,8 @@
     "src/stamp_overrides.js": "db3f7f847fba3bce",
     "ocr_index.py": "21ee94fca7a9cfb2",
     "build_app.py": "d17751aed23f91b6",
-    "update_archive.sh": "1797b7004649b221",
-    "sw.js": "803bc93cabff8f77",
+    "update_archive.sh": "cda819819b1a84b1",
+    "sw.js": "3f819f2c2fa51a9c",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }
