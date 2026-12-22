@@ -1779,6 +1779,18 @@
     [
       "\\bIt's\\s+keynote\\s+was\\s+invariably\\b",
       "Its keynote was invariably"
+    ],
+    [
+      "\\beternalfeminine\\b",
+      "eternal-feminine"
+    ],
+    [
+      "\\-\\s+the\\s+progressive\\s+revolutionary\\b",
+      "• The progressive revolutionary"
+    ],
+    [
+      "\\-\\s+Reconcile\\s+conflicting\\b",
+      "• Reconcile conflicting"
     ]
   ]
 }

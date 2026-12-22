@@ -2,6 +2,45 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261221155929-2",
+    "date": "2026-12-21",
+    "time": "4:01 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Reconcile conflicting → • Reconcile conflicting",
+    "pages": [
+      {
+        "label": "p.1388",
+        "g": 1388
+      }
+    ]
+  },
+  {
+    "id": "20261221155929-1",
+    "date": "2026-12-21",
+    "time": "3:59 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - the progressive revolutionary → • The progressive revolutionary",
+    "pages": [
+      {
+        "label": "p.1386",
+        "g": 1386
+      }
+    ]
+  },
+  {
+    "id": "20261221155929-0",
+    "date": "2026-12-21",
+    "time": "3:59 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: eternalfeminine → eternal-feminine",
+    "pages": [
+      {
+        "label": "p.1385",
+        "g": 1385
+      }
+    ]
+  },
+  {
     "id": "20261221155246-autoca0c40",
     "date": "2026-12-21",
     "time": "3:53 PM",

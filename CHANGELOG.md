@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[OCR Fix]** `4:01 PM` Fixed OCR: - Reconcile conflicting → • Reconcile conflicting _(p.1388)_
+- **[OCR Fix]** `3:59 PM` Fixed OCR: - the progressive revolutionary → • The progressive revolutionary _(p.1386)_
+- **[OCR Fix]** `3:59 PM` Fixed OCR: eternalfeminine → eternal-feminine _(p.1385)_
 - **[UI]** `3:53 PM` Updated UI & reader components: cloud sync, sw.js
 - **[UI]** `3:23 PM` Updated UI & reader components: notes zen and toolbars, sw.js
 - **[UI]** `3:15 PM` Updated UI & reader components: pdf renderer, sw.js
