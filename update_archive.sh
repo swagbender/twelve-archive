@@ -37,13 +37,26 @@ trap 'rm -f "$_TWELVE_STEP_LOG"' EXIT
 _twelve_progress() {
   local pct="$1" label="$2"
   [ "$VERBOSE" -eq 1 ] && return 0
-  python3 - "$pct" "$label" <<'BAR_PY'
-import sys
+  python3 - "$pct" "$label" "${UP12_START_TS:-}" <<'BAR_PY'
+import sys, time
 pct = max(0, min(100, int(sys.argv[1])))
 label = sys.argv[2]
+start_arg = sys.argv[3] if len(sys.argv) > 3 else ""
 filled = round(20 * pct / 100)
 bar = "█" * filled + "░" * (20 - filled)
-sys.stdout.write(f"\r\033[K[{bar}] {pct:3d}%  {label}")
+eta_str = ""
+if 0 < pct < 100 and start_arg:
+    try:
+        elapsed = max(0.0, time.time() - float(start_arg))
+        if elapsed >= 1.0:
+            rem = int(round(elapsed * (100 - pct) / pct))
+            if rem >= 60:
+                eta_str = f"  ETA ~{rem // 60}m {rem % 60:02d}s"
+            else:
+                eta_str = f"  ETA ~{rem}s"
+    except ValueError:
+        pass
+sys.stdout.write(f"\r\033[K[{bar}] {pct:3d}%{eta_str}  {label}")
 sys.stdout.flush()
 BAR_PY
 }
