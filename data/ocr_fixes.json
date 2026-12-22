@@ -1855,6 +1855,22 @@
     [
       "\\-\\s+Stop\\s+trying\\s+to\\s+change\\b",
       "• Stop trying to change"
+    ],
+    [
+      "\\-\\.\\.\\s+the\\s+world\\s+alone\\b",
+      "... the world alone"
+    ],
+    [
+      "\\bChristmas\\s+:\\s+Nadir\\b",
+      "Christmas: Nadir"
+    ],
+    [
+      "\\-\\s+\"\\s+You\\s+are\\s+free\\b",
+      "• \"You are free"
+    ],
+    [
+      "'\\s+You\\s+mus\\b",
+      "'You mus"
     ]
   ]
 }

@@ -3,6 +3,11 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-21
+- **[UI]** `8:49 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `8:46 PM` Fixed OCR: ' You mus → 'You mus _(p.1438)_
+- **[OCR Fix]** `8:46 PM` Fixed OCR: - " You are free → • "You are free _(p.1438)_
+- **[OCR Fix]** `8:46 PM` Fixed OCR: Christmas : Nadir → Christmas: Nadir _(p.1435)_
+- **[OCR Fix]** `8:46 PM` Fixed OCR: -.. the world alone → ... the world alone _(p.1433)_
 - **[OCR Fix]** `7:56 PM` Fixed OCR: - Stop trying to change → • Stop trying to change _(p.1432)_
 - **[OCR Fix]** `7:52 PM` Fixed OCR: manmade → man-made _(p.1432)_
 - **[UI]** `7:49 PM` Updated UI & reader components: sw.js

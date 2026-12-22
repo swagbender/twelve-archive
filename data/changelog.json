@@ -1,6 +1,66 @@
 {
   "entries": [
     {
+      "id": "20261221204743-auto4bf19b",
+      "date": "2026-12-21",
+      "time": "8:49 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261221204606-0",
+      "date": "2026-12-21",
+      "time": "8:46 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: -.. the world alone → ... the world alone",
+      "pages": [
+        {
+          "label": "p.1433",
+          "g": 1433
+        }
+      ]
+    },
+    {
+      "id": "20261221204606-1",
+      "date": "2026-12-21",
+      "time": "8:46 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Christmas : Nadir → Christmas: Nadir",
+      "pages": [
+        {
+          "label": "p.1435",
+          "g": 1435
+        }
+      ]
+    },
+    {
+      "id": "20261221204606-2",
+      "date": "2026-12-21",
+      "time": "8:46 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: - \" You are free → • \"You are free",
+      "pages": [
+        {
+          "label": "p.1438",
+          "g": 1438
+        }
+      ]
+    },
+    {
+      "id": "20261221204606-3",
+      "date": "2026-12-21",
+      "time": "8:46 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: ' You mus → 'You mus",
+      "pages": [
+        {
+          "label": "p.1438",
+          "g": 1438
+        }
+      ]
+    },
+    {
       "id": "20261221195238-0",
       "date": "2026-12-21",
       "time": "7:52 PM",
