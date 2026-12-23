@@ -232,71 +232,6 @@
   setTimeout(() => {
     const grp = document.getElementById("twelve-search-tools-group")
       || (document.getElementById("main-dict-btn") && document.getElementById("main-dict-btn").parentNode);
-    if (grp && !document.getElementById("top-reader-btn")) {
-      const rBtn = document.createElement("button");
-      rBtn.type = "button";
-      rBtn.id = "top-reader-btn";
-      rBtn.className = "btn-card-act is-starred";
-      rBtn.style.cssText = "white-space:nowrap;flex-shrink:0;font-weight:700;padding:6px 14px;background:rgba(212,175,55,0.24);border-color:rgba(212,175,55,0.78);color:#fde68a;box-shadow:0 0 14px rgba(212,175,55,0.28);margin-right:4px;";
-      if (!document.getElementById("twelve-explore-hierarchy-css")) {
-        const st = document.createElement("style");
-        st.id = "twelve-explore-hierarchy-css";
-        st.textContent = `
-          #top-reader-btn {
-            position: relative;
-            font-weight: 700 !important;
-            padding: 6px 15px !important;
-            background: #d4af37 !important;
-            border-color: #e5c65e !important;
-            color: #111318 !important;
-            box-shadow: 0 2px 14px rgba(212, 175, 55, 0.32) !important;
-            margin-right: 12px !important;
-          }
-          #top-reader-btn:hover {
-            background: #e5c65e !important;
-            border-color: #fde68a !important;
-            color: #0b0c10 !important;
-          }
-          #top-reader-btn::after {
-            content: "";
-            position: absolute;
-            right: -9px;
-            top: 20%;
-            height: 60%;
-            width: 1px;
-            background: rgba(255, 255, 255, 0.16);
-            pointer-events: none;
-          }
-          .twelve-explore-bar .btn-card-act:not(#top-reader-btn) {
-            background: transparent !important;
-            border-color: transparent !important;
-            box-shadow: none !important;
-            color: rgba(235, 232, 224, 0.68) !important;
-            font-size: 0.77rem !important;
-            padding: 4px 8px !important;
-            transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-          }
-          .twelve-explore-bar .btn-card-act:not(#top-reader-btn):hover {
-            color: #f5f3ee !important;
-            background: rgba(255, 255, 255, 0.06) !important;
-            border-color: rgba(255, 255, 255, 0.14) !important;
-          }
-        `;
-        document.head.appendChild(st);
-      }
-      if (grp) grp.classList.add("twelve-explore-bar");
-      rBtn.textContent = "Reader (o)";
-      rBtn.title = "Open / Resume Codex Reader (o)";
-      rBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        if (!(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) && location.hostname === "twelvearchive.org") {
-          location.href = "https://read.twelvearchive.org/";
-          return;
-        }
-        openOrResumeReader();
-      });
-      const afterExplore = grp.querySelector("button") || null; grp.insertBefore(rBtn, afterExplore);
-    }
   }, 220);
 
   document.addEventListener("keydown", (e) => {
@@ -712,8 +647,8 @@
     const primaryDate = fmtDate(primaryPageObj, st.last && st.last.d);
 
     const primaryLabel = st.last && st.last.g
-      ? `Continue Reading &mdash; Vol ${st.last.v}, p. ${st.last.l}${primaryDate ? ` (${primaryDate})` : ""}`
-      : `Start Reading &mdash; Vol I, p. 1`;
+      ? `Continue Reading (o) &mdash; Vol ${st.last.v}, p. ${st.last.l}${primaryDate ? ` (${primaryDate})` : ""}`
+      : `Start Reading (o) &mdash; Vol I, p. 1`;
 
     const rawSnippet = primaryPageObj && primaryPageObj.x
       ? primaryPageObj.x.replace(/\s+/g, " ").trim().slice(0, 72)

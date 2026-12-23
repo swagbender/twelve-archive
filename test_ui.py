@@ -848,7 +848,7 @@ def test_atlas_and_reader_shortcuts():
 
         page.goto(f"{ensure_server()}/index.html", wait_until="domcontentloaded", timeout=25000)
         page.wait_for_selector("#top-atlas-btn", state="visible", timeout=4000)
-        page.wait_for_selector("#top-reader-btn", state="visible", timeout=4000)
+        page.wait_for_selector("#reader-resume-bar [data-resume-g]", state="visible", timeout=4000)
         page.wait_for_function("() => typeof PAGE_BY_G !== 'undefined' && PAGE_BY_G.size > 0", timeout=15000)
 
         # Blur search input and press 'o' to open/resume Codex Reader
