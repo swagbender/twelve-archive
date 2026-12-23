@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261222174849-auto10dcb1",
     "date": "2026-12-22",
-    "time": "5:52 PM",
+    "time": "5:55 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: navigation and insights, cloud sync, sw.js",
     "pages": []
@@ -11187,18 +11187,19 @@ document.addEventListener("keydown", (e) => {
     resumeBar.style.alignItems = "stretch";
     resumeBar.style.gap = "6px";
     resumeBar.style.padding = "9px 12px";
+    resumeBar.style.boxSizing = "border-box";
     resumeBar.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;width:100%;">
-        <button type="button" class="btn-card-act is-starred" data-resume-g="${primaryG}" data-resume-scroll="${primaryScroll}" style="font-weight:600;font-size:0.86rem;padding:5px 13px;white-space:nowrap;flex-shrink:0;box-shadow:0 2px 10px rgba(212,175,55,0.22);">${primaryLabel}</button>
-        <div class="reader-vol-btns" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0;">${buttonsHtml}</div>
+      <div class="reader-resume-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;width:100%;">
+        <button type="button" class="btn-card-act is-starred" data-resume-g="${primaryG}" data-resume-scroll="${primaryScroll}" style="font-weight:600;font-size:0.86rem;padding:5px 13px;white-space:nowrap;box-shadow:0 2px 10px rgba(212,175,55,0.22);">${primaryLabel}</button>
       </div>
+      <div class="reader-vol-btns" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;">${buttonsHtml}</div>
       ${snippetHtml}
     `;
 
     if (existingSyncBtn) {
-      existingSyncBtn.style.marginLeft = "2px";
-      const rightGroup = resumeBar.querySelector(".reader-vol-btns");
-      if (rightGroup) rightGroup.appendChild(existingSyncBtn);
+      existingSyncBtn.style.marginLeft = "auto";
+      const topRow = resumeBar.querySelector(".reader-resume-top");
+      if (topRow) topRow.appendChild(existingSyncBtn);
     }
 
     resumeBar.querySelectorAll("[data-resume-g]").forEach(btn => {
