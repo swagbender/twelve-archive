@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `8:48 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `8:45 PM` Fixed OCR: • • Bright (2017, Urban Fantasy Action Film) → • Bright (2017, Urban Fantasy Action Film) _(p.1696)_
+- **[OCR Fix]** `8:45 PM` Fixed OCR: But you- who are you → But you - who are you _(p.1696)_
 - **[UI]** `8:43 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `8:33 PM` Fixed OCR: Bright (2017, Urban Fantasy Action Film) → • Bright (2017, Urban Fantasy Action Film) _(p.1696)_
 - **[OCR Fix]** `8:33 PM` Fixed OCR: kingdom forever ; his throne → kingdom forever; his throne _(p.1694)_

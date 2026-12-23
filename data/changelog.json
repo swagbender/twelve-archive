@@ -1,6 +1,40 @@
 {
   "entries": [
     {
+      "id": "20261222204601-auto4bf19b",
+      "date": "2026-12-22",
+      "time": "8:48 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261222204555-0",
+      "date": "2026-12-22",
+      "time": "8:45 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: But you- who are you → But you - who are you",
+      "pages": [
+        {
+          "label": "p.1696",
+          "g": 1696
+        }
+      ]
+    },
+    {
+      "id": "20261222204555-1",
+      "date": "2026-12-22",
+      "time": "8:45 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: • • Bright (2017, Urban Fantasy Action Film) → • Bright (2017, Urban Fantasy Action Film)",
+      "pages": [
+        {
+          "label": "p.1696",
+          "g": 1696
+        }
+      ]
+    },
+    {
       "id": "20261222203401-auto4bf19b",
       "date": "2026-12-22",
       "time": "8:43 PM",

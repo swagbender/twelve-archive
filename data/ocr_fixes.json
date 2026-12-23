@@ -2191,6 +2191,14 @@
     [
       "\\bBright\\s+\\(2017,\\s+Urban\\s+Fantasy\\s+Action\\s+Film\\)",
       "• Bright (2017, Urban Fantasy Action Film)"
+    ],
+    [
+      "\\bBut\\s+you\\-\\s+who\\s+are\\s+you\\b",
+      "But you - who are you"
+    ],
+    [
+      "•\\s+•\\s+Bright\\s+\\(2017,\\s+Urban\\s+Fantasy\\s+Action\\s+Film\\)",
+      "• Bright (2017, Urban Fantasy Action Film)"
     ]
   ]
 }
