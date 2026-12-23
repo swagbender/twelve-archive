@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261222203401-auto4bf19b",
     "date": "2026-12-22",
-    "time": "8:36 PM",
+    "time": "8:43 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -15184,7 +15184,12 @@ document.addEventListener("keydown", (e) => {
       const before = /\bch(?:apter)?\.?\s*(\d+)[,\s]+(?:verses?|vv?\.?)\s*(\d+(?:\s*[-\u2013]\s*\d+)?)\s+(?:of\s+(?:the\s+)?)?["\u201c']?(?:Bhagavad[-\s]?Gita|Gita)\b/i.exec(text);
       const after = /\b(?:Bhagavad[-\s]?Gita|Gita)["\u201d']?[,\s]+(?:ch(?:apter)?\.?\s*)?(\d+)\s*(?::|,\s*(?:verses?|vv?\.?)\s*)\s*(\d+(?:\s*[-\u2013]\s*\d+)?)/i.exec(text);
       const hit = before || after;
-      if (!hit) return "Bhagavad Gita";
+      if (!hit) {
+        if (/\bCosmic\s+Vision\b/i.test(text) || /\bspiritual\s+vision\b[\s\S]{0,60}\bmajestic\s+power\b/i.test(text)) {
+          return "Bhagavad Gita 11:8";
+        }
+        return "Bhagavad Gita";
+      }
       const ch = hit[1];
       const vs = hit[2].replace(/\s+/g, "").replace(/\u2013/g, "-");
       return `Bhagavad Gita ${ch}:${vs}`;
