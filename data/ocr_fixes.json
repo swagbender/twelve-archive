@@ -2127,6 +2127,14 @@
     [
       "\"\\s+At\\s+immeasurable\\s+distance\\b",
       "\"At immeasurable distance"
+    ],
+    [
+      "\\bThrough\\s+experimental\\s+researches\\b",
+      "• Through experimental researches"
+    ],
+    [
+      "\"Increasing\\s+experience\\s+showed\\b",
+      "• Increasing experience showed"
     ]
   ]
 }

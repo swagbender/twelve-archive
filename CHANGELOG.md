@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `5:02 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `4:58 PM` Fixed OCR: "Increasing experience showed → • Increasing experience showed _(p.1659)_
+- **[OCR Fix]** `4:58 PM` Fixed OCR: Through experimental researches → • Through experimental researches _(p.1648)_
 - **[UI]** `4:40 PM` Updated UI & reader components: sw.js
 - **[UI]** `4:08 PM` Updated UI & reader components: sw.js
 - **[UI]** `4:00 PM` Updated UI & reader components: sw.js

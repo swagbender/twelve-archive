@@ -1,6 +1,40 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222165948-auto4bf19b",
+    "date": "2026-12-22",
+    "time": "5:02 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261222165811-1",
+    "date": "2026-12-22",
+    "time": "4:58 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: \"Increasing experience showed → • Increasing experience showed",
+    "pages": [
+      {
+        "label": "p.1659",
+        "g": 1659
+      }
+    ]
+  },
+  {
+    "id": "20261222165811-0",
+    "date": "2026-12-22",
+    "time": "4:58 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Through experimental researches → • Through experimental researches",
+    "pages": [
+      {
+        "label": "p.1648",
+        "g": 1648
+      }
+    ]
+  },
+  {
     "id": "20261222163744-auto4bf19b",
     "date": "2026-12-22",
     "time": "4:40 PM",
