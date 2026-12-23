@@ -2199,6 +2199,14 @@
     [
       "•\\s+•\\s+Bright\\s+\\(2017,\\s+Urban\\s+Fantasy\\s+Action\\s+Film\\)",
       "• Bright (2017, Urban Fantasy Action Film)"
+    ],
+    [
+      "\\bis\\s+The\\s+practice\\b",
+      "is the practice"
+    ],
+    [
+      "\\bfeelings\\s+offended\\s+;\\s+outraged\\.",
+      "feelings offended; outraged."
     ]
   ]
 }

@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `9:09 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:04 PM` Fixed OCR: feelings offended ; outraged. → feelings offended; outraged. _(p.1701)_
+- **[OCR Fix]** `9:04 PM` Fixed OCR: is The practice → is the practice _(p.1699)_
 - **[UI]** `8:48 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `8:45 PM` Fixed OCR: • • Bright (2017, Urban Fantasy Action Film) → • Bright (2017, Urban Fantasy Action Film) _(p.1696)_
 - **[OCR Fix]** `8:45 PM` Fixed OCR: But you- who are you → But you - who are you _(p.1696)_

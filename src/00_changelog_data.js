@@ -1,6 +1,40 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222210627-auto4bf19b",
+    "date": "2026-12-22",
+    "time": "9:09 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261222210451-1",
+    "date": "2026-12-22",
+    "time": "9:04 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: feelings offended ; outraged. → feelings offended; outraged.",
+    "pages": [
+      {
+        "label": "p.1701",
+        "g": 1701
+      }
+    ]
+  },
+  {
+    "id": "20261222210451-0",
+    "date": "2026-12-22",
+    "time": "9:04 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: is The practice → is the practice",
+    "pages": [
+      {
+        "label": "p.1699",
+        "g": 1699
+      }
+    ]
+  },
+  {
     "id": "20261222204601-auto4bf19b",
     "date": "2026-12-22",
     "time": "8:48 PM",
