@@ -492,7 +492,7 @@
         e.stopPropagation();
         openModal();
       });
-      moreToggle.insertAdjacentElement("beforebegin", rBtn);
+      (moreToggle.closest(".peek-more-wrap") || moreToggle).insertAdjacentElement("beforebegin", rBtn);
     }
 
     const homeBar = document.getElementById("reader-resume-bar");

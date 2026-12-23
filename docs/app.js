@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261223104410-autoa0512d",
     "date": "2026-12-23",
-    "time": "10:49 AM",
+    "time": "10:53 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: drawer and fixes, sw.js",
     "pages": []
@@ -18745,7 +18745,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
         e.stopPropagation();
         openModal();
       });
-      moreToggle.insertAdjacentElement("beforebegin", rBtn);
+      (moreToggle.closest(".peek-more-wrap") || moreToggle).insertAdjacentElement("beforebegin", rBtn);
     }
 
     const homeBar = document.getElementById("reader-resume-bar");
