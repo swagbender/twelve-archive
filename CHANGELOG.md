@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `7:37 PM` Updated UI & reader components: navigation and insights, diagram atlas, sw.js
 - **[UI]** `7:28 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `7:25 PM` Fixed OCR: Misology: the hatred → Misology: The hatred _(p.1679)_
 - **[OCR Fix]** `7:25 PM` Fixed OCR: ... the craze for mass → ... The craze for mass _(p.1676)_

@@ -237,7 +237,7 @@
       rBtn.type = "button";
       rBtn.id = "top-reader-btn";
       rBtn.className = "btn-card-act is-starred";
-      rBtn.style.cssText = "white-space:nowrap;flex-shrink:0;";
+      rBtn.style.cssText = "white-space:nowrap;flex-shrink:0;font-weight:600;box-shadow:0 0 10px rgba(212,175,55,0.22);";
       rBtn.textContent = "Reader (o)";
       rBtn.title = "Open / Resume Codex Reader (o)";
       rBtn.addEventListener("click", (e) => {

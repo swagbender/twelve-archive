@@ -382,7 +382,7 @@
       topBtn.type = "button";
       topBtn.id = "top-atlas-btn";
       topBtn.className = "btn-card-act";
-      topBtn.style.cssText = "color:#93c5fd;border-color:rgba(138,180,248,0.42);white-space:nowrap;flex-shrink:0;";
+      topBtn.style.cssText = "white-space:nowrap;flex-shrink:0;";
       topBtn.textContent = "Atlas (x)";
       topBtn.title = "Open Visual Page, Diagram & Structure Atlas (x)";
       topBtn.addEventListener("click", (e) => {

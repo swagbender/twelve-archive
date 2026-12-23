@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222193636-auto08100b",
+    "date": "2026-12-22",
+    "time": "7:37 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: navigation and insights, diagram atlas, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261222192538-auto4bf19b",
     "date": "2026-12-22",
     "time": "7:28 PM",
@@ -10831,7 +10839,7 @@ document.addEventListener("keydown", (e) => {
       rBtn.type = "button";
       rBtn.id = "top-reader-btn";
       rBtn.className = "btn-card-act is-starred";
-      rBtn.style.cssText = "white-space:nowrap;flex-shrink:0;";
+      rBtn.style.cssText = "white-space:nowrap;flex-shrink:0;font-weight:600;box-shadow:0 0 10px rgba(212,175,55,0.22);";
       rBtn.textContent = "Reader (o)";
       rBtn.title = "Open / Resume Codex Reader (o)";
       rBtn.addEventListener("click", (e) => {
@@ -22082,7 +22090,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
       topBtn.type = "button";
       topBtn.id = "top-atlas-btn";
       topBtn.className = "btn-card-act";
-      topBtn.style.cssText = "color:#93c5fd;border-color:rgba(138,180,248,0.42);white-space:nowrap;flex-shrink:0;";
+      topBtn.style.cssText = "white-space:nowrap;flex-shrink:0;";
       topBtn.textContent = "Atlas (x)";
       topBtn.title = "Open Visual Page, Diagram & Structure Atlas (x)";
       topBtn.addEventListener("click", (e) => {
