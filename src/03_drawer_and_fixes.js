@@ -168,7 +168,7 @@
     const badgeEl = document.getElementById("peek-mode-badge");
     if (badgeEl) badgeEl.textContent = isReader ? "Codex Reader" : "Quick Peek";
     if (closeBtn) {
-      closeBtn.innerHTML = isReader ? "&larr; Back to Search" : "&times; Close";
+      closeBtn.innerHTML = isReader ? "&larr; Home" : "&times; Close";
     }
     const notesPanelEl = document.getElementById("page-notes-panel");
     if (!isReader && notesPanelEl) notesPanelEl.classList.remove("open");

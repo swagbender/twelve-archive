@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222173302-autoa0512d",
+    "date": "2026-12-22",
+    "time": "5:34 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261222172735-0",
     "date": "2026-12-22",
     "time": "5:30 PM",
@@ -8946,7 +8954,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const badgeEl = document.getElementById("peek-mode-badge");
     if (badgeEl) badgeEl.textContent = isReader ? "Codex Reader" : "Quick Peek";
     if (closeBtn) {
-      closeBtn.innerHTML = isReader ? "&larr; Back to Search" : "&times; Close";
+      closeBtn.innerHTML = isReader ? "&larr; Home" : "&times; Close";
     }
     const notesPanelEl = document.getElementById("page-notes-panel");
     if (!isReader && notesPanelEl) notesPanelEl.classList.remove("open");
