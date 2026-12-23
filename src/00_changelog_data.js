@@ -1,6 +1,32 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223123536-1",
+    "date": "2026-12-23",
+    "time": "12:38 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Shekina: the glory of the → Shekina: The glory of the",
+    "pages": [
+      {
+        "label": "p.1736",
+        "g": 1736
+      }
+    ]
+  },
+  {
+    "id": "20261223123536-0",
+    "date": "2026-12-23",
+    "time": "12:35 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Hence the need for psychology ! → Hence the need for psychology!",
+    "pages": [
+      {
+        "label": "p.1730",
+        "g": 1730
+      }
+    ]
+  },
+  {
     "id": "20261223123351-autoa0512d",
     "date": "2026-12-23",
     "time": "12:34 PM",

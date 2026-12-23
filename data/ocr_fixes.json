@@ -2227,6 +2227,14 @@
     [
       "\\bselfreflection\\b",
       "self-reflection"
+    ],
+    [
+      "\\bHence\\s+the\\s+need\\s+for\\s+psychology\\s+!",
+      "Hence the need for psychology!"
+    ],
+    [
+      "\\bShekina:\\s+the\\s+glory\\s+of\\s+the\\b",
+      "Shekina: The glory of the"
     ]
   ]
 }
