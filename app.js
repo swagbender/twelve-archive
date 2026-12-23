@@ -2,6 +2,19 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223144553-0",
+    "date": "2026-12-23",
+    "time": "2:50 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Contempt: the feeling → Contempt: The feeling",
+    "pages": [
+      {
+        "label": "p.1756",
+        "g": 1756
+      }
+    ]
+  },
+  {
     "id": "20261223144117-auto4bf19b",
     "date": "2026-12-23",
     "time": "2:41 PM",

@@ -2255,6 +2255,10 @@
     [
       "\\-\\s+2\\s+Enoch\\s+43:2\\b(?!\\s*[-–—])",
       "- 2 Enoch 43:2-3"
+    ],
+    [
+      "\\bContempt:\\s+the\\s+feeling\\b",
+      "Contempt: The feeling"
     ]
   ]
 }

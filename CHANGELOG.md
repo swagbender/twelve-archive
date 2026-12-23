@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
+- **[OCR Fix]** `2:50 PM` Fixed OCR: Contempt: the feeling → Contempt: The feeling _(p.1756)_
 - **[UI]** `2:41 PM` Updated UI & reader components: sw.js
 - **[UI]** `2:31 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:28 PM` Fixed OCR: - 2 Enoch 43:2 → - 2 Enoch 43:2-3 _(p.1754)_
