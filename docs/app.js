@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261223120630-autodbe728",
     "date": "2026-12-23",
-    "time": "12:07 PM",
+    "time": "12:10 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: scripture, sw.js",
     "pages": []
@@ -15610,6 +15610,14 @@ document.addEventListener("keydown", (e) => {
     ["Midrash", /\bMidrash(?:\s+Bereshit\s+Rabbah)?\b/i],
     ["Torah", /\bTorah\b/i],
     ["Kabbalah", /\bKabbalah\b/i],
+    ["2 Enoch", /\b(?:2|II)\s+Enoch\b(?:\s+(\d{1,2})\s*[:.;]\s*(\d{1,3}(?:\s*[-–—]\s*\d{1,3})?))?/i, (m) => {
+      if (m[1] && m[2]) return `2 Enoch ${m[1]}:${m[2].replace(/\s+/g, "")}`;
+      return "2 Enoch";
+    }],
+    ["3 Enoch", /\b(?:3|III)\s+Enoch\b(?:\s+(\d{1,2})\s*[:.;]\s*(\d{1,3}(?:\s*[-–—]\s*\d{1,3})?))?/i, (m) => {
+      if (m[1] && m[2]) return `3 Enoch ${m[1]}:${m[2].replace(/\s+/g, "")}`;
+      return "3 Enoch";
+    }],
     ["Book of Enoch", /\b(?:Book\s+of\s+)?Enoch\b/i],
     ["Gospel of Thomas", /\b(?:Infancy\s+)?Gospel\s+of\s+Thomas\b/i],
     ["Nag Hammadi Library", /\bNag\s+Hammadi\b/i],
@@ -15827,6 +15835,16 @@ document.addEventListener("keydown", (e) => {
       extUrl: "https://en.wikisource.org/wiki/Early_Greek_Philosophy/Parmenides_of_Elea",
       lexUrl: "https://www.perseus.tufts.edu/",
     },
+    "2 Enoch": {
+      workKey: "2 Enoch",
+      subtitle: "2 Enoch — Book of the Secrets of Enoch (Morfill/Charles, 1896)",
+      extUrl: "https://archive.org/details/bookofsecretsofe00morf",
+    },
+    "3 Enoch": {
+      workKey: "3 Enoch",
+      subtitle: "3 Enoch — The Hebrew Book of Enoch (Hugo Odeberg, 1928)",
+      extUrl: "https://archive.org/details/HebrewBookOfEnochenoch3",
+    },
     "Book of Jubilees": {
       workKey: "Book of Jubilees",
       subtitle: "Book of Jubilees (R.H. Charles, 1917)",
@@ -15844,6 +15862,8 @@ document.addEventListener("keydown", (e) => {
     if (!label) return null;
     if (ANCIENT_WORK_META[label]) return ANCIENT_WORK_META[label];
     if (label.startsWith("Egyptian Book of the Dead")) return ANCIENT_WORK_META["Egyptian Book of the Dead (Papyrus of Ani)"];
+    if (label.startsWith("2 Enoch")) return ANCIENT_WORK_META["2 Enoch"];
+    if (label.startsWith("3 Enoch")) return ANCIENT_WORK_META["3 Enoch"];
     if (label.startsWith("Book of Jubilees")) return ANCIENT_WORK_META["Book of Jubilees"];
     if (label.startsWith("Bhagavad Gita")) return ANCIENT_WORK_META["Bhagavad Gita"];
     return null;
