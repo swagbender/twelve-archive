@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223114105-autodbe728",
+    "date": "2026-12-23",
+    "time": "11:41 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261223112901-autoecec8e",
     "date": "2026-12-23",
     "time": "11:29 AM",
@@ -15835,7 +15843,7 @@ document.addEventListener("keydown", (e) => {
 
   function loadLocalAncient() {
     if (!localAncientPromise) {
-      localAncientPromise = fetch("./ref/ancient_texts.json?v=ccedff63").then(r => r.ok ? r.json() : null).catch(() => null);
+      localAncientPromise = fetch("./ref/ancient_texts.json?v=b49e2cb7").then(r => r.ok ? r.json() : null).catch(() => null);
     }
     return localAncientPromise;
   }

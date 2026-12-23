@@ -412,7 +412,7 @@
 
   function loadLocalAncient() {
     if (!localAncientPromise) {
-      localAncientPromise = fetch("./ref/ancient_texts.json?v=ccedff63").then(r => r.ok ? r.json() : null).catch(() => null);
+      localAncientPromise = fetch("./ref/ancient_texts.json?v=b49e2cb7").then(r => r.ok ? r.json() : null).catch(() => null);
     }
     return localAncientPromise;
   }
