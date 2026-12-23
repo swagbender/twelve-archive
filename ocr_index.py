@@ -1482,6 +1482,11 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     .peek-head > div:nth-child(2) {{
       align-items: center !important;
     }}
+    .peek-head > div:nth-child(2) > div {{
+      display: inline-flex !important;
+      align-items: center !important;
+      line-height: 1 !important;
+    }}
     .peek-head > div:nth-child(2) {{
       position: static !important;
       gap: 4px !important;
