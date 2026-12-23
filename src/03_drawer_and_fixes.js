@@ -1210,6 +1210,8 @@
         <div id="peek-hl-menu" class="peek-saved-menu" role="menu" style="min-width:300px;max-width:min(420px,92vw);padding:8px;"></div>
       `;
       savedWrap.insertAdjacentElement("afterend", wrap);
+      const standaloneSavedBtn = document.getElementById("peek-saved-menu-btn");
+      if (standaloneSavedBtn) standaloneSavedBtn.style.display = "none";
     }
   }
   const menuBtn = document.getElementById("peek-hl-menu-btn");
@@ -1222,6 +1224,23 @@
   }
 
   menuBtn.innerHTML = `Highlights (${raw.length.toLocaleString()}) &#9662;`;
+  function syncHlSavedBtn() {
+    const src = document.getElementById("peek-saved-menu-btn");
+    const dst = document.getElementById("peek-hl-open-saved");
+    if (src && dst) {
+      dst.innerHTML = "&#9733; " + src.textContent.trim();
+    }
+  }
+  menuBtn.addEventListener("click", () => { setTimeout(syncHlSavedBtn, 0); });
+  menuEl.addEventListener("click", (ev) => {
+    const trigger = ev.target && ev.target.closest && ev.target.closest("#peek-hl-open-saved");
+    if (!trigger) return;
+    ev.stopPropagation();
+    menuEl.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded", "false");
+    const src = document.getElementById("peek-saved-menu-btn");
+    if (src) src.click();
+  });
 
   function hlReaderEsc(s) {
     return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1261,6 +1280,10 @@
     if (hlMenuBuilt) return;
     hlMenuBuilt = true;
     menuEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.08);">
+        <span style="font-size:0.74rem;color:#d6d3d1;font-weight:600;">Highlights</span>
+        <button type="button" id="peek-hl-open-saved" class="btn-card-act" style="padding:2px 8px;font-size:0.73rem;color:#f5d77f;">★ Saved &#9662;</button>
+      </div>
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
         <select id="peek-hl-vol" class="btn-card-act" style="padding:3px 6px;font-size:0.75rem;">
           <option value="">All Vols</option>
