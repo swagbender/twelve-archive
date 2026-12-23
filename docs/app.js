@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222172125-auto4bf19b",
+    "date": "2026-12-22",
+    "time": "5:21 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
     "id": "20261222171029-auto4bf19b",
     "date": "2026-12-22",
     "time": "5:16 PM",
@@ -9996,7 +10004,21 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     menuEl.classList.remove("open");
     menuBtn.setAttribute("aria-expanded", "false");
     const src = document.getElementById("peek-saved-menu-btn");
+    const savedMenu = document.getElementById("peek-saved-menu");
     if (src) src.click();
+    if (savedMenu) {
+      const r = menuBtn.getBoundingClientRect();
+      savedMenu.style.position = "fixed";
+      savedMenu.style.top = Math.round(r.bottom + 6) + "px";
+      savedMenu.style.right = Math.max(10, Math.round(window.innerWidth - r.right)) + "px";
+      savedMenu.style.left = "auto";
+      savedMenu.style.bottom = "auto";
+      savedMenu.style.maxHeight = Math.max(220, Math.round(window.innerHeight - r.bottom - 18)) + "px";
+      savedMenu.style.overflowY = "auto";
+      savedMenu.style.zIndex = "9999";
+      savedMenu.style.background = "#121318";
+      savedMenu.style.boxShadow = "0 12px 32px rgba(0,0,0,0.65)";
+    }
   });
 
   function hlReaderEsc(s) {

@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `5:21 PM` Updated UI & reader components: sw.js
 - **[UI]** `5:16 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:06 PM` Fixed OCR: splintercomplexes → splinter-complexes _(p.1649)_
 - **[OCR Fix]** `5:06 PM` Fixed OCR: ("complex-indicators"). these experiments → ("complex-indicators"). These experiments _(p.1648)_
