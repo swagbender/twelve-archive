@@ -2179,6 +2179,18 @@
     [
       "\\bindividual\\s+and\\s+creative\\s+\\.\\.\\.\\s+the\\b",
       "individual and creative... the"
+    ],
+    [
+      "\\bI\\s+will\\s+be\\s+his\\s+father\\s+,\\s+and\\b",
+      "I will be his father, and"
+    ],
+    [
+      "\\bkingdom\\s+forever\\s+;\\s+his\\s+throne\\b",
+      "kingdom forever; his throne"
+    ],
+    [
+      "\\bBright\\s+\\(2017,\\s+Urban\\s+Fantasy\\s+Action\\s+Film\\)",
+      "• Bright (2017, Urban Fantasy Action Film)"
     ]
   ]
 }

@@ -3,6 +3,10 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `8:36 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `8:33 PM` Fixed OCR: Bright (2017, Urban Fantasy Action Film) → • Bright (2017, Urban Fantasy Action Film) _(p.1696)_
+- **[OCR Fix]** `8:33 PM` Fixed OCR: kingdom forever ; his throne → kingdom forever; his throne _(p.1694)_
+- **[OCR Fix]** `8:33 PM` Fixed OCR: I will be his father , and → I will be his father, and _(p.1694)_
 - **[UI]** `8:20 PM` Updated UI & reader components: update notifier, sw.js
 - **[UI]** `8:11 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `8:08 PM` Fixed OCR: individual and creative ... the → individual and creative... the _(p.1686)_

@@ -2,6 +2,53 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222203401-auto4bf19b",
+    "date": "2026-12-22",
+    "time": "8:36 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261222203356-2",
+    "date": "2026-12-22",
+    "time": "8:33 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Bright (2017, Urban Fantasy Action Film) → • Bright (2017, Urban Fantasy Action Film)",
+    "pages": [
+      {
+        "label": "p.1696",
+        "g": 1696
+      }
+    ]
+  },
+  {
+    "id": "20261222203356-1",
+    "date": "2026-12-22",
+    "time": "8:33 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: kingdom forever ; his throne → kingdom forever; his throne",
+    "pages": [
+      {
+        "label": "p.1694",
+        "g": 1694
+      }
+    ]
+  },
+  {
+    "id": "20261222203356-0",
+    "date": "2026-12-22",
+    "time": "8:33 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: I will be his father , and → I will be his father, and",
+    "pages": [
+      {
+        "label": "p.1694",
+        "g": 1694
+      }
+    ]
+  },
+  {
     "id": "20261222201907-auto3c1b3c",
     "date": "2026-12-22",
     "time": "8:20 PM",
