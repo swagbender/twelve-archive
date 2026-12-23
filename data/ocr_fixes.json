@@ -2247,6 +2247,14 @@
     [
       "\\-\\s+At\\s+an\\s+individual\\s+level\\s+it\\s+is\\s+knowingly\\s+falsifying\\s+your\\s+speech\\s+or\\s+word,\\s+perception\\s+and\\s+action\\.\\s+THIS\\s+\\-\\s+Pathway\\s+to\\s+Hell\\b",
       "- At an individual level it is knowingly falsifying your speech or word, perception and action.\n- Pathway to Hell"
+    ],
+    [
+      "\\bTwelver\\s+Shi'ism:\\s+the\\s+term\\s+\"Twelver\"",
+      "Twelver Shi'ism: The term \"Twelver\""
+    ],
+    [
+      "\\-\\s+2\\s+Enoch\\s+43:2\\b",
+      "- 2 Enoch 43:2-3"
     ]
   ]
 }

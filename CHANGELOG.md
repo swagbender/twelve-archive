@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
+- **[UI]** `2:31 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `2:28 PM` Fixed OCR: - 2 Enoch 43:2 → - 2 Enoch 43:2-3 _(p.1754)_
+- **[OCR Fix]** `2:28 PM` Fixed OCR: Twelver Shi'ism: the term "Twelver" → Twelver Shi'ism: The term "Twelver" _(p.1751)_
 - **[UI]** `2:25 PM` Updated UI & reader components: scripture, sw.js
 - **[UI]** `2:09 PM` Updated UI & reader components: scripture, sw.js
 - **[OCR Fix]** `1:55 PM` Fixed OCR: - At an individual level it is knowingly falsifying your speech or word, perception and action. THIS

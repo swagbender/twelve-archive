@@ -2,6 +2,40 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223143108-auto4bf19b",
+    "date": "2026-12-23",
+    "time": "2:31 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261223142813-1",
+    "date": "2026-12-23",
+    "time": "2:28 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - 2 Enoch 43:2 → - 2 Enoch 43:2-3",
+    "pages": [
+      {
+        "label": "p.1754",
+        "g": 1754
+      }
+    ]
+  },
+  {
+    "id": "20261223142813-0",
+    "date": "2026-12-23",
+    "time": "2:28 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Twelver Shi'ism: the term \"Twelver\" → Twelver Shi'ism: The term \"Twelver\"",
+    "pages": [
+      {
+        "label": "p.1751",
+        "g": 1751
+      }
+    ]
+  },
+  {
     "id": "20261223142108-autodbe728",
     "date": "2026-12-23",
     "time": "2:25 PM",
