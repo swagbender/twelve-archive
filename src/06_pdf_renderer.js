@@ -197,7 +197,16 @@
   function applyViewModeLayout() {
     if (!viewModeBtn || !peekBodyEl || !peekPreEl || !pdfPaneEl) return;
     const labels = { ocr: "View: OCR", pdf: "View: PDF Scan", split: "View: Split" };
-    viewModeBtn.textContent = labels[viewMode] || "View: OCR";
+    const navSuffix = typeof window.__twelveIsScrollMode === "function"
+      ? (window.__twelveIsScrollMode() ? " · Scroll" : " · Flip")
+      : "";
+    viewModeBtn.textContent = (labels[viewMode] || "View: OCR") + navSuffix + " ▾";
+    window.__twelveSyncViewBtnLabel = () => {
+      const sfx = typeof window.__twelveIsScrollMode === "function"
+        ? (window.__twelveIsScrollMode() ? " · Scroll" : " · Flip")
+        : "";
+      viewModeBtn.textContent = (labels[viewMode] || "View: OCR") + sfx + " ▾";
+    };
     viewModeBtn.classList.toggle("is-starred", viewMode !== "ocr");
 
     const effectiveSpread = isSpread && !(drawer && drawer.classList.contains("is-quick-peek"));
@@ -767,12 +776,94 @@
   }
 
   if (viewModeBtn) {
-    viewModeBtn.addEventListener("click", () => {
-      const order = ["ocr", "pdf", "split"];
-      viewMode = order[(order.indexOf(viewMode) + 1) % order.length];
-      try { localStorage.setItem(VIEW_MODE_KEY, viewMode); } catch (_e) {}
-      applyViewModeLayout();
-      if ((window.Twelve && window.Twelve.activePeekPage)) renderPdfScanForPage((window.Twelve && window.Twelve.activePeekPage));
+    // Hide standalone Mode: Flip/Scroll button while keeping it in the DOM for 'c' and hooks
+    const standaloneScrollBtn = document.getElementById("peek-scroll-btn");
+    if (standaloneScrollBtn) standaloneScrollBtn.style.display = "none";
+
+    let viewMenuEl = document.getElementById("peek-view-menu");
+    if (!viewMenuEl) {
+      viewMenuEl = document.createElement("div");
+      viewMenuEl.id = "peek-view-menu";
+      viewMenuEl.className = "peek-saved-menu";
+      viewMenuEl.setAttribute("role", "menu");
+      viewMenuEl.style.cssText = "display:none;position:fixed;min-width:190px;padding:8px;background:#121318;border:1px solid rgba(212,175,55,0.35);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,0.65);z-index:9999;";
+      document.body.appendChild(viewMenuEl);
+    }
+
+    function closeViewMenu() {
+      viewMenuEl.style.display = "none";
+      viewMenuEl.classList.remove("open");
+      viewModeBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function renderViewMenu() {
+      const isScroll = typeof window.__twelveIsScrollMode === "function" && window.__twelveIsScrollMode();
+      const itemBtn = (attr, val, label, active) =>
+        `<button type="button" class="btn-card-act${active ? " is-starred" : ""}" data-${attr}="${val}" style="width:100%;text-align:left;padding:5px 9px;font-size:0.78rem;display:flex;justify-content:space-between;align-items:center;"><span>${label}</span><span>${active ? "&#10003;" : ""}</span></button>`;
+
+      viewMenuEl.innerHTML = `
+        <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.06em;color:#a8a29e;margin:2px 2px 5px;">Layout</div>
+        <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.08);">
+          ${itemBtn("set-view-mode", "ocr", "OCR Text", viewMode === "ocr")}
+          ${itemBtn("set-view-mode", "pdf", "PDF Scan", viewMode === "pdf")}
+          ${itemBtn("set-view-mode", "split", "Split View", viewMode === "split")}
+        </div>
+        <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.06em;color:#a8a29e;margin:2px 2px 5px;">Navigation</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          ${itemBtn("set-nav-mode", "flip", "Flip Pages", !isScroll)}
+          ${itemBtn("set-nav-mode", "scroll", "Continuous Scroll", isScroll)}
+        </div>
+      `;
+    }
+
+    viewModeBtn.setAttribute("aria-expanded", "false");
+    viewModeBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const isOpen = viewMenuEl.style.display === "block";
+      if (isOpen) {
+        closeViewMenu();
+        return;
+      }
+      renderViewMenu();
+      const r = viewModeBtn.getBoundingClientRect();
+      viewMenuEl.style.top = Math.round(r.bottom + 6) + "px";
+      viewMenuEl.style.left = Math.max(10, Math.round(r.left)) + "px";
+      viewMenuEl.style.display = "block";
+      viewMenuEl.classList.add("open");
+      viewModeBtn.setAttribute("aria-expanded", "true");
+    });
+
+    viewMenuEl.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const vBtn = ev.target && ev.target.closest && ev.target.closest("[data-set-view-mode]");
+      if (vBtn) {
+        viewMode = vBtn.getAttribute("data-set-view-mode") || "ocr";
+        try { localStorage.setItem(VIEW_MODE_KEY, viewMode); } catch (_e) {}
+        applyViewModeLayout();
+        if (window.Twelve && window.Twelve.activePeekPage) renderPdfScanForPage(window.Twelve.activePeekPage);
+        closeViewMenu();
+        return;
+      }
+      const nBtn = ev.target && ev.target.closest && ev.target.closest("[data-set-nav-mode]");
+      if (nBtn) {
+        const wantScroll = nBtn.getAttribute("data-set-nav-mode") === "scroll";
+        const isScroll = typeof window.__twelveIsScrollMode === "function" && window.__twelveIsScrollMode();
+        if (wantScroll !== isScroll) {
+          const src = document.getElementById("peek-scroll-btn");
+          if (src) src.click();
+        }
+        closeViewMenu();
+      }
+    });
+
+    document.addEventListener("click", (ev) => {
+      if (viewMenuEl.style.display !== "block") return;
+      if (viewMenuEl.contains(ev.target) || viewModeBtn.contains(ev.target)) return;
+      closeViewMenu();
+    });
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && viewMenuEl.style.display === "block") closeViewMenu();
     });
   }
 

@@ -461,6 +461,7 @@ def test_quick_peek_pdf_fit_width():
         m_page.evaluate("""() => {
             localStorage.setItem("twelve_peek_view_mode_v1", "pdf");
             localStorage.setItem("twelve_pdf_fit_width_v1", "0");
+            localStorage.setItem("twelve_peek_scroll_v1", "0");
         }""")
         m_page.goto(f"{ensure_server()}/index.html?p=8192", wait_until="domcontentloaded", timeout=25000)
         m_page.wait_for_selector("#peek-drawer.open", timeout=4000)

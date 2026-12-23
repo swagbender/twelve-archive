@@ -17,7 +17,14 @@
   if (!drawer || !peekBodyEl || typeof PAGE_BY_G === "undefined" || typeof PAGES === "undefined") return;
 
   let isScrollMode = false;
-  try { isScrollMode = localStorage.getItem(SCROLL_KEY) === "1"; } catch (_e) {}
+  try {
+    const savedScroll = localStorage.getItem(SCROLL_KEY);
+    if (savedScroll === "1" || savedScroll === "0") {
+      isScrollMode = savedScroll === "1";
+    } else {
+      isScrollMode = window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
+    }
+  } catch (_e) {}
 
   let streamEl = null;
   let windowStart = 1;
@@ -40,10 +47,15 @@
 
   function updateScrollBtnUi() {
     const btn = scrollModeBtn || document.getElementById("peek-scroll-btn");
-    if (!btn) return;
-    btn.textContent = isScrollMode ? "Mode: Scroll" : "Mode: Flip";
-    btn.classList.toggle("is-starred", isScrollMode);
+    if (btn) {
+      btn.textContent = isScrollMode ? "Mode: Scroll" : "Mode: Flip";
+      btn.classList.toggle("is-starred", isScrollMode);
+    }
+    if (typeof window.__twelveSyncViewBtnLabel === "function") {
+      window.__twelveSyncViewBtnLabel();
+    }
   }
+  window.__twelveIsScrollMode = () => isScrollMode;
 
   function ensureStreamEl() {
     if (streamEl) return streamEl;
