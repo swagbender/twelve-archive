@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223132611-autodbe728",
+    "date": "2026-12-23",
+    "time": "1:27 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261223123536-1",
     "date": "2026-12-23",
     "time": "12:38 PM",
@@ -15653,7 +15661,15 @@ document.addEventListener("keydown", (e) => {
     ["Midrash", /\bMidrash(?:\s+Bereshit\s+Rabbah)?\b/i],
     ["Torah", /\bTorah\b/i],
     ["Kabbalah", /\bKabbalah\b/i],
-    ["2 Enoch", /\b(?:2|II)\s+Enoch\b(?:\s+(\d{1,2})\s*[:.;]\s*(\d{1,3}(?:\s*[-–—]\s*\d{1,3})?))?/i, (m) => {
+    ["1 Adam and Eve", /\b(?:(?:First|1st|1|I)\s+Book\s+of\s+Adam\s+and\s+Eve|(?:1|I)\s+Adam\s+and\s+Eve)\b(?:\s+(\d{1,3})\s*[:.;]\s*(\d{1,3}(?:\s*[-–—]\s*\d{1,3})?))?/i, (m) => {
+      if (m[1] && m[2]) return `1 Adam and Eve ${m[1]}:${m[2].replace(/\s+/g, "")}`;
+      return "1 Adam and Eve";
+    }],
+    ["2 Adam and Eve", /\b(?:(?:Second|2nd|2|II)\s+Book\s+of\s+Adam\s+and\s+Eve|(?:2|II)\s+Adam\s+and\s+Eve)\b(?:\s+(\d{1,3})\s*[:.;]\s*(\d{1,3}(?:\s*[-–—]\s*\d{1,3})?))?/i, (m) => {
+      if (m[1] && m[2]) return `2 Adam and Eve ${m[1]}:${m[2].replace(/\s+/g, "")}`;
+      return "2 Adam and Eve";
+    }],
+    ["2 Enoch", /\b(?:(?:2|II)\s+Enoch|Book\s+of\s+the\s+Secrets\s+of\s+Enoch)\b(?:\s+(\d{1,2})\s*[:.;]\s*(\d{1,3}(?:\s*[-–—]\s*\d{1,3})?))?/i, (m) => {
       if (m[1] && m[2]) return `2 Enoch ${m[1]}:${m[2].replace(/\s+/g, "")}`;
       return "2 Enoch";
     }],
@@ -15878,6 +15894,16 @@ document.addEventListener("keydown", (e) => {
       extUrl: "https://en.wikisource.org/wiki/Early_Greek_Philosophy/Parmenides_of_Elea",
       lexUrl: "https://www.perseus.tufts.edu/",
     },
+    "1 Adam and Eve": {
+      workKey: "1 Adam and Eve",
+      subtitle: "First Book of Adam and Eve (Forgotten Books of Eden, 1926)",
+      extUrl: "https://archive.org/details/english-the-forgotten-books-of-eden_20240430",
+    },
+    "2 Adam and Eve": {
+      workKey: "2 Adam and Eve",
+      subtitle: "Second Book of Adam and Eve (Forgotten Books of Eden, 1926)",
+      extUrl: "https://archive.org/details/english-the-forgotten-books-of-eden_20240430",
+    },
     "2 Enoch": {
       workKey: "2 Enoch",
       subtitle: "2 Enoch — Book of the Secrets of Enoch (Morfill/Charles, 1896)",
@@ -15905,6 +15931,8 @@ document.addEventListener("keydown", (e) => {
     if (!label) return null;
     if (ANCIENT_WORK_META[label]) return ANCIENT_WORK_META[label];
     if (label.startsWith("Egyptian Book of the Dead")) return ANCIENT_WORK_META["Egyptian Book of the Dead (Papyrus of Ani)"];
+    if (label.startsWith("1 Adam and Eve")) return ANCIENT_WORK_META["1 Adam and Eve"];
+    if (label.startsWith("2 Adam and Eve")) return ANCIENT_WORK_META["2 Adam and Eve"];
     if (label.startsWith("2 Enoch")) return ANCIENT_WORK_META["2 Enoch"];
     if (label.startsWith("3 Enoch")) return ANCIENT_WORK_META["3 Enoch"];
     if (label.startsWith("Book of Jubilees")) return ANCIENT_WORK_META["Book of Jubilees"];
@@ -15914,7 +15942,7 @@ document.addEventListener("keydown", (e) => {
 
   function loadLocalAncient() {
     if (!localAncientPromise) {
-      localAncientPromise = fetch("./ref/ancient_texts.json?v=23e50130").then(r => r.ok ? r.json() : null).catch(() => null);
+      localAncientPromise = fetch("./ref/ancient_texts.json?v=97db7b19").then(r => r.ok ? r.json() : null).catch(() => null);
     }
     return localAncientPromise;
   }
