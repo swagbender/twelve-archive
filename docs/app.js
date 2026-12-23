@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223073904-autoa1d012",
+    "date": "2026-12-23",
+    "time": "7:40 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: pdf renderer, scroll stream, ocr_index.py, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261222221018-autod08fad",
     "date": "2026-12-22",
     "time": "10:11 PM",
@@ -11975,6 +11983,7 @@ document.addEventListener("keydown", (e) => {
     try { localStorage.setItem(VIEW_MODE_KEY, viewMode); } catch (_e) {}
     if (typeof syncViewModeUi === "function") syncViewModeUi();
     if (viewMode !== "ocr" && typeof renderActivePdf === "function") renderActivePdf();
+    if (typeof window.__twelveRefreshScrollView === "function") window.__twelveRefreshScrollView();
   };
   window.__twelveIsSpread = function() { return Boolean(typeof isSpread !== "undefined" && isSpread); };
   window.__twelveGetPdfScale = function() { return typeof pdfScale === "number" ? pdfScale : 1.35; };
@@ -15092,10 +15101,11 @@ document.addEventListener("keydown", (e) => {
     }
   }
 
-  if (viewModeBtn) viewModeBtn.addEventListener("click", () => {
+  window.__twelveRefreshScrollView = function() {
     setTimeout(syncFloatingToolbarVisibility, 20);
     refreshScrollIfActive();
-  });
+  };
+  if (viewModeBtn) viewModeBtn.addEventListener("click", window.__twelveRefreshScrollView);
   if (spreadBtn) spreadBtn.addEventListener("click", refreshScrollIfActive);
 
   const zOutBtn = document.getElementById("pdf-zoom-out");

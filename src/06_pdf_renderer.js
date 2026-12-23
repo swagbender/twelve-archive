@@ -443,6 +443,7 @@
     try { localStorage.setItem(VIEW_MODE_KEY, viewMode); } catch (_e) {}
     if (typeof syncViewModeUi === "function") syncViewModeUi();
     if (viewMode !== "ocr" && typeof renderActivePdf === "function") renderActivePdf();
+    if (typeof window.__twelveRefreshScrollView === "function") window.__twelveRefreshScrollView();
   };
   window.__twelveIsSpread = function() { return Boolean(typeof isSpread !== "undefined" && isSpread); };
   window.__twelveGetPdfScale = function() { return typeof pdfScale === "number" ? pdfScale : 1.35; };

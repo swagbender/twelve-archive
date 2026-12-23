@@ -413,10 +413,11 @@
     }
   }
 
-  if (viewModeBtn) viewModeBtn.addEventListener("click", () => {
+  window.__twelveRefreshScrollView = function() {
     setTimeout(syncFloatingToolbarVisibility, 20);
     refreshScrollIfActive();
-  });
+  };
+  if (viewModeBtn) viewModeBtn.addEventListener("click", window.__twelveRefreshScrollView);
   if (spreadBtn) spreadBtn.addEventListener("click", refreshScrollIfActive);
 
   const zOutBtn = document.getElementById("pdf-zoom-out");

@@ -1467,9 +1467,14 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       z-index: 5 !important;
     }}
     .peek-head .btn-card-act {{
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
       padding: 2px 6px !important;
       font-size: 0.65rem !important;
       line-height: 1.25 !important;
+      vertical-align: middle !important;
+      margin: 0 !important;
     }}
     .peek-head > div:nth-child(2) {{
       position: static !important;
