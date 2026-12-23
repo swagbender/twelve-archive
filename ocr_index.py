@@ -1456,7 +1456,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       gap: 3px !important;
     }}
     .peek-head > div:first-child {{
-      padding-right: 68px !important;
+      padding-right: 0 !important;
       gap: 5px !important;
     }}
     .peek-head #peek-close-btn {{
@@ -1472,6 +1472,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       line-height: 1.25 !important;
     }}
     .peek-head > div:nth-child(2) {{
+      position: static !important;
       gap: 4px !important;
     }}
     #peek-scripture-bar {{
