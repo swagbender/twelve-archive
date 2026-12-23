@@ -106,7 +106,8 @@
       const dataChanged = Boolean(loaded.dataV && remoteData && loaded.dataV !== remoteData);
 
       if (pillChanged || appChanged || dataChanged) {
-        const label = remotePill || (dataChanged ? `data ${remoteData.slice(0, 6)}` : `ui ${remoteApp.slice(0, 6)}`);
+        const changedTag = dataChanged ? `data ${remoteData.slice(0, 6)}` : `ui ${remoteApp.slice(0, 6)}`;
+        const label = pillChanged ? (remotePill || changedTag) : (remotePill ? `${remotePill} · ${changedTag}` : changedTag);
         showUpdateToast(label);
       }
     } catch (_e) {

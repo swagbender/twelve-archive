@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222201907-auto3c1b3c",
+    "date": "2026-12-22",
+    "time": "8:20 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: update notifier, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261222200848-auto4bf19b",
     "date": "2026-12-22",
     "time": "8:11 PM",
@@ -23965,7 +23973,8 @@ window.__twelveConcordanceUnified = true;
       const dataChanged = Boolean(loaded.dataV && remoteData && loaded.dataV !== remoteData);
 
       if (pillChanged || appChanged || dataChanged) {
-        const label = remotePill || (dataChanged ? `data ${remoteData.slice(0, 6)}` : `ui ${remoteApp.slice(0, 6)}`);
+        const changedTag = dataChanged ? `data ${remoteData.slice(0, 6)}` : `ui ${remoteApp.slice(0, 6)}`;
+        const label = pillChanged ? (remotePill || changedTag) : (remotePill ? `${remotePill} · ${changedTag}` : changedTag);
         showUpdateToast(label);
       }
     } catch (_e) {
