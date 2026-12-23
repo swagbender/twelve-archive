@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261223140431-autodbe728",
     "date": "2026-12-23",
-    "time": "2:05 PM",
+    "time": "2:08 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: scripture, sw.js",
     "pages": []
@@ -16015,7 +16015,7 @@ document.addEventListener("keydown", (e) => {
 
   function loadLocalAncient() {
     if (!localAncientPromise) {
-      localAncientPromise = fetch("./ref/ancient_texts.json?v=f4d1717d").then(r => r.ok ? r.json() : null).catch(() => null);
+      localAncientPromise = fetch("./ref/ancient_texts.json?v=965cf3d7").then(r => r.ok ? r.json() : null).catch(() => null);
     }
     return localAncientPromise;
   }
