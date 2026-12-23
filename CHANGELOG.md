@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
-- **[UI]** `2:08 PM` Updated UI & reader components: scripture, sw.js
+- **[UI]** `2:09 PM` Updated UI & reader components: scripture, sw.js
 - **[OCR Fix]** `1:55 PM` Fixed OCR: - At an individual level it is knowingly falsifying your speech or word, perception and action. THIS
 - Pathway to Hell → - At an individual level it is knowingly falsifying your speech or word, perception and action.
 - Pathway to Hell _(p.1744)_
