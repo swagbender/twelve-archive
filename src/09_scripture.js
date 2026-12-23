@@ -213,21 +213,25 @@
     if (!text) return [];
     const found = new Map();
     for (const [canonLabel, rx, resolver] of OTHER_SCRIPTURES) {
-      const m = rx.exec(text);
-      if (!m) continue;
-      // Skip "Upanishads (General)" if a specific Upanishad already matched on this page
-      const label = resolver ? resolver(m, text) : canonLabel;
-      if (label === "Upanishads" && Array.from(found.keys()).some(k => k.includes("Upanishad") && k !== "other:Upanishads")) {
-        continue;
-      }
-      const key = `other:${label}`;
-      if (!found.has(key)) {
-        found.set(key, {
-          kind: "other",
-          key,
+      const flags = rx.flags.includes("g") ? rx.flags : rx.flags + "g";
+      const grx = new RegExp(rx.source, flags);
+      let m;
+      while ((m = grx.exec(text)) !== null) {
+        if (!m[0]) { grx.lastIndex++; continue; }
+        // Skip "Upanishads (General)" if a specific Upanishad already matched on this page
+        const label = resolver ? resolver(m, text) : canonLabel;
+        if (label === "Upanishads" && Array.from(found.keys()).some(k => k.includes("Upanishad") && k !== "other:Upanishads")) {
+          continue;
+        }
+        const key = `other:${label}`;
+        if (!found.has(key)) {
+          found.set(key, {
+            kind: "other",
+            key,
           label,
           snippet: extractManuscriptSnippet(text, m.index, m[0].length),
         });
+        }
       }
     }
     return Array.from(found.values());

@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
-- **[UI]** `1:27 PM` Updated UI & reader components: scripture, sw.js
+- **[UI]** `1:31 PM` Updated UI & reader components: scripture, sw.js
 - **[OCR Fix]** `12:38 PM` Fixed OCR: Shekina: the glory of the → Shekina: The glory of the _(p.1736)_
 - **[OCR Fix]** `12:35 PM` Fixed OCR: Hence the need for psychology ! → Hence the need for psychology! _(p.1730)_
 - **[UI]** `12:34 PM` Updated UI & reader components: drawer and fixes, sw.js
