@@ -672,23 +672,22 @@
       ? primaryPageObj.x.replace(/\s+/g, " ").trim().slice(0, 72)
       : "";
     const snippetHtml = rawSnippet
-      ? `<span style="font-size:0.74rem;opacity:0.72;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px;" title="${rawSnippet.replace(/"/g, "&quot;")}">&ldquo;${rawSnippet}${primaryPageObj.x.length > 72 ? "&hellip;" : ""}&rdquo;</span>`
-      : `<span style="font-size:0.74rem;opacity:0.72;">Full-screen reading with notes &amp; progress</span>`;
+      ? `<div style="font-size:0.74rem;opacity:0.72;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;" title="${rawSnippet.replace(/"/g, "&quot;")}">&ldquo;${rawSnippet}${primaryPageObj.x.length > 72 ? "&hellip;" : ""}&rdquo;</div>`
+      : `<div style="font-size:0.74rem;opacity:0.72;width:100%;">Full-screen reading with notes &amp; progress</div>`;
 
     const existingSyncBtn = document.getElementById("home-cloud-sync-btn");
 
     resumeBar.style.display = "flex";
-    resumeBar.style.alignItems = "center";
-    resumeBar.style.justifyContent = "space-between";
-    resumeBar.style.flexWrap = "wrap";
-    resumeBar.style.gap = "8px 12px";
-    resumeBar.style.padding = "8px 12px";
+    resumeBar.style.flexDirection = "column";
+    resumeBar.style.alignItems = "stretch";
+    resumeBar.style.gap = "6px";
+    resumeBar.style.padding = "9px 12px";
     resumeBar.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 280px;flex-wrap:wrap;">
-        <button type="button" class="btn-card-act is-starred" data-resume-g="${primaryG}" data-resume-scroll="${primaryScroll}" style="font-weight:600;font-size:0.86rem;padding:5px 13px;white-space:nowrap;box-shadow:0 2px 10px rgba(212,175,55,0.22);">${primaryLabel}</button>
-        ${snippetHtml}
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;width:100%;">
+        <button type="button" class="btn-card-act is-starred" data-resume-g="${primaryG}" data-resume-scroll="${primaryScroll}" style="font-weight:600;font-size:0.86rem;padding:5px 13px;white-space:nowrap;flex-shrink:0;box-shadow:0 2px 10px rgba(212,175,55,0.22);">${primaryLabel}</button>
+        <div class="reader-vol-btns" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0;">${buttonsHtml}</div>
       </div>
-      <div class="reader-vol-btns" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${buttonsHtml}</div>
+      ${snippetHtml}
     `;
 
     if (existingSyncBtn) {
