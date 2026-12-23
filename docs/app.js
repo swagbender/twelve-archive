@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261222194642-auto4bf19b",
+    "date": "2026-12-22",
+    "time": "7:46 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
     "id": "20261222193636-auto08100b",
     "date": "2026-12-22",
     "time": "7:43 PM",
@@ -10844,21 +10852,44 @@ document.addEventListener("keydown", (e) => {
         const st = document.createElement("style");
         st.id = "twelve-explore-hierarchy-css";
         st.textContent = `
-          .twelve-explore-bar .btn-card-act:not(#top-reader-btn) {
-            opacity: 0.72;
-            font-size: 0.78rem;
-            border-color: rgba(255, 255, 255, 0.12);
-            background: rgba(255, 255, 255, 0.02);
-            transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-          }
-          .twelve-explore-bar .btn-card-act:not(#top-reader-btn):hover {
-            opacity: 1;
-            border-color: rgba(212, 175, 55, 0.35);
-            background: rgba(255, 255, 255, 0.06);
+          #top-reader-btn {
+            position: relative;
+            font-weight: 700 !important;
+            padding: 6px 15px !important;
+            background: #d4af37 !important;
+            border-color: #e5c65e !important;
+            color: #111318 !important;
+            box-shadow: 0 2px 14px rgba(212, 175, 55, 0.32) !important;
+            margin-right: 12px !important;
           }
           #top-reader-btn:hover {
-            background: rgba(212, 175, 55, 0.34) !important;
-            border-color: rgba(212, 175, 55, 0.95) !important;
+            background: #e5c65e !important;
+            border-color: #fde68a !important;
+            color: #0b0c10 !important;
+          }
+          #top-reader-btn::after {
+            content: "";
+            position: absolute;
+            right: -9px;
+            top: 20%;
+            height: 60%;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.16);
+            pointer-events: none;
+          }
+          .twelve-explore-bar .btn-card-act:not(#top-reader-btn) {
+            background: transparent !important;
+            border-color: transparent !important;
+            box-shadow: none !important;
+            color: rgba(235, 232, 224, 0.68) !important;
+            font-size: 0.77rem !important;
+            padding: 4px 8px !important;
+            transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+          }
+          .twelve-explore-bar .btn-card-act:not(#top-reader-btn):hover {
+            color: #f5f3ee !important;
+            background: rgba(255, 255, 255, 0.06) !important;
+            border-color: rgba(255, 255, 255, 0.14) !important;
           }
         `;
         document.head.appendChild(st);
