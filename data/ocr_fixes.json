@@ -2147,6 +2147,10 @@
     [
       "\\bsplintercomplexes\\b",
       "splinter-complexes"
+    ],
+    [
+      "\\bJanet\\s+and\\s+Flournoy\\s+\\.\\.\\.\\s+Independent\\b",
+      "Janet and Flournoy... Independent"
     ]
   ]
 }

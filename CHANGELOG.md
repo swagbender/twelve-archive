@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[OCR Fix]** `5:30 PM` Fixed OCR: Janet and Flournoy ... Independent → Janet and Flournoy... Independent _(p.1652)_
 - **[UI]** `5:21 PM` Updated UI & reader components: sw.js
 - **[UI]** `5:16 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:06 PM` Fixed OCR: splintercomplexes → splinter-complexes _(p.1649)_
