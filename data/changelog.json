@@ -1,6 +1,40 @@
 {
   "entries": [
     {
+      "id": "20261222200848-auto4bf19b",
+      "date": "2026-12-22",
+      "time": "8:11 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261222200843-0",
+      "date": "2026-12-22",
+      "time": "8:08 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Tertium Comparationis: the third → Tertium Comparationis: The third",
+      "pages": [
+        {
+          "label": "p.1684",
+          "g": 1684
+        }
+      ]
+    },
+    {
+      "id": "20261222200843-1",
+      "date": "2026-12-22",
+      "time": "8:08 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: individual and creative ... the → individual and creative... the",
+      "pages": [
+        {
+          "label": "p.1686",
+          "g": 1686
+        }
+      ]
+    },
+    {
       "id": "20261222195727-auto4bf19b",
       "date": "2026-12-22",
       "time": "8:00 PM",

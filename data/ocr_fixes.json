@@ -2171,6 +2171,14 @@
     [
       "\\bMisology:\\s+the\\s+hatred\\b",
       "Misology: The hatred"
+    ],
+    [
+      "\\bTertium\\s+Comparationis:\\s+the\\s+third\\b",
+      "Tertium Comparationis: The third"
+    ],
+    [
+      "\\bindividual\\s+and\\s+creative\\s+\\.\\.\\.\\s+the\\b",
+      "individual and creative... the"
     ]
   ]
 }

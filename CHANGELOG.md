@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `8:11 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `8:08 PM` Fixed OCR: individual and creative ... the → individual and creative... the _(p.1686)_
+- **[OCR Fix]** `8:08 PM` Fixed OCR: Tertium Comparationis: the third → Tertium Comparationis: The third _(p.1684)_
 - **[UI]** `8:00 PM` Updated UI & reader components: sw.js
 - **[UI]** `7:53 PM` Updated UI & reader components: sw.js
 - **[UI]** `7:43 PM` Updated UI & reader components: navigation and insights, diagram atlas, sw.js
