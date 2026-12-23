@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
-- **[UI]** `11:41 AM` Updated UI & reader components: scripture, sw.js
+- **[UI]** `11:47 AM` Updated UI & reader components: scripture, sw.js
 - **[UI]** `11:29 AM` Updated UI & reader components: scripture
 - **[UI]** `10:57 AM` Updated UI & reader components: sw.js
 - **[UI]** `10:53 AM` Updated UI & reader components: drawer and fixes, sw.js
