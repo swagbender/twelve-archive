@@ -28,10 +28,10 @@
     "src/26_resonance.js": "96b7b4690bd22b6d",
     "src/27_synoptic_compare.js": "88122df9ef2ebd59",
     "src/stamp_overrides.js": "db3f7f847fba3bce",
-    "ocr_index.py": "50499c8b5150f2bb",
+    "ocr_index.py": "c1c954dcd1ae85d9",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "cda819819b1a84b1",
-    "sw.js": "39f1bba81bec7bfb",
+    "sw.js": "92dee6d2714051ca",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }
