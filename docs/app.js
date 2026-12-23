@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261223091337-auto4bf19b",
     "date": "2026-12-23",
-    "time": "9:16 AM",
+    "time": "9:20 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -11730,7 +11730,7 @@ document.addEventListener("keydown", (e) => {
   let renderedCanvasG = null;
 
   function withPdfVersion(pdfUrl) {
-    const v = window.TWELVE_PDF_VERSION || "20261221-6";
+    const v = window.TWELVE_PDF_VERSION || "20261223-1";
     if (!pdfUrl || /[?&]v=/.test(pdfUrl)) return pdfUrl;
     const sep = pdfUrl.includes("?") ? "&" : "?";
     return `${pdfUrl}${sep}v=${encodeURIComponent(v)}`;
