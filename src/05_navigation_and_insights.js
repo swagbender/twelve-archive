@@ -647,8 +647,8 @@
     const primaryDate = fmtDate(primaryPageObj, st.last && st.last.d);
 
     const primaryLabel = st.last && st.last.g
-      ? `Continue Reading (o) &mdash; Vol ${st.last.v}, p. ${st.last.l}${primaryDate ? ` (${primaryDate})` : ""}`
-      : `Start Reading (o) &mdash; Vol I, p. 1`;
+      ? `Continue Reading &mdash; Vol ${st.last.v}, p. ${st.last.l}${primaryDate ? ` (${primaryDate})` : ""}`
+      : `Start Reading &mdash; Vol I, p. 1`;
 
     const rawSnippet = primaryPageObj && primaryPageObj.x
       ? primaryPageObj.x.replace(/\s+/g, " ").trim().slice(0, 72)
@@ -667,7 +667,7 @@
     resumeBar.style.boxSizing = "border-box";
     resumeBar.innerHTML = `
       <div class="reader-resume-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;width:100%;">
-        <button type="button" class="btn-card-act is-starred" data-resume-g="${primaryG}" data-resume-scroll="${primaryScroll}" style="font-weight:600;font-size:0.86rem;padding:5px 13px;white-space:nowrap;box-shadow:0 2px 10px rgba(212,175,55,0.22);">${primaryLabel}</button>
+        <button type="button" class="btn-card-act is-starred" data-resume-g="${primaryG}" data-resume-scroll="${primaryScroll}" style="font-weight:600;font-size:0.86rem;padding:5px 13px;white-space:normal;max-width:100%;text-align:left;line-height:1.25;box-shadow:0 2px 10px rgba(212,175,55,0.22);">${primaryLabel}</button>
       </div>
       <div class="reader-vol-btns" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;">${buttonsHtml}</div>
       ${snippetHtml}

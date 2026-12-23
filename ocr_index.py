@@ -2417,6 +2417,9 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   }}
 }}
 </style>
+<div id="twelve-primary-read-row" style="max-width:1060px;margin:0 auto 10px;display:flex;justify-content:center;">
+  <button type="button" id="primary-read-btn" class="btn-card-act is-starred" onclick="if(!(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)&&location.hostname==='twelvearchive.org'){{location.href='https://read.twelvearchive.org/';return;}}var b=document.querySelector('#reader-resume-bar [data-resume-g]');if(b){{b.click();}}else{{document.dispatchEvent(new KeyboardEvent('keydown',{{key:'o',bubbles:true}}));}}" title="Open / Resume Codex Reader (shortcut: o)" style="font-weight:700;font-size:0.92rem;padding:9px 26px;border-radius:10px;background:rgba(212,175,55,0.22);border-color:rgba(212,175,55,0.78);color:#fde68a;box-shadow:0 2px 14px rgba(212,175,55,0.26);letter-spacing:0.01em;white-space:nowrap;">Read Twelve (o)</button>
+</div>
 <nav id="twelve-search-tools-group" aria-label="Archive study tools" style="max-width:1060px;margin:0 auto 12px;padding:7px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;background:rgba(24,22,19,0.72);border:1px solid rgba(212,175,55,0.26);border-radius:10px;">
   <span class="explore-label" style="font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(243,217,139,0.78);font-weight:600;margin-right:2px;">Explore</span>
   <button type="button" id="main-scripture-reader-btn" class="btn-card-act" onclick="window.openScriptureReader && window.openScriptureReader()" title="Open Bible & Quran Reader (shortcut: b)" style="white-space:nowrap;flex-shrink:0;">Scripture (b)</button>
