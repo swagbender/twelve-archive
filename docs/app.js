@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223104410-autoa0512d",
+    "date": "2026-12-23",
+    "time": "10:45 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261223102852-2",
     "date": "2026-12-23",
     "time": "10:31 AM",
@@ -10452,7 +10460,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       `;
       savedWrap.insertAdjacentElement("afterend", wrap);
       const standaloneSavedBtn = document.getElementById("peek-saved-menu-btn");
-      if (standaloneSavedBtn) standaloneSavedBtn.style.display = "none";
+      if (standaloneSavedBtn) standaloneSavedBtn.style.setProperty("display", "none", "important");
     }
   }
   const menuBtn = document.getElementById("peek-hl-menu-btn");
