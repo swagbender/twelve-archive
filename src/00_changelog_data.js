@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223134925-auto4bf19b",
+    "date": "2026-12-23",
+    "time": "1:49 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261223134501-0",
+    "date": "2026-12-23",
+    "time": "1:45 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: MEANING WHOLENESS PURPOSE [diagram: seeking meaning vs hell] → MEANING / WHOLENESS / PURPOSE → what people are seeking, NOT THIS [arrow pointing up to \"falsifying your speech or word, perception and action\"]",
+    "pages": [
+      {
+        "label": "p.1744",
+        "g": 1744
+      }
+    ]
+  },
+  {
     "id": "20261223133641-auto4bf19b",
     "date": "2026-12-23",
     "time": "1:36 PM",

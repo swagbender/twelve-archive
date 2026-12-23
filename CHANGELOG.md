@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
+- **[UI]** `1:49 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `1:45 PM` Fixed OCR: MEANING WHOLENESS PURPOSE [diagram: seeking meaning vs hell] → MEANING / WHOLENESS / PURPOSE → what people are seeking, NOT THIS [arrow pointing up to "falsifying your speech or word, perception and action"] _(p.1744)_
 - **[UI]** `1:36 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `1:33 PM` Fixed OCR: - Forgotten Books of Eden → - Forgotten Books of Eden (2 Adam and Eve 22:8) _(p.1739)_
 - **[UI]** `1:31 PM` Updated UI & reader components: scripture, sw.js
