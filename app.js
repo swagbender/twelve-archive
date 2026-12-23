@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223090245-auto5c24f8",
+    "date": "2026-12-23",
+    "time": "9:03 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes",
+    "pages": []
+  },
+  {
     "id": "20261223074929-auto4bf19b",
     "date": "2026-12-23",
     "time": "7:49 AM",
@@ -9684,9 +9692,10 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       const shortBad = item.bad.replace(new RegExp("\\s+", "g"), " ");
       const shortGood = item.good.replace(new RegExp("\\s+", "g"), " ");
       const pgTag = item.g ? `p.${item.g}: ` : "";
+      const escAttr = (v) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       return `
         <div class="ocr-queue-item">
-          <span class="ocr-queue-text" title="${esc(item.bad)} -> ${esc(item.good)}">${pgTag}"${esc(shortBad)}" &rarr; "${esc(shortGood)}"</span>
+          <span class="ocr-queue-text" title="${escAttr(item.bad)} -> ${escAttr(item.good)}">${pgTag}"${esc(shortBad)}" &rarr; "${esc(shortGood)}"</span>
           <button type="button" class="btn-card-act" data-rm-qidx="${idx}" style="padding:1px 6px;font-size:0.66rem;">&times;</button>
         </div>
       `;
@@ -9976,12 +9985,31 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const existingIdx = fixQueue.findIndex(x => x.bad === bad);
     let resolvedG = currentPeekG || null;
     try {
+      let matched = false;
       const sel = window.getSelection && window.getSelection();
       const node = sel && (sel.anchorNode || sel.focusNode);
       const el = node ? (node.nodeType === 1 ? node : node.parentElement) : null;
       const card = el && typeof el.closest === "function" ? el.closest("[data-scroll-g]") : null;
       const sg = card ? parseInt(card.getAttribute("data-scroll-g"), 10) : NaN;
-      if (Number.isFinite(sg) && sg > 0) resolvedG = sg;
+      if (Number.isFinite(sg) && sg > 0) {
+        resolvedG = sg;
+        matched = true;
+      }
+      if (!matched) {
+        const needle = bad.replace(/\s+/g, " ").trim();
+        const cards = document.querySelectorAll("[data-scroll-g]");
+        for (const c of cards) {
+          const hay = (c.innerText || c.textContent || "").replace(/\s+/g, " ");
+          if (needle && hay.includes(needle)) {
+            const cg = parseInt(c.getAttribute("data-scroll-g"), 10);
+            if (Number.isFinite(cg) && cg > 0) {
+              resolvedG = cg;
+              matched = true;
+              break;
+            }
+          }
+        }
+      }
     } catch (_e) {}
     const entry = { bad, good, g: resolvedG };
     if (existingIdx >= 0) fixQueue[existingIdx] = entry;
@@ -10600,7 +10628,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     st.id = "twelve-anchor-style";
     st.textContent = `
       #twelve-anchor-pill {
-        position: fixed; bottom: 18px; left: 18px; z-index: 10020;
+        position: fixed; bottom: 64px; left: 18px; z-index: 10020;
         display: none; align-items: center; gap: 6px;
         background: rgba(18, 22, 30, 0.92); color: #e7c96b;
         border: 1px solid rgba(212, 175, 55, 0.42); border-radius: 999px;
