@@ -2033,7 +2033,7 @@
     }
   }, { passive: true });
 
-  ["pdf-zoom-out", "pdf-zoom-in", "pdf-zoom-reset", "pdf-fit-width", "peek-view-mode-btn"].forEach((id) => {
+  ["pdf-zoom-out", "pdf-zoom-in", "pdf-zoom-reset", "pdf-fit-width"].forEach((id) => {
     const btn = document.getElementById(id);
     if (btn) btn.addEventListener("click", () => window.__twelveRevealPdfToolbar(2200));
   });

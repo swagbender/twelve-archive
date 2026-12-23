@@ -786,7 +786,7 @@
       viewMenuEl.id = "peek-view-menu";
       viewMenuEl.className = "peek-saved-menu";
       viewMenuEl.setAttribute("role", "menu");
-      viewMenuEl.style.cssText = "display:none;position:fixed;min-width:190px;padding:8px;background:#121318;border:1px solid rgba(212,175,55,0.35);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,0.65);z-index:9999;";
+      viewMenuEl.style.cssText = "display:none;position:fixed;right:auto;width:210px;min-width:190px;padding:8px;background:rgba(18,22,29,0.98);border:1px solid rgba(212,175,55,0.38);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,0.65);z-index:2147483646;flex-direction:column;gap:5px;";
       document.body.appendChild(viewMenuEl);
     }
 
@@ -819,16 +819,18 @@
     viewModeBtn.setAttribute("aria-expanded", "false");
     viewModeBtn.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      const isOpen = viewMenuEl.style.display === "block";
+      const isOpen = viewMenuEl.classList.contains("open");
       if (isOpen) {
         closeViewMenu();
         return;
       }
       renderViewMenu();
       const r = viewModeBtn.getBoundingClientRect();
+      const menuW = 210;
+      const clampedLeft = Math.max(10, Math.min(Math.round(r.left), window.innerWidth - menuW - 10));
       viewMenuEl.style.top = Math.round(r.bottom + 6) + "px";
-      viewMenuEl.style.left = Math.max(10, Math.round(r.left)) + "px";
-      viewMenuEl.style.display = "block";
+      viewMenuEl.style.left = clampedLeft + "px";
+      viewMenuEl.style.display = "flex";
       viewMenuEl.classList.add("open");
       viewModeBtn.setAttribute("aria-expanded", "true");
     });
@@ -857,13 +859,13 @@
     });
 
     document.addEventListener("click", (ev) => {
-      if (viewMenuEl.style.display !== "block") return;
+      if (!viewMenuEl.classList.contains("open")) return;
       if (viewMenuEl.contains(ev.target) || viewModeBtn.contains(ev.target)) return;
       closeViewMenu();
     });
 
     document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape" && viewMenuEl.style.display === "block") closeViewMenu();
+      if (ev.key === "Escape" && viewMenuEl.classList.contains("open")) closeViewMenu();
     });
   }
 
