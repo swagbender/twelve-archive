@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
+- **[OCR Fix]** `10:31 AM` Fixed OCR: selfreflection → self-reflection _(p.1720)_
+- **[OCR Fix]** `10:28 AM` Fixed OCR: selfinflicted → self-inflicted _(p.1714)_
+- **[OCR Fix]** `10:28 AM` Fixed OCR: allembracing → all-embracing _(p.1712)_
 - **[UI]** `10:27 AM` Updated UI & reader components: drawer and fixes, sw.js
 - **[UI]** `9:59 AM` Updated UI & reader components: scripture, sw.js
 - **[UI]** `9:31 AM` Updated UI & reader components: sw.js

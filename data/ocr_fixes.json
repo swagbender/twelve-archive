@@ -2215,6 +2215,18 @@
     [
       "\"\\s+To\\s+try\"",
       "\"To try\""
+    ],
+    [
+      "\\ballembracing\\b",
+      "all-embracing"
+    ],
+    [
+      "\\bselfinflicted\\b",
+      "self-inflicted"
+    ],
+    [
+      "\\bselfreflection\\b",
+      "self-reflection"
     ]
   ]
 }
