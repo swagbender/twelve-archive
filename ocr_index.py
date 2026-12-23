@@ -1450,6 +1450,39 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     .peek-drawer.is-quick-peek .peek-foot {{
       padding: 0.4rem 0.7rem !important;
     }}
+    .peek-drawer.is-quick-peek .peek-head {{
+      position: relative !important;
+      padding: 0.4rem 0.6rem !important;
+      gap: 3px !important;
+    }}
+    .peek-drawer.is-quick-peek .peek-head > div:first-child {{
+      padding-right: 68px !important;
+      gap: 5px !important;
+    }}
+    .peek-drawer.is-quick-peek .peek-head #peek-close-btn {{
+      position: absolute !important;
+      top: 0.4rem !important;
+      right: 0.6rem !important;
+      margin: 0 !important;
+      z-index: 5 !important;
+    }}
+    .peek-drawer.is-quick-peek .peek-head .btn-card-act {{
+      padding: 2px 6px !important;
+      font-size: 0.65rem !important;
+      line-height: 1.25 !important;
+    }}
+    .peek-drawer.is-quick-peek .peek-head > div:nth-child(2) {{
+      gap: 4px !important;
+    }}
+    #peek-scripture-bar {{
+      font-size: 0.66rem !important;
+      padding: 0.3rem 0.6rem !important;
+      gap: 4px !important;
+    }}
+    #peek-scripture-bar .btn-card-act {{
+      font-size: 0.64rem !important;
+      padding: 2px 6px !important;
+    }}
   }}
   /* --- Logical Tools Menu Ordering --- */
   .peek-more-menu.open {{
