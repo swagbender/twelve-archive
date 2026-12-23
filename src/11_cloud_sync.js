@@ -502,13 +502,18 @@
       hBtn.type = "button";
       hBtn.id = "home-cloud-sync-btn";
       hBtn.className = "btn-card-act";
-      hBtn.style.marginLeft = "8px";
+      hBtn.style.marginLeft = "2px";
       hBtn.textContent = getToken() ? "Sync ●" : "Sync";
       hBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         openModal();
       });
-      homeBar.insertAdjacentElement('afterend', hBtn);
+      const volGroup = homeBar.querySelector(".reader-vol-btns");
+      if (volGroup) {
+        volGroup.appendChild(hBtn);
+      } else {
+        homeBar.appendChild(hBtn);
+      }
     }
   }
 
