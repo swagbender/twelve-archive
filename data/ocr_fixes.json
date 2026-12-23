@@ -2135,6 +2135,18 @@
     [
       "\"Increasing\\s+experience\\s+showed\\b",
       "• Increasing experience showed"
+    ],
+    [
+      "\\bone\\-onone\\s+personal\\b",
+      "one-on-one personal"
+    ],
+    [
+      "\\(\"complex\\-indicators\"\\)\\.\\s+these\\s+experiments\\b",
+      "(\"complex-indicators\"). These experiments"
+    ],
+    [
+      "\\bsplintercomplexes\\b",
+      "splinter-complexes"
     ]
   ]
 }

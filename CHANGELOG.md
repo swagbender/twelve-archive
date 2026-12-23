@@ -3,6 +3,10 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `5:10 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `5:06 PM` Fixed OCR: splintercomplexes → splinter-complexes _(p.1649)_
+- **[OCR Fix]** `5:06 PM` Fixed OCR: ("complex-indicators"). these experiments → ("complex-indicators"). These experiments _(p.1648)_
+- **[OCR Fix]** `5:06 PM` Fixed OCR: one-onone personal → one-on-one personal _(p.1644)_
 - **[UI]** `5:02 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `4:58 PM` Fixed OCR: "Increasing experience showed → • Increasing experience showed _(p.1659)_
 - **[OCR Fix]** `4:58 PM` Fixed OCR: Through experimental researches → • Through experimental researches _(p.1648)_

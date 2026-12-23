@@ -1,6 +1,53 @@
 {
   "entries": [
     {
+      "id": "20261222171029-auto4bf19b",
+      "date": "2026-12-22",
+      "time": "5:10 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261222170609-0",
+      "date": "2026-12-22",
+      "time": "5:06 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: one-onone personal → one-on-one personal",
+      "pages": [
+        {
+          "label": "p.1644",
+          "g": 1644
+        }
+      ]
+    },
+    {
+      "id": "20261222170609-1",
+      "date": "2026-12-22",
+      "time": "5:06 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: (\"complex-indicators\"). these experiments → (\"complex-indicators\"). These experiments",
+      "pages": [
+        {
+          "label": "p.1648",
+          "g": 1648
+        }
+      ]
+    },
+    {
+      "id": "20261222170609-2",
+      "date": "2026-12-22",
+      "time": "5:06 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: splintercomplexes → splinter-complexes",
+      "pages": [
+        {
+          "label": "p.1649",
+          "g": 1649
+        }
+      ]
+    },
+    {
       "id": "20261222165948-auto4bf19b",
       "date": "2026-12-22",
       "time": "5:02 PM",
