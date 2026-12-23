@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `7:28 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `7:25 PM` Fixed OCR: Misology: the hatred → Misology: The hatred _(p.1679)_
+- **[OCR Fix]** `7:25 PM` Fixed OCR: ... the craze for mass → ... The craze for mass _(p.1676)_
 - **[UI]** `6:50 PM` Updated UI & reader components: pdf renderer, scroll stream, sw.js
 - **[OCR Fix]** `6:09 PM` Fixed OCR: professional standing ... This → professional standing... This _(p.1663)_
 - **[OCR Fix]** `6:04 PM` Fixed OCR: wellcharacterized → well-characterized _(p.1660)_

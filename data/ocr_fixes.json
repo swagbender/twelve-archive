@@ -2163,6 +2163,14 @@
     [
       "\\bprofessional\\s+standing\\s+\\.\\.\\.\\s+This\\b",
       "professional standing... This"
+    ],
+    [
+      "\\.\\.\\.\\s+the\\s+craze\\s+for\\s+mass\\b",
+      "... The craze for mass"
+    ],
+    [
+      "\\bMisology:\\s+the\\s+hatred\\b",
+      "Misology: The hatred"
     ]
   ]
 }

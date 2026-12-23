@@ -1,6 +1,40 @@
 {
   "entries": [
     {
+      "id": "20261222192538-auto4bf19b",
+      "date": "2026-12-22",
+      "time": "7:28 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261222192533-0",
+      "date": "2026-12-22",
+      "time": "7:25 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: ... the craze for mass → ... The craze for mass",
+      "pages": [
+        {
+          "label": "p.1676",
+          "g": 1676
+        }
+      ]
+    },
+    {
+      "id": "20261222192533-1",
+      "date": "2026-12-22",
+      "time": "7:25 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: Misology: the hatred → Misology: The hatred",
+      "pages": [
+        {
+          "label": "p.1679",
+          "g": 1679
+        }
+      ]
+    },
+    {
       "id": "20261222184255-auto443627",
       "date": "2026-12-22",
       "time": "6:50 PM",
