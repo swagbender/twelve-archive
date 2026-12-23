@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223123351-autoa0512d",
+    "date": "2026-12-23",
+    "time": "12:34 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261223121930-autodbe728",
     "date": "2026-12-23",
     "time": "12:20 PM",
@@ -10236,7 +10244,8 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     const pairs = fixQueue.map(x => [x.bad, x.good, x.g || null]);
     const b64 = utf8ToBase64(JSON.stringify(pairs));
     const preview = pairs.map(([b, g, pg], i) => `  ${i + 1}. ${pg ? "[p." + pg + "] " : ""}${JSON.stringify(b)} -> ${JSON.stringify(g)}`).join("\n");
-    const cmd = `printf '%s\n' ${JSON.stringify("Queued OCR fixes:\n" + preview)} && printf "Apply these fixes? [y/N] " && read -r ans && [[ "$ans" == [yY] ]] && fix-ocr-batch '${b64}' || echo "Cancelled."`;
+    const shSingle = str => `'${String(str).replace(/'/g, `'\\''`)}'`;
+    const cmd = `printf '%s\n' ${shSingle("Queued OCR fixes:\n" + preview)} && printf "Apply these fixes? [y/N] " && read -r ans && [[ "$ans" == [yY] ]] && fix-ocr-batch '${b64}' || echo "Cancelled."`;
     navigator.clipboard.writeText(cmd).then(() => {
       try {
         localStorage.setItem("twelve_ocr_last_batch_v1", JSON.stringify({

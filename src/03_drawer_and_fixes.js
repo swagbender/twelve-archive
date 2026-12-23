@@ -971,7 +971,8 @@
     const pairs = fixQueue.map(x => [x.bad, x.good, x.g || null]);
     const b64 = utf8ToBase64(JSON.stringify(pairs));
     const preview = pairs.map(([b, g, pg], i) => `  ${i + 1}. ${pg ? "[p." + pg + "] " : ""}${JSON.stringify(b)} -> ${JSON.stringify(g)}`).join("\n");
-    const cmd = `printf '%s\n' ${JSON.stringify("Queued OCR fixes:\n" + preview)} && printf "Apply these fixes? [y/N] " && read -r ans && [[ "$ans" == [yY] ]] && fix-ocr-batch '${b64}' || echo "Cancelled."`;
+    const shSingle = str => `'${String(str).replace(/'/g, `'\\''`)}'`;
+    const cmd = `printf '%s\n' ${shSingle("Queued OCR fixes:\n" + preview)} && printf "Apply these fixes? [y/N] " && read -r ans && [[ "$ans" == [yY] ]] && fix-ocr-batch '${b64}' || echo "Cancelled."`;
     navigator.clipboard.writeText(cmd).then(() => {
       try {
         localStorage.setItem("twelve_ocr_last_batch_v1", JSON.stringify({
