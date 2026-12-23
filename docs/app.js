@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261223150022-autodbe728",
     "date": "2026-12-23",
-    "time": "3:01 PM",
+    "time": "3:05 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: scripture, sw.js",
     "pages": []
@@ -16197,11 +16197,13 @@ document.addEventListener("keydown", (e) => {
     } else {
       const qData = await loadLocalQuran();
       const sObj = qData && qData[String(cite.surah)];
+      const startA = cite.startAyah || 1;
+      const endA = cite.endAyah || (sObj && sObj.ayahs ? Object.keys(sObj.ayahs).length : startA);
       if (sObj && sObj.ayahs) {
-        const maxSpan = Math.min(cite.endAyah, cite.startAyah + 12);
+        const maxSpan = Math.min(endA, startA + 12);
         const enParts = [];
         const arParts = [];
-        for (let a = cite.startAyah; a <= maxSpan; a++) {
+        for (let a = startA; a <= maxSpan; a++) {
           const ay = sObj.ayahs[String(a)];
           if (ay) {
             if (ay.en) enParts.push(`[${a}] ${ay.en}`);
@@ -16222,11 +16224,11 @@ document.addEventListener("keydown", (e) => {
           return result;
         }
       }
-      const maxSpan = Math.min(cite.endAyah, cite.startAyah + 7);
+      const maxSpan = Math.min(endA, startA + 7);
       const enParts = [];
       const arParts = [];
       let surahName = `Surah ${cite.surah}`;
-      for (let a = cite.startAyah; a <= maxSpan; a++) {
+      for (let a = startA; a <= maxSpan; a++) {
         const resp = await fetch(`https://api.alquran.cloud/v1/ayah/${cite.surah}:${a}/editions/en.sahih,quran-uthmani`);
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const payload = await resp.json();
