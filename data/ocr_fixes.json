@@ -2155,6 +2155,14 @@
     [
       "•\\s+•\\s+Through\\s+experimental\\b",
       "• Through experimental"
+    ],
+    [
+      "\\bwellcharacterized\\b",
+      "well-characterized"
+    ],
+    [
+      "\\bprofessional\\s+standing\\s+\\.\\.\\.\\s+This\\b",
+      "professional standing... This"
     ]
   ]
 }

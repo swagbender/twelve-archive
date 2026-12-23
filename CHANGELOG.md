@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[OCR Fix]** `6:09 PM` Fixed OCR: professional standing ... This → professional standing... This _(p.1663)_
+- **[OCR Fix]** `6:04 PM` Fixed OCR: wellcharacterized → well-characterized _(p.1660)_
 - **[UI]** `6:01 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:58 PM` Fixed OCR: • • Through experimental → • Through experimental _(p.1648)_
 - **[UI]** `5:55 PM` Updated UI & reader components: navigation and insights, cloud sync, sw.js
