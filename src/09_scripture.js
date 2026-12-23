@@ -88,7 +88,7 @@
   }
   ALL_ALIASES.sort((a, b) => b.length - a.length);
   const BIBLE_REGEX = new RegExp(
-    `(?:^|[^A-Za-z0-9_])(${ALL_ALIASES.join("|")})(?:\\.|\\b)\\s*(\\d{1,3})\\s*[:;.]\\s*(\\d{1,3})(?:\\s*[-–—,]\\s*(\\d{1,3}))?\\b`,
+    `(?:^|[^A-Za-z0-9_])(${ALL_ALIASES.join("|")})(?:\\.|\\b)\\s*(\\d{1,3})\\s*[:;.]\\s*(\\d{1,3})(?:[ \\t]*[-–—][ \\t]*(\\d{1,3}))?(?![ \\t]*[:;.][ \\t]*\\d)\\b`,
     "gi"
   );
   const AMBIGUOUS_CHAPTER_ONLY = new Set([
@@ -289,6 +289,31 @@
             startVerse,
             endVerse,
           });
+        }
+        // Handle same-book comma-separated chapter:verse continuations (e.g., "Isaiah 52:6, 64:2")
+        let tail = text.slice(BIBLE_REGEX.lastIndex);
+        let contRx = /^[ \t]*,[ \t]*(\d{1,3})[ \t]*[:;.][ \t]*(\d{1,3})(?:[ \t]*[-–—][ \t]*(\d{1,3}))?\b/;
+        let cm;
+        while ((cm = contRx.exec(tail)) !== null) {
+          const cChap = Number(cm[1]);
+          const cStart = Number(cm[2]);
+          const cEnd = cm[3] ? Number(cm[3]) : cStart;
+          if (cChap >= 1 && cStart >= 1) {
+            const cRange = cEnd > cStart ? `${cStart}-${cEnd}` : `${cStart}`;
+            const cKey = `bible:${book}:${cChap}:${cRange}`;
+            if (!found.has(cKey)) {
+              found.set(cKey, {
+                kind: "bible",
+                key: cKey,
+                label: `${book} ${cChap}:${cRange}`,
+                book,
+                chapter: cChap,
+                startVerse: cStart,
+                endVerse: cEnd,
+              });
+            }
+          }
+          tail = tail.slice(cm[0].length);
         }
       }
     }

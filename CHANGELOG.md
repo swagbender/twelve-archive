@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
+- **[UI]** `9:59 AM` Updated UI & reader components: scripture, sw.js
 - **[UI]** `9:31 AM` Updated UI & reader components: sw.js
 - **[UI]** `9:22 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:13 AM` Fixed OCR: " To try" → "To try" _(p.1707)_
