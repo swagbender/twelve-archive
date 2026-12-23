@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261222214011-autoebe297",
     "date": "2026-12-22",
-    "time": "9:41 PM",
+    "time": "9:47 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: page meta bar, sw.js",
     "pages": []
@@ -22232,8 +22232,18 @@ scReaderBackdrop.addEventListener("click", (e) => {
       badge.id = "peek-atlas-meta-badge";
       badge.type = "button";
       badge.className = "btn-card-act";
-      badge.style.cssText = "padding:1px 7px;font-size:0.68rem;margin-left:6px;border-color:rgba(245,215,127,0.45);color:#fde68a;";
-      subEl.appendChild(badge);
+      badge.style.cssText = "padding:1px 7px;font-size:0.68rem;margin-left:auto;flex-shrink:0;border-color:rgba(245,215,127,0.45);color:#fde68a;";
+      const relRow = Array.from(subEl.children).find((el) => el.textContent && el.textContent.trim().startsWith("Related:"));
+      if (relRow) {
+        relRow.style.display = "flex";
+        relRow.style.flexWrap = "wrap";
+        relRow.style.alignItems = "center";
+        relRow.style.gap = "5px";
+        relRow.style.width = "100%";
+        relRow.appendChild(badge);
+      } else {
+        subEl.appendChild(badge);
+      }
     }
     const nextLabel = "Atlas: " + hit.label;
     if (badge.textContent !== nextLabel) badge.textContent = nextLabel;

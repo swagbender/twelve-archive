@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
-- **[UI]** `9:41 PM` Updated UI & reader components: page meta bar, sw.js
+- **[UI]** `9:47 PM` Updated UI & reader components: page meta bar, sw.js
 - **[UI]** `9:21 PM` Updated UI & reader components: ocr_index.py, sw.js
 - **[UI]** `9:09 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:04 PM` Fixed OCR: feelings offended ; outraged. → feelings offended; outraged. _(p.1701)_
