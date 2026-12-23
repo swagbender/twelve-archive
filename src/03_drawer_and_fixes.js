@@ -1236,6 +1236,7 @@
       savedWrap.insertAdjacentElement("afterend", wrap);
       const standaloneSavedBtn = document.getElementById("peek-saved-menu-btn");
       if (standaloneSavedBtn) standaloneSavedBtn.style.setProperty("display", "none", "important");
+      savedWrap.style.setProperty("display", "contents", "important");
     }
   }
   const menuBtn = document.getElementById("peek-hl-menu-btn");

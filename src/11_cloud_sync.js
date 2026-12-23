@@ -486,7 +486,6 @@
       rBtn.type = "button";
       rBtn.id = "reader-cloud-sync-btn";
       rBtn.className = "btn-card-act";
-      rBtn.style.marginRight = "6px";
       rBtn.title = "Cloud Sync";
       rBtn.textContent = getToken() ? "Sync ●" : "Sync";
       rBtn.addEventListener("click", (e) => {
