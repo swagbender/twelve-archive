@@ -1,6 +1,19 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223135133-0",
+    "date": "2026-12-23",
+    "time": "1:55 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - At an individual level it is knowingly falsifying your speech or word, perception and action. THIS\n- Pathway to Hell → - At an individual level it is knowingly falsifying your speech or word, perception and action.\n- Pathway to Hell",
+    "pages": [
+      {
+        "label": "p.1744",
+        "g": 1744
+      }
+    ]
+  },
+  {
     "id": "20261223134925-auto4bf19b",
     "date": "2026-12-23",
     "time": "1:49 PM",

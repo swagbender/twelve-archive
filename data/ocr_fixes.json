@@ -2243,6 +2243,10 @@
     [
       "\\bMEANING\\s+WHOLENESS\\s+PURPOSE\\s+\\[diagram:\\s+seeking\\s+meaning\\s+vs\\s+hell\\]",
       "MEANING / WHOLENESS / PURPOSE → what people are seeking, NOT THIS [arrow pointing up to \"falsifying your speech or word, perception and action\"]"
+    ],
+    [
+      "\\-\\s+At\\s+an\\s+individual\\s+level\\s+it\\s+is\\s+knowingly\\s+falsifying\\s+your\\s+speech\\s+or\\s+word,\\s+perception\\s+and\\s+action\\.\\s+THIS\\s+\\-\\s+Pathway\\s+to\\s+Hell\\b",
+      "- At an individual level it is knowingly falsifying your speech or word, perception and action.\n- Pathway to Hell"
     ]
   ]
 }
