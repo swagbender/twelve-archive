@@ -844,6 +844,7 @@
         try { localStorage.setItem(VIEW_MODE_KEY, viewMode); } catch (_e) {}
         applyViewModeLayout();
         if (window.Twelve && window.Twelve.activePeekPage) renderPdfScanForPage(window.Twelve.activePeekPage);
+        if (typeof window.__twelveRefreshScrollView === "function") window.__twelveRefreshScrollView();
         closeViewMenu();
         return;
       }

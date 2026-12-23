@@ -1470,11 +1470,17 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      padding: 2px 6px !important;
+      height: 24px !important;
+      min-height: 24px !important;
+      box-sizing: border-box !important;
+      padding: 0 7px !important;
       font-size: 0.65rem !important;
-      line-height: 1.25 !important;
+      line-height: 1 !important;
       vertical-align: middle !important;
       margin: 0 !important;
+    }}
+    .peek-head > div:nth-child(2) {{
+      align-items: center !important;
     }}
     .peek-head > div:nth-child(2) {{
       position: static !important;

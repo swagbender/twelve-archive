@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261223073904-autoa1d012",
     "date": "2026-12-23",
-    "time": "7:40 AM",
+    "time": "7:44 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: pdf renderer, scroll stream, ocr_index.py, sw.js",
     "pages": []
@@ -12384,6 +12384,7 @@ document.addEventListener("keydown", (e) => {
         try { localStorage.setItem(VIEW_MODE_KEY, viewMode); } catch (_e) {}
         applyViewModeLayout();
         if (window.Twelve && window.Twelve.activePeekPage) renderPdfScanForPage(window.Twelve.activePeekPage);
+        if (typeof window.__twelveRefreshScrollView === "function") window.__twelveRefreshScrollView();
         closeViewMenu();
         return;
       }
