@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223150022-autodbe728",
+    "date": "2026-12-23",
+    "time": "3:01 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261223144553-0",
     "date": "2026-12-23",
     "time": "2:50 PM",
@@ -15743,7 +15751,7 @@ document.addEventListener("keydown", (e) => {
     "kawthar": 108, "kafirun": 109, "nasr": 110, "masad": 111, "ikhlas": 112,
     "falaq": 113, "nas": 114
   };
-  const QURAN_NUM_REGEX = /\b(?:Qu['’]?r['’]?[aeo][nm]|Quraan|Surah|Sura|Q\.?)\s*(\d{1,3})\s*[:.;]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\b/gi;
+  const QURAN_NUM_REGEX = /\b(?:Qu['’]?r['’]?[aeo][nm]|Quraan|Surah|Sura|Q\.?)\s*(\d{1,3})(?:\s*[:.;]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?)?\b/gi;
   const QURAN_NAME_REGEX = /\b(?:Surah\s+|Sura\s+|Al-)?([A-Za-z'’]{3,14})\s+(\d{1,3})\s*[:.;]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\b/gi;
 
   const OTHER_SCRIPTURES = [
@@ -15862,19 +15870,37 @@ document.addEventListener("keydown", (e) => {
     QURAN_NUM_REGEX.lastIndex = 0;
     while ((m = QURAN_NUM_REGEX.exec(text)) !== null) {
       const surah = Number(m[1]);
-      const startAyah = Number(m[2]);
-      const endAyah = m[3] ? Number(m[3]) : startAyah;
-      if (surah >= 1 && surah <= 114 && startAyah >= 1) {
-        const range = endAyah > startAyah ? `${startAyah}-${endAyah}` : `${startAyah}`;
-        const key = `quran:${surah}:${range}`;
+      const hasAyah = Boolean(m[2]);
+      if (surah < 1 || surah > 114) continue;
+      if (hasAyah) {
+        const startAyah = Number(m[2]);
+        const endAyah = m[3] ? Number(m[3]) : startAyah;
+        if (startAyah >= 1) {
+          const range = endAyah > startAyah ? `${startAyah}-${endAyah}` : `${startAyah}`;
+          const key = `quran:${surah}:${range}`;
+          if (!found.has(key)) {
+            found.set(key, {
+              kind: "quran",
+              key,
+              label: `Quran ${surah}:${range}`,
+              surah,
+              startAyah,
+              endAyah,
+            });
+          }
+        }
+      } else {
+        // Require a full word (Quran/Qur'an/Surah/Sura) for bare surah citations so "Q. 2" won't false-match
+        if (/^Q\.?\s/i.test(m[0])) continue;
+        const key = `quran:${surah}:all`;
         if (!found.has(key)) {
           found.set(key, {
             kind: "quran",
             key,
-            label: `Quran ${surah}:${range}`,
+            label: `Quran ${surah}`,
             surah,
-            startAyah,
-            endAyah,
+            startAyah: null,
+            endAyah: null,
           });
         }
       }
