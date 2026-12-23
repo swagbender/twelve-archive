@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
+- **[UI]** `1:36 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `1:33 PM` Fixed OCR: - Forgotten Books of Eden → - Forgotten Books of Eden (2 Adam and Eve 22:8) _(p.1739)_
 - **[UI]** `1:31 PM` Updated UI & reader components: scripture, sw.js
 - **[OCR Fix]** `12:38 PM` Fixed OCR: Shekina: the glory of the → Shekina: The glory of the _(p.1736)_
 - **[OCR Fix]** `12:35 PM` Fixed OCR: Hence the need for psychology ! → Hence the need for psychology! _(p.1730)_

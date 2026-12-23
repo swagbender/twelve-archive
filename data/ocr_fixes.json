@@ -2235,6 +2235,10 @@
     [
       "\\bShekina:\\s+the\\s+glory\\s+of\\s+the\\b",
       "Shekina: The glory of the"
+    ],
+    [
+      "\\-\\s+Forgotten\\s+Books\\s+of\\s+Eden\\b",
+      "- Forgotten Books of Eden (2 Adam and Eve 22:8)"
     ]
   ]
 }

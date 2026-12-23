@@ -2,6 +2,27 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223133641-auto4bf19b",
+    "date": "2026-12-23",
+    "time": "1:36 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261223133347-0",
+    "date": "2026-12-23",
+    "time": "1:33 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - Forgotten Books of Eden → - Forgotten Books of Eden (2 Adam and Eve 22:8)",
+    "pages": [
+      {
+        "label": "p.1739",
+        "g": 1739
+      }
+    ]
+  },
+  {
     "id": "20261223132611-autodbe728",
     "date": "2026-12-23",
     "time": "1:31 PM",
