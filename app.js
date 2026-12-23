@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223112901-autoecec8e",
+    "date": "2026-12-23",
+    "time": "11:29 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture",
+    "pages": []
+  },
+  {
     "id": "20261223105726-auto4bf19b",
     "date": "2026-12-23",
     "time": "10:57 AM",
@@ -15557,6 +15565,10 @@ document.addEventListener("keydown", (e) => {
     ["Mandukya Upanishad", /\bMandukya\b/i],
     ["Chandogya Upanishad", /\bChandogya\b/i],
     ["Aitareya Upanishad / Brahmana", /\bAitareya\b/i],
+    ["Book of Jubilees", /\b(?:Book of\s+)?Jubilees?\b(?:\s+(\d{1,2})\s*[:.;]\s*(\d{1,3}(?:\s*[-–—]\s*\d{1,3})?))?/i, (m) => {
+      if (m[1] && m[2]) return `Book of Jubilees ${m[1]}:${m[2].replace(/\s+/g, "")}`;
+      return "Book of Jubilees";
+    }],
     ["Bhagavad Gita", /\bBhagavad[-\s]?Gita\b|\bGita\b/i, (_m, text) => {
       const before = /\bch(?:apter)?\.?\s*(\d+)[,\s]+(?:verses?|vv?\.?)\s*(\d+(?:\s*[-\u2013]\s*\d+)?)\s+(?:of\s+(?:the\s+)?)?["\u201c']?(?:Bhagavad[-\s]?Gita|Gita)\b/i.exec(text);
       const after = /\b(?:Bhagavad[-\s]?Gita|Gita)["\u201d']?[,\s]+(?:ch(?:apter)?\.?\s*)?(\d+)\s*(?::|,\s*(?:verses?|vv?\.?)\s*)\s*(\d+(?:\s*[-\u2013]\s*\d+)?)/i.exec(text);
@@ -15799,6 +15811,12 @@ document.addEventListener("keydown", (e) => {
       extUrl: "https://en.wikisource.org/wiki/Early_Greek_Philosophy/Parmenides_of_Elea",
       lexUrl: "https://www.perseus.tufts.edu/",
     },
+    "Book of Jubilees": {
+      workKey: "Book of Jubilees",
+      subtitle: "Book of Jubilees (R.H. Charles, 1917)",
+      extUrl: "https://en.wikisource.org/wiki/The_Book_of_Jubilees_(Charles)",
+      lexUrl: "https://www.sacred-texts.com/bib/jub/index.htm",
+    },
     "Bhagavad Gita": {
       workKey: "Bhagavad Gita",
       subtitle: "Song of the Lord (Chapters I-XVIII)",
@@ -15810,13 +15828,14 @@ document.addEventListener("keydown", (e) => {
     if (!label) return null;
     if (ANCIENT_WORK_META[label]) return ANCIENT_WORK_META[label];
     if (label.startsWith("Egyptian Book of the Dead")) return ANCIENT_WORK_META["Egyptian Book of the Dead (Papyrus of Ani)"];
+    if (label.startsWith("Book of Jubilees")) return ANCIENT_WORK_META["Book of Jubilees"];
     if (label.startsWith("Bhagavad Gita")) return ANCIENT_WORK_META["Bhagavad Gita"];
     return null;
   }
 
   function loadLocalAncient() {
     if (!localAncientPromise) {
-      localAncientPromise = fetch("./ref/ancient_texts.json?v=9a0ad166").then(r => r.ok ? r.json() : null).catch(() => null);
+      localAncientPromise = fetch("./ref/ancient_texts.json?v=ccedff63").then(r => r.ok ? r.json() : null).catch(() => null);
     }
     return localAncientPromise;
   }

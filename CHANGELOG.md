@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
+- **[UI]** `11:29 AM` Updated UI & reader components: scripture
 - **[UI]** `10:57 AM` Updated UI & reader components: sw.js
 - **[UI]** `10:53 AM` Updated UI & reader components: drawer and fixes, sw.js
 - **[OCR Fix]** `10:31 AM` Fixed OCR: selfreflection → self-reflection _(p.1720)_
