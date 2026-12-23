@@ -408,6 +408,11 @@
       extUrl: "https://en.wikisource.org/wiki/Early_Greek_Philosophy/Parmenides_of_Elea",
       lexUrl: "https://www.perseus.tufts.edu/",
     },
+    "Kabbalah": {
+      workKey: "Kabbalah",
+      subtitle: "Sefer Yetzirah — Book of Formation (W. Wynn Westcott)",
+      extUrl: "https://archive.org/details/sepher-yetzirah",
+    },
     "1 Adam and Eve": {
       workKey: "1 Adam and Eve",
       subtitle: "First Book of Adam and Eve (Forgotten Books of Eden, 1926)",
@@ -445,6 +450,7 @@
     if (!label) return null;
     if (ANCIENT_WORK_META[label]) return ANCIENT_WORK_META[label];
     if (label.startsWith("Egyptian Book of the Dead")) return ANCIENT_WORK_META["Egyptian Book of the Dead (Papyrus of Ani)"];
+    if (label.startsWith("Kabbalah")) return ANCIENT_WORK_META["Kabbalah"];
     if (label.startsWith("1 Adam and Eve")) return ANCIENT_WORK_META["1 Adam and Eve"];
     if (label.startsWith("2 Adam and Eve")) return ANCIENT_WORK_META["2 Adam and Eve"];
     if (label.startsWith("2 Enoch")) return ANCIENT_WORK_META["2 Enoch"];
@@ -456,7 +462,7 @@
 
   function loadLocalAncient() {
     if (!localAncientPromise) {
-      localAncientPromise = fetch("./ref/ancient_texts.json?v=97db7b19").then(r => r.ok ? r.json() : null).catch(() => null);
+      localAncientPromise = fetch("./ref/ancient_texts.json?v=f4d1717d").then(r => r.ok ? r.json() : null).catch(() => null);
     }
     return localAncientPromise;
   }

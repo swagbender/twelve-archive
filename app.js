@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223140431-autodbe728",
+    "date": "2026-12-23",
+    "time": "2:05 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261223135133-0",
     "date": "2026-12-23",
     "time": "1:55 PM",
@@ -15953,6 +15961,11 @@ document.addEventListener("keydown", (e) => {
       extUrl: "https://en.wikisource.org/wiki/Early_Greek_Philosophy/Parmenides_of_Elea",
       lexUrl: "https://www.perseus.tufts.edu/",
     },
+    "Kabbalah": {
+      workKey: "Kabbalah",
+      subtitle: "Sefer Yetzirah — Book of Formation (W. Wynn Westcott)",
+      extUrl: "https://archive.org/details/sepher-yetzirah",
+    },
     "1 Adam and Eve": {
       workKey: "1 Adam and Eve",
       subtitle: "First Book of Adam and Eve (Forgotten Books of Eden, 1926)",
@@ -15990,6 +16003,7 @@ document.addEventListener("keydown", (e) => {
     if (!label) return null;
     if (ANCIENT_WORK_META[label]) return ANCIENT_WORK_META[label];
     if (label.startsWith("Egyptian Book of the Dead")) return ANCIENT_WORK_META["Egyptian Book of the Dead (Papyrus of Ani)"];
+    if (label.startsWith("Kabbalah")) return ANCIENT_WORK_META["Kabbalah"];
     if (label.startsWith("1 Adam and Eve")) return ANCIENT_WORK_META["1 Adam and Eve"];
     if (label.startsWith("2 Adam and Eve")) return ANCIENT_WORK_META["2 Adam and Eve"];
     if (label.startsWith("2 Enoch")) return ANCIENT_WORK_META["2 Enoch"];
@@ -16001,7 +16015,7 @@ document.addEventListener("keydown", (e) => {
 
   function loadLocalAncient() {
     if (!localAncientPromise) {
-      localAncientPromise = fetch("./ref/ancient_texts.json?v=97db7b19").then(r => r.ok ? r.json() : null).catch(() => null);
+      localAncientPromise = fetch("./ref/ancient_texts.json?v=f4d1717d").then(r => r.ok ? r.json() : null).catch(() => null);
     }
     return localAncientPromise;
   }
