@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261222193636-auto08100b",
     "date": "2026-12-22",
-    "time": "7:37 PM",
+    "time": "7:43 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: navigation and insights, diagram atlas, sw.js",
     "pages": []
@@ -10839,7 +10839,31 @@ document.addEventListener("keydown", (e) => {
       rBtn.type = "button";
       rBtn.id = "top-reader-btn";
       rBtn.className = "btn-card-act is-starred";
-      rBtn.style.cssText = "white-space:nowrap;flex-shrink:0;font-weight:600;box-shadow:0 0 10px rgba(212,175,55,0.22);";
+      rBtn.style.cssText = "white-space:nowrap;flex-shrink:0;font-weight:700;padding:6px 14px;background:rgba(212,175,55,0.24);border-color:rgba(212,175,55,0.78);color:#fde68a;box-shadow:0 0 14px rgba(212,175,55,0.28);margin-right:4px;";
+      if (!document.getElementById("twelve-explore-hierarchy-css")) {
+        const st = document.createElement("style");
+        st.id = "twelve-explore-hierarchy-css";
+        st.textContent = `
+          .twelve-explore-bar .btn-card-act:not(#top-reader-btn) {
+            opacity: 0.72;
+            font-size: 0.78rem;
+            border-color: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.02);
+            transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+          }
+          .twelve-explore-bar .btn-card-act:not(#top-reader-btn):hover {
+            opacity: 1;
+            border-color: rgba(212, 175, 55, 0.35);
+            background: rgba(255, 255, 255, 0.06);
+          }
+          #top-reader-btn:hover {
+            background: rgba(212, 175, 55, 0.34) !important;
+            border-color: rgba(212, 175, 55, 0.95) !important;
+          }
+        `;
+        document.head.appendChild(st);
+      }
+      if (grp) grp.classList.add("twelve-explore-bar");
       rBtn.textContent = "Reader (o)";
       rBtn.title = "Open / Resume Codex Reader (o)";
       rBtn.addEventListener("click", (e) => {
