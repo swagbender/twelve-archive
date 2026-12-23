@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261223090245-auto5c24f8",
     "date": "2026-12-23",
-    "time": "9:03 AM",
+    "time": "9:08 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: drawer and fixes",
     "pages": []
@@ -9852,8 +9852,12 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       if (fixPanel && !isPanelVisible && selection.rangeCount > 0) {
         const rect = selection.getRangeAt(0).getBoundingClientRect();
         if (rect.width > 0 || rect.height > 0) {
+          const isMobileOrTouch = window.innerWidth <= 720 || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+          const pillTop = isMobileOrTouch
+            ? Math.min(window.innerHeight - 115, Math.max(12, rect.bottom + 22))
+            : Math.max(12, rect.top - 40);
           selPill.style.left = `${Math.min(window.innerWidth - 295, Math.max(12, rect.left))}px`;
-          selPill.style.top = `${Math.max(12, rect.top - 40)}px`;
+          selPill.style.top = `${pillTop}px`;
           selPill.style.display = "inline-flex";
         }
       } else {

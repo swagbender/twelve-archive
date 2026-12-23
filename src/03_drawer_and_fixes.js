@@ -732,8 +732,12 @@
       if (fixPanel && !isPanelVisible && selection.rangeCount > 0) {
         const rect = selection.getRangeAt(0).getBoundingClientRect();
         if (rect.width > 0 || rect.height > 0) {
+          const isMobileOrTouch = window.innerWidth <= 720 || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+          const pillTop = isMobileOrTouch
+            ? Math.min(window.innerHeight - 115, Math.max(12, rect.bottom + 22))
+            : Math.max(12, rect.top - 40);
           selPill.style.left = `${Math.min(window.innerWidth - 295, Math.max(12, rect.left))}px`;
-          selPill.style.top = `${Math.max(12, rect.top - 40)}px`;
+          selPill.style.top = `${pillTop}px`;
           selPill.style.display = "inline-flex";
         }
       } else {
