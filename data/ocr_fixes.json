@@ -2151,6 +2151,10 @@
     [
       "\\bJanet\\s+and\\s+Flournoy\\s+\\.\\.\\.\\s+Independent\\b",
       "Janet and Flournoy... Independent"
+    ],
+    [
+      "•\\s+•\\s+Through\\s+experimental\\b",
+      "• Through experimental"
     ]
   ]
 }

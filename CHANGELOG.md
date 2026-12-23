@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-22
+- **[UI]** `6:01 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `5:58 PM` Fixed OCR: • • Through experimental → • Through experimental _(p.1648)_
 - **[UI]** `5:55 PM` Updated UI & reader components: navigation and insights, cloud sync, sw.js
 - **[UI]** `5:34 PM` Updated UI & reader components: drawer and fixes, sw.js
 - **[OCR Fix]** `5:30 PM` Fixed OCR: Janet and Flournoy ... Independent → Janet and Flournoy... Independent _(p.1652)_
