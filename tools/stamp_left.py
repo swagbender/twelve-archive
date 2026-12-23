@@ -6,22 +6,17 @@ import re
 import sys
 import fitz
 
+def _find_vol(folder, roman):
+    matches = sorted(glob.glob(f"{folder}/Twelve - Book of Remembrance Volume {roman} (*.pdf"))
+    if not matches:
+        raise FileNotFoundError(f"No Volume {roman} PDF found in {folder}")
+    return matches[-1]
+
+
 VOLUMES = [
-    (
-        1,
-        "./numbered_originals/Twelve - Book of Remembrance Volume I (2021-05-02 to 2023-08-08).pdf",
-        "./web_ready/searchable_volumes/Twelve - Book of Remembrance Volume I (2021-05-02 to 2023-08-08).pdf",
-    ),
-    (
-        2,
-        "./numbered_originals/Twelve - Book of Remembrance Volume II (2023-08-09 to 2024-06-03).pdf",
-        "./web_ready/searchable_volumes/Twelve - Book of Remembrance Volume II (2023-08-09 to 2024-06-03).pdf",
-    ),
-    (
-        3,
-        "./numbered_originals/Twelve - Book of Remembrance Volume III (2024-06-03 to 2026-11-06).pdf",
-        "./web_ready/searchable_volumes/Twelve - Book of Remembrance Volume III (2024-06-03 to 2026-11-06).pdf",
-    ),
+    (1, _find_vol("./numbered_originals", "I"),   _find_vol("./web_ready/searchable_volumes", "I")),
+    (2, _find_vol("./numbered_originals", "II"),  _find_vol("./web_ready/searchable_volumes", "II")),
+    (3, _find_vol("./numbered_originals", "III"), _find_vol("./web_ready/searchable_volumes", "III")),
 ]
 
 LEFT_X = 32.2
