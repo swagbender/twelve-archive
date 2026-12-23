@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": "20261223102611-autoa0512d",
+      "date": "2026-12-23",
+      "time": "10:27 AM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: drawer and fixes, sw.js",
+      "pages": []
+    },
+    {
       "id": "20261223095858-autodbe728",
       "date": "2026-12-23",
       "time": "9:59 AM",

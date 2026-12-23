@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9610,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223102611-autoa0512d",
+    "date": "2026-12-23",
+    "time": "10:27 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261223095858-autodbe728",
     "date": "2026-12-23",
     "time": "9:59 AM",
@@ -10720,8 +10728,119 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       #twelve-anchor-pill #twelve-back-hist-wrap { margin-left: 2px; border-left: 1px solid rgba(212,175,55,0.28); padding-left: 5px; }
       #twelve-anchor-pill #twelve-back-hist-menu { top: auto; bottom: 100%; left: 0; margin-top: 0; margin-bottom: 6px; }
       #twelve-anchor-pill #twelve-back-hist-btn { padding: 0 3px; font-size: 0.72rem; color: inherit; background: transparent; border: none; }
+      #twelve-anchor-pill { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+      #twelve-anchor-pill.is-dragging { cursor: grabbing; opacity: 0.92; transition: none !important; }
+      #twelve-anchor-pill button { cursor: inherit; }
     `;
     document.head.appendChild(st);
+  }
+
+  const ANCHOR_PILL_POS_KEY = "twelve_anchor_pill_pos_v1";
+  function makeAnchorPillDraggable(pill) {
+    if (!pill || pill.dataset.dragBound) return;
+    pill.dataset.dragBound = "1";
+    pill.title = "Drag to move · Double-click to reset position";
+
+    function clampPos(left, top) {
+      const pad = 8;
+      const r = pill.getBoundingClientRect();
+      const maxL = Math.max(pad, window.innerWidth - r.width - pad);
+      const maxT = Math.max(pad, window.innerHeight - r.height - pad);
+      return {
+        left: Math.min(Math.max(pad, left), maxL),
+        top: Math.min(Math.max(pad, top), maxT),
+      };
+    }
+
+    function applyPos(left, top) {
+      const pos = clampPos(left, top);
+      pill.style.left = `${Math.round(pos.left)}px`;
+      pill.style.top = `${Math.round(pos.top)}px`;
+      pill.style.right = "auto";
+      pill.style.bottom = "auto";
+      return pos;
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(ANCHOR_PILL_POS_KEY) || "null");
+      if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+        requestAnimationFrame(() => applyPos(saved.left, saved.top));
+      }
+    } catch (_e) {}
+
+    let pointerId = null;
+    let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+    let moved = false;
+    let suppressClick = false;
+
+    pill.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      if (e.target.closest("#twelve-back-hist-menu")) return;
+      pointerId = e.pointerId;
+      const rect = pill.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      moved = false;
+      pill.setPointerCapture?.(pointerId);
+    });
+
+    pill.addEventListener("pointermove", (e) => {
+      if (pointerId === null || e.pointerId !== pointerId) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      if (!moved) {
+        moved = true;
+        pill.classList.add("is-dragging");
+      }
+      e.preventDefault();
+      applyPos(origLeft + dx, origTop + dy);
+    });
+
+    function endDrag(e) {
+      if (pointerId === null || (e && e.pointerId !== pointerId)) return;
+      try { pill.releasePointerCapture?.(pointerId); } catch (_e) {}
+      pointerId = null;
+      if (moved) {
+        pill.classList.remove("is-dragging");
+        suppressClick = true;
+        const rect = pill.getBoundingClientRect();
+        try {
+          localStorage.setItem(ANCHOR_PILL_POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
+        } catch (_e) {}
+        setTimeout(() => { suppressClick = false; }, 120);
+      }
+    }
+
+    pill.addEventListener("pointerup", endDrag);
+    pill.addEventListener("pointercancel", endDrag);
+
+    // Prevent a drag release from triggering click on the anchor/clear/caret buttons
+    pill.addEventListener("click", (e) => {
+      if (suppressClick) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressClick = false;
+      }
+    }, true);
+
+    // Double-click resets back to default CSS corner
+    pill.addEventListener("dblclick", (e) => {
+      if (e.target.closest("#twelve-back-hist-menu")) return;
+      pill.style.left = "";
+      pill.style.top = "";
+      pill.style.right = "";
+      pill.style.bottom = "";
+      try { localStorage.removeItem(ANCHOR_PILL_POS_KEY); } catch (_e) {}
+    });
+
+    window.addEventListener("resize", () => {
+      if (pill.style.left && pill.style.top) {
+        applyPos(parseFloat(pill.style.left), parseFloat(pill.style.top));
+      }
+    });
   }
 
   let _lastPillState = "";
@@ -10732,6 +10851,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       pill = document.createElement("div");
       pill.id = "twelve-anchor-pill";
       document.body.appendChild(pill);
+      makeAnchorPillDraggable(pill);
     }
     const drawer = document.getElementById("peek-drawer");
     const peekOpen = !!(drawer && drawer.classList.contains("open"));
