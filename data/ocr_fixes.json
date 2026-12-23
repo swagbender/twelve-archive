@@ -2253,7 +2253,7 @@
       "Twelver Shi'ism: The term \"Twelver\""
     ],
     [
-      "\\-\\s+2\\s+Enoch\\s+43:2\\b",
+      "\\-\\s+2\\s+Enoch\\s+43:2\\b(?!\\s*[-–—])",
       "- 2 Enoch 43:2-3"
     ]
   ]

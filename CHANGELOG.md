@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
+- **[UI]** `2:41 PM` Updated UI & reader components: sw.js
 - **[UI]** `2:31 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:28 PM` Fixed OCR: - 2 Enoch 43:2 → - 2 Enoch 43:2-3 _(p.1754)_
 - **[OCR Fix]** `2:28 PM` Fixed OCR: Twelver Shi'ism: the term "Twelver" → Twelver Shi'ism: The term "Twelver" _(p.1751)_
