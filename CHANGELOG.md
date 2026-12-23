@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
+- **[UI]** `9:16 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:13 AM` Fixed OCR: " To try" → "To try" _(p.1707)_
+- **[OCR Fix]** `9:13 AM` Fixed OCR: will to perform an action ; volition. → will to perform an action; volition. _(p.1707)_
 - **[UI]** `9:08 AM` Updated UI & reader components: drawer and fixes
 - **[UI]** `7:49 AM` Updated UI & reader components: sw.js
 - **[UI]** `7:48 AM` Updated UI & reader components: pdf renderer, scroll stream, ocr_index.py, sw.js

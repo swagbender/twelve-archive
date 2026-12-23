@@ -2207,6 +2207,14 @@
     [
       "\\bfeelings\\s+offended\\s+;\\s+outraged\\.",
       "feelings offended; outraged."
+    ],
+    [
+      "\\bwill\\s+to\\s+perform\\s+an\\s+action\\s+;\\s+volition\\.",
+      "will to perform an action; volition."
+    ],
+    [
+      "\"\\s+To\\s+try\"",
+      "\"To try\""
     ]
   ]
 }
