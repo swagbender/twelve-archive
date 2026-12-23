@@ -16,7 +16,7 @@
     "src/13_enigram_prologue.js": "ffac656f1e8cb99e",
     "src/14_authors.js": "dc4cef94fa8a9246",
     "src/15_themes.js": "309269734627e7a8",
-    "src/16_page_meta_bar.js": "a33c100e08978183",
+    "src/16_page_meta_bar.js": "702e824384707566",
     "src/17_saved_menu.js": "d249840849aae87c",
     "src/19_etymology_tree.js": "f27ea4ab0a3db5bc",
     "src/20_diagram_atlas.js": "605e9adf625c8db0",
@@ -31,7 +31,7 @@
     "ocr_index.py": "c1c954dcd1ae85d9",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "cda819819b1a84b1",
-    "sw.js": "92dee6d2714051ca",
+    "sw.js": "be6755a8968fa305",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }

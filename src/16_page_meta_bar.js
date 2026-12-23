@@ -237,7 +237,7 @@
     if (!strip) {
       strip = document.createElement("div");
       strip.id = "twelve-unified-meta-strip";
-      strip.style.cssText = "display:flex;flex-wrap:wrap;gap:5px;align-items:center;width:100%;margin-top:4px;";
+      strip.style.cssText = "display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;width:auto;margin-top:0;vertical-align:middle;";
       subEl.appendChild(strip);
     }
 
@@ -245,7 +245,10 @@
       `<button type="button" class="btn-card-act twelve-meta-author" data-val="${escHtml(nm)}" title="Cited Author" style="font-size:0.7rem;padding:2px 7px;border-color:rgba(212,175,55,0.45);color:#f3d98b;">✍ ${escHtml(nm)}</button>`
     ).join("");
 
-    const figureHtml = figures.map((nm) => {
+    const visibleFigures = normScBar
+      ? figures.filter((nm) => !new RegExp("\\b" + String(nm).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(normScBar))
+      : figures;
+    const figureHtml = visibleFigures.map((nm) => {
       const figObj = (window.FIGURES_DATA && Array.isArray(window.FIGURES_DATA.figures)) ? window.FIGURES_DATA.figures.find(x => x.name === nm) : null;
       const tip = figObj ? `${figObj.name} (${figObj.tradition}): ${figObj.epithet}` : "Mythological / Archetypal Figure";
       return `<button type="button" class="btn-card-act twelve-meta-figure" data-val="${escHtml(nm)}" title="${escHtml(tip)}" style="font-size:0.7rem;padding:2px 7px;border-color:rgba(244,114,182,0.45);color:#f9a8d4;">✦ ${escHtml(nm)}</button>`;
