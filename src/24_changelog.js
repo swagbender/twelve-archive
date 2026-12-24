@@ -164,7 +164,7 @@
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-label", "Twelve Archive Changelog");
 
-    const cats = ["All", "OCR Fix", "UI", "Index", "Infra"];
+    const cats = ["All", "Archive", "OCR Fix", "UI", "Index", "Infra"];
     const chipsHtml = cats.map((c) =>
       `<button type="button" class="tcl-chip${c === activeFilter ? " active" : ""}" data-tcl-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
     ).join("");

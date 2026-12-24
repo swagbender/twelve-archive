@@ -23,7 +23,7 @@
     "src/21_figures.js": "b09c714b58181511",
     "src/22_concordance.js": "9b5ac1909675994d",
     "src/23_command_palette.js": "968caf05a5e7d736",
-    "src/24_changelog.js": "d2f4f54b79f92da9",
+    "src/24_changelog.js": "335b228739427caf",
     "src/25_update_notifier.js": "5f0599e4b1d1651c",
     "src/26_resonance.js": "96b7b4690bd22b6d",
     "src/27_synoptic_compare.js": "88122df9ef2ebd59",
@@ -31,7 +31,7 @@
     "ocr_index.py": "3a2306bc687b3751",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "f4e7b420530cfb17",
-    "sw.js": "9417d6631ebaf141",
+    "sw.js": "1b3eed9b95d1ef3b",
     "manifest.webmanifest": "1224e4d77718c038"
   },
   "page_count": 9611

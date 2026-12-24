@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261223180304-pages9610_9611",
     "date": "2026-12-23",
-    "time": "6:04 PM",
+    "time": "6:08 PM",
     "category": "Archive",
     "summary": "Archived 1 new page (p. 9,611; now 9,611 total pages)",
     "pages": [
@@ -24565,7 +24565,7 @@ window.__twelveConcordanceUnified = true;
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-label", "Twelve Archive Changelog");
 
-    const cats = ["All", "OCR Fix", "UI", "Index", "Infra"];
+    const cats = ["All", "Archive", "OCR Fix", "UI", "Index", "Infra"];
     const chipsHtml = cats.map((c) =>
       `<button type="button" class="tcl-chip${c === activeFilter ? " active" : ""}" data-tcl-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
     ).join("");
