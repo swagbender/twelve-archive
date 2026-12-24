@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
+- **[UI]** `4:47 PM` Updated UI & reader components: sw.js
 - **[UI]** `4:41 PM` Updated UI & reader components: sw.js
 - **[UI]** `3:05 PM` Updated UI & reader components: scripture, sw.js
 - **[OCR Fix]** `2:50 PM` Fixed OCR: Contempt: the feeling → Contempt: The feeling _(p.1756)_
