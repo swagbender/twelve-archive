@@ -1,7 +1,7 @@
 # Twelve — Book of Remembrance: Master Archive Index
 
-- **Generated:** 2026-12-21T15:08:17-08:00
-- **Grand Total:** 9,610 pages across 3 volumes and 36 split parts
+- **Generated:** 2026-12-23T16:35:59-08:00
+- **Grand Total:** 9,611 pages across 3 volumes and 36 split parts
 
 ## Monolithic Volumes (`numbered_originals/`)
 
@@ -9,7 +9,7 @@
 | :--- | :--- | :--- | :--- | ---: | ---: |
 | Volume I | `Twelve - Book of Remembrance Volume I (2021-05-02 to 2023-08-08).pdf` | 2021-05-02 to 2023-08-08 | 1–3,678 | 3,678 | 342.3 MB |
 | Volume II | `Twelve - Book of Remembrance Volume II (2023-08-09 to 2024-06-03).pdf` | 2023-08-09 to 2024-06-03 | 3,679–6,847 | 3,169 | 322.0 MB |
-| Volume III | `Twelve - Book of Remembrance Volume III (2024-06-03 to 2026-11-06).pdf` | 2024-06-03 to 2026-11-06 | 6,848–9,610 | 2,763 | 296.0 MB |
+| Volume III | `Twelve - Book of Remembrance Volume III (2024-06-03 to 2026-12-23).pdf` | 2024-06-03 to 2026-12-23 | 6,848–9,611 | 2,764 | 296.1 MB |
 
 ## Split Parts Breakdown (`web_ready/numbered_pdfs/`)
 
@@ -50,4 +50,4 @@
 | 33 | Vol III | 2025-05-02 to 2025-08-10 | 1,849–2,079 | **8,696–8,926** | 231 | 22.6 MB | `web_ready/numbered_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 1849-2079 (2025-05-02 to 2025-08-10).pdf` |
 | 34 | Vol III | 2025-08-10 to 2025-10-28 | 2,080–2,310 | **8,927–9,157** | 231 | 23.0 MB | `web_ready/numbered_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 2080-2310 (2025-08-10 to 2025-10-28).pdf` |
 | 35 | Vol III | 2025-10-28 to 2026-06-05 | 2,311–2,541 | **9,158–9,388** | 231 | 21.3 MB | `web_ready/numbered_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 2311-2541 (2025-10-28 to 2026-06-05).pdf` |
-| 36 | Vol III | 2026-06-06 to 2026-11-06 | 2,542–2,763 | **9,389–9,610** | 222 | 24.9 MB | `web_ready/numbered_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 2542-2763 (2026-06-06 to 2026-11-06).pdf` |
+| 36 | Vol III | 2026-06-06 to 2026-12-23 | 2,542–2,764 | **9,389–9,611** | 223 | 24.9 MB | `web_ready/numbered_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 2542-2764 (2026-06-06 to 2026-12-23).pdf` |
