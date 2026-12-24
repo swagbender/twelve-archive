@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223190213-auto41cd6c",
+    "date": "2026-12-23",
+    "time": "7:03 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: diagram atlas, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261223185035-autodbe728",
     "date": "2026-12-23",
     "time": "7:00 PM",
@@ -22996,6 +23004,11 @@ scReaderBackdrop.addEventListener("click", (e) => {
         targetRow.style.alignItems = "center";
         targetRow.style.gap = "5px";
         targetRow.style.width = "100%";
+        const resInRow = targetRow.querySelector("[data-open-resonance-btn]");
+        if (resInRow) {
+          resInRow.style.marginLeft = "auto";
+          badge.style.marginLeft = "0";
+        }
         targetRow.appendChild(badge);
       } else {
         subEl.appendChild(badge);

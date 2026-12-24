@@ -355,6 +355,11 @@
         targetRow.style.alignItems = "center";
         targetRow.style.gap = "5px";
         targetRow.style.width = "100%";
+        const resInRow = targetRow.querySelector("[data-open-resonance-btn]");
+        if (resInRow) {
+          resInRow.style.marginLeft = "auto";
+          badge.style.marginLeft = "0";
+        }
         targetRow.appendChild(badge);
       } else {
         subEl.appendChild(badge);
