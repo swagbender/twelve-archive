@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223214859-auto4bf19b",
+    "date": "2026-12-23",
+    "time": "9:51 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261223214723-0",
+    "date": "2026-12-23",
+    "time": "9:47 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: 'Volipresence': God is present → Volipresence: God is present",
+    "pages": [
+      {
+        "label": "p.1793",
+        "g": 1793
+      }
+    ]
+  },
+  {
     "id": "20261223211905-auto4bf19b",
     "date": "2026-12-23",
     "time": "9:21 PM",

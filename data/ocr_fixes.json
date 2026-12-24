@@ -2271,6 +2271,10 @@
     [
       "\\bThe\\s+saying\\s+of\\s+The\\s+same\\b",
       "The saying of the same"
+    ],
+    [
+      "'Volipresence':\\s+God\\s+is\\s+present\\b",
+      "Volipresence: God is present"
     ]
   ]
 }
