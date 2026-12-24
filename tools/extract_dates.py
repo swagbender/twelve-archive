@@ -117,7 +117,7 @@ def main():
         found_dates = parse_page_dates(txt, bounds)
         found = found_dates[0] if found_dates else None
         if found:
-            last_date_by_vol[vol] = found
+            last_date_by_vol[vol] = found_dates[-1]
             date_label = found
             date_exact = True
             explicit_count += 1
