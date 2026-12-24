@@ -1,6 +1,6 @@
 {
   "hashes": {
-    "src/00_page_meta.js": "c9e66a2a578d4bb4",
+    "src/00_page_meta.js": "229b70380fe4facc",
     "src/01_search.js": "1133c17b331524e0",
     "src/02_aliveness.js": "590e50bb267bbcb1",
     "src/03_drawer_and_fixes.js": "fb6308160c9b5711",
@@ -31,7 +31,7 @@
     "ocr_index.py": "1ebeb4e34ba4cd0e",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "cda819819b1a84b1",
-    "sw.js": "1de22c282d7a2177",
+    "sw.js": "37550a47ade5c4b8",
     "manifest.webmanifest": "1224e4d77718c038"
   }
 }
