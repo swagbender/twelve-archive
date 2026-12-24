@@ -2259,6 +2259,10 @@
     [
       "\\bContempt:\\s+the\\s+feeling\\b",
       "Contempt: The feeling"
+    ],
+    [
+      "\\bAll\\s+that\\s+is\\s+well\\s+said\\-\\s+but\\b",
+      "All that is well said - but"
     ]
   ]
 }
