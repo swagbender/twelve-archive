@@ -2985,6 +2985,8 @@ def main():
             break
 
     reclean_all(conn, rules)
+    conn.execute("UPDATE pages SET grand_total = ? WHERE grand_total != ?", (grand_total, grand_total))
+    conn.commit()
     export_search_html(conn, base_url=args.base_url, out_path=args.out or None)
     total_indexed = conn.execute("SELECT COUNT(*) FROM pages").fetchone()[0]
     conn.close()

@@ -284,6 +284,7 @@ SPDF_PY
   else
     echo "4.5/5 Embedding coordinate-aligned OCR text layer into searchable volumes..."
     "$ROOT/tools/embed_ocr_layer.py" --volumes I II III --splits
+  python3 "$ROOT/tools/sync_split_meta.py"
     if command -v qpdf >/dev/null 2>&1; then
       echo "4.6/5 Linearizing PDFs for Fast Web View (qpdf)..."
       python3 - <<'PY_LIN'
@@ -669,6 +670,7 @@ PY_VERIFY
   echo "[timing] 5.9/6 pre-publish checks: $((SECONDS - _PUB_T0))s"
   _PUB_T1=$SECONDS
   echo "6/6 Publishing updated index to GitHub Pages..."
+  python3 "$ROOT/tools/verify_archive.py"
   python3 "$ROOT/tools/build_changelog.py" --stamp-publish
   python3 "$ROOT/build_app.py"
   "$ROOT/ocr_index.py" --ui-only
