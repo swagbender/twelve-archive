@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-24
+- **[UI]** `8:59 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `8:56 AM` Fixed OCR: . . . which, with Schiller, → … which, with Schiller, _(p.1797)_
 - **[UI]** `7:19 AM` Updated UI & reader components: ocr_index.py, sw.js
 
 ## 2026-12-23

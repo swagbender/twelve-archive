@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261224085644-auto4bf19b",
+    "date": "2026-12-24",
+    "time": "8:59 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261224085638-0",
+    "date": "2026-12-24",
+    "time": "8:56 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: . . . which, with Schiller, → … which, with Schiller,",
+    "pages": [
+      {
+        "label": "p.1797",
+        "g": 1797
+      }
+    ]
+  },
+  {
     "id": "20261224071831-autod08fad",
     "date": "2026-12-24",
     "time": "7:19 AM",

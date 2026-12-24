@@ -2275,6 +2275,10 @@
     [
       "'Volipresence':\\s+God\\s+is\\s+present\\b",
       "Volipresence: God is present"
+    ],
+    [
+      "\\.\\s+\\.\\s+\\.\\s+which,\\s+with\\s+Schiller,",
+      "… which, with Schiller,"
     ]
   ]
 }
