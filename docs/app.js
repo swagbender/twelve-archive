@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261223185035-autodbe728",
     "date": "2026-12-23",
-    "time": "6:51 PM",
+    "time": "6:55 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: scripture, sw.js",
     "pages": []
@@ -16754,16 +16754,22 @@ document.addEventListener("keydown", (e) => {
             (el.textContent.trim().startsWith("Related:") || el.textContent.includes("← Back to"))
           )
         : null;
-      if (targetRow) {
-        targetRow.style.display = "flex";
-        targetRow.style.flexWrap = "wrap";
-        targetRow.style.alignItems = "center";
-        targetRow.style.gap = "5px";
-        targetRow.style.width = "100%";
-        if (targetRow.querySelector("#peek-atlas-meta-badge")) {
-          resBtn.style.marginLeft = "0";
+      const inlineTarget = targetRow || subEl;
+      if (inlineTarget) {
+        if (targetRow) {
+          targetRow.style.display = "flex";
+          targetRow.style.flexWrap = "wrap";
+          targetRow.style.alignItems = "center";
+          targetRow.style.gap = "5px";
+          targetRow.style.width = "100%";
         }
-        targetRow.appendChild(resBtn);
+        const atlasInTarget = inlineTarget.querySelector("#peek-atlas-meta-badge");
+        if (atlasInTarget) {
+          resBtn.style.marginLeft = "0";
+          inlineTarget.insertBefore(resBtn, atlasInTarget);
+        } else {
+          inlineTarget.appendChild(resBtn);
+        }
         bar.style.display = "none";
       } else {
         bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 14px;margin:0;background:rgba(212,175,55,0.08);border-bottom:1px solid rgba(212,175,55,0.22);font-size:0.75rem;flex-shrink:0;";
