@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-24
+- **[UI]** `11:42 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `11:38 AM` Fixed OCR: and everything Epimethean in in man, → and everything Epimethean in man, _(p.1822)_
 - **[UI]** `11:26 AM` Updated UI & reader components: sw.js
 - **[UI]** `11:07 AM` Updated UI & reader components: sw.js
 - **[UI]** `10:51 AM` Updated UI & reader components: sw.js

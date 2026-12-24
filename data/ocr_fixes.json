@@ -2279,6 +2279,10 @@
     [
       "\\.\\s+\\.\\s+\\.\\s+which,\\s+with\\s+Schiller,",
       "… which, with Schiller,"
+    ],
+    [
+      "\\band\\s+everything\\s+Epimethean\\s+in\\s+in\\s+man,",
+      "and everything Epimethean in man,"
     ]
   ]
 }

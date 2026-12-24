@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261224114018-auto4bf19b",
+    "date": "2026-12-24",
+    "time": "11:42 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261224113848-0",
+    "date": "2026-12-24",
+    "time": "11:38 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: and everything Epimethean in in man, → and everything Epimethean in man,",
+    "pages": [
+      {
+        "label": "p.1822",
+        "g": 1822
+      }
+    ]
+  },
+  {
     "id": "20261224112143-auto4bf19b",
     "date": "2026-12-24",
     "time": "11:26 AM",
