@@ -991,24 +991,20 @@
       bar.appendChild(btn);
     }
 
-    bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 14px;margin:0;background:rgba(212,175,55,0.10);border-bottom:1px solid rgba(212,175,55,0.28);font-size:0.75rem;flex-shrink:0;";
+    const compactResOnly = !citations.length && !scrReturnSnapshot && !drawerRet;
+    bar.style.cssText = compactResOnly
+      ? "display:none;"
+      : "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 14px;margin:0;background:rgba(212,175,55,0.10);border-bottom:1px solid rgba(212,175,55,0.28);font-size:0.75rem;flex-shrink:0;";
     card.style.cssText = "display:none;margin:0;padding:10px 14px;background:rgba(15,23,42,0.96);border-bottom:1px solid rgba(212,175,55,0.40);font-size:0.82rem;line-height:1.5;color:#f3efe6;flex-shrink:0;max-height:36vh;overflow-y:auto;";
-    const oldResBtn = bar.querySelector("[data-open-resonance-btn]");
-    if (oldResBtn) oldResBtn.remove();
+    document.querySelectorAll("[data-open-resonance-btn]").forEach((el) => el.remove());
     if (gNum) {
-      if (bar.style.display === "none") {
-        bar.innerHTML = "";
-        bar.style.display = "flex";
-      }
       const resBtn = document.createElement("button");
       resBtn.type = "button";
       resBtn.setAttribute("data-open-resonance-btn", String(gNum));
       resBtn.className = "btn-card-act";
-      resBtn.title = "Jump to this page's neighborhood on the Codex Resonance Map";
-      resBtn.style.cssText = "margin-left:auto;padding:2px 8px;font-size:0.72rem;color:#fde68a;border-color:rgba(212,175,55,0.42);white-space:nowrap;";
-      resBtn.textContent = "Resonance ↷";
       resBtn.title = "Open Cross-Corpus Resonance neighbors for this page";
       resBtn.textContent = "Resonance";
+      resBtn.style.cssText = "margin-left:auto;padding:1px 7px;font-size:0.68rem;color:#fde68a;border-color:rgba(212,175,55,0.42);white-space:nowrap;flex-shrink:0;";
       resBtn.addEventListener("click", function(ev) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -1024,7 +1020,28 @@
           panel.classList.remove("open");
         }
       });
-      bar.appendChild(resBtn);
+      const subEl = compactResOnly ? document.getElementById("peek-sub") : null;
+      const targetRow = subEl
+        ? Array.from(subEl.children).find((el) =>
+            el.tagName !== "BUTTON" && el.textContent &&
+            (el.textContent.trim().startsWith("Related:") || el.textContent.includes("← Back to"))
+          )
+        : null;
+      if (targetRow) {
+        targetRow.style.display = "flex";
+        targetRow.style.flexWrap = "wrap";
+        targetRow.style.alignItems = "center";
+        targetRow.style.gap = "5px";
+        targetRow.style.width = "100%";
+        if (targetRow.querySelector("#peek-atlas-meta-badge")) {
+          resBtn.style.marginLeft = "0";
+        }
+        targetRow.appendChild(resBtn);
+        bar.style.display = "none";
+      } else {
+        bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 14px;margin:0;background:rgba(212,175,55,0.08);border-bottom:1px solid rgba(212,175,55,0.22);font-size:0.75rem;flex-shrink:0;";
+        bar.appendChild(resBtn);
+      }
     }
 
     if (scrReturnSnapshot) {
