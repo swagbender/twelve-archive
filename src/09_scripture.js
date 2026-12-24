@@ -332,14 +332,18 @@
             endVerse,
           });
         }
-        // Handle same-book comma-separated chapter:verse continuations (e.g., "Isaiah 52:6, 64:2")
+        // Handle same-book comma-separated continuations: "Isaiah 52:6, 64:2" and "Psalm 119:99-100, 102-103"
         let tail = text.slice(BIBLE_REGEX.lastIndex);
-        let contRx = /^[ \t]*,[ \t]*(\d{1,3})[ \t]*[:;.][ \t]*(\d{1,3})(?:[ \t]*[-–—][ \t]*(\d{1,3}))?\b/;
+        let curChapter = chapter;
+        let contRx = /^[ \t]*,[ \t]*(?:(\d{1,3})[ \t]*[:;.][ \t]*(\d{1,3})(?:[ \t]*[-–—][ \t]*(\d{1,3}))?|(\d{1,3})(?:[ \t]*[-–—][ \t]*(\d{1,3}))?)\b/;
         let cm;
         while ((cm = contRx.exec(tail)) !== null) {
-          const cChap = Number(cm[1]);
-          const cStart = Number(cm[2]);
-          const cEnd = cm[3] ? Number(cm[3]) : cStart;
+          const hasChap = cm[1] !== undefined;
+          const cChap = hasChap ? Number(cm[1]) : curChapter;
+          const cStart = hasChap ? Number(cm[2]) : Number(cm[4]);
+          const cEndRaw = hasChap ? cm[3] : cm[5];
+          const cEnd = cEndRaw ? Number(cEndRaw) : cStart;
+          if (hasChap && cChap >= 1) curChapter = cChap;
           if (cChap >= 1 && cStart >= 1) {
             const cRange = cEnd > cStart ? `${cStart}-${cEnd}` : `${cStart}`;
             const cKey = `bible:${book}:${cChap}:${cRange}`;
