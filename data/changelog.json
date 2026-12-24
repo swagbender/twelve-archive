@@ -1,6 +1,27 @@
 {
   "entries": [
     {
+      "id": "20261224151249-auto4bf19b",
+      "date": "2026-12-24",
+      "time": "3:15 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261224151113-0",
+      "date": "2026-12-24",
+      "time": "3:11 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: plane\" ... At bottom, this kind → plane\"... At bottom, this kind",
+      "pages": [
+        {
+          "label": "p.1873",
+          "g": 1873
+        }
+      ]
+    },
+    {
       "id": "20261224150214-auto4bf19b",
       "date": "2026-12-24",
       "time": "3:05 PM",

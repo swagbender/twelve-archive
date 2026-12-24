@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-24
+- **[UI]** `3:15 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `3:11 PM` Fixed OCR: plane" ... At bottom, this kind → plane"... At bottom, this kind _(p.1873)_
 - **[UI]** `3:05 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `3:02 PM` Fixed OCR: evilminded → evil-minded _(p.1868)_
 - **[UI]** `2:27 PM` Updated UI & reader components: scripture, sw.js
