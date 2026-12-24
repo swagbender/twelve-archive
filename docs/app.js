@@ -2,6 +2,27 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261224123355-auto4bf19b",
+    "date": "2026-12-24",
+    "time": "12:36 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261224123350-0",
+    "date": "2026-12-24",
+    "time": "12:33 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: and The emotional self-restraint → and the emotional self-restraint",
+    "pages": [
+      {
+        "label": "p.1842",
+        "g": 1842
+      }
+    ]
+  },
+  {
     "id": "20261224122457-0",
     "date": "2026-12-24",
     "time": "12:26 PM",

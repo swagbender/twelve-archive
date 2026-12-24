@@ -2291,6 +2291,10 @@
     [
       "\\bConcretism:\\s+the\\s+theory\\b",
       "Concretism: The theory"
+    ],
+    [
+      "\\band\\s+The\\s+emotional\\s+self\\-restraint\\b",
+      "and the emotional self-restraint"
     ]
   ]
 }
