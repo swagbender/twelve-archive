@@ -1636,6 +1636,10 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     right: 0;
     top: calc(100% + 6px);
     z-index: 2147483645;
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     min-width: 190px;
     padding: 6px;
     border-radius: 10px;
@@ -1647,6 +1651,26 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   }}
   .peek-more-menu.open {{
     display: flex;
+  }}
+  #ocr-fix-panel {{
+    max-height: calc(100dvh - 110px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding-bottom: 18px;
+  }}
+  @media (max-height: 520px) {{
+    .peek-more-menu {{
+      max-height: calc(100dvh - 96px) !important;
+      padding-bottom: 48px !important;
+    }}
+    #ocr-fix-panel {{
+      max-height: calc(100dvh - 88px) !important;
+      padding-bottom: 56px !important;
+    }}
+    #ocr-queue-box {{
+      padding-bottom: 24px;
+    }}
   }}
   .peek-more-menu .btn-card-act {{
     width: 100%;
