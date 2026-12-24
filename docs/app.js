@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261223194915-autodbe728",
     "date": "2026-12-23",
-    "time": "7:50 PM",
+    "time": "7:53 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: scripture, sw.js",
     "pages": []
@@ -16682,6 +16682,17 @@ document.addEventListener("keydown", (e) => {
           openReaderBtn.addEventListener("click", () => {
             scrSourceManuscriptG = Number(g) || (window.Twelve && Number(window.Twelve.activePeekPage)) || null;
             if (window.openScriptureReader) window.openScriptureReader(cite);
+          });
+        }
+        if (!window.__twelveScOutsideCloseBound) {
+          window.__twelveScOutsideCloseBound = true;
+          document.addEventListener("click", (ev) => {
+            const c = card.isConnected ? card : document.getElementById("peek-scripture-card");
+            const b = bar.isConnected ? bar : document.getElementById("peek-scripture-bar");
+            if (!c || c.style.display === "none") return;
+            if (c.contains(ev.target) || (b && b.contains(ev.target))) return;
+            const x = document.getElementById("peek-sc-close");
+            if (x) x.click();
           });
         }
         const closeBtnEl = document.getElementById("peek-sc-close");

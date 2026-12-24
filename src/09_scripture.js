@@ -941,6 +941,17 @@
             if (window.openScriptureReader) window.openScriptureReader(cite);
           });
         }
+        if (!window.__twelveScOutsideCloseBound) {
+          window.__twelveScOutsideCloseBound = true;
+          document.addEventListener("click", (ev) => {
+            const c = card.isConnected ? card : document.getElementById("peek-scripture-card");
+            const b = bar.isConnected ? bar : document.getElementById("peek-scripture-bar");
+            if (!c || c.style.display === "none") return;
+            if (c.contains(ev.target) || (b && b.contains(ev.target))) return;
+            const x = document.getElementById("peek-sc-close");
+            if (x) x.click();
+          });
+        }
         const closeBtnEl = document.getElementById("peek-sc-close");
         if (closeBtnEl) {
           closeBtnEl.addEventListener("click", () => {
