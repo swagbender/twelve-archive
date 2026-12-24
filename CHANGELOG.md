@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-24
+- **[UI]** `12:16 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `12:12 PM` Fixed OCR: Concretism: the theory → Concretism: The theory _(p.1837)_
 - **[UI]** `12:08 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `12:04 PM` Fixed OCR: suprasensible → supra-sensible _(p.1828)_
 - **[UI]** `11:42 AM` Updated UI & reader components: sw.js

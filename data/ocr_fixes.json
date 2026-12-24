@@ -2287,6 +2287,10 @@
     [
       "\\bsuprasensible\\b",
       "supra-sensible"
+    ],
+    [
+      "\\bConcretism:\\s+the\\s+theory\\b",
+      "Concretism: The theory"
     ]
   ]
 }
