@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
+- **[UI]** `8:31 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `8:28 PM` Fixed OCR: wordfetishism → word-fetishism _(p.1783)_
 - **[UI]** `7:53 PM` Updated UI & reader components: scripture, sw.js
 - **[UI]** `7:03 PM` Updated UI & reader components: diagram atlas, sw.js
 - **[UI]** `7:00 PM` Updated UI & reader components: scripture, sw.js
