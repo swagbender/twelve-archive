@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223174234-auto713ec8",
+    "date": "2026-12-23",
+    "time": "5:43 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, ocr_index.py, update_archive.sh, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261223171147-auto4bf19b",
     "date": "2026-12-23",
     "time": "5:19 PM",
@@ -11080,7 +11088,6 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       origLeft = rect.left;
       origTop = rect.top;
       moved = false;
-      pill.setPointerCapture?.(pointerId);
     });
 
     pill.addEventListener("pointermove", (e) => {
@@ -11091,6 +11098,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
       if (!moved) {
         moved = true;
         pill.classList.add("is-dragging");
+        try { pill.setPointerCapture?.(pointerId); } catch (_e) {}
       }
       e.preventDefault();
       applyPos(origLeft + dx, origTop + dy);

@@ -1607,7 +1607,6 @@
       origLeft = rect.left;
       origTop = rect.top;
       moved = false;
-      pill.setPointerCapture?.(pointerId);
     });
 
     pill.addEventListener("pointermove", (e) => {
@@ -1618,6 +1617,7 @@
       if (!moved) {
         moved = true;
         pill.classList.add("is-dragging");
+        try { pill.setPointerCapture?.(pointerId); } catch (_e) {}
       }
       e.preventDefault();
       applyPos(origLeft + dx, origTop + dy);
