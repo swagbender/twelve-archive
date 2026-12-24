@@ -2,6 +2,19 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261224122457-0",
+    "date": "2026-12-24",
+    "time": "12:26 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Concretism: the theory → Concretism: The theory",
+    "pages": [
+      {
+        "label": "p.1837",
+        "g": 1837
+      }
+    ]
+  },
+  {
     "id": "20261224121637-auto4bf19b",
     "date": "2026-12-24",
     "time": "12:16 PM",
