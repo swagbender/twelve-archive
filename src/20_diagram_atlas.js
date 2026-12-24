@@ -347,13 +347,15 @@
       badge.className = "btn-card-act";
       badge.style.cssText = "padding:1px 7px;font-size:0.68rem;margin-left:auto;flex-shrink:0;border-color:rgba(245,215,127,0.45);color:#fde68a;";
       const relRow = Array.from(subEl.children).find((el) => el.textContent && el.textContent.trim().startsWith("Related:"));
-      if (relRow) {
-        relRow.style.display = "flex";
-        relRow.style.flexWrap = "wrap";
-        relRow.style.alignItems = "center";
-        relRow.style.gap = "5px";
-        relRow.style.width = "100%";
-        relRow.appendChild(badge);
+      const backRow = Array.from(subEl.children).find((el) => el.tagName !== "BUTTON" && el.textContent && el.textContent.includes("← Back to"));
+      const targetRow = relRow || backRow;
+      if (targetRow) {
+        targetRow.style.display = "flex";
+        targetRow.style.flexWrap = "wrap";
+        targetRow.style.alignItems = "center";
+        targetRow.style.gap = "5px";
+        targetRow.style.width = "100%";
+        targetRow.appendChild(badge);
       } else {
         subEl.appendChild(badge);
       }

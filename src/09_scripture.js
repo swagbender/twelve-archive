@@ -788,11 +788,12 @@
 
     const bar = document.createElement("div");
     bar.id = "peek-scripture-bar";
-    bar.style.cssText =
-      "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 12px;margin:0 0 8px 0;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.25);border-radius:8px;font-size:0.74rem;";
+    bar.style.cssText = citations.length
+      ? "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;margin:0 0 6px 0;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.25);border-radius:8px;font-size:0.74rem;"
+      : "display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;padding:3px 8px;margin:0 0 4px 0;background:rgba(212,175,55,0.05);border:1px solid rgba(212,175,55,0.18);border-radius:8px;font-size:0.72rem;";
     bar.innerHTML = citations.length
       ? `<span style="color:#f5d77f;font-weight:600;">Scripture (${citations.length}):</span>`
-      : `<span style="color:#a8a29e;font-size:0.72rem;">Cross-volume threads indexed on this page</span>`;
+      : "";
 
     if (citations.length && typeof window.__twelveStepScripturePage === "function") {
       const navInfo = typeof window.__twelveGetScripturePagePos === "function"

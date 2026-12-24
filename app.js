@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223183834-auto181af8",
+    "date": "2026-12-23",
+    "time": "6:39 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, diagram atlas, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261223182716-auto4bf19b",
     "date": "2026-12-23",
     "time": "6:28 PM",
@@ -16499,11 +16507,12 @@ document.addEventListener("keydown", (e) => {
 
     const bar = document.createElement("div");
     bar.id = "peek-scripture-bar";
-    bar.style.cssText =
-      "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 12px;margin:0 0 8px 0;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.25);border-radius:8px;font-size:0.74rem;";
+    bar.style.cssText = citations.length
+      ? "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;margin:0 0 6px 0;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.25);border-radius:8px;font-size:0.74rem;"
+      : "display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;padding:3px 8px;margin:0 0 4px 0;background:rgba(212,175,55,0.05);border:1px solid rgba(212,175,55,0.18);border-radius:8px;font-size:0.72rem;";
     bar.innerHTML = citations.length
       ? `<span style="color:#f5d77f;font-weight:600;">Scripture (${citations.length}):</span>`
-      : `<span style="color:#a8a29e;font-size:0.72rem;">Cross-volume threads indexed on this page</span>`;
+      : "";
 
     if (citations.length && typeof window.__twelveStepScripturePage === "function") {
       const navInfo = typeof window.__twelveGetScripturePagePos === "function"
@@ -22928,13 +22937,15 @@ scReaderBackdrop.addEventListener("click", (e) => {
       badge.className = "btn-card-act";
       badge.style.cssText = "padding:1px 7px;font-size:0.68rem;margin-left:auto;flex-shrink:0;border-color:rgba(245,215,127,0.45);color:#fde68a;";
       const relRow = Array.from(subEl.children).find((el) => el.textContent && el.textContent.trim().startsWith("Related:"));
-      if (relRow) {
-        relRow.style.display = "flex";
-        relRow.style.flexWrap = "wrap";
-        relRow.style.alignItems = "center";
-        relRow.style.gap = "5px";
-        relRow.style.width = "100%";
-        relRow.appendChild(badge);
+      const backRow = Array.from(subEl.children).find((el) => el.tagName !== "BUTTON" && el.textContent && el.textContent.includes("← Back to"));
+      const targetRow = relRow || backRow;
+      if (targetRow) {
+        targetRow.style.display = "flex";
+        targetRow.style.flexWrap = "wrap";
+        targetRow.style.alignItems = "center";
+        targetRow.style.gap = "5px";
+        targetRow.style.width = "100%";
+        targetRow.appendChild(badge);
       } else {
         subEl.appendChild(badge);
       }
