@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223220720-autoa0512d",
+    "date": "2026-12-23",
+    "time": "10:08 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261223214859-auto4bf19b",
     "date": "2026-12-23",
     "time": "9:51 PM",
@@ -10025,13 +10033,39 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
   window.copyPageCitation = function(g, btnEl) {
     const p = PAGE_BY_G.get(Number(g));
     if (!p) return;
-    navigator.clipboard.writeText(formatCitation(p)).then(() => {
-      if (btnEl) {
-        const orig = btnEl.textContent;
-        btnEl.textContent = "Copied!";
-        setTimeout(() => { btnEl.textContent = orig; }, 1200);
+    const text = formatCitation(p);
+    const flash = (label) => {
+      if (!btnEl) return;
+      if (!btnEl.dataset.origLabel) btnEl.dataset.origLabel = btnEl.textContent;
+      btnEl.textContent = label;
+      clearTimeout(btnEl._citeTimer);
+      btnEl._citeTimer = setTimeout(() => { btnEl.textContent = btnEl.dataset.origLabel; }, 1400);
+    };
+    const showToast = (msg) => {
+      let t = document.getElementById("twelve-cite-toast");
+      if (!t) {
+        t = document.createElement("div");
+        t.id = "twelve-cite-toast";
+        t.style.cssText = "position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:92vw;padding:8px 12px;border-radius:8px;background:#161b22;border:1px solid rgba(212,175,55,0.55);color:#f3efe6;font-family:'JetBrains Mono',monospace;font-size:0.72rem;box-shadow:0 8px 24px rgba(0,0,0,0.65);text-align:center;pointer-events:none;";
+        document.body.appendChild(t);
       }
-    });
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(t._hideTimer);
+      t._hideTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        flash("Copied!");
+        showToast("Copied citation: " + text);
+      }).catch(() => {
+        flash("Copy failed");
+        showToast(text);
+      });
+    } else {
+      flash("Copy failed");
+      showToast(text);
+    }
   };
 
   const peekCiteBtn = document.getElementById("peek-cite-btn");

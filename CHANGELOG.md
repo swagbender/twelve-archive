@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
+- **[UI]** `10:08 PM` Updated UI & reader components: drawer and fixes, sw.js
 - **[UI]** `9:51 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:47 PM` Fixed OCR: 'Volipresence': God is present → Volipresence: God is present _(p.1793)_
 - **[UI]** `9:21 PM` Updated UI & reader components: sw.js
