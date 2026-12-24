@@ -2307,6 +2307,10 @@
     [
       "\\bSenate:\\s+\"Assembly\\s+of\\s+old\\s+men\\.\\s+Elders\\.\"",
       "Senate: \"Assembly of old men. Elders.\""
+    ],
+    [
+      "\\bevilminded\\b",
+      "evil-minded"
     ]
   ]
 }

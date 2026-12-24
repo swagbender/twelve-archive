@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-24
+- **[UI]** `3:05 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `3:02 PM` Fixed OCR: evilminded → evil-minded _(p.1868)_
 - **[UI]** `2:27 PM` Updated UI & reader components: scripture, sw.js
 - **[OCR Fix]** `2:09 PM` Fixed OCR: Senate: "Assembly of old men.
 Elders." → Senate: "Assembly of old men. Elders." _(p.1857)_
