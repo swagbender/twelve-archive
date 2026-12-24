@@ -129,6 +129,7 @@
   };
   const QURAN_NUM_REGEX = /\b(?:Qu['’]?r['’]?[aeo][nm]|Quraan|Surah|Sura|Q\.?)\s*(\d{1,3})(?:\s*[:.;]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?)?\b/gi;
   const QURAN_NAME_REGEX = /\b(?:Surah\s+|Sura\s+|Al-)?([A-Za-z'’]{3,14})\s+(\d{1,3})\s*[:.;]\s*(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?\b/gi;
+  const QURAN_REV_REGEX = /\b(?:Chapter|Ch\.?|Surah|Sura)\s*(\d{1,3})\s*[,;:\-–—]?\s*(?:of\s+the\s+|of\s+|in\s+the\s+|in\s+)?(?:Qu['’]?r['’]?[aeo][nm]|Quraan)\b/gi;
 
   const OTHER_SCRIPTURES = [
     ["Upanishads (General)", /\bUpanishads?\b/i, (m, txt) => {
@@ -302,6 +303,24 @@
             endAyah,
           });
         }
+      }
+    }
+
+    // 2b. Reversed Quran chapter references: Chapter 97, Qur'an
+    QURAN_REV_REGEX.lastIndex = 0;
+    while ((m = QURAN_REV_REGEX.exec(text)) !== null) {
+      const surah = Number(m[1]);
+      if (surah < 1 || surah > 114) continue;
+      const key = `quran:${surah}:all`;
+      if (!found.has(key)) {
+        found.set(key, {
+          kind: "quran",
+          key,
+          label: `Quran ${surah}`,
+          surah,
+          startAyah: null,
+          endAyah: null,
+        });
       }
     }
 
