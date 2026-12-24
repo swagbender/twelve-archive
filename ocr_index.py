@@ -2748,7 +2748,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       <button type="button" id="twelve-about-close" class="btn-card-act" onclick="var m=document.getElementById('twelve-about-modal');if(m){{m.style.display='none';m.setAttribute('aria-hidden','true');}}" style="flex-shrink:0;">&times; Close</button>
     </div>
     <p style="margin:0 0 0.75rem;font-size:0.9rem;color:#d8dce8;">
-      <em>Twelve</em> is a continuous handwritten codex and searchable digital archive spanning <strong>Volumes I &ndash; III</strong> (2021&ndash;2026) across more than 9,600 indexed pages.
+      <em>Twelve</em> is an ongoing handwritten codex and searchable digital archive begun in 2021, spanning <strong>Volumes I &ndash; III</strong> and continuing.
     </p>
     <div id="twelve-about-version" style="margin:0 0 0.85rem;padding:0.45rem 0.7rem;border-radius:8px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.22);font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#e7cf86;">
       {_build_version_info()[1]}
