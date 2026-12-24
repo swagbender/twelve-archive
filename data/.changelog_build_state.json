@@ -31,7 +31,8 @@
     "ocr_index.py": "3a2306bc687b3751",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "f4e7b420530cfb17",
-    "sw.js": "a17cdf4b694dbd54",
+    "sw.js": "9417d6631ebaf141",
     "manifest.webmanifest": "1224e4d77718c038"
-  }
+  },
+  "page_count": 9611
 }

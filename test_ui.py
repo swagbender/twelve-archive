@@ -1273,6 +1273,30 @@ def test_menu_order_and_notes_count():
         browser.close()
 
 
+def test_anchor_pill_recent_caret():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        try:
+            url = f"{ensure_server()}/index.html?p=483&mode=reader"
+            page.goto(url, wait_until="domcontentloaded", timeout=25000)
+            page.wait_for_selector("#peek-drawer.open", timeout=15000)
+            page.evaluate("""() => {
+              localStorage.setItem('twelve_recent_pages_v1', JSON.stringify([
+                { g: 216, ts: Date.now() - 1000 }
+              ]));
+            }""")
+            caret = page.locator("#twelve-back-hist-btn")
+            caret.wait_for(state="visible", timeout=5000)
+            caret.click()
+            menu = page.locator("#twelve-back-hist-menu")
+            menu.wait_for(state="visible", timeout=3000)
+            assert menu.locator("[data-tah-g='216']").count() == 1, "Expected recent page 216 in pinned pill menu"
+        finally:
+            browser.close()
+
+
 def run_all_with_shared_browser():
     import contextlib
     import playwright.sync_api as pw_sync
@@ -1312,6 +1336,7 @@ def run_all_with_shared_browser():
             ("Drawer scroll lock & zoom", test_drawer_scroll_lock_and_zoom),
             ("Docs shell & SW lifecycle", test_docs_shell_and_sw_lifecycle),
             ("menu order & notes count", test_menu_order_and_notes_count),
+            ("Pinned pill recent caret", test_anchor_pill_recent_caret),
             ("Desktop & mobile smoke suite", main),
         ]
         total = len(tests)

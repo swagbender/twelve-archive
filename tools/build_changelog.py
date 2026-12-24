@@ -51,20 +51,21 @@ def _friendly_module_label(rel: str) -> str:
 def _auto_record_ui_changes(entries: list[dict]) -> bool:
     cur = _current_hashes()
     if not STATE_JSON.exists():
-        STATE_JSON.write_text(json.dumps({"hashes": cur}, indent=2) + "\n", encoding="utf-8")
+        STATE_JSON.write_text(json.dumps({**prev_state, "hashes": cur}, indent=2) + "\n", encoding="utf-8")
         return False
 
     try:
-        prev = json.loads(STATE_JSON.read_text(encoding="utf-8")).get("hashes", {})
+        prev_state = json.loads(STATE_JSON.read_text(encoding="utf-8"))
     except Exception:
-        prev = {}
+        prev_state = {}
+    prev = prev_state.get("hashes", {})
 
     changed = [rel for rel, h in cur.items() if prev.get(rel) != h]
     if not changed:
         return False
 
     # Always advance state snapshot so consecutive builds never repeat an entry
-    STATE_JSON.write_text(json.dumps({"hashes": cur}, indent=2) + "\n", encoding="utf-8")
+    STATE_JSON.write_text(json.dumps({**prev_state, "hashes": cur}, indent=2) + "\n", encoding="utf-8")
 
     # Skip auto-entry if a manual UI entry was already logged in the last 10 minutes
     now = datetime.now().astimezone()
@@ -99,6 +100,51 @@ def _auto_record_ui_changes(entries: list[dict]) -> bool:
         "category": "UI",
         "summary": summary,
         "pages": [],
+    })
+    return True
+
+
+def _current_page_count():
+    db_path = ROOT / "twelve_search.db"
+    if not db_path.is_file():
+        return None
+    try:
+        import sqlite3
+        with sqlite3.connect(str(db_path)) as con:
+            row = con.execute("SELECT COUNT(*) FROM pages").fetchone()
+            return int(row[0]) if row else None
+    except Exception:
+        return None
+
+
+def _auto_record_page_additions(entries: list[dict]) -> bool:
+    cur_count = _current_page_count()
+    if cur_count is None:
+        return False
+
+    try:
+        state = json.loads(STATE_JSON.read_text(encoding="utf-8")) if STATE_JSON.exists() else {}
+    except Exception:
+        state = {}
+
+    prev_count = state.get("page_count")
+    state["page_count"] = cur_count
+    STATE_JSON.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+
+    if not isinstance(prev_count, int) or cur_count <= prev_count:
+        return False
+
+    new_pages = list(range(prev_count + 1, cur_count + 1))
+    added = len(new_pages)
+    now = datetime.now().astimezone()
+    page_label = f"p. {new_pages[0]:,}" if added == 1 else f"pp. {new_pages[0]:,}–{new_pages[-1]:,}"
+    entries.insert(0, {
+        "id": f"{now.strftime('%Y%m%d%H%M%S')}-pages{prev_count}_{cur_count}",
+        "date": now.strftime("%Y-%m-%d"),
+        "time": now.strftime("%-I:%M %p"),
+        "category": "Archive",
+        "summary": f"Archived {added} new page{'s' if added != 1 else ''} ({page_label}; now {cur_count:,} total pages)",
+        "pages": new_pages[:50],
     })
     return True
 
@@ -141,6 +187,7 @@ def main() -> None:
         entries = []
 
     dirty = _auto_record_ui_changes(entries)
+    dirty = _auto_record_page_additions(entries) or dirty
     if stamp_publish and entries:
         now = datetime.now().astimezone()
         entries_sorted_tmp = sorted(entries, key=_sort_key, reverse=True)
