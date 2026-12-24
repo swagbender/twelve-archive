@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261223194915-autodbe728",
+    "date": "2026-12-23",
+    "time": "7:50 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261223190213-auto41cd6c",
     "date": "2026-12-23",
     "time": "7:03 PM",
@@ -16629,8 +16637,8 @@ document.addEventListener("keydown", (e) => {
               ${versionToggle}
               <button type="button" id="peek-sc-dock-split" class="btn-card-act" style="padding:1px 7px;font-size:0.71rem;color:#7ee2ce;border-color:rgba(126,226,206,0.42);" title="Dock this canonical passage beside the scanned page">Dock Side-by-Side</button>
               <button type="button" id="peek-sc-open-reader" class="btn-card-act is-starred" style="padding:1px 7px;font-size:0.71rem;">${cite.kind === "other" ? "Read Text" : "Read Chapter"}</button>
-              <a href="${res.extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.72rem;text-decoration:none;">Web &nearr;</a>
-              <a href="${res.lexUrl}" target="_blank" rel="noopener" style="color:#81c995;font-size:0.72rem;text-decoration:none;">Original Lexicon &nearr;</a>
+              ${res.extUrl && /^https?:\/\//i.test(res.extUrl) ? `<a href="${res.extUrl}" target="_blank" rel="noopener" style="color:#8ab4f8;font-size:0.72rem;text-decoration:none;">Web &nearr;</a>` : ""}
+              ${res.lexUrl && /^https?:\/\//i.test(res.lexUrl) ? `<a href="${res.lexUrl}" target="_blank" rel="noopener" style="color:#81c995;font-size:0.72rem;text-decoration:none;">Original Lexicon &nearr;</a>` : ""}
               <button type="button" id="peek-sc-close" class="btn-card-act" style="padding:1px 7px;">&times;</button>
             </div>
           </div>
