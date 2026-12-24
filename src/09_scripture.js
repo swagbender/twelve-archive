@@ -1038,9 +1038,11 @@
         }
         const atlasInTarget = inlineTarget.querySelector("#peek-atlas-meta-badge");
         if (atlasInTarget) {
-          resBtn.style.marginLeft = "0";
+          resBtn.style.marginLeft = "auto";
+          atlasInTarget.style.marginLeft = "0";
           inlineTarget.insertBefore(resBtn, atlasInTarget);
         } else {
+          resBtn.style.marginLeft = "auto";
           inlineTarget.appendChild(resBtn);
         }
         bar.style.display = "none";

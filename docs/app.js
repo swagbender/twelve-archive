@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261223185035-autodbe728",
     "date": "2026-12-23",
-    "time": "6:55 PM",
+    "time": "7:00 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: scripture, sw.js",
     "pages": []
@@ -16765,9 +16765,11 @@ document.addEventListener("keydown", (e) => {
         }
         const atlasInTarget = inlineTarget.querySelector("#peek-atlas-meta-badge");
         if (atlasInTarget) {
-          resBtn.style.marginLeft = "0";
+          resBtn.style.marginLeft = "auto";
+          atlasInTarget.style.marginLeft = "0";
           inlineTarget.insertBefore(resBtn, atlasInTarget);
         } else {
+          resBtn.style.marginLeft = "auto";
           inlineTarget.appendChild(resBtn);
         }
         bar.style.display = "none";
@@ -21578,10 +21580,28 @@ scReaderBackdrop.addEventListener("click", (e) => {
       return;
     }
 
+    const inlineRow = Array.from(subEl.children).find((el) =>
+      el.tagName !== "BUTTON" && el.textContent &&
+      (el.textContent.trim().startsWith("Related:") || el.textContent.includes("← Back to"))
+    );
     if (!strip) {
       strip = document.createElement("div");
       strip.id = "twelve-unified-meta-strip";
       strip.style.cssText = "display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;width:auto;margin-top:0;vertical-align:middle;";
+    }
+    if (inlineRow) {
+      inlineRow.style.display = "flex";
+      inlineRow.style.flexWrap = "wrap";
+      inlineRow.style.alignItems = "center";
+      inlineRow.style.gap = "5px";
+      inlineRow.style.width = "100%";
+      const rightAnchor = inlineRow.querySelector("[data-open-resonance-btn]") || inlineRow.querySelector("#peek-atlas-meta-badge");
+      if (rightAnchor) {
+        inlineRow.insertBefore(strip, rightAnchor);
+      } else {
+        inlineRow.appendChild(strip);
+      }
+    } else if (strip.parentElement !== subEl) {
       subEl.appendChild(strip);
     }
 

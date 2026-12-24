@@ -234,10 +234,28 @@
       return;
     }
 
+    const inlineRow = Array.from(subEl.children).find((el) =>
+      el.tagName !== "BUTTON" && el.textContent &&
+      (el.textContent.trim().startsWith("Related:") || el.textContent.includes("← Back to"))
+    );
     if (!strip) {
       strip = document.createElement("div");
       strip.id = "twelve-unified-meta-strip";
       strip.style.cssText = "display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;width:auto;margin-top:0;vertical-align:middle;";
+    }
+    if (inlineRow) {
+      inlineRow.style.display = "flex";
+      inlineRow.style.flexWrap = "wrap";
+      inlineRow.style.alignItems = "center";
+      inlineRow.style.gap = "5px";
+      inlineRow.style.width = "100%";
+      const rightAnchor = inlineRow.querySelector("[data-open-resonance-btn]") || inlineRow.querySelector("#peek-atlas-meta-badge");
+      if (rightAnchor) {
+        inlineRow.insertBefore(strip, rightAnchor);
+      } else {
+        inlineRow.appendChild(strip);
+      }
+    } else if (strip.parentElement !== subEl) {
       subEl.appendChild(strip);
     }
 
