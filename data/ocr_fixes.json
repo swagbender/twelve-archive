@@ -2299,6 +2299,14 @@
     [
       "\\band\\s+fellowship\\s+\\-\\s+For\\s+if\\b",
       "and fellowship. For if"
+    ],
+    [
+      "\\bto\\s+live\\s+a\\s+good\\s+end\\b",
+      "to live a good and"
+    ],
+    [
+      "\\bSenate:\\s+\"Assembly\\s+of\\s+old\\s+men\\.\\s+Elders\\.\"",
+      "Senate: \"Assembly of old men. Elders.\""
     ]
   ]
 }

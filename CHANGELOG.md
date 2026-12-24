@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-24
+- **[OCR Fix]** `2:09 PM` Fixed OCR: Senate: "Assembly of old men.
+Elders." → Senate: "Assembly of old men. Elders." _(p.1857)_
+- **[OCR Fix]** `2:06 PM` Fixed OCR: to live a good end → to live a good and _(p.1856)_
 - **[UI]** `2:05 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:04 PM` Fixed OCR: and fellowship - For if → and fellowship. For if _(p.1847)_
 - **[UI]** `1:12 PM` Updated UI & reader components: sw.js
