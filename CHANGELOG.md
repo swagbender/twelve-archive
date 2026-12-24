@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-23
+- **[UI]** `9:21 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:17 PM` Fixed OCR: The saying of The same → The saying of the same _(p.1788)_
 - **[UI]** `8:31 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `8:28 PM` Fixed OCR: wordfetishism → word-fetishism _(p.1783)_
 - **[UI]** `7:53 PM` Updated UI & reader components: scripture, sw.js
