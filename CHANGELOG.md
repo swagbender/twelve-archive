@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-24
+- **[UI]** `1:12 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `1:07 PM` Fixed OCR: and fellowship - For if → and fellowship. For if _(p.1847)_
 - **[UI]** `12:36 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `12:33 PM` Fixed OCR: and The emotional self-restraint → and the emotional self-restraint _(p.1842)_
 - **[OCR Fix]** `12:26 PM` Fixed OCR: Concretism: the theory → Concretism: The theory _(p.1837)_

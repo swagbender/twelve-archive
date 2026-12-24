@@ -1,6 +1,27 @@
 {
   "entries": [
     {
+      "id": "20261224130926-auto4bf19b",
+      "date": "2026-12-24",
+      "time": "1:12 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261224130759-0",
+      "date": "2026-12-24",
+      "time": "1:07 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: and fellowship - For if → and fellowship. For if",
+      "pages": [
+        {
+          "label": "p.1847",
+          "g": 1847
+        }
+      ]
+    },
+    {
       "id": "20261224123355-auto4bf19b",
       "date": "2026-12-24",
       "time": "12:36 PM",

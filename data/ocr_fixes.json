@@ -2295,6 +2295,10 @@
     [
       "\\band\\s+The\\s+emotional\\s+self\\-restraint\\b",
       "and the emotional self-restraint"
+    ],
+    [
+      "\\band\\s+fellowship\\s+\\-\\s+For\\s+if\\b",
+      "and fellowship. For if"
     ]
   ]
 }
