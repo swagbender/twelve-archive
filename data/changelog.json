@@ -1,6 +1,27 @@
 {
   "entries": [
     {
+      "id": "20261224183156-auto4bf19b",
+      "date": "2026-12-24",
+      "time": "6:34 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261224183021-0",
+      "date": "2026-12-24",
+      "time": "6:30 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: wellpleased → well-pleased",
+      "pages": [
+        {
+          "label": "p.1918",
+          "g": 1918
+        }
+      ]
+    },
+    {
       "id": "20261224175417-auto4bf19b",
       "date": "2026-12-24",
       "time": "5:57 PM",

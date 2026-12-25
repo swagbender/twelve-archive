@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-24
+- **[UI]** `6:34 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `6:30 PM` Fixed OCR: wellpleased → well-pleased _(p.1918)_
 - **[UI]** `5:57 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:52 PM` Fixed OCR: Primal Unity-" → Primal Unity." _(p.1911)_
 - **[UI]** `5:08 PM` Updated UI & reader components: notes zen and toolbars, sw.js

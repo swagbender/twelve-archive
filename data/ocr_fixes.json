@@ -2323,6 +2323,10 @@
     [
       "\\bPrimal\\s+Unity\\-\"",
       "Primal Unity.\""
+    ],
+    [
+      "\\bwellpleased\\b",
+      "well-pleased"
     ]
   ]
 }
