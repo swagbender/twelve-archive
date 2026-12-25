@@ -2,6 +2,40 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261225104022-auto4bf19b",
+    "date": "2026-12-25",
+    "time": "10:43 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261225103901-1",
+    "date": "2026-12-25",
+    "time": "10:39 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Paradise in whiteness ... the mysterious → Paradise in whiteness... the mysterious",
+    "pages": [
+      {
+        "label": "p.1956",
+        "g": 1956
+      }
+    ]
+  },
+  {
+    "id": "20261225103901-0",
+    "date": "2026-12-25",
+    "time": "10:39 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: That is what the post- Christian spirit looks like. → That is what the post-Christian spirit looks like.",
+    "pages": [
+      {
+        "label": "p.1956",
+        "g": 1956
+      }
+    ]
+  },
+  {
     "id": "20261225101434-auto4bf19b",
     "date": "2026-12-25",
     "time": "10:17 AM",

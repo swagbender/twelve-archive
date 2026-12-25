@@ -2339,6 +2339,14 @@
     [
       "\\bcrosscousin\\b",
       "cross-cousin"
+    ],
+    [
+      "\\bThat\\s+is\\s+what\\s+the\\s+post\\-\\s+Christian\\s+spirit\\s+looks\\s+like\\.",
+      "That is what the post-Christian spirit looks like."
+    ],
+    [
+      "\\bParadise\\s+in\\s+whiteness\\s+\\.\\.\\.\\s+the\\s+mysterious\\b",
+      "Paradise in whiteness... the mysterious"
     ]
   ]
 }
