@@ -239,29 +239,9 @@
     const rangeBtn = e.target.closest("[data-range-g]");
     if (rangeBtn) {
       const g = Number(rangeBtn.dataset.rangeG);
-      const existing = getBookmarkRanges()[String(g)] || {};
-      const curEnd = existing.endG && Number(existing.endG) > g ? String(existing.endG) : "";
-      const input = window.prompt(
-        `Range end page (global # after ${g}, leave blank to clear):`,
-        curEnd
-      );
-      if (input !== null) {
-        const trimmed = input.trim();
-        if (!trimmed) {
-          setBookmarkRange(g, 0, "");
-        } else {
-          const endNum = Number(trimmed.replace(/,/g, ""));
-          if (!Number.isFinite(endNum) || endNum <= g) {
-            window.alert(`Please enter a page number greater than ${g}.`);
-          } else {
-            const lbl = window.prompt(
-              "Optional label for this passage (leave blank for snippet):",
-              existing.label || ""
-            );
-            if (lbl !== null) setBookmarkRange(g, endNum, lbl);
-          }
-        }
+      if (promptRangeForPage(g)) {
         renderSavedMenu();
+        updateRangeToolbarUI();
       }
       return;
     }
@@ -329,7 +309,133 @@
 
   const initialG = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
   if (initialG > 0) recordRecentPage(initialG);
+  function findActiveRange(g) {
+    const pageNum = Number(g);
+    if (!pageNum || pageNum <= 0) return null;
+    const savedSet = new Set(getSavedPages());
+    const ranges = getBookmarkRanges();
+    let best = null;
+    for (const [k, info] of Object.entries(ranges)) {
+      const startG = Number(k);
+      const endG = Number(info && info.endG);
+      if (!savedSet.has(startG) || !Number.isFinite(endG) || endG <= startG) continue;
+      if (pageNum >= startG && pageNum <= endG) {
+        if (!best || (endG - startG) < (best.endG - best.startG)) {
+          best = {
+            startG,
+            endG,
+            label: String((info && info.label) || "").trim(),
+          };
+        }
+      }
+    }
+    return best;
+  }
+
+  function promptRangeForPage(startG) {
+    const g = Number(startG);
+    if (!g || g <= 0) return false;
+    const existing = getBookmarkRanges()[String(g)] || {};
+    const curEnd = existing.endG && Number(existing.endG) > g ? String(existing.endG) : "";
+    const input = window.prompt(
+      `Range end page (global # after ${g}, leave blank to clear):`,
+      curEnd
+    );
+    if (input === null) return false;
+    const trimmed = input.trim();
+    if (!trimmed) {
+      setBookmarkRange(g, 0, "");
+      return true;
+    }
+    const endNum = Number(trimmed.replace(/,/g, ""));
+    if (!Number.isFinite(endNum) || endNum <= g) {
+      window.alert(`Please enter a page number greater than ${g}.`);
+      return false;
+    }
+    const lbl = window.prompt(
+      "Optional label/note for this passage (leave blank for snippet):",
+      existing.label || ""
+    );
+    if (lbl === null) return false;
+    if (!getSavedPages().includes(g) && typeof window.toggleStarPage === "function") {
+      window.toggleStarPage(g);
+    }
+    setBookmarkRange(g, endNum, lbl);
+    return true;
+  }
+
+  function ensureRangeToolbarBtn() {
+    const starBtn = document.getElementById("peek-star-btn");
+    if (!starBtn || !starBtn.parentNode) return null;
+    let rBtn = document.getElementById("peek-range-btn");
+    if (!rBtn) {
+      rBtn = document.createElement("button");
+      rBtn.type = "button";
+      rBtn.id = "peek-range-btn";
+      rBtn.className = "btn-card-act";
+      rBtn.style.cssText = "max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+      rBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const activeG = Number((window.Twelve && window.Twelve.activePeekPage) || starBtn.dataset.g || 0);
+        if (!activeG) return;
+        const activeRng = findActiveRange(activeG);
+        const targetStart = activeRng ? activeRng.startG : activeG;
+        if (promptRangeForPage(targetStart)) {
+          renderSavedMenu();
+          updateRangeToolbarUI();
+          const modal = document.getElementById("twelve-saved-modal");
+          if (modal && modal.classList.contains("is-open")) renderSavedModal();
+        }
+      });
+      starBtn.insertAdjacentElement("afterend", rBtn);
+    }
+    return rBtn;
+  }
+
+  function updateRangeToolbarUI() {
+    const rBtn = ensureRangeToolbarBtn();
+    const starBtn = document.getElementById("peek-star-btn");
+    const activeG = Number((window.Twelve && window.Twelve.activePeekPage) || (starBtn && starBtn.dataset.g) || 0);
+    const activeRng = findActiveRange(activeG);
+    if (rBtn) {
+      if (activeRng) {
+        const noteShort = activeRng.label ? ` · ${activeRng.label.slice(0, 22)}${activeRng.label.length > 22 ? "…" : ""}` : "";
+        rBtn.textContent = `↔ ${activeRng.startG.toLocaleString()}–${activeRng.endG.toLocaleString()}${noteShort}`;
+        rBtn.title = `Saved range pp. ${activeRng.startG}–${activeRng.endG}${activeRng.label ? ": " + activeRng.label : ""} (click to edit/clear)`;
+        rBtn.classList.add("is-starred");
+        rBtn.style.borderColor = "rgba(245,215,127,0.7)";
+        rBtn.style.color = "#f5d77f";
+      } else {
+        rBtn.textContent = "↔ Range";
+        rBtn.title = "Save a multi-page range starting on this page";
+        rBtn.classList.remove("is-starred");
+        rBtn.style.borderColor = "";
+        rBtn.style.color = "";
+      }
+    }
+    if (starBtn) {
+      starBtn.classList.toggle("is-in-saved-range", Boolean(activeRng));
+      if (activeRng && activeG !== activeRng.startG) {
+        starBtn.style.boxShadow = "inset 0 0 0 1px rgba(245,215,127,0.55)";
+        starBtn.title = `Inside saved range pp. ${activeRng.startG}–${activeRng.endG}${activeRng.label ? ": " + activeRng.label : ""}`;
+      } else {
+        starBtn.style.boxShadow = "";
+      }
+    }
+  }
+
+  window.addEventListener("twelve:pagechange", () => setTimeout(updateRangeToolbarUI, 0));
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_KEY || e.key === RANGES_KEY) updateRangeToolbarUI();
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest && e.target.closest("#peek-star-btn, [data-star-g], [data-unsave-g], [data-range-g]")) {
+      setTimeout(updateRangeToolbarUI, 0);
+    }
+  });
   renderSavedMenu();
+  updateRangeToolbarUI();
 
   // --- Full Saved Pages Modal Overlay (works in Search & Reader) ---
   function ensureSavedModalStyles() {
@@ -432,17 +538,29 @@
       return;
     }
 
+    const allRanges = getBookmarkRanges();
     body.innerHTML = pages.map((p) => {
+      const rng = allRanges[String(p.g)];
+      const endG = rng && Number(rng.endG) > p.g ? Number(rng.endG) : 0;
+      const pEnd = endG && typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(endG) : null;
+      const note = rng && rng.label ? String(rng.label).trim() : "";
+      const metaText = endG
+        ? (pEnd && pEnd.v === p.v
+            ? `Pages ${p.g.toLocaleString()}–${endG.toLocaleString()} &bull; Vol ${p.v} (pp. ${p.l}–${pEnd.l}) &bull; ${escapeSavedHtml(p.d)}`
+            : `Pages ${p.g.toLocaleString()}–${endG.toLocaleString()} &bull; Vol ${p.v} (p. ${p.l})${pEnd ? `–Vol ${pEnd.v} (p. ${pEnd.l})` : ""} &bull; ${escapeSavedHtml(p.d)}`)
+        : `Page ${p.g.toLocaleString()} &bull; Vol ${p.v} (p. ${p.l}) &bull; ${escapeSavedHtml(p.d)}`;
       const fullText = (p.x || "").trim();
       const snippet = fullText.replace(/\s+/g, " ").slice(0, 180);
       const isExpanded = expandAllSaved || expandedSavedPages.has(p.g);
       const display = isExpanded ? fullText : (snippet + (fullText.length > 180 ? "…" : ""));
       return `
         <div class="tsm-card" data-tsm-g="${p.g}">
-          <div class="tsm-meta">Page ${p.g.toLocaleString()} &bull; Vol ${p.v} (p. ${p.l}) &bull; ${escapeSavedHtml(p.d)}</div>
+          <div class="tsm-meta">${metaText}</div>
+          ${note ? `<div style="font-size:0.8rem;color:#f5d77f;background:rgba(212,175,55,0.1);border-left:2px solid #f5d77f;padding:4px 8px;border-radius:4px;margin-bottom:6px;">📝 Note: ${escapeSavedHtml(note)}</div>` : ""}
           <div class="tsm-text">${escapeSavedHtml(display)}</div>
           <div class="tsm-actions">
             <button type="button" class="tsm-btn" data-tsm-act="toggle" data-g="${p.g}">${isExpanded ? "Show Snippet" : "Show Full Text"}</button>
+            <button type="button" class="tsm-btn" data-tsm-act="range" data-g="${p.g}">${endG ? "↔ Edit Range" : "↔ Set Range"}</button>
             <button type="button" class="tsm-btn" data-tsm-act="open" data-g="${p.g}">Open Page</button>
             <button type="button" class="tsm-btn tsm-btn-danger" data-tsm-act="remove" data-g="${p.g}">Remove</button>
           </div>
@@ -466,13 +584,21 @@
             expandedSavedPages.add(g);
           }
           renderSavedModal();
+        } else if (act === "range") {
+          if (promptRangeForPage(g)) {
+            renderSavedModal();
+            renderSavedMenu();
+            updateRangeToolbarUI();
+          }
         } else if (act === "open") {
           modal.classList.remove("is-open");
           if (typeof window.openPeekDrawer === "function") window.openPeekDrawer(g);
         } else if (act === "remove") {
+          setBookmarkRange(g, 0, "");
           if (typeof window.toggleStarPage === "function") window.toggleStarPage(g);
           renderSavedModal();
           renderSavedMenu();
+          updateRangeToolbarUI();
         }
       });
     });
