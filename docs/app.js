@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261225085336-autodbe728",
+    "date": "2026-12-25",
+    "time": "8:54 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scripture, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261225084117-auto27eaf4",
     "date": "2026-12-25",
     "time": "8:50 AM",
@@ -18952,6 +18960,16 @@ scReaderBackdrop.addEventListener("click", (e) => {
     }
     const pop = document.createElement("div");
     pop.id = "twelve-section-popover";
+    pop.setAttribute("role", "menu");
+    pop.setAttribute("aria-label", "Archive sections");
+    pop.addEventListener("keydown", ev => {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        pop.remove();
+        if (anchorEl && typeof anchorEl.focus === "function") anchorEl.focus();
+      }
+    });
     pop.style.cssText = "position:fixed;z-index:2147483647;min-width:220px;padding:6px;border-radius:8px;background:#161b22;border:1px solid rgba(212,175,55,0.45);box-shadow:0 10px 28px rgba(0,0,0,0.75);display:flex;flex-direction:column;gap:4px;";
     const rect = anchorEl.getBoundingClientRect();
     pop.style.top = `${Math.min(window.innerHeight - 200, rect.bottom + 6)}px`;
