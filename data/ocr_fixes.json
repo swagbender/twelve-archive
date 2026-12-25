@@ -2347,6 +2347,10 @@
     [
       "\\bParadise\\s+in\\s+whiteness\\s+\\.\\.\\.\\s+the\\s+mysterious\\b",
       "Paradise in whiteness... the mysterious"
+    ],
+    [
+      "\\bdawnstate\\b",
+      "dawn-state"
     ]
   ]
 }
