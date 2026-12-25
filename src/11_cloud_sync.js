@@ -314,6 +314,25 @@
       // Support both new { data: { ... } } format and legacy flat progress format
       const remoteData = remote && remote.data ? remote.data : (remote && remote.last ? { [READER_KEY]: JSON.stringify(remote) } : null);
       const changed = applyRemoteData(remoteData);
+      if (remote && remote.data && navigator.onLine && shouldCheckIn(remote)) {
+        try {
+          const checkedIn = stampDevice({
+            v: 2,
+            devices: Object.assign({}, remote.devices || {}),
+            data: changed ? collectLocalData() : remote.data,
+          });
+          const putRes = await fetch(SYNC_API, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + token,
+            },
+            body: JSON.stringify(checkedIn),
+            keepalive: true,
+          });
+          if (putRes.ok) saveSnapshotCache(checkedIn);
+        } catch (_e) {}
+      }
       lastStatus = changed ? `Synced updates ${new Date().toLocaleTimeString()}` : `Up to date ${new Date().toLocaleTimeString()}`;
       updateModalUI();
       return remote;
@@ -321,6 +340,17 @@
       lastStatus = "Network error: " + (err && err.message ? err.message : "unknown");
       updateModalUI();
       return null;
+    }
+  }
+
+  function shouldCheckIn(snap, maxAgeMs = 15 * 60 * 1000) {
+    try {
+      const id = getDeviceId();
+      const entry = snap && snap.devices ? snap.devices[id] : null;
+      if (!entry || !entry.ts) return true;
+      return (Date.now() - Number(entry.ts)) >= maxAgeMs;
+    } catch (_e) {
+      return false;
     }
   }
 
@@ -353,7 +383,7 @@
       if (remoteData) applyRemoteData(remoteData);
 
       const localData = collectLocalData();
-      if (remoteData && stableDataEqual(localData, remoteData)) {
+      if (remoteData && stableDataEqual(localData, remoteData) && !shouldCheckIn(base)) {
         saveSnapshotCache(base);
         lastStatus = `Up to date ${new Date().toLocaleTimeString()}`;
         updateModalUI();

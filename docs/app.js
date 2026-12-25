@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261225124154-autoca0c40",
+    "date": "2026-12-25",
+    "time": "12:43 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: cloud sync, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261225113941-autoca0c40",
     "date": "2026-12-25",
     "time": "11:45 AM",
@@ -19711,6 +19719,25 @@ scReaderBackdrop.addEventListener("click", (e) => {
       // Support both new { data: { ... } } format and legacy flat progress format
       const remoteData = remote && remote.data ? remote.data : (remote && remote.last ? { [READER_KEY]: JSON.stringify(remote) } : null);
       const changed = applyRemoteData(remoteData);
+      if (remote && remote.data && navigator.onLine && shouldCheckIn(remote)) {
+        try {
+          const checkedIn = stampDevice({
+            v: 2,
+            devices: Object.assign({}, remote.devices || {}),
+            data: changed ? collectLocalData() : remote.data,
+          });
+          const putRes = await fetch(SYNC_API, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + token,
+            },
+            body: JSON.stringify(checkedIn),
+            keepalive: true,
+          });
+          if (putRes.ok) saveSnapshotCache(checkedIn);
+        } catch (_e) {}
+      }
       lastStatus = changed ? `Synced updates ${new Date().toLocaleTimeString()}` : `Up to date ${new Date().toLocaleTimeString()}`;
       updateModalUI();
       return remote;
@@ -19718,6 +19745,17 @@ scReaderBackdrop.addEventListener("click", (e) => {
       lastStatus = "Network error: " + (err && err.message ? err.message : "unknown");
       updateModalUI();
       return null;
+    }
+  }
+
+  function shouldCheckIn(snap, maxAgeMs = 15 * 60 * 1000) {
+    try {
+      const id = getDeviceId();
+      const entry = snap && snap.devices ? snap.devices[id] : null;
+      if (!entry || !entry.ts) return true;
+      return (Date.now() - Number(entry.ts)) >= maxAgeMs;
+    } catch (_e) {
+      return false;
     }
   }
 
@@ -19750,7 +19788,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
       if (remoteData) applyRemoteData(remoteData);
 
       const localData = collectLocalData();
-      if (remoteData && stableDataEqual(localData, remoteData)) {
+      if (remoteData && stableDataEqual(localData, remoteData) && !shouldCheckIn(base)) {
         saveSnapshotCache(base);
         lastStatus = `Up to date ${new Date().toLocaleTimeString()}`;
         updateModalUI();
