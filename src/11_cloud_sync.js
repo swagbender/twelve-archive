@@ -7,6 +7,7 @@
   const SYNC_KEYS = [
     "twelve_reader_progress_v1",
     "twelve_codex_bookmarks_v1",
+    "twelve_codex_bookmark_ranges_v1",
     "twelve_page_notes_v1",
     "twelve_saved_passages_v1",
     "twelve_recent_pages_v1",
@@ -175,6 +176,23 @@
         if (nextStr !== lVal) {
           localStorage.setItem(k, nextStr);
           changed = true;
+        }
+      } else if (k === "twelve_codex_bookmark_ranges_v1") {
+        const lObj = safeParse(lVal, {});
+        const rObj = safeParse(rVal, {});
+        if (lObj && rObj && typeof lObj === "object" && typeof rObj === "object") {
+          const merged = Object.assign({}, lObj);
+          for (const [gk, rEntry] of Object.entries(rObj)) {
+            const lEntry = merged[gk];
+            if (!lEntry || ((rEntry && rEntry.ts) || 0) > ((lEntry && lEntry.ts) || 0)) {
+              merged[gk] = rEntry;
+            }
+          }
+          const nextStr = JSON.stringify(merged);
+          if (nextStr !== lVal) {
+            localStorage.setItem(k, nextStr);
+            changed = true;
+          }
         }
       } else if (k === "twelve_codex_bookmarks_v1" || k === "twelve_saved_passages_v1" || k === "twelve_recent_pages_v1") {
         // Prefer non-empty remote if local is empty, otherwise union by stringified entry

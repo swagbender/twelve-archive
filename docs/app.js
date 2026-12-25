@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261225104022-auto4bf19b",
     "date": "2026-12-25",
-    "time": "10:43 AM",
+    "time": "10:47 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -19367,6 +19367,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
   const SYNC_KEYS = [
     "twelve_reader_progress_v1",
     "twelve_codex_bookmarks_v1",
+    "twelve_codex_bookmark_ranges_v1",
     "twelve_page_notes_v1",
     "twelve_saved_passages_v1",
     "twelve_recent_pages_v1",
@@ -19535,6 +19536,23 @@ scReaderBackdrop.addEventListener("click", (e) => {
         if (nextStr !== lVal) {
           localStorage.setItem(k, nextStr);
           changed = true;
+        }
+      } else if (k === "twelve_codex_bookmark_ranges_v1") {
+        const lObj = safeParse(lVal, {});
+        const rObj = safeParse(rVal, {});
+        if (lObj && rObj && typeof lObj === "object" && typeof rObj === "object") {
+          const merged = Object.assign({}, lObj);
+          for (const [gk, rEntry] of Object.entries(rObj)) {
+            const lEntry = merged[gk];
+            if (!lEntry || ((rEntry && rEntry.ts) || 0) > ((lEntry && lEntry.ts) || 0)) {
+              merged[gk] = rEntry;
+            }
+          }
+          const nextStr = JSON.stringify(merged);
+          if (nextStr !== lVal) {
+            localStorage.setItem(k, nextStr);
+            changed = true;
+          }
         }
       } else if (k === "twelve_codex_bookmarks_v1" || k === "twelve_saved_passages_v1" || k === "twelve_recent_pages_v1") {
         // Prefer non-empty remote if local is empty, otherwise union by stringified entry
@@ -22400,6 +22418,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
 })();
 (function initReaderSavedMenu() {
   const STORAGE_KEY = "twelve_codex_bookmarks_v1";
+  const RANGES_KEY = "twelve_codex_bookmark_ranges_v1";
   const RECENT_KEY = "twelve_recent_pages_v1";
   const PLACES_KEY = "twelve_places_history_v1";
 
@@ -22436,6 +22455,37 @@ scReaderBackdrop.addEventListener("click", (e) => {
     } catch (_e) {
       return [];
     }
+  }
+
+  function getBookmarkRanges() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(RANGES_KEY) || "{}");
+      return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    } catch (_e) {
+      return {};
+    }
+  }
+
+  function saveBookmarkRanges(map) {
+    try {
+      localStorage.setItem(RANGES_KEY, JSON.stringify(map || {}));
+    } catch (_e) {}
+  }
+
+  function setBookmarkRange(startG, endG, label) {
+    const k = String(Number(startG));
+    const end = Number(endG);
+    const map = getBookmarkRanges();
+    if (!Number.isFinite(end) || end <= Number(startG)) {
+      delete map[k];
+    } else {
+      map[k] = {
+        endG: Math.floor(end),
+        label: String(label || "").trim().slice(0, 80),
+        ts: Date.now(),
+      };
+    }
+    saveBookmarkRanges(map);
   }
 
   function getRecentPages() {
@@ -22482,17 +22532,32 @@ scReaderBackdrop.addEventListener("click", (e) => {
   function renderPageRow(g, opts = {}) {
     const activeG = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
     const p = typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(g) : null;
-    const meta = p ? `Vol ${escHtml(p.v)} (p. ${escHtml(p.l)}) &bull; ${escHtml(p.d || "")}` : "";
-    const snip = p ? (p.x || "").replace(/\s+/g, " ").trim().slice(0, 64) : "";
-    const isCur = g === activeG ? " is-current" : "";
+    const rng = opts.removable ? getBookmarkRanges()[String(g)] : null;
+    const endG = rng && Number(rng.endG) > g ? Number(rng.endG) : 0;
+    const pEnd = endG && typeof PAGE_BY_G !== "undefined" ? PAGE_BY_G.get(endG) : null;
+    const meta = p
+      ? (endG && pEnd
+          ? (p.v === pEnd.v
+              ? `Vol ${escHtml(p.v)} (pp. ${escHtml(p.l)}–${escHtml(pEnd.l)}) &bull; ${escHtml(p.d || "")}`
+              : `Vol ${escHtml(p.v)} p. ${escHtml(p.l)}–Vol ${escHtml(pEnd.v)} p. ${escHtml(pEnd.l)}`)
+          : `Vol ${escHtml(p.v)} (p. ${escHtml(p.l)}) &bull; ${escHtml(p.d || "")}`)
+      : "";
+    const titleText = endG ? `Pages ${g.toLocaleString()}–${endG.toLocaleString()}` : `Page ${g.toLocaleString()}`;
+    const labelText = rng && rng.label ? String(rng.label).trim() : "";
+    const snip = labelText || (p ? (p.x || "").replace(/\s+/g, " ").trim().slice(0, 64) : "");
+    const inRange = endG ? (activeG >= g && activeG <= endG) : (g === activeG);
+    const isCur = inRange ? " is-current" : "";
     const rightSide = opts.removable
-      ? `<button type="button" class="btn-card-act" data-unsave-g="${g}" title="Remove bookmark" style="padding:2px 7px;font-size:0.7rem;flex-shrink:0;">&times;</button>`
+      ? `<div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+          <button type="button" class="btn-card-act" data-range-g="${g}" title="${endG ? "Edit or clear page range" : "Extend bookmark into a page range"}" style="padding:2px 6px;font-size:0.68rem;">${endG ? "&#8596; Edit" : "&#8596;"}</button>
+          <button type="button" class="btn-card-act" data-unsave-g="${g}" title="Remove bookmark" style="padding:2px 7px;font-size:0.7rem;">&times;</button>
+        </div>`
       : opts.ago
         ? `<span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);flex-shrink:0;">${escHtml(opts.ago)}</span>`
         : "";
     return `<div class="peek-saved-item${isCur}" data-jump-g="${g}" role="menuitem" tabindex="0">
       <div style="min-width:0;flex:1;">
-        <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#f3d98b;">Page ${g.toLocaleString()}${meta ? ` <span style="color:var(--muted);">&bull; ${meta}</span>` : ""}</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#f3d98b;">${titleText}${meta ? ` <span style="color:var(--muted);">&bull; ${meta}</span>` : ""}</div>
         ${snip ? `<div style="font-size:0.74rem;color:var(--ink);opacity:0.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${escHtml(snip)}</div>` : ""}
       </div>
       ${rightSide}
@@ -22589,9 +22654,39 @@ scReaderBackdrop.addEventListener("click", (e) => {
       renderSavedMenu();
       return;
     }
+    const rangeBtn = e.target.closest("[data-range-g]");
+    if (rangeBtn) {
+      const g = Number(rangeBtn.dataset.rangeG);
+      const existing = getBookmarkRanges()[String(g)] || {};
+      const curEnd = existing.endG && Number(existing.endG) > g ? String(existing.endG) : "";
+      const input = window.prompt(
+        `Range end page (global # after ${g}, leave blank to clear):`,
+        curEnd
+      );
+      if (input !== null) {
+        const trimmed = input.trim();
+        if (!trimmed) {
+          setBookmarkRange(g, 0, "");
+        } else {
+          const endNum = Number(trimmed.replace(/,/g, ""));
+          if (!Number.isFinite(endNum) || endNum <= g) {
+            window.alert(`Please enter a page number greater than ${g}.`);
+          } else {
+            const lbl = window.prompt(
+              "Optional label for this passage (leave blank for snippet):",
+              existing.label || ""
+            );
+            if (lbl !== null) setBookmarkRange(g, endNum, lbl);
+          }
+        }
+        renderSavedMenu();
+      }
+      return;
+    }
     const unsaveBtn = e.target.closest("[data-unsave-g]");
     if (unsaveBtn) {
       const g = Number(unsaveBtn.dataset.unsaveG);
+      if (g) setBookmarkRange(g, 0, "");
       if (g && typeof window.toggleStarPage === "function") {
         window.toggleStarPage(g);
       }
@@ -22647,7 +22742,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
   });
 
   window.addEventListener("storage", (e) => {
-    if (e.key === STORAGE_KEY || e.key === RECENT_KEY) renderSavedMenu();
+    if (e.key === STORAGE_KEY || e.key === RECENT_KEY || e.key === RANGES_KEY) renderSavedMenu();
   });
 
   const initialG = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
