@@ -12,6 +12,11 @@ High-leverage upgrades to push *Twelve* toward institutional archival and digita
 - [x] (2026-12-25) Add a periodic checksum-scrub script comparing local, Cloudflare R2, and Google Drive hashes to catch silent drift or partial uploads.
 - [ ] Confirm 3-2-1 redundancy (3 copies, 2 storage types, 1 off-site/cold archive — local Mac, Google Drive & Cloudflare R2 verified; offline external drive pending).
 
+### Archival Fixity Usage (`fixity12`)
+- **What it is for:** Verifies SHA-256 checksums across all 41 tracked PDFs and core metadata (`manifests/manifest-sha256.txt` & `manifests/bag-info.txt`) to catch silent corruption, partial uploads, or stale Google Drive mirrors.
+- **Verify local + Google Drive:** run `fixity12` from anywhere.
+- **Regenerate baseline after intentional changes:** run `cd /Users/cooleyo/Desktop/Twelve && python3 tools/archival_fixity.py`, sync updated files + `manifests/` to Google Drive, then re-run `fixity12`.
+
 ## 3. Accessibility (WCAG 2.2 AA)
 - [ ] Pair visual/color cues (OCR emendations, uncertain readings, annotations) with non-color labels, symbols, or underlines.
 - [ ] Make hover tooltips, scripture/footnote previews, and the selection popover fully keyboard-reachable and dismissible.
