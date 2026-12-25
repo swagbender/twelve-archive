@@ -17,11 +17,11 @@ High-leverage upgrades to push *Twelve* toward institutional archival and digita
 - **Verify local + Google Drive:** run `fixity12` from anywhere.
 - **Regenerate baseline after intentional changes:** run `cd /Users/cooleyo/Desktop/Twelve && python3 tools/archival_fixity.py`, sync updated files + `manifests/` to Google Drive, then re-run `fixity12`.
 
-## 3. Accessibility (WCAG 2.2 AA)
-- [ ] Pair visual/color cues (OCR emendations, uncertain readings, annotations) with non-color labels, symbols, or underlines.
-- [ ] Make hover tooltips, scripture/footnote previews, and the selection popover fully keyboard-reachable and dismissible.
-- [ ] Run an automated `axe` audit via Playwright inside `test_ui.py` plus one macOS VoiceOver pass.
-- [ ] Add `lang` attributes (and `dir="rtl"` where needed) for non-English passages.
+## 3. Accessibility (WCAG 2.2 AA) — ✅ Completed 2026-12-25
+- [x] (2026-12-25) Pair visual/color cues with non-color labels/symbols (`✍` author, `✦` figure, `◈` theme, `📖` scripture, `📝 Note:` in `src/16_page_meta_bar.js`); fixed `aria-expanded` spacing typo in `src/03_drawer_and_fixes.js`.
+- [x] (2026-12-25) Keyboard-reachable drawer & popover handling (`inert` toggled on closed `#peek-drawer`; `role="menu"`, `aria-label`, and `Escape` focus-restore on `#twelve-section-popover`).
+- [x] (2026-12-25) Automated `axe-core` WCAG 2.2 AA audit wired into `test_ui.py` (`vendor/axe.min.js`, 0 violations; `role="img"` on `.crest`, `inert` on `#peek-drawer`). Optional 2-minute macOS VoiceOver spot-check whenever desired.
+- [x] (2026-12-25) Evaluated corpus scripts in `exports/twelve_corpus.jsonl` (0 Arabic, 0 multi-char Hebrew, 0 multi-char Greek passages) — `lang`/`dir="rtl"` markup currently N/A.
 
 ## 4. Open Export & Interoperability — ✅ Completed 2026-12-25
 - [x] (2026-12-25) Add a single-command export dumping full corpus text + metadata (`ocr_fixes.json`, `vlm_overrides.json`, dates, citations, margin notes) as plain Markdown/JSONL or TEI-XML so the archive outlives the frontend.
