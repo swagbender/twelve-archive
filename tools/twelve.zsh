@@ -229,6 +229,7 @@ sync12 () {
 	_require_twelve_dir || return 1
 	local prev_sha
 	prev_sha=$(git -C "$TWELVE_DIR" rev-parse HEAD 2>/dev/null)
+	python3 "$TWELVE_DIR/tools/export_archive.py" || return $?
 	"$TWELVE_DIR/update_archive.sh" --publish "$@" || return $?
 	_watch_twelve_deploy "$prev_sha" "sync12"
 }
