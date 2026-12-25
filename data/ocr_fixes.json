@@ -2319,6 +2319,10 @@
     [
       "\\{\\s+God\\s+speaks\\s+in\\s+the\\s+third\\s+person\\s+\\}\\s+through\\s+individuals\\.",
       "{ God speaks in the third person through individuals. }"
+    ],
+    [
+      "\\bPrimal\\s+Unity\\-\"",
+      "Primal Unity.\""
     ]
   ]
 }

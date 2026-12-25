@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261224175417-auto4bf19b",
+    "date": "2026-12-24",
+    "time": "5:57 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261224175242-0",
+    "date": "2026-12-24",
+    "time": "5:52 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Primal Unity-\" → Primal Unity.\"",
+    "pages": [
+      {
+        "label": "p.1911",
+        "g": 1911
+      }
+    ]
+  },
+  {
     "id": "20261224170339-auto36027b",
     "date": "2026-12-24",
     "time": "5:08 PM",
