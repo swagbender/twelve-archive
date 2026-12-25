@@ -2,6 +2,9 @@
 
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
+## 2026-12-25
+- **[UI]** `7:31 AM` Updated UI & reader components: update_archive.sh, sw.js
+
 ## 2026-12-24
 - **[UI]** `7:18 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `7:14 PM` Fixed OCR: egopersonality → ego-personality _(p.1932)_

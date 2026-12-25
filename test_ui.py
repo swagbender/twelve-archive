@@ -990,6 +990,45 @@ def test_ancient_texts_and_escape_stack():
         assert not card.is_visible(), "Second Escape did not close inline scripture preview card"
         assert page.locator("#peek-drawer.open").is_visible(), "Second Escape unexpectedly closed reader drawer"
 
+        # 6. Margin Notes panel Escape handling (closes panel, keeps reader open)
+        notes_panel = page.locator("#page-notes-panel")
+        if notes_panel.count() > 0:
+            notes_btn = page.locator("#peek-notes-btn, [aria-controls='page-notes-panel']").first
+            if notes_btn.count() > 0 and notes_btn.is_visible():
+                notes_btn.click()
+                page.wait_for_timeout(120)
+                if "open" in (notes_panel.get_attribute("class") or ""):
+                    page.keyboard.press("Escape")
+                    page.wait_for_timeout(120)
+                    assert "open" not in (notes_panel.get_attribute("class") or ""), (
+                        "Escape did not close #page-notes-panel"
+                    )
+                    assert page.locator("#peek-drawer.open").is_visible(), (
+                        "Escape closed reader drawer instead of only #page-notes-panel"
+                    )
+
+        # 7. Saved Passages <details> drawer Escape handling (if present & visible)
+        bm_drawer = page.locator("#bookmarks-drawer")
+        if bm_drawer.count() > 0 and bm_drawer.is_visible():
+            bm_drawer.locator("summary").first.click()
+            page.wait_for_timeout(120)
+            if bm_drawer.evaluate("el => el.open"):
+                page.keyboard.press("Escape")
+                page.wait_for_timeout(120)
+                assert not bm_drawer.evaluate("el => el.open"), (
+                    "Escape did not close #bookmarks-drawer"
+                )
+                assert page.locator("#peek-drawer.open").is_visible(), (
+                    "Escape closed reader drawer instead of only #bookmarks-drawer"
+                )
+
+        # 8. Final Escape closes the reader drawer
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(200)
+        assert not page.locator("#peek-drawer.open").is_visible(), (
+            "Final Escape did not close #peek-drawer"
+        )
+
         page.close()
         print("test_ancient_texts_and_escape_stack passed.")
 

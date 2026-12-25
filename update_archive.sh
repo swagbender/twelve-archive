@@ -13,6 +13,10 @@ set -euo pipefail
 cd "$ROOT"
 zsh -n "$ROOT/update_archive.sh"
 python3 -m py_compile "$ROOT/ocr_index.py" "$ROOT/build_app.py" "$ROOT/test_ui.py" "$ROOT/tools/"*.py
+# Pre-build syntax gate for src/*.js
+for _js in "$ROOT/src/"*.js; do
+  node --check "$_js" || { echo "Syntax check failed: $_js" >&2; exit 1; }
+done
 
 FAST=0
 SKIP_TESTS=0
