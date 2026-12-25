@@ -1528,7 +1528,7 @@
     for (const entry of combined) {
       if (entry.g === excludeG || seen.has(entry.g)) continue;
       seen.add(entry.g);
-      out.push({ g: entry.g, label: formatPageLabel(entry.g), snip: entry.snip });
+      out.push({ g: entry.g, label: formatPageLabel(entry.g), snip: entry.snip, ts: entry.ts > 1e11 ? entry.ts : 0 });
       if (out.length >= 8) break;
     }
     return out;

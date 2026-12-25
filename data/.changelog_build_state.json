@@ -3,7 +3,7 @@
     "src/00_page_meta.js": "ab64e83dff75a35c",
     "src/01_search.js": "1133c17b331524e0",
     "src/02_aliveness.js": "590e50bb267bbcb1",
-    "src/03_drawer_and_fixes.js": "f642ea255983d44b",
+    "src/03_drawer_and_fixes.js": "aa30a07d9456d45a",
     "src/04_browse_drawer.js": "e7f4519d345b0fa8",
     "src/05_navigation_and_insights.js": "6fd119d5a858c45f",
     "src/06_pdf_renderer.js": "69b83ca6a31c175a",
@@ -31,7 +31,7 @@
     "ocr_index.py": "f95621f5c19e30ab",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "f4e7b420530cfb17",
-    "sw.js": "1f2973fe0f9124ba",
+    "sw.js": "22cc8476a6b84fbf",
     "manifest.webmanifest": "1224e4d77718c038"
   },
   "page_count": 9611

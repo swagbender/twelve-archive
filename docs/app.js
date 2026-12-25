@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261224161716-autoa0512d",
     "date": "2026-12-24",
-    "time": "4:18 PM",
+    "time": "4:22 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: drawer and fixes, sw.js",
     "pages": []
@@ -11443,7 +11443,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     for (const entry of combined) {
       if (entry.g === excludeG || seen.has(entry.g)) continue;
       seen.add(entry.g);
-      out.push({ g: entry.g, label: formatPageLabel(entry.g), snip: entry.snip });
+      out.push({ g: entry.g, label: formatPageLabel(entry.g), snip: entry.snip, ts: entry.ts > 1e11 ? entry.ts : 0 });
       if (out.length >= 8) break;
     }
     return out;

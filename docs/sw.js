@@ -1,8 +1,8 @@
-const CACHE_NAME = "twelve-codex-d5c7d3e0-b9a3";
+const CACHE_NAME = "twelve-codex-314c82cf-b9a3";
 const DATA_CACHE = "twelve-codex-data-v1";
 const ASSETS = [
   "./",
-  "./app.js?v=d5c7d3e0",
+  "./app.js?v=314c82cf",
   "./manifest.webmanifest",
   "./icon.svg",
   "./ref/scribe_emblem.jpg"
