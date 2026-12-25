@@ -55,3 +55,29 @@
 - **OCR & VLM:** `audit_ocr.py`, `embed_ocr_layer.py`, `fix_ocr_batch.py`, `fix_vlm.py`, `vlm_report.py`, `vlm_transcribe.py`
 - **Metadata Extraction:** `extract_authors.py`, `extract_dates.py`, `extract_figures.py`, `extract_highlights.py`, `extract_themes.py`
 - **Verification & Infra:** `verify_archive.py`, `verify_manifest.py`, `backup_gist_state.py`, `github_kpi.py`, `r2_kpi.py`, `r2_prune.py`
+
+## Shell Functions
+- **`tools/twelve.zsh`:**
+  - **Build & Serve:** `up12` (`update_archive.sh --fast`), `read12` (local server), `stop12`
+  - **OCR & Changelog:** `fix-ocr`, `fix-ocr-batch`, `log12`, `changelog12`, `_log_twelve_changelog`, `gver`
+  - **VLM:** `vlm-page`, `vlm-range`, `vlm-next`, `vlm-status`, `vlm-spend`, `vlm-backup`, `fix-vlm`
+  - **Helper:** `_require_twelve_dir`
+- **`~/.zshrc`:**
+  - **Quotas / KPIs:** `r2-kpi` (`tools/r2_kpi.py`), `ghquota` (`tools/github_kpi.py`)
+  - **Stamps:** `stamp-left`, `stamp-status`, `stamp-dismiss`
+- *(Note: `pub12` / `qpub12` live outside that grep filter—likely aliases or in `RUNBOOK_FUNCTIONS.md`.)*
+
+## `data/` Key Files
+- **OCR / VLM:** `vlm_overrides.json` (5.4MB active), `vlm_usage.json`, `ocr_fixes.json` (50KB), `scan_errata.json`
+- **Metadata & Overrides:** `known_authors.json`, `known_figures.json`, `known_themes.json`, `highlights_data.json`, `date_overrides.json`, `scripture_overrides.json`, `stamp_overrides.json`, `author_candidates.json`, `theme_candidates.json`, `changelog.json`
+
+## `docs/` (GitHub Pages Mirror)
+- Mirrors `index.html`, `search.html`, `app.js`, `pages_data.js`, `authors_data.js`, `sw.js`, `manifest.webmanifest`, `robots.txt`, `icon.svg`, `og-preview.png`, `data/`, `ref/`, `vendor/`.
+
+## `update_archive.sh` Flags
+- `--fast` — rebuild UI, skipping unchanged OCR & metadata extractors
+- `--ui` / `--ui-only` — lightweight UI shell rebuild (`index.html`, `app.js`, `docs/`)
+- `--publish` — publish/sync outputs
+- `--skip-tests` — skip test suite
+- `-v` / `--verbose` — verbose logging
+- Also calls `tools/embed_ocr_layer.py --volumes I II III --splits`, `qpdf --linearize`, `ocr_index.py --ui-only` (root + `docs/` with `--base-url "$TWELVE_R2_BASE_URL"`), `rclone sync` to `$TWELVE_R2_BUCKET`, and `rsync` (excluding `numbered_originals/` & `web_ready/`).
