@@ -2703,7 +2703,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     </div>
     <textarea id="page-notes-textarea" rows="3" placeholder="Jot transcription notes, date estimates, symbols, or cross-references for this page..."></textarea>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <button type="button" id="page-notes-search-all" class="btn-card-act is-starred">Search All Notes</button>
+      <button type="button" id="page-notes-search-all" class="btn-card-act is-starred">Open All Notes</button>
       <button type="button" id="page-notes-export-md" class="btn-card-act">Export (.md)</button>
       <button type="button" id="page-notes-export-json" class="btn-card-act">Export (.json)</button>
       <button type="button" id="page-notes-clear" class="btn-card-act">Clear Page Note</button>

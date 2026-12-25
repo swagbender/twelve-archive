@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-24
+- **[UI]** `4:36 PM` Updated UI & reader components: ocr_index.py, sw.js
 - **[UI]** `4:22 PM` Updated UI & reader components: drawer and fixes, sw.js
 - **[UI]** `3:15 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `3:11 PM` Fixed OCR: plane" ... At bottom, this kind → plane"... At bottom, this kind _(p.1873)_
