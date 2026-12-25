@@ -12,6 +12,7 @@
     "twelve_saved_passages_v1",
     "twelve_recent_pages_v1",
     "twelve_places_history_v1",
+    "twelve_return_anchor_v1",
     "twelve_ocr_fix_queue_v1",
     "twelve_ocr_fix_queue_cleared_at_v1",
     "twelve_ocr_fix_queue_deleted_v1",
@@ -177,6 +178,27 @@
         if (nextStr !== lVal) {
           localStorage.setItem(k, nextStr);
           changed = true;
+        }
+      } else if (k === "twelve_return_anchor_v1") {
+        const parseAnchor = (v) => {
+          if (!v) return { g: null, ts: 0 };
+          if (typeof v === "string" && v.trim().startsWith("{")) {
+            const obj = safeParse(v, {});
+            const g = Number(obj && obj.g);
+            return { g: Number.isFinite(g) && g > 0 ? g : null, ts: Number(obj && obj.ts) || 0 };
+          }
+          const n = parseInt(String(v), 10);
+          return { g: Number.isFinite(n) && n > 0 ? n : null, ts: 0 };
+        };
+        const lObj = parseAnchor(lVal);
+        const rObj = parseAnchor(rVal);
+        if (rObj.ts > lObj.ts) {
+          const nextStr = JSON.stringify(rObj);
+          if (nextStr !== lVal) {
+            localStorage.setItem(k, nextStr);
+            changed = true;
+            if (typeof window.twelveRenderAnchorPill === "function") window.twelveRenderAnchorPill();
+          }
         }
       } else if (k === "twelve_codex_bookmark_ranges_v1") {
         const lObj = safeParse(lVal, {});

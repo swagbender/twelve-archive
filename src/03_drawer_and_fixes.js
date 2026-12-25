@@ -1463,7 +1463,14 @@
 
   function getAnchor() {
     try {
-      const v = parseInt(sessionStorage.getItem(ANCHOR_KEY) || "", 10);
+      const raw = localStorage.getItem(ANCHOR_KEY) || sessionStorage.getItem(ANCHOR_KEY) || "";
+      if (!raw) return null;
+      if (raw.startsWith("{")) {
+        const obj = JSON.parse(raw);
+        const v = Number(obj && obj.g);
+        return Number.isFinite(v) && v > 0 ? v : null;
+      }
+      const v = parseInt(raw, 10);
       return Number.isFinite(v) && v > 0 ? v : null;
     } catch (_) {
       return null;
@@ -1472,11 +1479,17 @@
 
   function setAnchor(g) {
     try {
-      if (g && Number.isFinite(g)) sessionStorage.setItem(ANCHOR_KEY, String(g));
-      else sessionStorage.removeItem(ANCHOR_KEY);
+      const val = (g && Number.isFinite(g) && g > 0) ? Number(g) : null;
+      localStorage.setItem(ANCHOR_KEY, JSON.stringify({ g: val, ts: Date.now() }));
+      sessionStorage.removeItem(ANCHOR_KEY);
+      if (typeof window.twelveScheduleSyncPush === "function") window.twelveScheduleSyncPush(2500);
     } catch (_) {}
     renderAnchorPill();
   }
+
+  window.twelveRenderAnchorPill = () => {
+    try { renderAnchorPill(); } catch (_) {}
+  };
 
   function getCurG() {
     try {

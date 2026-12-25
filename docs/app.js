@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261225113941-autoca0c40",
     "date": "2026-12-25",
-    "time": "11:40 AM",
+    "time": "11:45 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: cloud sync, sw.js",
     "pages": []
@@ -11602,7 +11602,14 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 
   function getAnchor() {
     try {
-      const v = parseInt(sessionStorage.getItem(ANCHOR_KEY) || "", 10);
+      const raw = localStorage.getItem(ANCHOR_KEY) || sessionStorage.getItem(ANCHOR_KEY) || "";
+      if (!raw) return null;
+      if (raw.startsWith("{")) {
+        const obj = JSON.parse(raw);
+        const v = Number(obj && obj.g);
+        return Number.isFinite(v) && v > 0 ? v : null;
+      }
+      const v = parseInt(raw, 10);
       return Number.isFinite(v) && v > 0 ? v : null;
     } catch (_) {
       return null;
@@ -11611,11 +11618,17 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 
   function setAnchor(g) {
     try {
-      if (g && Number.isFinite(g)) sessionStorage.setItem(ANCHOR_KEY, String(g));
-      else sessionStorage.removeItem(ANCHOR_KEY);
+      const val = (g && Number.isFinite(g) && g > 0) ? Number(g) : null;
+      localStorage.setItem(ANCHOR_KEY, JSON.stringify({ g: val, ts: Date.now() }));
+      sessionStorage.removeItem(ANCHOR_KEY);
+      if (typeof window.twelveScheduleSyncPush === "function") window.twelveScheduleSyncPush(2500);
     } catch (_) {}
     renderAnchorPill();
   }
+
+  window.twelveRenderAnchorPill = () => {
+    try { renderAnchorPill(); } catch (_) {}
+  };
 
   function getCurG() {
     try {
@@ -19396,6 +19409,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
     "twelve_saved_passages_v1",
     "twelve_recent_pages_v1",
     "twelve_places_history_v1",
+    "twelve_return_anchor_v1",
     "twelve_ocr_fix_queue_v1",
     "twelve_ocr_fix_queue_cleared_at_v1",
     "twelve_ocr_fix_queue_deleted_v1",
@@ -19561,6 +19575,27 @@ scReaderBackdrop.addEventListener("click", (e) => {
         if (nextStr !== lVal) {
           localStorage.setItem(k, nextStr);
           changed = true;
+        }
+      } else if (k === "twelve_return_anchor_v1") {
+        const parseAnchor = (v) => {
+          if (!v) return { g: null, ts: 0 };
+          if (typeof v === "string" && v.trim().startsWith("{")) {
+            const obj = safeParse(v, {});
+            const g = Number(obj && obj.g);
+            return { g: Number.isFinite(g) && g > 0 ? g : null, ts: Number(obj && obj.ts) || 0 };
+          }
+          const n = parseInt(String(v), 10);
+          return { g: Number.isFinite(n) && n > 0 ? n : null, ts: 0 };
+        };
+        const lObj = parseAnchor(lVal);
+        const rObj = parseAnchor(rVal);
+        if (rObj.ts > lObj.ts) {
+          const nextStr = JSON.stringify(rObj);
+          if (nextStr !== lVal) {
+            localStorage.setItem(k, nextStr);
+            changed = true;
+            if (typeof window.twelveRenderAnchorPill === "function") window.twelveRenderAnchorPill();
+          }
         }
       } else if (k === "twelve_codex_bookmark_ranges_v1") {
         const lObj = safeParse(lVal, {});
