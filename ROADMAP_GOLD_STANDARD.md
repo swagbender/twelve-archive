@@ -23,6 +23,6 @@ High-leverage upgrades to push *Twelve* toward institutional archival and digita
 - [ ] Run an automated `axe` audit via Playwright inside `test_ui.py` plus one macOS VoiceOver pass.
 - [ ] Add `lang` attributes (and `dir="rtl"` where needed) for non-English passages.
 
-## 4. Open Export & Interoperability
-- [ ] Add a single-command export dumping full corpus text + metadata (`ocr_fixes.json`, `vlm_overrides.json`, dates, citations, margin notes) as plain Markdown/JSONL or TEI-XML so the archive outlives the frontend.
-- [ ] Verify canonical permalinks via `read.twelvearchive.org` resolve cleanly to volume, page, and optional passage anchors.
+## 4. Open Export & Interoperability — ✅ Completed 2026-12-25
+- [x] (2026-12-25) Add a single-command export dumping full corpus text + metadata (`ocr_fixes.json`, `vlm_overrides.json`, dates, citations, margin notes) as plain Markdown/JSONL or TEI-XML so the archive outlives the frontend.
+- [x] (2026-12-25) Verify canonical permalinks via `read.twelvearchive.org` resolve cleanly to volume, page, and optional passage anchors.
