@@ -85,3 +85,5 @@
 ## Notes & Known Quirks
 - No `src/18_*.js` module exists (benign gap; nothing references it).
 - `twelve_places_history_v1` is shared by `03_drawer_and_fixes.js` (`getHistoryItems()` feeds `#twelve-anchor-pill` dropdown with `ts` timestamps + `.is-on-pin` state) and `17_saved_menu.js` (Set Places section).
+- Run `node --check src/<file>.js` before `qpub12` to catch syntax errors before bundling.
+- Use `qpub12` for UI/JS-only tweaks; use `pub12` when OCR, metadata, or PDFs change.
