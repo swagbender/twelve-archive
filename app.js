@@ -2,6 +2,40 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261225144104-auto4bf19b",
+    "date": "2026-12-25",
+    "time": "2:43 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261225143931-1",
+    "date": "2026-12-25",
+    "time": "2:39 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Maria the Prophetess says: \"the Philosophers → Maria the Prophetess says: \"The Philosophers",
+    "pages": [
+      {
+        "label": "p.1976",
+        "g": 1976
+      }
+    ]
+  },
+  {
+    "id": "20261225143931-0",
+    "date": "2026-12-25",
+    "time": "2:39 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: selfknowledge → self-knowledge",
+    "pages": [
+      {
+        "label": "p.1971",
+        "g": 1971
+      }
+    ]
+  },
+  {
     "id": "20261225125414-auto4bf19b",
     "date": "2026-12-25",
     "time": "12:56 PM",

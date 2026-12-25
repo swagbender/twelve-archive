@@ -2351,6 +2351,14 @@
     [
       "\\bdawnstate\\b",
       "dawn-state"
+    ],
+    [
+      "\\bselfknowledge\\b",
+      "self-knowledge"
+    ],
+    [
+      "\\bMaria\\s+the\\s+Prophetess\\s+says:\\s+\"the\\s+Philosophers\\b",
+      "Maria the Prophetess says: \"The Philosophers"
     ]
   ]
 }
