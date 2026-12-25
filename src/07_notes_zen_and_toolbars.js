@@ -1682,6 +1682,15 @@
       return;
     }
 
+    // 2e. Saved Passages <details> drawer
+    const bmDrawerEl = document.getElementById("bookmarks-drawer");
+    if (bmDrawerEl && bmDrawerEl.open && bmDrawerEl.style.display !== "none") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      bmDrawerEl.open = false;
+      return;
+    }
+
     // 3. Inline metabar Scripture/Ancient-Text preview card
     const scCard = document.getElementById("peek-scripture-card");
     if (scCard && scCard.style.display && scCard.style.display !== "none") {

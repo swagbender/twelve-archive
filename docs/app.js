@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261224163457-autod08fad",
     "date": "2026-12-24",
-    "time": "4:39 PM",
+    "time": "4:42 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: ocr_index.py, sw.js",
     "pages": []
@@ -15203,6 +15203,15 @@ document.addEventListener("keydown", (e) => {
       e.preventDefault();
       e.stopImmediatePropagation();
       notesPanelEl.classList.remove("open");
+      return;
+    }
+
+    // 2e. Saved Passages <details> drawer
+    const bmDrawerEl = document.getElementById("bookmarks-drawer");
+    if (bmDrawerEl && bmDrawerEl.open && bmDrawerEl.style.display !== "none") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      bmDrawerEl.open = false;
       return;
     }
 
