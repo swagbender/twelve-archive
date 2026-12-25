@@ -1337,6 +1337,124 @@ def test_anchor_pill_recent_caret():
 
 
 
+
+
+def test_cross_device_sync_and_checkin_throttle():
+    """Mocked KV round-trip across desktop (1280x860) and mobile (390x844):
+    - twelve_return_anchor_v1 lands in localStorage (not sessionStorage) & renders pill
+    - twelve_places_history_v1 merges by newest ts
+    - twelve_anchor_pill_pos_v1 stays device-local after pull
+    - stale (>15m) device entry triggers 1 PUT check-in; immediate 2nd pull triggers 0
+    """
+    import json, time, threading, functools
+    from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+    from playwright.sync_api import sync_playwright
+
+    root_dir = Path(__file__).resolve().parent
+    handler = functools.partial(SimpleHTTPRequestHandler, directory=str(root_dir))
+    class _QuietHandler(SimpleHTTPRequestHandler):
+        def log_message(self, format, *args): pass
+    q_handler = functools.partial(_QuietHandler, directory=str(root_dir))
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), q_handler)
+    port = httpd.server_address[1]
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+
+    try:
+        base_url = f"http://127.0.0.1:{port}/index.html"
+        viewports = [
+            ("desktop", {"viewport": {"width": 1280, "height": 860}}),
+            ("mobile", {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True}),
+        ]
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            for label, ctx_opts in viewports:
+                now_ms = int(time.time() * 1000)
+                stale_ms = now_ms - (25 * 60 * 1000)
+                kv_state = {
+                    "v": 2,
+                    "devices": {
+                        "dev_test_sync": {
+                            "ts": stale_ms,
+                            "label": f"Test {label}",
+                            "last": {"g": 1900},
+                        }
+                    },
+                    "data": {
+                        "twelve_return_anchor_v1": json.dumps({"g": 1968, "ts": now_ms}),
+                        "twelve_places_history_v1": json.dumps([{"g": 1968, "ts": now_ms}]),
+                        "twelve_recent_pages_v1": json.dumps([{"g": 1965, "ts": now_ms}]),
+                        "twelve_anchor_pill_pos_v1": json.dumps({"left": 999, "top": 999}),
+                    },
+                }
+                put_calls = []
+
+                ctx = browser.new_context(**ctx_opts)
+                page = ctx.new_page()
+
+                def _handle_sync(route):
+                    nonlocal kv_state
+                    req = route.request
+                    if req.method == "PUT":
+                        body = json.loads(req.post_data or "{}")
+                        put_calls.append(body)
+                        kv_state = body
+                        route.fulfill(status=200, content_type="application/json", body=json.dumps(kv_state))
+                    else:
+                        route.fulfill(status=200, content_type="application/json", body=json.dumps(kv_state))
+
+                page.route("https://api.twelvearchive.org/progress*", _handle_sync)
+                page.add_init_script("""
+                    localStorage.setItem("twelve_sync_token", "test_token_123456");
+                    localStorage.setItem("twelve_device_id_v1", "dev_test_sync");
+                    localStorage.setItem("twelve_anchor_pill_pos_v1", JSON.stringify({ left: 40, top: 120 }));
+                    sessionStorage.removeItem("twelve_return_anchor_v1");
+                """)
+
+                page.goto(base_url, wait_until="domcontentloaded", timeout=30000)
+                page.wait_for_timeout(1200)
+
+                # Trigger Pull Now via Sync modal button if not already pulled on load
+                if len(put_calls) == 0:
+                    sync_btn = page.locator("button:has-text('Sync')").first
+                    if sync_btn.count() and sync_btn.is_visible():
+                        sync_btn.click()
+                        pull_btn = page.locator("button:has-text('Pull Now')").first
+                        pull_btn.wait_for(state="visible", timeout=5000)
+                        pull_btn.click()
+                        page.wait_for_timeout(800)
+
+                state = page.evaluate("""() => ({
+                    anchorLS: localStorage.getItem("twelve_return_anchor_v1"),
+                    anchorSS: sessionStorage.getItem("twelve_return_anchor_v1"),
+                    placesLS: localStorage.getItem("twelve_places_history_v1"),
+                    pillPosLS: localStorage.getItem("twelve_anchor_pill_pos_v1"),
+                    pillText: (document.getElementById("twelve-anchor-pill")?.innerText || "").trim(),
+                })""")
+
+                assert state["anchorSS"] is None, f"[{label}] anchor should not use sessionStorage: {state['anchorSS']}"
+                assert state["anchorLS"] and json.loads(state["anchorLS"]).get("g") == 1968, f"[{label}] anchor not synced to localStorage: {state['anchorLS']}"
+                places = json.loads(state["placesLS"] or "[]")
+                assert any(x.get("g") == 1968 for x in places), f"[{label}] places history missing 1968: {places}"
+                pos = json.loads(state["pillPosLS"] or "{}")
+                assert pos == {"left": 40, "top": 120}, f"[{label}] pill x/y pos was overwritten by sync: {pos}"
+                assert len(put_calls) == 1, f"[{label}] expected 1 stale check-in PUT, got {len(put_calls)}"
+                new_ts = put_calls[0].get("devices", {}).get("dev_test_sync", {}).get("ts", 0)
+                assert new_ts > stale_ms, f"[{label}] check-in timestamp was not refreshed: {new_ts}"
+
+                # Immediate 2nd pull must NOT send another PUT (15-min throttle)
+                pull_btn = page.locator("button:has-text('Pull Now')").first
+                if pull_btn.count() and pull_btn.is_visible():
+                    pull_btn.click()
+                    page.wait_for_timeout(600)
+                    assert len(put_calls) == 1, f"[{label}] expected throttle to block 2nd PUT, got {len(put_calls)}"
+
+                ctx.close()
+            browser.close()
+    finally:
+        httpd.shutdown()
+
+
 def test_axe_accessibility():
     import functools, http.server, socketserver, threading
     from pathlib import Path
@@ -1405,6 +1523,7 @@ def run_all_with_shared_browser():
         tests = [
             ("Arc map & codex features", test_arc_map_and_codex_features),
             ("Cloud sync reload guard", test_cloud_sync_no_reload_loop),
+            ("Cross-device sync & throttle", test_cross_device_sync_and_checkin_throttle),
             ("Scripture bar modes", test_scripture_bar_modes),
             ("Ancient texts & Escape stack", test_ancient_texts_and_escape_stack),
             ("Reader core features", test_reader_core_features),
