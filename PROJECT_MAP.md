@@ -81,3 +81,7 @@
 - `--skip-tests` — skip test suite
 - `-v` / `--verbose` — verbose logging
 - Also calls `tools/embed_ocr_layer.py --volumes I II III --splits`, `qpdf --linearize`, `ocr_index.py --ui-only` (root + `docs/` with `--base-url "$TWELVE_R2_BASE_URL"`), `rclone sync` to `$TWELVE_R2_BUCKET`, and `rsync` (excluding `numbered_originals/` & `web_ready/`).
+
+## Notes & Known Quirks
+- No `src/18_*.js` module exists (benign gap; nothing references it).
+- `twelve_places_history_v1` is shared by `03_drawer_and_fixes.js` (`getHistoryItems()` feeds `#twelve-anchor-pill` dropdown with `ts` timestamps + `.is-on-pin` state) and `17_saved_menu.js` (Set Places section).
