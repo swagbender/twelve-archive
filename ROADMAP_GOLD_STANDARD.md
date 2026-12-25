@@ -26,3 +26,8 @@ High-leverage upgrades to push *Twelve* toward institutional archival and digita
 ## 4. Open Export & Interoperability — ✅ Completed 2026-12-25
 - [x] (2026-12-25) Add a single-command export dumping full corpus text + metadata (`ocr_fixes.json`, `vlm_overrides.json`, dates, citations, margin notes) as plain Markdown/JSONL or TEI-XML so the archive outlives the frontend.
 - [x] (2026-12-25) Verify canonical permalinks via `read.twelvearchive.org` resolve cleanly to volume, page, and optional passage anchors.
+
+### Open Export Usage (`tools/export_archive.py`)
+- **What it is for:** Dumps all 9,611 pages, metadata, VLM override status, permalinks, and latest KV margin notes into plain, app-independent files so the archive outlives the frontend.
+- **Output (in gitignored `exports/`):** `twelve_corpus.md` (readable Markdown), `twelve_corpus.jsonl` (machine-readable JSONL with `raw_ocr_text` + `stream_sha256`), and `export_meta.json` (counts + SHA-256 receipts).
+- **Refresh snapshot:** run `cd /Users/cooleyo/Desktop/Twelve && python3 tools/export_archive.py`, then sync `exports/` to Google Drive (and eventually an offline external drive).
