@@ -1549,6 +1549,12 @@
         backdrop-filter: blur(8px);
       }
       #twelve-anchor-pill.visible { display: inline-flex; }
+      #twelve-anchor-pill.is-on-pin {
+        background: rgba(42, 34, 16, 0.94);
+        border-color: rgba(231, 201, 107, 0.78);
+        color: #f8e5a0;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.45), 0 0 0 1px rgba(231, 201, 107, 0.18);
+      }
       @media (max-width: 720px) {
         #twelve-anchor-pill {
           bottom: calc(74px + env(safe-area-inset-bottom, 0px));
@@ -1716,6 +1722,7 @@
       return;
     }
     if (!pill.classList.contains("visible")) pill.classList.add("visible");
+    pill.classList.toggle("is-on-pin", Boolean(anchorG && anchorG === curG));
 
     if (anchorG && anchorG !== curG) {
       pill.innerHTML = `<button type="button" id="twelve-anchor-go" title="Return to anchored page (hotkey: ')">&#8617; ${formatPageLabel(anchorG)}</button><button type="button" id="twelve-anchor-clear" title="Clear anchor">&times;</button>`;
@@ -1766,9 +1773,21 @@
       if (!items.length) {
         menu.innerHTML = `<div style="padding:6px 8px;font-size:0.71rem;color:#9ca3af;">No recent pages yet.</div>`;
       } else {
-        menu.innerHTML = items.map(it =>
-          `<button type="button" data-tah-g="${it.g}"><strong>${it.label}</strong> <span style="opacity:0.65;">(#${it.g})</span>${it.snip ? `<span class="tah-snip">${it.snip.replace(/</g, "&lt;")}</span>` : ""}</button>`
-        ).join("");
+        const fmtAgo = (ts) => {
+          if (!ts) return "";
+          const s = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000));
+          if (s < 60) return "just now";
+          const m = Math.floor(s / 60);
+          if (m < 60) return `${m}m ago`;
+          const h = Math.floor(m / 60);
+          if (h < 24) return `${h}h ago`;
+          const d = Math.floor(h / 24);
+          return d < 7 ? `${d}d ago` : new Date(Number(ts)).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        };
+        menu.innerHTML = items.map(it => {
+          const ago = fmtAgo(it.ts);
+          return `<button type="button" data-tah-g="${it.g}"><strong>${it.label}</strong> <span style="opacity:0.65;">(#${it.g})</span>${ago ? ` <span style="opacity:0.5;font-size:0.64rem;margin-left:auto;">${ago}</span>` : ""}${it.snip ? `<span class="tah-snip">${it.snip.replace(/</g, "&lt;")}</span>` : ""}</button>`;
+        }).join("");
         menu.querySelectorAll("[data-tah-g]").forEach(btn => {
           btn.addEventListener("click", () => {
             menu.remove();
