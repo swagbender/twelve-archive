@@ -7,10 +7,10 @@ High-leverage upgrades to push *Twelve* toward institutional archival and digita
 - [x] (2026-12-25) Ensure one-off patch scripts are idempotent (assert target markers aren't already present before inserting).
 - [x] (2026-12-25) Add an Escape-stack Playwright test in `test_ui.py`: open reader -> open Margin Notes -> press `Escape` once (notes panel closes, reader stays open) -> press `Escape` again (returns to home).
 
-## 2. Archival Fixity & Immutable Volume Snapshots
-- [ ] Package finalized Volumes I & II with lightweight BagIt-style manifests (payload + SHA-256 checksums + `bag-info.txt`).
-- [ ] Add a periodic checksum-scrub script comparing local, Cloudflare R2, and Google Drive hashes to catch silent drift or partial uploads.
-- [ ] Confirm 3-2-1 redundancy (3 copies, 2 storage types, 1 off-site/cold archive).
+## 2. Archival Fixity & Immutable Volume Snapshots — 🟡 Partial 2026-12-25 (offline cold copy pending)
+- [x] (2026-12-25) Package finalized Volumes I & II with lightweight BagIt-style manifests (payload + SHA-256 checksums + `bag-info.txt`).
+- [x] (2026-12-25) Add a periodic checksum-scrub script comparing local, Cloudflare R2, and Google Drive hashes to catch silent drift or partial uploads.
+- [ ] Confirm 3-2-1 redundancy (3 copies, 2 storage types, 1 off-site/cold archive — local Mac, Google Drive & Cloudflare R2 verified; offline external drive pending).
 
 ## 3. Accessibility (WCAG 2.2 AA)
 - [ ] Pair visual/color cues (OCR emendations, uncertain readings, annotations) with non-color labels, symbols, or underlines.
