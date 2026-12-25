@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-25
-- **[UI]** `10:54 AM` Updated UI & reader components: saved menu, sw.js
+- **[UI]** `10:59 AM` Updated UI & reader components: saved menu, sw.js
 - **[UI]** `10:47 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `10:39 AM` Fixed OCR: Paradise in whiteness ... the mysterious → Paradise in whiteness... the mysterious _(p.1956)_
 - **[OCR Fix]** `10:39 AM` Fixed OCR: That is what the post- Christian spirit looks like. → That is what the post-Christian spirit looks like. _(p.1956)_

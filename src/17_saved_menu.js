@@ -367,60 +367,192 @@
   function ensureRangeToolbarBtn() {
     const starBtn = document.getElementById("peek-star-btn");
     if (!starBtn || !starBtn.parentNode) return null;
-    let rBtn = document.getElementById("peek-range-btn");
-    if (!rBtn) {
-      rBtn = document.createElement("button");
-      rBtn.type = "button";
-      rBtn.id = "peek-range-btn";
-      rBtn.className = "btn-card-act";
-      rBtn.style.cssText = "max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
-      rBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+
+    // Remove legacy standalone range button if present
+    const legacy = document.getElementById("peek-range-btn");
+    if (legacy) legacy.remove();
+
+    let wrap = document.getElementById("peek-save-split");
+    if (!wrap) {
+      wrap = document.createElement("span");
+      wrap.id = "peek-save-split";
+      wrap.style.cssText = "position:relative;display:inline-flex;align-items:stretch;vertical-align:middle;flex-shrink:0;";
+      starBtn.parentNode.insertBefore(wrap, starBtn);
+      wrap.appendChild(starBtn);
+      starBtn.style.borderTopRightRadius = "0";
+      starBtn.style.borderBottomRightRadius = "0";
+      starBtn.style.marginRight = "0";
+    }
+
+    let cBtn = document.getElementById("peek-save-caret");
+    if (!cBtn) {
+      cBtn = document.createElement("button");
+      cBtn.type = "button";
+      cBtn.id = "peek-save-caret";
+      cBtn.className = "btn-card-act";
+      cBtn.setAttribute("aria-haspopup", "true");
+      cBtn.setAttribute("aria-expanded", "false");
+      cBtn.title = "Save or edit a page range";
+      cBtn.style.cssText = "border-top-left-radius:0;border-bottom-left-radius:0;border-left:none;padding:0 6px;margin-left:0;font-size:0.7rem;line-height:1;display:inline-flex;align-items:center;";
+      cBtn.textContent = "▾";
+      wrap.appendChild(cBtn);
+    }
+
+    let pop = document.getElementById("peek-save-range-pop");
+    if (!pop) {
+      pop = document.createElement("div");
+      pop.id = "peek-save-range-pop";
+      pop.style.cssText = [
+        "display:none",
+        "position:fixed",
+        "z-index:99995",
+        "width:248px",
+        "background:#121318",
+        "border:1px solid rgba(212,175,55,0.4)",
+        "border-radius:10px",
+        "padding:10px",
+        "box-shadow:0 12px 32px rgba(0,0,0,0.65)",
+        "color:#e2e8f0",
+        "font-size:0.78rem",
+      ].join(";");
+      document.body.appendChild(pop);
+
+      const closePop = () => {
+        pop.style.display = "none";
+        cBtn.setAttribute("aria-expanded", "false");
+      };
+
+      const renderPop = () => {
         const activeG = Number((window.Twelve && window.Twelve.activePeekPage) || starBtn.dataset.g || 0);
-        if (!activeG) return;
         const activeRng = findActiveRange(activeG);
-        const targetStart = activeRng ? activeRng.startG : activeG;
-        if (promptRangeForPage(targetStart)) {
+        const startG = activeRng ? activeRng.startG : activeG;
+        const endVal = activeRng ? activeRng.endG : "";
+        const labelVal = activeRng ? activeRng.label : "";
+
+        pop.innerHTML = `
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#f5d77f;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
+            <span>${activeRng ? `RANGE: PP. ${startG.toLocaleString()}–${endVal.toLocaleString()}` : `SAVE RANGE FROM P. ${startG.toLocaleString()}`}</span>
+            <button type="button" id="psrp-close" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:0.9rem;line-height:1;padding:0 2px;">&times;</button>
+          </div>
+          ${activeRng && labelVal ? `<div style="font-size:0.74rem;color:#f3d98b;background:rgba(212,175,55,0.1);border-left:2px solid #f5d77f;padding:4px 7px;border-radius:4px;margin-bottom:8px;">${escHtml(labelVal)}</div>` : ""}
+          <label style="display:block;font-size:0.68rem;color:#94a3b8;margin-bottom:3px;">End page (global # after ${startG.toLocaleString()})</label>
+          <input id="psrp-end" type="number" min="${startG + 1}" value="${endVal}" placeholder="${startG + 5}"
+            style="width:100%;box-sizing:border-box;background:#0b0d12;border:1px solid rgba(148,163,184,0.3);border-radius:6px;padding:5px 7px;color:#f8fafc;font-size:0.78rem;margin-bottom:7px;" />
+          <label style="display:block;font-size:0.68rem;color:#94a3b8;margin-bottom:3px;">Note / label (optional)</label>
+          <input id="psrp-label" type="text" maxlength="80" value="${escHtml(labelVal)}" placeholder="Short passage label…"
+            style="width:100%;box-sizing:border-box;background:#0b0d12;border:1px solid rgba(148,163,184,0.3);border-radius:6px;padding:5px 7px;color:#f8fafc;font-size:0.78rem;margin-bottom:9px;" />
+          <div style="display:flex;gap:6px;justify-content:flex-end;">
+            ${activeRng ? `<button type="button" id="psrp-clear" class="btn-card-act" style="padding:4px 8px;font-size:0.72rem;color:#fca5a5;border-color:rgba(248,113,113,0.4);">Clear</button>` : ""}
+            <button type="button" id="psrp-save" class="btn-card-act is-starred" style="padding:4px 10px;font-size:0.72rem;color:#f5d77f;border-color:rgba(245,215,127,0.6);">Save Range</button>
+          </div>
+        `;
+
+        pop.querySelector("#psrp-close").addEventListener("click", closePop);
+        const endInput = pop.querySelector("#psrp-end");
+        const labelInput = pop.querySelector("#psrp-label");
+
+        const commitSave = () => {
+          const endNum = Number(String(endInput.value || "").replace(/,/g, "").trim());
+          if (!Number.isFinite(endNum) || endNum <= startG) {
+            endInput.style.borderColor = "#f87171";
+            endInput.focus();
+            return;
+          }
+          if (!getSavedPages().includes(startG) && typeof window.toggleStarPage === "function") {
+            window.toggleStarPage(startG);
+          }
+          setBookmarkRange(startG, endNum, labelInput.value || "");
           renderSavedMenu();
           updateRangeToolbarUI();
           const modal = document.getElementById("twelve-saved-modal");
           if (modal && modal.classList.contains("is-open")) renderSavedModal();
+          closePop();
+        };
+
+        pop.querySelector("#psrp-save").addEventListener("click", commitSave);
+        [endInput, labelInput].forEach((inp) => {
+          inp.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter") { ev.preventDefault(); commitSave(); }
+            if (ev.key === "Escape") { ev.stopPropagation(); closePop(); }
+          });
+        });
+
+        const clearBtn = pop.querySelector("#psrp-clear");
+        if (clearBtn) {
+          clearBtn.addEventListener("click", () => {
+            setBookmarkRange(startG, 0, "");
+            renderSavedMenu();
+            updateRangeToolbarUI();
+            const modal = document.getElementById("twelve-saved-modal");
+            if (modal && modal.classList.contains("is-open")) renderSavedModal();
+            closePop();
+          });
         }
+        setTimeout(() => endInput.focus(), 0);
+      };
+
+      cBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (pop.style.display === "block") {
+          closePop();
+          return;
+        }
+        renderPop();
+        const r = wrap.getBoundingClientRect();
+        pop.style.display = "block";
+        pop.style.top = `${Math.round(r.bottom + 6)}px`;
+        pop.style.left = `${Math.max(8, Math.min(window.innerWidth - 256, Math.round(r.right - 248)))}px`;
+        cBtn.setAttribute("aria-expanded", "true");
       });
-      starBtn.insertAdjacentElement("afterend", rBtn);
+
+      document.addEventListener("pointerdown", (e) => {
+        if (pop.style.display !== "block") return;
+        if (pop.contains(e.target) || wrap.contains(e.target)) return;
+        closePop();
+      }, true);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && pop.style.display === "block") {
+          e.stopPropagation();
+          closePop();
+        }
+      }, true);
     }
-    return rBtn;
+
+    return cBtn;
   }
 
   function updateRangeToolbarUI() {
-    const rBtn = ensureRangeToolbarBtn();
+    const cBtn = ensureRangeToolbarBtn();
     const starBtn = document.getElementById("peek-star-btn");
     const activeG = Number((window.Twelve && window.Twelve.activePeekPage) || (starBtn && starBtn.dataset.g) || 0);
     const activeRng = findActiveRange(activeG);
-    if (rBtn) {
-      if (activeRng) {
-        const noteShort = activeRng.label ? ` · ${activeRng.label.slice(0, 22)}${activeRng.label.length > 22 ? "…" : ""}` : "";
-        rBtn.textContent = `↔ ${activeRng.startG.toLocaleString()}–${activeRng.endG.toLocaleString()}${noteShort}`;
-        rBtn.title = `Saved range pp. ${activeRng.startG}–${activeRng.endG}${activeRng.label ? ": " + activeRng.label : ""} (click to edit/clear)`;
-        rBtn.classList.add("is-starred");
-        rBtn.style.borderColor = "rgba(245,215,127,0.7)";
-        rBtn.style.color = "#f5d77f";
-      } else {
-        rBtn.textContent = "↔ Range";
-        rBtn.title = "Save a multi-page range starting on this page";
-        rBtn.classList.remove("is-starred");
-        rBtn.style.borderColor = "";
-        rBtn.style.color = "";
-      }
-    }
+    const isDirectSaved = getSavedPages().includes(activeG);
+
     if (starBtn) {
       starBtn.classList.toggle("is-in-saved-range", Boolean(activeRng));
-      if (activeRng && activeG !== activeRng.startG) {
-        starBtn.style.boxShadow = "inset 0 0 0 1px rgba(245,215,127,0.55)";
-        starBtn.title = `Inside saved range pp. ${activeRng.startG}–${activeRng.endG}${activeRng.label ? ": " + activeRng.label : ""}`;
+      if (activeRng) {
+        starBtn.classList.add("is-starred");
+        starBtn.innerHTML = "&#9733; Saved";
+        starBtn.title = `Saved range pp. ${activeRng.startG}–${activeRng.endG}${activeRng.label ? ": " + activeRng.label : ""}`;
       } else {
-        starBtn.style.boxShadow = "";
+        starBtn.classList.toggle("is-starred", isDirectSaved);
+        starBtn.innerHTML = isDirectSaved ? "&#9733; Saved" : "&#9734; Save";
+        starBtn.title = isDirectSaved ? "Bookmarked page (click to remove)" : "Save this page";
+      }
+      starBtn.style.boxShadow = "";
+    }
+
+    if (cBtn) {
+      if (activeRng) {
+        cBtn.classList.add("is-starred");
+        cBtn.innerHTML = "&#8226;&#9662;";
+        cBtn.title = `Range pp. ${activeRng.startG}–${activeRng.endG}${activeRng.label ? ": " + activeRng.label : ""} (click to view/edit)`;
+      } else {
+        cBtn.classList.toggle("is-starred", isDirectSaved);
+        cBtn.textContent = "▾";
+        cBtn.title = "Save a multi-page range from this page";
       }
     }
   }
