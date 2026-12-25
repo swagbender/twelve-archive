@@ -2,10 +2,10 @@
 
 High-leverage upgrades to push *Twelve* toward institutional archival and digital-edition standards.
 
-## 1. Build & Patch Guardrails (Quick Wins)
-- [ ] Add a pre-build syntax gate (`for f in src/*.js; do node --check "$f" || exit 1; done`) at the top of `qpub12` / `pub12` so bad edits fail before touching `app.js` or `sw.js`.
-- [ ] Ensure one-off patch scripts are idempotent (assert target markers aren't already present before inserting).
-- [ ] Add an Escape-stack Playwright test in `test_ui.py`: open reader -> open Margin Notes -> press `Escape` once (notes panel closes, reader stays open) -> press `Escape` again (returns to home).
+## 1. Build & Patch Guardrails (Quick Wins) — ✅ Completed 2026-12-25 (commit `651df3f`)
+- [x] (2026-12-25) Add a pre-build syntax gate (`for f in src/*.js; do node --check "$f" || exit 1; done`) at the top of `qpub12` / `pub12` so bad edits fail before touching `app.js` or `sw.js`.
+- [x] (2026-12-25) Ensure one-off patch scripts are idempotent (assert target markers aren't already present before inserting).
+- [x] (2026-12-25) Add an Escape-stack Playwright test in `test_ui.py`: open reader -> open Margin Notes -> press `Escape` once (notes panel closes, reader stays open) -> press `Escape` again (returns to home).
 
 ## 2. Archival Fixity & Immutable Volume Snapshots
 - [ ] Package finalized Volumes I & II with lightweight BagIt-style manifests (payload + SHA-256 checksums + `bag-info.txt`).
