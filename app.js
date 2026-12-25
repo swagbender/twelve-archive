@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261225084117-auto27eaf4",
+    "date": "2026-12-25",
+    "time": "8:43 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, ocr_index.py, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261225082630-auto4bf19b",
     "date": "2026-12-25",
     "time": "8:31 AM",
@@ -10370,6 +10378,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     backdrop.classList.add("open");
     drawer.classList.add("open");
     drawer.setAttribute("aria-hidden", "false");
+    drawer.removeAttribute("inert");
     if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
       window.__twelveSyncFloatingToolbarVisibility();
     }
@@ -10395,6 +10404,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     }
     if (document.body) document.body.classList.remove("has-quick-peek");
     drawer.setAttribute("aria-hidden", "true");
+    drawer.setAttribute("inert", "");
     currentPeekG = null;
     if (window.Twelve) window.Twelve.activePeekPage = null;
     window.__twelveDrawerMode = "peek";

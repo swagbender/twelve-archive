@@ -326,6 +326,7 @@
     backdrop.classList.add("open");
     drawer.classList.add("open");
     drawer.setAttribute("aria-hidden", "false");
+    drawer.removeAttribute("inert");
     if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
       window.__twelveSyncFloatingToolbarVisibility();
     }
@@ -351,6 +352,7 @@
     }
     if (document.body) document.body.classList.remove("has-quick-peek");
     drawer.setAttribute("aria-hidden", "true");
+    drawer.setAttribute("inert", "");
     currentPeekG = null;
     if (window.Twelve) window.Twelve.activePeekPage = null;
     window.__twelveDrawerMode = "peek";

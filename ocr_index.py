@@ -2134,7 +2134,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
 </head>
 <body data-base-url="{prefix}">
 <header class="hero">
-  <div class="crest" title="Life" aria-label="Life"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12.2C9.5 10.2 8.2 8.2 8.2 6.2C8.2 4.1 9.9 2.5 12 2.5C14.1 2.5 15.8 4.1 15.8 6.2C15.8 8.2 14.5 10.2 12 12.2Z"/><path d="M6.2 12.2H17.8"/><path d="M12 12.2V21.5"/></svg></div>
+  <div class="crest" role="img" title="Life" aria-label="Life"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12.2C9.5 10.2 8.2 8.2 8.2 6.2C8.2 4.1 9.9 2.5 12 2.5C14.1 2.5 15.8 4.1 15.8 6.2C15.8 8.2 14.5 10.2 12 12.2Z"/><path d="M6.2 12.2H17.8"/><path d="M12 12.2V21.5"/></svg></div>
   <h1 class="title-tree-wrap" aria-label="Twelve">
     <svg id="twelve-eden-svg" class="twelve-wordmark-svg" viewBox="0 0 680 275" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TWELVE — Tree of Life">
       <defs>
@@ -2612,7 +2612,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
 <div id="results"></div>
 
 <div id="peek-backdrop" class="peek-backdrop"></div>
-<aside id="peek-drawer" class="peek-drawer" aria-hidden="true">
+<aside id="peek-drawer" class="peek-drawer" aria-hidden="true" inert>
   <div class="peek-head">
     <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
       <span id="peek-mode-badge" class="peek-mode-badge">Quick Peek</span>
