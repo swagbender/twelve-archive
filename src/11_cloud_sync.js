@@ -11,6 +11,7 @@
     "twelve_page_notes_v1",
     "twelve_saved_passages_v1",
     "twelve_recent_pages_v1",
+    "twelve_places_history_v1",
     "twelve_ocr_fix_queue_v1",
     "twelve_ocr_fix_queue_cleared_at_v1",
     "twelve_ocr_fix_queue_deleted_v1",
@@ -194,7 +195,7 @@
             changed = true;
           }
         }
-      } else if (k === "twelve_codex_bookmarks_v1" || k === "twelve_saved_passages_v1" || k === "twelve_recent_pages_v1") {
+      } else if (k === "twelve_codex_bookmarks_v1" || k === "twelve_saved_passages_v1" || k === "twelve_recent_pages_v1" || k === "twelve_places_history_v1") {
         // Prefer non-empty remote if local is empty, otherwise union by stringified entry
         const lArr = safeParse(lVal, []);
         const rArr = safeParse(rVal, []);
@@ -209,7 +210,7 @@
             }
           }
           let finalArr = out;
-          if (k === "twelve_recent_pages_v1") {
+          if (k === "twelve_recent_pages_v1" || k === "twelve_places_history_v1") {
             const byPage = new Map();
             for (const item of [...lArr, ...rArr]) {
               const key = item && typeof item === "object" ? String(item.g ?? JSON.stringify(item)) : String(item);
@@ -219,8 +220,8 @@
               }
             }
             finalArr = Array.from(byPage.values())
-              .sort((a, b) => ((b && b.ts) || 0) - ((a && a.ts) || 0))
-              .slice(0, 15);
+              .sort((a, b) => ((b && b.ts) || 0) - ((a && a.ts) || 0));
+            if (k === "twelve_recent_pages_v1") finalArr = finalArr.slice(0, 15);
           }
           const nextStr = JSON.stringify(finalArr);
           if (nextStr !== lVal) {

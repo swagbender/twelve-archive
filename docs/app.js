@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261225113941-autoca0c40",
+    "date": "2026-12-25",
+    "time": "11:40 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: cloud sync, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261225112358-auto9e055f",
     "date": "2026-12-25",
     "time": "11:25 AM",
@@ -19387,6 +19395,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
     "twelve_page_notes_v1",
     "twelve_saved_passages_v1",
     "twelve_recent_pages_v1",
+    "twelve_places_history_v1",
     "twelve_ocr_fix_queue_v1",
     "twelve_ocr_fix_queue_cleared_at_v1",
     "twelve_ocr_fix_queue_deleted_v1",
@@ -19570,7 +19579,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
             changed = true;
           }
         }
-      } else if (k === "twelve_codex_bookmarks_v1" || k === "twelve_saved_passages_v1" || k === "twelve_recent_pages_v1") {
+      } else if (k === "twelve_codex_bookmarks_v1" || k === "twelve_saved_passages_v1" || k === "twelve_recent_pages_v1" || k === "twelve_places_history_v1") {
         // Prefer non-empty remote if local is empty, otherwise union by stringified entry
         const lArr = safeParse(lVal, []);
         const rArr = safeParse(rVal, []);
@@ -19585,7 +19594,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
             }
           }
           let finalArr = out;
-          if (k === "twelve_recent_pages_v1") {
+          if (k === "twelve_recent_pages_v1" || k === "twelve_places_history_v1") {
             const byPage = new Map();
             for (const item of [...lArr, ...rArr]) {
               const key = item && typeof item === "object" ? String(item.g ?? JSON.stringify(item)) : String(item);
@@ -19595,8 +19604,8 @@ scReaderBackdrop.addEventListener("click", (e) => {
               }
             }
             finalArr = Array.from(byPage.values())
-              .sort((a, b) => ((b && b.ts) || 0) - ((a && a.ts) || 0))
-              .slice(0, 15);
+              .sort((a, b) => ((b && b.ts) || 0) - ((a && a.ts) || 0));
+            if (k === "twelve_recent_pages_v1") finalArr = finalArr.slice(0, 15);
           }
           const nextStr = JSON.stringify(finalArr);
           if (nextStr !== lVal) {
