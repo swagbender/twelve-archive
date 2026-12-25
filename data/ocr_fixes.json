@@ -2335,6 +2335,10 @@
     [
       "\\begopersonality\\b",
       "ego-personality"
+    ],
+    [
+      "\\bcrosscousin\\b",
+      "cross-cousin"
     ]
   ]
 }
