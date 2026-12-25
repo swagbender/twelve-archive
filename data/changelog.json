@@ -1,6 +1,27 @@
 {
   "entries": [
     {
+      "id": "20261224170339-auto36027b",
+      "date": "2026-12-24",
+      "time": "5:08 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: notes zen and toolbars, sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261224170333-0",
+      "date": "2026-12-24",
+      "time": "5:03 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: { God speaks in the third person } through individuals. → { God speaks in the third person through individuals. }",
+      "pages": [
+        {
+          "label": "p.1897",
+          "g": 1897
+        }
+      ]
+    },
+    {
       "id": "20261224163457-autod08fad",
       "date": "2026-12-24",
       "time": "4:42 PM",

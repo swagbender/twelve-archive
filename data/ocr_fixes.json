@@ -2315,6 +2315,10 @@
     [
       "\\bplane\"\\s+\\.\\.\\.\\s+At\\s+bottom,\\s+this\\s+kind\\b",
       "plane\"... At bottom, this kind"
+    ],
+    [
+      "\\{\\s+God\\s+speaks\\s+in\\s+the\\s+third\\s+person\\s+\\}\\s+through\\s+individuals\\.",
+      "{ God speaks in the third person through individuals. }"
     ]
   ]
 }

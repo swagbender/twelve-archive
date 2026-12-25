@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-24
+- **[UI]** `5:08 PM` Updated UI & reader components: notes zen and toolbars, sw.js
+- **[OCR Fix]** `5:03 PM` Fixed OCR: { God speaks in the third person } through individuals. → { God speaks in the third person through individuals. } _(p.1897)_
 - **[UI]** `4:42 PM` Updated UI & reader components: ocr_index.py, sw.js
 - **[UI]** `4:22 PM` Updated UI & reader components: drawer and fixes, sw.js
 - **[UI]** `3:15 PM` Updated UI & reader components: sw.js
