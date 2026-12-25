@@ -2359,6 +2359,18 @@
     [
       "\\bMaria\\s+the\\s+Prophetess\\s+says:\\s+\"the\\s+Philosophers\\b",
       "Maria the Prophetess says: \"The Philosophers"
+    ],
+    [
+      "\"this\\s+is\\s+the\\s+vessel\\b",
+      "\"This is the vessel"
+    ],
+    [
+      "\\bVALUE:\\s+the\\s+regard\\b",
+      "VALUE: The regard"
+    ],
+    [
+      "\"Prejudice\":\\s+Preconceived\\b",
+      "• Prejudice: Preconceived"
     ]
   ]
 }

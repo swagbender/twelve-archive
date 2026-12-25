@@ -1,6 +1,53 @@
 {
   "entries": [
     {
+      "id": "20261225154358-auto4bf19b",
+      "date": "2026-12-25",
+      "time": "3:46 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261225154220-0",
+      "date": "2026-12-25",
+      "time": "3:42 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: \"this is the vessel → \"This is the vessel",
+      "pages": [
+        {
+          "label": "p.1976",
+          "g": 1976
+        }
+      ]
+    },
+    {
+      "id": "20261225154220-1",
+      "date": "2026-12-25",
+      "time": "3:42 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: VALUE: the regard → VALUE: The regard",
+      "pages": [
+        {
+          "label": "p.1977",
+          "g": 1977
+        }
+      ]
+    },
+    {
+      "id": "20261225154220-2",
+      "date": "2026-12-25",
+      "time": "3:42 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: \"Prejudice\": Preconceived → • Prejudice: Preconceived",
+      "pages": [
+        {
+          "label": "p.1986",
+          "g": 1986
+        }
+      ]
+    },
+    {
       "id": "20261225144104-auto4bf19b",
       "date": "2026-12-25",
       "time": "2:43 PM",

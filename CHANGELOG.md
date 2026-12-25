@@ -3,6 +3,10 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-25
+- **[UI]** `3:46 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `3:42 PM` Fixed OCR: "Prejudice": Preconceived → • Prejudice: Preconceived _(p.1986)_
+- **[OCR Fix]** `3:42 PM` Fixed OCR: VALUE: the regard → VALUE: The regard _(p.1977)_
+- **[OCR Fix]** `3:42 PM` Fixed OCR: "this is the vessel → "This is the vessel _(p.1976)_
 - **[UI]** `2:43 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:39 PM` Fixed OCR: Maria the Prophetess says: "the Philosophers → Maria the Prophetess says: "The Philosophers _(p.1976)_
 - **[OCR Fix]** `2:39 PM` Fixed OCR: selfknowledge → self-knowledge _(p.1971)_
