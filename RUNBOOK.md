@@ -80,3 +80,41 @@ What this does:
 | `reapply-left-stamps` | `~/.zshrc` | Re-runs `fix-stamps` on all `"left"` pages in `data/stamp_overrides.json` |
 | `fix-stamps <pages...>` | `~/.zshrc` | Stamps specified page(s), bumps cache-buster, syncs both PDF folders to R2, purges CF, runs `qpub12` |
 | `stamp-left <pages...>` | `~/.zshrc` | Runs `tools/stamp_left.py` on specified global page numbers |
+
+## Disaster Recovery: Restoring from Cold Storage (`TWELVE_COLD`)
+
+1. **Copy back & verify checksums**
+   ```zsh
+   rsync -rtv /Volumes/TWELVE_COLD/Twelve/ ~/Desktop/Twelve/
+   cd ~/Desktop/Twelve && shasum -a 256 -c manifests/manifest-sha256.txt | grep -c ": OK$"
+   # Expected: 41
+   ```
+2. **Reconnect Git history** (`.git/` is excluded from the USB backup)
+   ```zsh
+   cd ~/Desktop/Twelve
+   git init
+   git remote add origin https://github.com/swagbender/twelve-archive.git
+   git fetch origin
+   git reset --mixed origin/master
+   ```
+3. **Restore shell dotfiles & dependencies**
+   ```zsh
+   cp ~/Desktop/Twelve/backups/shell/.zshrc ~/.zshrc
+   cp ~/Desktop/Twelve/backups/shell/.zprofile ~/.zprofile
+   cp ~/Desktop/Twelve/backups/shell/.zshenv ~/.zshenv
+   cp ~/Desktop/Twelve/backups/shell/.gitconfig ~/.gitconfig
+   source ~/.zshrc
+   # Install if missing: brew install node python3 && pip install playwright && playwright install chromium
+   ```
+4. **Verify archive & accessibility check**
+   ```zsh
+   cd ~/Desktop/Twelve
+   python3 tools/verify_archive.py
+   python3 -c 'import test_ui; test_ui.test_axe_accessibility()'
+   ```
+5. **Re-seed Google Drive** (once Drive is available)
+   ```zsh
+   rsync -av --delete --exclude='.git/' --exclude='.DS_Store' \
+     ~/Desktop/Twelve/ "/Users/$USER/My Drive (ocooley@gmail.com)/Twelve/"
+   fixity12
+   ```
