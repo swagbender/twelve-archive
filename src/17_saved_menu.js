@@ -51,6 +51,7 @@
   function saveBookmarkRanges(map) {
     try {
       localStorage.setItem(RANGES_KEY, JSON.stringify(map || {}));
+      if (typeof window.twelveScheduleSyncPush === "function") window.twelveScheduleSyncPush(2500);
     } catch (_e) {}
   }
 

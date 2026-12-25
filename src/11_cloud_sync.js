@@ -578,6 +578,13 @@
   // Initialize baseline snapshot so first load doesn't trigger a redundant push
   lastSnapshotJson = snapshotHash();
 
+  function hasLocalChanges() {
+    const cur = snapshotHash();
+    return Boolean(cur && cur !== lastSnapshotJson);
+  }
+
+  window.twelveScheduleSyncPush = (delayMs = 3000) => schedulePush(delayMs);
+
   // Periodically detect local changes (progress, highlights, notes) without patching every module
   setInterval(() => {
     if (getToken()) schedulePush(30000);
@@ -586,19 +593,35 @@
   document.addEventListener("visibilitychange", () => {
     if (!getToken()) return;
     if (document.visibilityState === "hidden") {
-      if (dirtyForPush) flushPush();
+      if (dirtyForPush || hasLocalChanges()) {
+        dirtyForPush = true;
+        flushPush();
+      }
     } else if (document.visibilityState === "visible") {
-      if (dirtyForPush) flushPush();
-      else pullNow().then(() => {
-        lastSnapshotJson = snapshotHash();
-      }).catch(() => {});
+      if (dirtyForPush || hasLocalChanges()) {
+        dirtyForPush = true;
+        flushPush();
+      } else {
+        pullNow().then(() => {
+          lastSnapshotJson = snapshotHash();
+        }).catch(() => {});
+      }
     }
   });
 
-  window.addEventListener("pagehide", () => { if (dirtyForPush) flushPush(); });
+  window.addEventListener("pagehide", () => {
+    if (dirtyForPush || hasLocalChanges()) {
+      dirtyForPush = true;
+      flushPush();
+    }
+  });
   window.addEventListener("online", () => {
-    if (dirtyForPush) flushPush();
-    else if (getToken()) pullNow().then(() => { lastSnapshotJson = snapshotHash(); }).catch(() => {});
+    if (dirtyForPush || hasLocalChanges()) {
+      dirtyForPush = true;
+      flushPush();
+    } else if (getToken()) {
+      pullNow().then(() => { lastSnapshotJson = snapshotHash(); }).catch(() => {});
+    }
   });
 
   if (document.readyState === "loading") {

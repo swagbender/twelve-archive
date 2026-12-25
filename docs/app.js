@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261225112358-auto9e055f",
+    "date": "2026-12-25",
+    "time": "11:25 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: cloud sync, saved menu, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261225105345-autod61d36",
     "date": "2026-12-25",
     "time": "10:59 AM",
@@ -19946,6 +19954,13 @@ scReaderBackdrop.addEventListener("click", (e) => {
   // Initialize baseline snapshot so first load doesn't trigger a redundant push
   lastSnapshotJson = snapshotHash();
 
+  function hasLocalChanges() {
+    const cur = snapshotHash();
+    return Boolean(cur && cur !== lastSnapshotJson);
+  }
+
+  window.twelveScheduleSyncPush = (delayMs = 3000) => schedulePush(delayMs);
+
   // Periodically detect local changes (progress, highlights, notes) without patching every module
   setInterval(() => {
     if (getToken()) schedulePush(30000);
@@ -19954,19 +19969,35 @@ scReaderBackdrop.addEventListener("click", (e) => {
   document.addEventListener("visibilitychange", () => {
     if (!getToken()) return;
     if (document.visibilityState === "hidden") {
-      if (dirtyForPush) flushPush();
+      if (dirtyForPush || hasLocalChanges()) {
+        dirtyForPush = true;
+        flushPush();
+      }
     } else if (document.visibilityState === "visible") {
-      if (dirtyForPush) flushPush();
-      else pullNow().then(() => {
-        lastSnapshotJson = snapshotHash();
-      }).catch(() => {});
+      if (dirtyForPush || hasLocalChanges()) {
+        dirtyForPush = true;
+        flushPush();
+      } else {
+        pullNow().then(() => {
+          lastSnapshotJson = snapshotHash();
+        }).catch(() => {});
+      }
     }
   });
 
-  window.addEventListener("pagehide", () => { if (dirtyForPush) flushPush(); });
+  window.addEventListener("pagehide", () => {
+    if (dirtyForPush || hasLocalChanges()) {
+      dirtyForPush = true;
+      flushPush();
+    }
+  });
   window.addEventListener("online", () => {
-    if (dirtyForPush) flushPush();
-    else if (getToken()) pullNow().then(() => { lastSnapshotJson = snapshotHash(); }).catch(() => {});
+    if (dirtyForPush || hasLocalChanges()) {
+      dirtyForPush = true;
+      flushPush();
+    } else if (getToken()) {
+      pullNow().then(() => { lastSnapshotJson = snapshotHash(); }).catch(() => {});
+    }
   });
 
   if (document.readyState === "loading") {
@@ -22477,6 +22508,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
   function saveBookmarkRanges(map) {
     try {
       localStorage.setItem(RANGES_KEY, JSON.stringify(map || {}));
+      if (typeof window.twelveScheduleSyncPush === "function") window.twelveScheduleSyncPush(2500);
     } catch (_e) {}
   }
 
