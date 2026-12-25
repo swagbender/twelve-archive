@@ -1673,6 +1673,15 @@
       return;
     }
 
+    // 2d. Inline Per-Page Margin Notes panel inside #peek-drawer
+    const notesPanelEl = document.getElementById("page-notes-panel");
+    if (notesPanelEl && notesPanelEl.classList.contains("open")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      notesPanelEl.classList.remove("open");
+      return;
+    }
+
     // 3. Inline metabar Scripture/Ancient-Text preview card
     const scCard = document.getElementById("peek-scripture-card");
     if (scCard && scCard.style.display && scCard.style.display !== "none") {
