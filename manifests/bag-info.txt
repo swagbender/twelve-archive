@@ -1,6 +1,6 @@
 BagIt-Version: 1.0
 Tag-File-Character-Encoding: UTF-8
-Bagging-Date: 2026-12-25T17:02:01Z
+Bagging-Date: 2026-12-25T17:06:37Z
 Source-Organization: Twelve Archive (Personal Edition)
 Payload-Oxum: 2139783739.41
 External-Description: SHA-256 fixity snapshot for Twelve PDFs and core metadata
