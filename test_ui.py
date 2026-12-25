@@ -1336,6 +1336,51 @@ def test_anchor_pill_recent_caret():
             browser.close()
 
 
+
+def test_axe_accessibility():
+    import functools, http.server, socketserver, threading
+    from pathlib import Path
+    from playwright.sync_api import sync_playwright
+
+    axe_path = Path(__file__).resolve().parent / "vendor" / "axe.min.js"
+    assert axe_path.exists(), f"Missing local axe-core bundle at {axe_path}"
+
+    class _QuietHandler(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+    httpd = socketserver.TCPServer(
+        ("127.0.0.1", 0),
+        functools.partial(_QuietHandler, directory=str(Path(__file__).resolve().parent)),
+    )
+    port = httpd.server_address[1]
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="networkidle")
+            page.add_script_tag(path=str(axe_path))
+            res = page.evaluate("""async () => {
+                return await axe.run(document, {
+                    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }
+                });
+            }""")
+            browser.close()
+        violations = res.get("violations", [])
+        if violations:
+            details = "\n".join(
+                f"  [{v.get('impact', 'unknown').upper()}] {v['id']} ({len(v.get('nodes', []))} node(s)): {v['help']}"
+                for v in violations
+            )
+            raise AssertionError(f"axe WCAG 2.2 AA violations found on index.html:\n{details}")
+        print("axe WCAG 2.2 AA check passed (0 violations on index.html).")
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
 def run_all_with_shared_browser():
     import contextlib
     import playwright.sync_api as pw_sync
@@ -1376,6 +1421,7 @@ def run_all_with_shared_browser():
             ("Docs shell & SW lifecycle", test_docs_shell_and_sw_lifecycle),
             ("menu order & notes count", test_menu_order_and_notes_count),
             ("Pinned pill recent caret", test_anchor_pill_recent_caret),
+            ("Accessibility (axe WCAG 2.2 AA)", test_axe_accessibility),
             ("Desktop & mobile smoke suite", main),
         ]
         total = len(tests)
