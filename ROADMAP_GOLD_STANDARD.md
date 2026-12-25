@@ -7,10 +7,10 @@ High-leverage upgrades to push *Twelve* toward institutional archival and digita
 - [x] (2026-12-25) Ensure one-off patch scripts are idempotent (assert target markers aren't already present before inserting).
 - [x] (2026-12-25) Add an Escape-stack Playwright test in `test_ui.py`: open reader -> open Margin Notes -> press `Escape` once (notes panel closes, reader stays open) -> press `Escape` again (returns to home).
 
-## 2. Archival Fixity & Immutable Volume Snapshots — 🟡 Partial 2026-12-25 (offline cold copy pending)
+## 2. Archival Fixity & Immutable Volume Snapshots — ✅ Completed 2026-12-25
 - [x] (2026-12-25) Package finalized Volumes I & II with lightweight BagIt-style manifests (payload + SHA-256 checksums + `bag-info.txt`).
 - [x] (2026-12-25) Add a periodic checksum-scrub script comparing local, Cloudflare R2, and Google Drive hashes to catch silent drift or partial uploads.
-- [ ] Confirm 3-2-1 redundancy (3 copies, 2 storage types, 1 off-site/cold archive — local Mac, Google Drive & Cloudflare R2 verified; offline external drive pending).
+- [x] (2026-12-25) Confirm 3-2-1 redundancy (local Mac, Google Drive, Cloudflare R2, and offline ExFAT USB drive `TWELVE_COLD` — 41/41 SHA-256 verified).
 
 ### Archival Fixity Usage (`fixity12`)
 - **What it is for:** Verifies SHA-256 checksums across all 41 tracked PDFs and core metadata (`manifests/manifest-sha256.txt` & `manifests/bag-info.txt`) to catch silent corruption, partial uploads, or stale Google Drive mirrors.
