@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-24
+- **[UI]** `7:18 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `7:14 PM` Fixed OCR: egopersonality → ego-personality _(p.1932)_
 - **[UI]** `6:51 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `6:46 PM` Fixed OCR: halfsleep → half-sleep _(p.1927)_
 - **[UI]** `6:34 PM` Updated UI & reader components: sw.js

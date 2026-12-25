@@ -2331,6 +2331,10 @@
     [
       "\\bhalfsleep\\b",
       "half-sleep"
+    ],
+    [
+      "\\begopersonality\\b",
+      "ego-personality"
     ]
   ]
 }
