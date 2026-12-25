@@ -1,41 +1,41 @@
-81d751fe5b9776cebdfceabe0ce7d40e5438eec226f218bc2d2db13d3754ee89  web_ready/searchable_volumes/Twelve - Book of Remembrance Volume I (2021-05-02 to 2023-08-08).pdf
-34ba72bc98ec06d7e378006370fdc52cc860579cec5615ec85a2ec1028ceb79f  web_ready/searchable_volumes/Twelve - Book of Remembrance Volume II (2023-08-09 to 2024-06-03).pdf
-a40637f169d06e369b23cbe76aeacf716915ae6167f1e343d6adf7c19144d7ed  web_ready/searchable_volumes/Twelve - Book of Remembrance Volume III (2024-06-03 to 2026-12-23).pdf
-1849c9b2b31f6929b1a6434a0d9d2c683c6988bd51ae5402c04708f91063e0db  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0001-0307 (2021-05-02 to 2021-08-25).pdf
-b89ecb91a3f077fa4dbe5e73e974a4d3e0d41de15944b5f3d54ca842686ab61e  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0308-0614 (2021-08-25 to 2021-09-15).pdf
-fd3c177e858874296c88ed3649a58b8f12e218204338c02ffa31dc85ab619c36  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0615-0921 (2021-09-15 to 2022-02-06).pdf
-e68690df9afd0531f7d52924491b39200b64beeb0da28feadc8c4d18fe2d38a7  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0922-1228 (2022-02-06 to 2022-04-03).pdf
-c15865e221e1209e06bbd49bafd16818a4b882011941435d1d169bda511a9bf6  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 1229-1535 (2022-04-03 to 2022-05-10).pdf
-6f9634378ddb233c898a5218db79a66df684e9e1d50baf5ebe69209ce4785667  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 1536-1842 (2022-05-10 to 2022-08-12).pdf
-f17f924f0af6cb1ce3418467b214a03f059fa97155eacca7229ca1f80802dadb  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 1843-2149 (2022-08-12 to 2022-12-12).pdf
-bdcb0f3b65698fe9ebee595d1bc79951fd69eefeabad442a7139f8843ca72ea1  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 2150-2456 (2022-12-12 to 2023-02-06).pdf
-95a440e3f0bf02e956ecdd60a83c3eff1fcecd4487a0d7c1df02c81c08431808  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 2457-2763 (2023-02-06 to 2023-03-15).pdf
-f10bbc07ae334ac92d67c271f7bae156fd70c52e20051fefb01920bee4fe858e  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 2764-3070 (2023-03-16 to 2023-05-05).pdf
-f7cda5f913bc7437dc7c5297e259b12c7a0af70518db569afd949703fb029d6c  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 3071-3377 (2023-05-05 to 2023-07-15).pdf
-7c0d88dfa2c52e49158956d1948622ed3f29466249b207fe3c583e1ec1c36a44  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 3378-3678 (2023-07-15 to 2023-08-08).pdf
-caf96be4f27dce4f77aef6c536c7a8aca73c822c8047a730a64e68e35df869c2  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 0001-0265 (2023-08-09 to 2023-08-25).pdf
-186cdca4195aa18319fbeeca4e065df65a40a2f285270145aec493878eac8ee5  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 0266-0530 (2023-08-25 to 2023-09-10).pdf
-0bf9aeca461049afbe4598aa21128e5cbaecbcdf231f39244d59fe76150272e8  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 0531-0795 (2023-09-10 to 2023-09-22).pdf
-93249c8f90b494092ed0b835f8783c34bd51f74a09f356f25ca5e0cace945907  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 0796-1060 (2023-09-22 to 2023-10-05).pdf
-fcdffa31ef18dfdaf1b3022778fb8914b446dd498d1faecfb2857323c8a03cd2  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 1061-1325 (2023-10-05 to 2023-10-20).pdf
-c195f11b2cbc0510042cbe3226eca1728a7433f3b4f89d829e43585ca0e4d5b2  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 1326-1590 (2023-10-20 to 2023-11-15).pdf
-c418a2bffff53d574f5b0e808f695efc9e7824ccb039027f180105fe11e2acb1  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 1591-1855 (2023-11-15 to 2023-12-02).pdf
-c19d413fe34f4965de668601d57b881203b81e3e577a06bf04066c6252ea91bf  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 1856-2120 (2023-12-02 to 2023-12-15).pdf
-304c284d2321616a5be8e7551b7ba84065a913a843288459f7296486af919e3f  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 2121-2385 (2023-12-15 to 2023-12-29).pdf
-783bb1fdede59f475a6e13745d3977393d46c819de85cbcec5d4033ad2c45749  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 2386-2650 (2023-12-29 to 2024-04-27).pdf
-00eb00fbbc796e0fbd44ece1273b88af0264884739e44cb1db1756e4778ae1a6  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 2651-2915 (2024-04-27 to 2024-05-15).pdf
-7283dd5c34b2be34be03677558960cb40f2841f16e7e939cffd144e92a963479  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 2916-3169 (2024-05-15 to 2024-06-03).pdf
-240ecae37617c5ea803b8a22b8917471dad64de0e32f811d3c338540d91f61ae  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 0001-0231 (2024-06-03 to 2024-08-24).pdf
-86adba7d068e126f00c56c8b00bf8d956f668ba80e89e4ff29d913dde69e521d  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 0232-0462 (2024-08-24 to 2024-09-15).pdf
-0bd53c83be249363195f59f6c49e24785418d6a1a1801aadc0d7732bc4824ade  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 0463-0693 (2024-09-15 to 2024-11-23).pdf
-efc38a8054a779c68956e1a5735348208f0b2a17f5f432303b55d17cb764e68c  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 0694-0924 (2024-11-25 to 2024-12-20).pdf
-b147d15340e53f4e4d959fb377894f64dd0c622e39a8c70aeaaa3524db0304ce  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 0925-1155 (2024-12-20 to 2025-01-13).pdf
-280457c3b14ad9e7daa3032a2db779276f71fa4a544148648610bb8adad284dd  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 1156-1386 (2025-01-13 to 2025-02-12).pdf
-80f8335109d9f063e01fdfc4e20e9405bc9d529e97393220d80449fe1fa91523  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 1387-1617 (2025-02-12 to 2025-03-28).pdf
-5002ddd99bb671bbb053149651936956de4529895f956f2f5485c71ba2236918  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 1618-1848 (2025-03-28 to 2025-05-02).pdf
-5ebe67aa4eb0d25a585e755fb3b1de342431689c74eee5e0721a08e375ad601a  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 1849-2079 (2025-05-02 to 2025-08-10).pdf
-c2fc814d26967ffc5f5a14a0a5f7d321e758b4ad005b7a199b0bc9d3a1a04c0e  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 2080-2310 (2025-08-10 to 2025-10-28).pdf
-5ecf8744db9eb8186f2622e0eeb8e7801a035351602813fb0106bfb6b593848d  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 2311-2541 (2025-10-28 to 2026-06-05).pdf
-05a393530cfcdf7df2f365354fde4804aa04dcde3f4b04c360eb8f1e34f66a12  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 2542-2764 (2026-06-06 to 2026-12-23).pdf
+74df3386bbc5c82c81b583b34975fa124d5e127b7d4438b0e152e6fd0f410dc4  web_ready/searchable_volumes/Twelve - Book of Remembrance Volume I (2021-05-02 to 2023-08-08).pdf
+30d0fb8a2eae0aea678a47a45dfc2750c8087e687631938402f0a1edb0f43f56  web_ready/searchable_volumes/Twelve - Book of Remembrance Volume II (2023-08-09 to 2024-06-03).pdf
+32333abac6edf195fe3d78ef4570f2a2cadc69dd109466544a9a09be1fcf5ef1  web_ready/searchable_volumes/Twelve - Book of Remembrance Volume III (2024-06-03 to 2026-12-23).pdf
+ab0280bfd5c912a726ca37a83a0fceb08052db76c73d936b2750738e8f0c4ce3  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0001-0307 (2021-05-02 to 2021-08-25).pdf
+773bcda49c49d5a55fbce6fd1c71c494ab542f95f1cb7f1a0d02795a9f821278  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0308-0614 (2021-08-25 to 2021-09-15).pdf
+c36664a4044af5d2bc6dd6aa91506556f1cbb8416dc494aa2ae63fee01046c13  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0615-0921 (2021-09-15 to 2022-02-06).pdf
+0301c0c2ceaf040a8679fc4a76b7ce132d82f22039cb5fd426b3285a49bc914e  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 0922-1228 (2022-02-06 to 2022-04-03).pdf
+c58873780c9da6c8b83d1c17a7c2094aff00d1598e8bbc964160fb911b5546b9  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 1229-1535 (2022-04-03 to 2022-05-10).pdf
+d4fcb4c0d0e15e2c17eb5c03e47c08097dc66d8d169a0d88153f748b7648c800  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 1536-1842 (2022-05-10 to 2022-08-12).pdf
+3c14fe1fcc681deba3815744ff33dc31e14a34094e1cbd6253a75c3304bb0e67  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 1843-2149 (2022-08-12 to 2022-12-12).pdf
+b5e2dcd14ca07eb1e65c9012549f06d4432932d17f40e12153b85b4116abb880  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 2150-2456 (2022-12-12 to 2023-02-06).pdf
+8c38064650ef9876339ee5a0277308c16e826bb26b719e7208b712b98e2a4652  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 2457-2763 (2023-02-06 to 2023-03-15).pdf
+806ead32a0719a77386a9fc3a091e3c1cf739c4b96bd79bac6d193ee8ae06b71  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 2764-3070 (2023-03-16 to 2023-05-05).pdf
+3b22bcb77cd15d9aa6356e222bcfc6c98e8a08b9458500c558d9ddfc09b83e32  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 3071-3377 (2023-05-05 to 2023-07-15).pdf
+3134d39dc9f6157960271400b8009ce63d16bf0f8bab6623eb18ccb28c15e63b  web_ready/searchable_pdfs/Vol 1/Twelve - Book of Remembrance Volume I - Part 3378-3678 (2023-07-15 to 2023-08-08).pdf
+524d726cc317737280b9ba6e7e3be0083188ab785fad59cf1b194456fbedd0c1  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 0001-0265 (2023-08-09 to 2023-08-25).pdf
+8327192f61ad41a7392cefe7324f48482578533f5a4ffe755fb5bf2628af746e  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 0266-0530 (2023-08-25 to 2023-09-10).pdf
+0b57a7f9608cdaa2191dedfeac959363540173666674a205ad6b97bd3e1b511a  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 0531-0795 (2023-09-10 to 2023-09-22).pdf
+463de1be59ea4d855751589b24bffdc99f2adac6664e11a2ec99231598efe753  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 0796-1060 (2023-09-22 to 2023-10-05).pdf
+8d2e76599d765fd0a1d3490090cf7c3ea1bbcab44e9b5c2686918a2db53771d8  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 1061-1325 (2023-10-05 to 2023-10-20).pdf
+27f516be632df23b643cc36185825c5483544092c974eb20bcf542de3f10d6b2  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 1326-1590 (2023-10-20 to 2023-11-15).pdf
+6c7b71456078da7969159e46faa79422963dd54ab7dfc6550e4d78f1f7cc54f4  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 1591-1855 (2023-11-15 to 2023-12-02).pdf
+384a5de4dd6487f27270c92acef333b3cef873dccbb63cfa9fb1b7a84498e447  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 1856-2120 (2023-12-02 to 2023-12-15).pdf
+46132836dfdc3ae6dbcf9e1304f4f1a6769a5c1d16d17d2971e21dd6cd3146e5  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 2121-2385 (2023-12-15 to 2023-12-29).pdf
+477fdea761d7623b6f85d96ffaae341c742766757ef05488b8197fdcf107873e  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 2386-2650 (2023-12-29 to 2024-04-27).pdf
+699d8fea6f2ff2381887eab7491627c6355fdff27fa934c06a213f4c4a676dd2  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 2651-2915 (2024-04-27 to 2024-05-15).pdf
+c8b7843b675bcf4ac99cd9e21f78f6d8100e747688bddfd404c1c179d80c367f  web_ready/searchable_pdfs/Vol 2/Twelve - Book of Remembrance Volume II - Part 2916-3169 (2024-05-15 to 2024-06-03).pdf
+d92c0cd567687ee17709d40c288777c77f05afc216470c81537d5ea0d34b5d87  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 0001-0231 (2024-06-03 to 2024-08-24).pdf
+2c21db11415f147bec8acda1f4d1dbf16ce3bd55b82743c5b1c1dfc1d42fea3c  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 0232-0462 (2024-08-24 to 2024-09-15).pdf
+0f65614e41b61ec866a8d121d51982d7adc614fa425b37bd76d86aa4da385be4  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 0463-0693 (2024-09-15 to 2024-11-23).pdf
+087c34df52857c80b010c43ad2d4e3f3d4221dde13575608505cc92eb5bc3924  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 0694-0924 (2024-11-25 to 2024-12-20).pdf
+c9546e271084e5793452135ffc1cbbf1a4425b198433006da66d236b86626646  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 0925-1155 (2024-12-20 to 2025-01-13).pdf
+21aaf82ac64133b75782c3892f1e9c56cb9b2b1daf63c6d83f1d4219b813c5d9  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 1156-1386 (2025-01-13 to 2025-02-12).pdf
+6ce6f1858542205bc1c51de728e318bbf53d0d8c72e8ff48e51f4301455fe8cd  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 1387-1617 (2025-02-12 to 2025-03-28).pdf
+8b74150a5d428fd037a8bb3bef026f92a4920e577f9c8c6a248f4c6964875d5d  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 1618-1848 (2025-03-28 to 2025-05-02).pdf
+a260c1611833e3c193bfafc6c81a1dcb755106b2a8affe7cc35a7f929053d185  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 1849-2079 (2025-05-02 to 2025-08-10).pdf
+40f9267075285fe4c52c47e4b27f9d7193e97bb0d1fdc3d111324bc9271b5f46  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 2080-2310 (2025-08-10 to 2025-10-28).pdf
+1b78db4477f7b669d9558c2a0b696dd1071cc6b8682380d968ba7c6975d35d32  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 2311-2541 (2025-10-28 to 2026-06-05).pdf
+53483e1dff12fed03de5f4c7d0ad9fc49e7c159a2faf2bde59f35237a3f5f2ac  web_ready/searchable_pdfs/Vol 3/Twelve - Book of Remembrance Volume III - Part 2542-2764 (2026-06-06 to 2026-12-23).pdf
 8bbfc188d8a737f662ca4adeb8d6ba7702d1acc267877fb819eede4fcc81e18c  data/vlm_overrides.json
-2171a9ef8da9c4ff02eebeb519f78cbcb39a6debf3216eff00dfe8da85d36853  twelve_search.db
+c982fe5d35c7ea00c6a80210b196293d3778f8b13c1ee5234c6360fee2b6f2e7  twelve_search.db
