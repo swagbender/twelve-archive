@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / "twelve_search.db"
 VLM_PATH = ROOT / "data" / "vlm_overrides.json"
-FIXES_PATH = ROOT / "ocr_fixes.json"
+FIXES_PATH = ROOT / "data" / "ocr_fixes.json"
 BACKUPS_DIR = ROOT / "backups"
 OUT_DIR = ROOT / "exports"
 BASE_URL = "https://read.twelvearchive.org"
