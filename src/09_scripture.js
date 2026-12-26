@@ -155,7 +155,7 @@
         if (/\bCosmic\s+Vision\b/i.test(text) || /\bspiritual\s+vision\b[\s\S]{0,60}\bmajestic\s+power\b/i.test(text)) {
           return "Bhagavad Gita 11:8";
         }
-        const chOnly = /\b(?:Bhagavad[-\s]?Gita|Gita)["”']?[,\s]+ch(?:apter)?\.?\s*(\d{1,2})\b/i.exec(text)
+        const chOnly = /\b(?:Bhagavad[-\s]?Gita|Gita)["”']?[,\s]+(?:p(?:g|ages?|p)?\.?\s*[\d\s\-–,]+)?ch(?:apter)?\.?\s*(\d{1,2})\b/i.exec(text)
           || /\bch(?:apter)?\.?\s*(\d{1,2})\s+(?:of\s+(?:the\s+)?)?["“']?(?:Bhagavad[-\s]?Gita|Gita)\b/i.exec(text);
         if (chOnly) return `Bhagavad Gita ${chOnly[1]}:1`;
         return "Bhagavad Gita";
