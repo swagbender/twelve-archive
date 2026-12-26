@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-26
-- **[UI]** `11:36 AM` Updated UI & reader components: sw.js
+- **[UI]** `11:41 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:32 AM` Fixed OCR: • "...the land of life → •... The land of life _(p.2047)_
 - **[UI]** `11:28 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:25 AM` Fixed OCR: senseworld → sense-world _(p.2039)_

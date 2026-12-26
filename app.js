@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261226113614-auto4bf19b",
     "date": "2026-12-26",
-    "time": "11:36 AM",
+    "time": "11:41 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -17006,11 +17006,11 @@ document.addEventListener("keydown", (e) => {
     ["Midrash", /\bMidrash(?:\s+Bereshit\s+Rabbah)?\b/i],
     ["Torah", /\bTorah\b/i],
     ["Kabbalah", /\bKabbalah\b/i],
-    ["1 Adam and Eve", /\b(?:(?:First|1st|1|I)\s+Book\s+of\s+Adam\s+and\s+Eve|(?:1|I)\s+Adam\s+and\s+Eve)\b(?:\s+(\d{1,3})\s*[:.;]\s*(\d{1,3}(?:\s*[-–—]\s*\d{1,3})?))?/i, (m) => {
+    ["1 Adam and Eve", /\b(?:(?:First|1st|1|I)\s+Book\s+of\s+Adam\s+(?:and|[&+])\s+Eve|(?:1|I)\s+Adam\s+(?:and|[&+])\s+Eve)\b(?:[,\s]+(?:ch(?:apter)?\.?\s*)?(\d{1,3})\s*[:.;]\s*(\d{1,3}(?:\s*[-–—]\s*\d{1,3})?))?/i, (m) => {
       if (m[1] && m[2]) return `1 Adam and Eve ${m[1]}:${m[2].replace(/\s+/g, "")}`;
       return "1 Adam and Eve";
     }],
-    ["2 Adam and Eve", /\b(?:(?:Second|2nd|2|II)\s+Book\s+of\s+Adam\s+and\s+Eve|(?:2|II)\s+Adam\s+and\s+Eve)\b(?:\s+(\d{1,3})\s*[:.;]\s*(\d{1,3}(?:\s*[-–—]\s*\d{1,3})?))?/i, (m) => {
+    ["2 Adam and Eve", /\b(?:(?:Second|2nd|2|II)\s+Book\s+of\s+Adam\s+(?:and|[&+])\s+Eve|(?:2|II)\s+Adam\s+(?:and|[&+])\s+Eve)\b(?:[,\s]+(?:ch(?:apter)?\.?\s*)?(\d{1,3})\s*[:.;]\s*(\d{1,3}(?:\s*[-–—]\s*\d{1,3})?))?/i, (m) => {
       if (m[1] && m[2]) return `2 Adam and Eve ${m[1]}:${m[2].replace(/\s+/g, "")}`;
       return "2 Adam and Eve";
     }],
