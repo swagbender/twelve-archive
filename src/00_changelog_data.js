@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261225171217-auto4bf19b",
+    "date": "2026-12-25",
+    "time": "5:12 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261225170825-0",
+    "date": "2026-12-25",
+    "time": "5:08 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: comparedif one may risk a chemical analogyto molecules. → compared - if one may risk a chemical analogy - to molecules.",
+    "pages": [
+      {
+        "label": "p.1999",
+        "g": 1999
+      }
+    ]
+  },
+  {
     "id": "20261225170211-auto4bf19b",
     "date": "2026-12-25",
     "time": "5:02 PM",

@@ -2335,6 +2335,10 @@
     [
       "\\bThe\\s+emotional\\s+isolation\\b",
       "the emotional isolation"
+    ],
+    [
+      "\\bcomparedif\\s+one\\s+may\\s+risk\\s+a\\s+chemical\\s+analogyto\\s+molecules\\.",
+      "compared - if one may risk a chemical analogy - to molecules."
     ]
   ]
 }
