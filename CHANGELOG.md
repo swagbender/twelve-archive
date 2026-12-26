@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-25
+- **[UI]** `5:30 PM` Updated UI & reader components: ocr_index.py, sw.js
 - **[UI]** `5:22 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:08 PM` Fixed OCR: comparedif one may risk a chemical analogyto molecules. → compared - if one may risk a chemical analogy - to molecules. _(p.1999)_
 - **[UI]** `5:02 PM` Updated UI & reader components: sw.js
