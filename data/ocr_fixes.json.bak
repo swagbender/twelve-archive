@@ -1,0 +1,2376 @@
+{
+  "custom_words": [
+    "a new",
+    "above",
+    "abstracto",
+    "acquired",
+    "afraid",
+    "although",
+    "always",
+    "beautiful",
+    "behavior",
+    "being",
+    "better",
+    "century",
+    "circle",
+    "confidence",
+    "conflict",
+    "counterpart",
+    "creatura",
+    "definite",
+    "Deity",
+    "desire",
+    "dieth",
+    "difference",
+    "different",
+    "difficult",
+    "divina",
+    "earth",
+    "energy",
+    "evolution",
+    "flesh",
+    "functions",
+    "further",
+    "himself",
+    "however",
+    "infantile",
+    "information",
+    "justify",
+    "kabalistic",
+    "kosmic",
+    "mundi",
+    "non-being",
+    "Osiris",
+    "power",
+    "powerful",
+    "REMEMBRANCE",
+    "seest",
+    "seeth",
+    "successful",
+    "suffers",
+    "Things to Live For",
+    "TTLE",
+    "TWELVE",
+    "we'll",
+    "we're",
+    "world"
+  ],
+  "replacements": [
+    [
+      "\\bTWEIVE\\b",
+      "TWELVE"
+    ],
+    [
+      "\\bThing(?:s)?\\s+To\\s+Live\\s+F[eo]r?\\b",
+      "Things To Live For"
+    ],
+    [
+      "\\bLive\\s+F[eo]r?\\b",
+      "Live For"
+    ],
+    [
+      "\\bbefoe\\b",
+      "before"
+    ],
+    [
+      "\\balthoush\\b",
+      "although"
+    ],
+    [
+      "\\balwags\\b",
+      "always"
+    ],
+    [
+      "\\bather\\b",
+      "a new"
+    ],
+    [
+      "\\batraid\\b",
+      "afraid"
+    ],
+    [
+      "\\bbeantiful\\b",
+      "beautiful"
+    ],
+    [
+      "\\bbehavise\\b",
+      "behavior"
+    ],
+    [
+      "\\bbeity\\b",
+      "Deity"
+    ],
+    [
+      "\\bcenturg\\b",
+      "century"
+    ],
+    [
+      "\\bcincle\\b",
+      "circle"
+    ],
+    [
+      "\\bcontidence\\b",
+      "confidence"
+    ],
+    [
+      "\\bcontlict\\b",
+      "conflict"
+    ],
+    [
+      "\\bdesive\\b",
+      "desire"
+    ],
+    [
+      "\\bdetinite\\b",
+      "definite"
+    ],
+    [
+      "\\bdifticult\\b",
+      "difficult"
+    ],
+    [
+      "\\bditterence\\b",
+      "difference"
+    ],
+    [
+      "\\bearthi\\b",
+      "earth"
+    ],
+    [
+      "\\benerg\\b",
+      "energy"
+    ],
+    [
+      "\\bevdution\\b",
+      "evolution"
+    ],
+    [
+      "\\bfleshi\\b",
+      "flesh"
+    ],
+    [
+      "\\bfurthe\\b",
+      "further"
+    ],
+    [
+      "is a practical\\s+here is not,\\s*at optimissed\\s+dalness likes to assert",
+      "is a practical\nproof that what is expressed\nhere is not, as optimistic\ndulness likes to assert"
+    ],
+    [
+      "which onli tappears in rarely because",
+      "which only appears so rarely because\nof its excellence."
+    ],
+    [
+      "from which there mad\\s+be obtained a direct knowledges",
+      "from which there may\nbe obtained a direct knowledge"
+    ],
+    [
+      "tall\\s+back\\s+into\\s+the\\s+unconscious\\s+and\\s+reinforce\\s+its\\s+energy,\\s+causing\\s+this\\s+in\\s+turn\\s+to\\s+overtlow",
+      "fall back into\nthe unconscious and reinforce its\nenergy, causing this in turn to\noverflow"
+    ],
+    [
+      "This\\s+secret\\s+ivis\\s+a\\s+tergo\\s+_\\s+\\(force\\s+acting\\s+from\\s+behind",
+      "This\nsecret \"vis a tergo\" (force\nacting from behind)"
+    ],
+    [
+      "interiority\\s+complex,\\s+At\\s+ll\\s+ovents\\s+a\\s+loss\\s+of\\s+balance\\s+ensues,\\s+and\\s+this\\s+is\\s+the\\s+most\\s+fruitful\\s+soil\\s+for\\s+psychic\\s+injung",
+      "inferiority complex. At\nall events a loss of balance\nensues, and this is the most\nfruitful soil for psychic injury"
+    ],
+    [
+      "Then\\s+those\\s+who\\s+feared\\s+the\\s+Lord\\s+Spoke\\s+with\\s+one\\s+another\\.\\s+The\\s+Lord\\s+paid\\s+attention\\s+and\\s+heard\\s+them,\\s+and\\s+a\\s+book\\s+of\\s+remembrance\\s+was\\s+written\\s+betre\\s+him\\s+of\\s+these\\s+who\\s+teared\\s+the\\s+Lord\\s+and\\s+esteemed\\s+his\\s+\"They\\s+shall\\s+be\\s+mine,\\s+\"\\s+says\\s+the\\s+Lord\\s+of\\s+hosts,\\s+I\\s+in\\s+the\\s+day\\s+wher\\s+I\\s+make\\s+up\\s+my\\s+treasured\\s+possessin,\\s+and\\s+I\\s+will\\s+spare\\s+them\\s+as\\s+a\\s+man\\s+Spares\\s+his\\s+son\\s+who\\s+serves\\s+him\\.\\s+then\\s+once\\s+more\\s+you\\s+shall\\s+see\\s+the\\s+distinction\\s+between\\s+the\\s+righteous\\s+and\\s+the\\s+wicked,\\s+between\\s+one\\s+who\\s+serves\\s+Gad\\s+and\\s+one\\s+who\\s+does\\s+not\\s+serve\\s+himi",
+      "Then those who feared the Lord\nspoke with one another. The Lord\npaid attention and heard them,\nand a book of remembrance was\nwritten before him of these who\nteared the Lord and esteemed his name.\n\"They shall be mine, \" says the\nLord of hosts,\n\"in the day when\nI make up my treasured possession,\nand I will spare them as a man\nspares his son who serves him. Then\nonce more you shall see the\ndistinction between the righteous\nand the wicked, between one who serves\nGod and one who does not serve him.\""
+    ],
+    [
+      "more\\s+on\\s+ess\\s+Solid",
+      "more or\nless solid"
+    ],
+    [
+      "\\-\\.\\-\\s+the\\s+Unrevenled\\s+led",
+      "... the Unrevealed God"
+    ],
+    [
+      "differen't\\s+from\\s+Him,\\s+uttered\\s+these\\s+predictions\\.\\s+the\\s+practice,\\s+moreover,\\s+of\\s+the\\s+savion\\s+or\\s+tis\\s+apostles,",
+      "different from Him, uttered\nthese predictions. the practice,\nmoreover, of the Savior or\nHis apostles,"
+    ],
+    [
+      "And\\s+for\\s+their\\s+saying\\.\\s+We\\s+have\\s+killed\\s+the\\s+a\\s+messenger\\s+of\\s+Jesus,\\s+silan\\s+and\\s+seg\\s+tilled\\s+him\\s+not\\s+nor\\s+did\\s+they\\s+cause\\s+his\\s+death\\s+on\\s+appear\\s+to\\s+them\\s+as\\s+such,\\s+And\\s+certainly\\s+those\\s+who\\s+differ\\s+therein\\s+are\\s+in\\s+doubt\\s+about\\s+it\\.\\s+The\\s+rave\\s+no\\s+chowledge\\s+about\\s+it,\\s+but\\s+only\\s+follow\\s+a\\s+conjectures\\s+and\\s+they\\s+killed\\s+him\\s+not\\s+for\\s+certain\\s+They\\s+did\\s+not\\s+kill\\s+him\\s+this\\s+much\\s+is\\s+certain\\):\\s+Nay,\\s+Allah\\s+exalted\\s+him\\s+in\\s+His\\s+presence\\.",
+      "And for their saying: We\nhave killed the Messiah,\nJesus,\nson of Mary, the messenger of Allah, and they killed him not, nor did they cause his death on the cross, but he was made to appear to them as such. And\ncertainly those who differ therein\nare in\ndoubt about it. They\nhave no knowledge about it,\nbut only follow a conjecture,\nand they killed him not for\ncertain\n(They did not kill him,\nthis much is certain): Nay,\nAllah exalted him in His presence."
+    ],
+    [
+      "For\\s+they\\s+have\\s+healed\\s+the\\s+hunt\\s+of\\s+the\\s+daughter\\s+of\\s+my\\s+people\\s+Slightly,\\s+saying,\\s+Peacę,\\s+peace;\\s+when\\s+no\\s+peace\\.\\s+Were\\s+they\\s+shamed\\s+when\\s+taen\\s+had\\s+committed\\s+abomination\\?\\s+nay,\\s+nay,\\s+they\\s+were\\s+not\\s+at\\s+all\\s+ashamed,\\s+heither\\s+could\\s+there\\s+tore\\s+shall\\s+they\\s+they\\s+shall\\s+be\\s+cast\\s+down,\\s+saith\\s+the\\s+Lord\\.",
+      "For they have healed the hurt\nof the daughter of my people\nslightly, saying, Peace, peace; when there is\nno peace. Were they\nashamed when they had committed\nabomination? nay, they were not\nat all ashamed, neither could they blush; therefore shall they fall among them that fall:\nin the time of their visitation they shall be cast down, saith the Lord."
+    ],
+    [
+      "That\\s+the\\s+perfection\\s+of\\s+his\\s+love\\s+and\\s+the\\s+sincerity\\s+of\\s+his\\s+deserved\\s+affection\\s+formed\\s+for\\s+it\\s+this\\s+inseparable\\s+union\\s+with\\s+Good,\\s+so\\s+that\\s+the\\s+assumption\\s+of\\s+That\\s+soul\\s+was\\s+not\\s+accidental,\\s+or\\s+the\\s+result\\s+of\\s+a\\s+personal\\s+preference,\\s+but\\s+was\\s+conferred\\s+as\\s+the\\s+reward\\s+of\\s+its\\s+virtues,\\s+listen\\s+to\\s+the\\s+prophet\\s+addressing\\s+it\\s+thus\\s+:ithou\\s+hast\\s+loved\\s+righteousness,\\s+and\\s+hated\\s+wickedness:\\s+therefore\\s+the,\\s+they\\s+led,\\s+hath\\s+af\\s+intress\\s+above\\s+thy\\s+fellows,i\\s+As\\s+a\\s+reward\\s+for\\s+its\\s+love,\\s+with\\s+the\\s+sit\\s+a\\s+sadness\\s+tod",
+      "That the perfection of his\nlove and the sincerity of his\ndeserved affection formed for\nit this inseparable union with\nGod, so that the assumption of\nthat soul was not accidental, or\nthe result of a personal preference,\nbut was conferred as the\nreward of its virtues, listen\nto the prophet addressing it\nthus :\"Thou hast loved righteousness,\nand hated wickedness: therefore God, thy God, hat anointed thee with the oil of gladness\nabove thy fellows.\" As a reward for its love, then, it is anointed \nwith the oil of gladness;"
+    ],
+    [
+      "hat\\s+anointed",
+      "hath anointed"
+    ],
+    [
+      "\\bacquined\\b",
+      "acquired"
+    ],
+    [
+      "\\bcounterpant\\b",
+      "counterpart"
+    ],
+    [
+      "\\bOsinis\\b",
+      "Osiris"
+    ],
+    [
+      "\\bditterent\\b",
+      "different"
+    ],
+    [
+      "\\bhinself\\b",
+      "himself"
+    ],
+    [
+      "\\bintormation\\b",
+      "information"
+    ],
+    [
+      "\\bjustity\\b",
+      "justify"
+    ],
+    [
+      "\\bsuccesstul\\b",
+      "successful"
+    ],
+    [
+      "\\bbette\\b",
+      "better"
+    ],
+    [
+      "\\bcarth\\b",
+      "earth"
+    ],
+    [
+      "\\bpowen\\b",
+      "power"
+    ],
+    [
+      "\\bpowertul\\b",
+      "powerful"
+    ],
+    [
+      "\\bsufters\\b",
+      "suffers"
+    ],
+    [
+      "\\btunctions\\b",
+      "functions"
+    ],
+    [
+      "\\bvorld\\b",
+      "world"
+    ],
+    [
+      "\\babore\\b",
+      "above"
+    ],
+    [
+      "\\bbeins\\b",
+      "being"
+    ],
+    [
+      "\\bhoweve\\b",
+      "however"
+    ],
+    [
+      "\\bintantile\\b",
+      "infantile"
+    ],
+    [
+      "\\bmemony\\b",
+      "memory"
+    ],
+    [
+      "\\bneven\\b",
+      "never"
+    ],
+    [
+      "\\bpentect\\b",
+      "perfect"
+    ],
+    [
+      "\\bplople\\b",
+      "people"
+    ],
+    [
+      "\\bpover\\b",
+      "power"
+    ],
+    [
+      "\\bpuritied\\b",
+      "purified"
+    ],
+    [
+      "\\bsatistaction\\b",
+      "satisfaction"
+    ],
+    [
+      "\\bscientitie\\b",
+      "scientific"
+    ],
+    [
+      "\\btherefre\\b",
+      "therefore"
+    ],
+    [
+      "\\btigures\\b",
+      "figures"
+    ],
+    [
+      "\\btollows\\b",
+      "follows"
+    ],
+    [
+      "\\bundestood\\b",
+      "understood"
+    ],
+    [
+      "\\bbefre\\b",
+      "before"
+    ],
+    [
+      "\\bcentainly\\b",
+      "certainly"
+    ],
+    [
+      "\\bdetinition\\b",
+      "definition"
+    ],
+    [
+      "\\bdifter\\b",
+      "differ"
+    ],
+    [
+      "\\bdifterence\\b",
+      "difference"
+    ],
+    [
+      "\\bempinical\\b",
+      "empirical"
+    ],
+    [
+      "\\benengy\\b",
+      "energy"
+    ],
+    [
+      "\\bfamilian\\b",
+      "familiar"
+    ],
+    [
+      "\\binspined\\b",
+      "inspired"
+    ],
+    [
+      "\\bmotits\\b",
+      "motifs"
+    ],
+    [
+      "\\bnatune\\b",
+      "nature"
+    ],
+    [
+      "\\bpanticular\\b",
+      "particular"
+    ],
+    [
+      "\\bsatistied\\b",
+      "satisfied"
+    ],
+    [
+      "\\btherefone\\b",
+      "therefore"
+    ],
+    [
+      "\\bundustood\\b",
+      "understood"
+    ],
+    [
+      "\\baften\\b",
+      "after"
+    ],
+    [
+      "\\bbeanty\\b",
+      "beauty"
+    ],
+    [
+      "\\bbenesis\\b",
+      "Genesis"
+    ],
+    [
+      "\\bcanth\\b",
+      "earth"
+    ],
+    [
+      "\\bcente\\b",
+      "center"
+    ],
+    [
+      "\\bcrucitied\\b",
+      "crucified"
+    ],
+    [
+      "\\bcrucitixion\\b",
+      "crucifixion"
+    ],
+    [
+      "\\bdetences\\b",
+      "defences"
+    ],
+    [
+      "\\beftort\\b",
+      "effort"
+    ],
+    [
+      "\\bidentitied\\b",
+      "identified"
+    ],
+    [
+      "\\binsotar\\b",
+      "insofar"
+    ],
+    [
+      "\\bjustitied\\b",
+      "justified"
+    ],
+    [
+      "\\bknowlelge\\b",
+      "knowledge"
+    ],
+    [
+      "\\bmanitests\\b",
+      "manifests"
+    ],
+    [
+      "\\bmatten\\b",
+      "matter"
+    ],
+    [
+      "\\bparticulan\\b",
+      "particular"
+    ],
+    [
+      "\\bpersonitied\\b",
+      "personified"
+    ],
+    [
+      "\\bpossille\\b",
+      "possible"
+    ],
+    [
+      "\\bpropenties\\b",
+      "properties"
+    ],
+    [
+      "\\bsupestition\\b",
+      "superstition"
+    ],
+    [
+      "\\bsuttering\\b",
+      "suffering"
+    ],
+    [
+      "\\bthost\\b",
+      "Ghost"
+    ],
+    [
+      "\\btield\\b",
+      "field"
+    ],
+    [
+      "\\btinally\\b",
+      "finally"
+    ],
+    [
+      "\\btixed\\b",
+      "fixed"
+    ],
+    [
+      "\\btogetter\\b",
+      "together"
+    ],
+    [
+      "\\btormer\\b",
+      "former"
+    ],
+    [
+      "\\btorward\\b",
+      "forward"
+    ],
+    [
+      "\\btowands\\b",
+      "towards"
+    ],
+    [
+      "\\busetul\\b",
+      "useful"
+    ],
+    [
+      "\\bvintues\\b",
+      "virtues"
+    ],
+    [
+      "\\babsolate\\b",
+      "absolute"
+    ],
+    [
+      "\\babsund\\b",
+      "absurd"
+    ],
+    [
+      "\\baftective\\b",
+      "affective"
+    ],
+    [
+      "\\baftitude\\b",
+      "attitude"
+    ],
+    [
+      "\\bcentainty\\b",
+      "certainty"
+    ],
+    [
+      "\\bcentritugal\\b",
+      "centrifugal"
+    ],
+    [
+      "\\bchoos\\b",
+      "chaos"
+    ],
+    [
+      "\\bconsciousuess\\b",
+      "consciousness"
+    ],
+    [
+      "\\bcontines\\b",
+      "confines"
+    ],
+    [
+      "\\bdesines\\b",
+      "desires"
+    ],
+    [
+      "\\bbetre\\b",
+      "before"
+    ],
+    [
+      "\\bhistorg\\b",
+      "history"
+    ],
+    [
+      "\\bimmontal\\b",
+      "immortal"
+    ],
+    [
+      "\\bimpontant\\b",
+      "important"
+    ],
+    [
+      "\\binvolues\\b",
+      "involves"
+    ],
+    [
+      "\\bleason\\b",
+      "Reason"
+    ],
+    [
+      "\\blibide\\b",
+      "libido"
+    ],
+    [
+      "\\blowen\\b",
+      "lower"
+    ],
+    [
+      "\\bmotit\\b",
+      "motif"
+    ],
+    [
+      "\\bnerely\\b",
+      "merely"
+    ],
+    [
+      "\\bothewise\\b",
+      "otherwise"
+    ],
+    [
+      "\\botten\\b",
+      "often"
+    ],
+    [
+      "\\bpaintul\\b",
+      "painful"
+    ],
+    [
+      "\\bpertectly\\b",
+      "perfectly"
+    ],
+    [
+      "\\bproots\\b",
+      "proofs"
+    ],
+    [
+      "\\bpropenty\\b",
+      "property"
+    ],
+    [
+      "\\bpsycholegy\\b",
+      "psychology"
+    ],
+    [
+      "\\bpuritication\\b",
+      "purification"
+    ],
+    [
+      "\\brelision\\b",
+      "religion"
+    ],
+    [
+      "\\brequine\\b",
+      "require"
+    ],
+    [
+      "\\bretuge\\b",
+      "refuge"
+    ],
+    [
+      "\\brisht\\b",
+      "right"
+    ],
+    [
+      "\\bsacritices\\b",
+      "sacrifices"
+    ],
+    [
+      "\\bschitophrenia\\b",
+      "schizophrenia"
+    ],
+    [
+      "\\bsecause\\b",
+      "because"
+    ],
+    [
+      "\\bselthood\\b",
+      "selfhood"
+    ],
+    [
+      "\\bsigniticant\\b",
+      "significant"
+    ],
+    [
+      "\\bsimilan\\b",
+      "similar"
+    ],
+    [
+      "\\bstandand\\b",
+      "standard"
+    ],
+    [
+      "\\bsufter\\b",
+      "suffer"
+    ],
+    [
+      "\\bsufticient\\b",
+      "sufficient"
+    ],
+    [
+      "\\bsupastition\\b",
+      "superstition"
+    ],
+    [
+      "\\bsustem\\b",
+      "system"
+    ],
+    [
+      "\\bsutticient\\b",
+      "sufficient"
+    ],
+    [
+      "\\bsymbolited\\b",
+      "symbolized"
+    ],
+    [
+      "\\btailure\\b",
+      "failure"
+    ],
+    [
+      "\\btheery\\b",
+      "theory"
+    ],
+    [
+      "\\btinite\\b",
+      "finite"
+    ],
+    [
+      "\\btourth\\b",
+      "fourth"
+    ],
+    [
+      "\\btriend\\b",
+      "friend"
+    ],
+    [
+      "\\babont\\b",
+      "about"
+    ],
+    [
+      "\\baccond\\b",
+      "accord"
+    ],
+    [
+      "\\bal50\\b",
+      "also"
+    ],
+    [
+      "\\baltogethe\\b",
+      "altogether"
+    ],
+    [
+      "\\bandience\\b",
+      "audience"
+    ],
+    [
+      "\\bangued\\b",
+      "argued"
+    ],
+    [
+      "\\banothen\\b",
+      "another"
+    ],
+    [
+      "\\banswe\\b",
+      "answer"
+    ],
+    [
+      "\\bapplarance\\b",
+      "appearance"
+    ],
+    [
+      "\\bbefone\\b",
+      "before"
+    ],
+    [
+      "\\bbehavin\\b",
+      "behavior"
+    ],
+    [
+      "\\bbehavio\\b",
+      "behavior"
+    ],
+    [
+      "\\bbeird\\b",
+      "being"
+    ],
+    [
+      "\\bbeirs\\b",
+      "beings"
+    ],
+    [
+      "\\bbeliere\\b",
+      "believe"
+    ],
+    [
+      "\\bbidogical\\b",
+      "biological"
+    ],
+    [
+      "\\bbriet\\b",
+      "brief"
+    ],
+    [
+      "\\bcaust\\b",
+      "canst"
+    ],
+    [
+      "\\bcharacten\\b",
+      "character"
+    ],
+    [
+      "\\bcharacterited\\b",
+      "characterized"
+    ],
+    [
+      "\\bcirele\\b",
+      "circle"
+    ],
+    [
+      "\\bclengy\\b",
+      "clergy"
+    ],
+    [
+      "\\bconscions\\b",
+      "conscious"
+    ],
+    [
+      "\\bconsciousnes\\b",
+      "consciousness"
+    ],
+    [
+      "\\bconstitate\\b",
+      "constitute"
+    ],
+    [
+      "\\bcontession\\b",
+      "confession"
+    ],
+    [
+      "\\bcontronted\\b",
+      "confronted"
+    ],
+    [
+      "\\bcraty\\b",
+      "crazy"
+    ],
+    [
+      "\\bdesined\\b",
+      "desired"
+    ],
+    [
+      "\\bdestraged\\b",
+      "destroyed"
+    ],
+    [
+      "\\bdetine\\b",
+      "define"
+    ],
+    [
+      "\\bdiffereat\\b",
+      "different"
+    ],
+    [
+      "\\bdifterentiation\\b",
+      "differentiation"
+    ],
+    [
+      "\\bdifticulties\\b",
+      "difficulties"
+    ],
+    [
+      "\\bditticult\\b",
+      "difficult"
+    ],
+    [
+      "territy",
+      "terrify"
+    ],
+    [
+      "a\\s+look\\s+which\\s+will",
+      "a Book which will"
+    ],
+    [
+      "hairyball",
+      "hairy-ball"
+    ],
+    [
+      "\\brepeative\\b",
+      "repetitive"
+    ],
+    [
+      "\\b[Ff]ilus\\b",
+      "Filius"
+    ],
+    [
+      "oncesocialized",
+      "once-socialized"
+    ],
+    [
+      "Osmosis\\s+:\\s+The\\s+process",
+      "Osmosis: The process"
+    ],
+    [
+      "In\\s+Biology\\s+:\\s+A\\s+process",
+      "In Biology: A process"
+    ],
+    [
+      "\\bfaster(?:-\\s*|\\s*)than\\-light\\s+drive\\b",
+      "faster-than-light drive"
+    ],
+    [
+      "\\bself\\-\\s+Inverse\\s+Function\\b",
+      "Self- Inverse Function"
+    ],
+    [
+      "\\bdemonstrated\\s+or\\s+explained\\s+;\\s+obvious\\b",
+      "demonstrated or explained; obvious"
+    ],
+    [
+      "\\bBUT\\s+I\\s+DO\\s+ξ\\b",
+      "BUT I DO"
+    ],
+    [
+      "\\bSee\\s+:\\s+Experience\\s+or\\s+witness\\.",
+      "See: Experience or witness."
+    ],
+    [
+      "\\bSelf\\-Evident\\s+:\\s+Not\\b",
+      "Self-Evident: Not"
+    ],
+    [
+      "\\bSelf\\-\\s+Inverse\\b",
+      "Self-Inverse"
+    ],
+    [
+      "\\bout\\-ofbody\\s+experiences\\b",
+      "out-of-body experiences"
+    ],
+    [
+      "\\bto\\s+me\\s+;\\s+to\\s+have\\b",
+      "to me: to have"
+    ],
+    [
+      "\\bwithin\\s+infinite\\b",
+      "Within infinite"
+    ],
+    [
+      "\\b1/\\s+17/\\s+22\\b",
+      "1/17/22"
+    ],
+    [
+      "\\b1/\\s+19/\\s+22\\b",
+      "1/19/22"
+    ],
+    [
+      "\\b1/\\s+22/\\s+22\\b",
+      "1/22/22"
+    ],
+    [
+      "\\b2\\s+/\\s+5\\s+/\\s+22\\b",
+      "2/5/22"
+    ],
+    [
+      "\\b2\\s+/\\s+6\\s+/\\s+22\\b",
+      "2/6/22"
+    ],
+    [
+      "\\bφάρμακον\\s+:\\s+Means\\b",
+      "φάρμακον: Means"
+    ],
+    [
+      "\\bTeleology\\s+:\\s+The\\s+explanation\\b",
+      "Teleology: The explanation"
+    ],
+    [
+      "\\bMetanoia\\s+:\\s+Mental\\b",
+      "Metanoia: Mental"
+    ],
+    [
+      "\\bAnamnesis\\s+:\\s+The\\b",
+      "Anamnesis: The"
+    ],
+    [
+      "\\b2\\s+/\\s+9\\s+/\\s+22\\b",
+      "2/9/22"
+    ],
+    [
+      "\\bHumor\\s+:\\s+Divine\\b",
+      "Humor: Divine"
+    ],
+    [
+      "\\bMana\\-\\s+Personality\\b",
+      "Mana-Personality"
+    ],
+    [
+      "\\b2\\s+/\\s+13\\s+/\\s+22\\b",
+      "2/13/22"
+    ],
+    [
+      "\\bpurificationbecomes\\b",
+      "purification - becomes"
+    ],
+    [
+      "\\bRest\\s+:\\s+To\\b",
+      "Rest: To"
+    ],
+    [
+      "\\bConnection\\s+\\[sketch:\\s+winged\\s+symbol\\s+on\\s+staff\\]\\s+•\\s+Strength\\s+of\\s+is\\s+a\\s+point\\s+of\\s+connection\\s+action\\s+\\-\\s+In\\s+between\\s+determined\\s+by\\s+is\\s+indeterminate\\s+length\\.\\s+connection\\s+itself\\.",
+      "• Connection [sketch: winged symbol on staff] is a point of action. In between is indeterminate length.\n\n• Strengh of connection is determined by connection itself."
+    ],
+    [
+      "\\-\\s+Societal\\b",
+      "• Societal"
+    ],
+    [
+      "\\b2/\\s+20/\\s+22\\b",
+      "2/20/22"
+    ],
+    [
+      "\\bselfrealization\\b",
+      "self-realization"
+    ],
+    [
+      "\\bsomething\\s+:\\s+ITS\\b",
+      "something: ITS"
+    ],
+    [
+      "\\bPoint\\s+:\\s+A\\s+hypothetical\\b",
+      "Point: A hypothetical"
+    ],
+    [
+      "\\bAutonomy\\s+:\\s+The\\b",
+      "Autonomy: The"
+    ],
+    [
+      "•\\s+•\\s+Connection\\s+\\[sketch:\\s+winged\\s+symbol\\s+on\\s+staff\\]\\s+is\\s+a\\s+point\\s+of\\s+action\\.\\s+In\\s+between\\s+is\\s+indeterminate\\s+length\\.\\s+•\\s+Strengh\\s+of\\s+connection\\s+is\\s+determined\\s+by\\s+connection\\s+itself\\.",
+      "• Connection [sketch: winged symbol on staff] is a point of action. In between is indeterminate length.\n\n• Strength of connection is determined by connection itself."
+    ],
+    [
+      "\\bStrength\\s+of\\s+connection\\s+is\\s+determined\\b",
+      "Strength of connection determined"
+    ],
+    [
+      "\\[diagram:\\s+cross\\s+with\\s+center\\]",
+      "[diagram: cross with center]\n\n- Center\n     -0 (Zero)\n     -BALANCE\n     -INTONATION"
+    ],
+    [
+      "\\bfact\\.\\s+\\-\\-\\s+That\\b",
+      "fact...That"
+    ],
+    [
+      "\\bbelow\\.\\s+thus\\s+thou\\b",
+      "below. Thus thou"
+    ],
+    [
+      "\\bmade\\.\\s+there\\s+are\\b",
+      "made. There are"
+    ],
+    [
+      "\\breligious\\s+truths\\b",
+      "Religious truths"
+    ],
+    [
+      "\\bMiracle\\s+:\\s+A\\s+surprising\\b",
+      "Miracle: A surprising"
+    ],
+    [
+      "\\bthe\\s+\"filus\\s+solis\\s+et\\s+lunae\"\\s+is\\b",
+      "The \"filus solis et lunae\" is"
+    ],
+    [
+      "\\bquickknowing\\b",
+      "quick-knowing"
+    ],
+    [
+      "\\bthe\\s+answer\\b",
+      "The answer"
+    ],
+    [
+      "\\bDefinition\\s+:\\s+An\\b",
+      "Definition: An"
+    ],
+    [
+      "\\bMeaning\\s+:\\s+What\\b",
+      "Meaning: What"
+    ],
+    [
+      "\\bNothing\\s+less\\s+will\\s+do\\s+;\\s+there\\b",
+      "Nothing less will do; there"
+    ],
+    [
+      "\\bAuto\\s+Suggestion\\s+:\\s+The\\b",
+      "Auto Suggestion: The"
+    ],
+    [
+      "\\bSELF\\-\\s+EXPRESSION\\b",
+      "SELF-EXPRESSION"
+    ],
+    [
+      "\\bthe\\s+emotional\\b",
+      "The emotional"
+    ],
+    [
+      "\"this\\s+quality\\b",
+      "\"This quality"
+    ],
+    [
+      "\\bthis\\s+was\\b",
+      "This was"
+    ],
+    [
+      "\\bdoublebodied\\b",
+      "double-bodied"
+    ],
+    [
+      "\\bfierybodied\\b",
+      "fiery-bodied"
+    ],
+    [
+      "\\bthe\\s+symbols\\s+it\\s+produces\\b",
+      "The symbols it produces"
+    ],
+    [
+      "\\-\\s+All\\s+passion\\s+is\\s+a\\s+challenge\\b",
+      "• All passion is a challenge"
+    ],
+    [
+      "\\bShvetashvatara\\s+:\\s+The\\b",
+      "Shvetashvatara: The"
+    ],
+    [
+      "\\bpurest\\s+Attainment\\b",
+      "Purest Attainment"
+    ],
+    [
+      "\\-\\s+Primitive\\s+methods\\b",
+      "• Primitive methods"
+    ],
+    [
+      "\\-\\s+Just\\s+as\\s+the\\s+sun,",
+      "• Just as the sun,"
+    ],
+    [
+      "\\ballenveloping\\b",
+      "all-enveloping"
+    ],
+    [
+      "\\-\\s+Any\\s+kind\\s+of\\s+excitement\\b",
+      "• Any kind of excitement"
+    ],
+    [
+      "\\bit\\s+positive\\b",
+      "if positive"
+    ],
+    [
+      "\\bwellknown\\b",
+      "well-known"
+    ],
+    [
+      "\\bsenses\\s+;\\s+it\\s+only\\b",
+      "senses; it only"
+    ],
+    [
+      "\\boriginated\\s+;\\s+for\\b",
+      "originated; for"
+    ],
+    [
+      "\\-\\s+Root:\\s+The\\s+basic\\b",
+      "• Root: The basic"
+    ],
+    [
+      "\\-\\s+In\\s+the\\s+myths\\b",
+      "• In the myths"
+    ],
+    [
+      "\\bfiresymbol\\b",
+      "fire-symbol"
+    ],
+    [
+      "\\bBeing\\s+\\-\\-\\-\\s+Vicious\\b",
+      "Being...Vicious"
+    ],
+    [
+      "\\bthe\\s+same\\s+thing\\b",
+      "The same thing"
+    ],
+    [
+      "\\-\\s+This\\s+tendency\\s+to\\s+autonomy\\b",
+      "• This tendency to autonomy"
+    ],
+    [
+      "\\bthe\\s+Self,\\s+as\\s+a\\b",
+      "The Self, as a"
+    ],
+    [
+      "\\bNigeria\\s+:\\s+31%\\s+\\-\\s+Southern\\s+China\\s+:\\s+22%\\s+\\-\\s+Cameroon,\\s+Congo\\s+\\&\\s+Western\\s+Bantu\\s+Peoples\\s+:\\s+13%\\s+\\-\\s+England\\s+\\&\\s+Northwestern\\s+Europe\\s+:\\s+6%\\s+\\-\\s+Mali\\s+:\\s+6%\\s+\\-\\s+Germanic\\s+Europe\\s+:\\s+5%\\s+\\-\\s+Ireland\\s+:\\s+4%",
+      "Nigeria: 31%\n- Southern China: 22%\n- Cameroon, Congo & Western Bantu Peoples: 13%\n- England & Northwestern Europe: 6%\n- Mali: 6%\n- Germanic Europe: 5%\n- Ireland: 4%"
+    ],
+    [
+      "\\bMOM\\s+\\(DNA\\s+Ancestry\\)\\s+\\-\\s+Spain\\s+:\\s+37%\\s+\\-\\s+Portugal:\\s+22%\\s+\\-\\s+Senegal\\s+:\\s+6%\\s+\\-\\s+Benin\\s+\\&\\s+Togo\\s+:\\s+6%\\s+\\-\\s+Indigenous\\s+Haiti\\s+\\&\\s+Dominican\\s+Republic\\s+:\\s+5%",
+      "MOM (DNA Ancestry)\n- Spain: 37%\n- Portugal: 22%\n- Senegal: 6%\n- Benin & Togo: 6%\n- Indigenous Haiti & Dominican Republic: 5%"
+    ],
+    [
+      "\\bNigeria\\s+:\\s+5%\\s+\\-\\s+Northern\\s+Africa\\s+:\\s+5%\\s+\\-\\s+Mali\\s+:\\s+5%\\s+\\-\\s+Cameroon,\\s+Congo\\s+\\&\\s+Western\\s+Bantu\\s+Peoples\\s+:\\s+5%",
+      "Nigeria: 5%\n- Northern Africa: 5%\n- Mali: 5%\n- Cameroon, Congo & Western Bantu Peoples: 5%"
+    ],
+    [
+      "\\bparlorgame\\b",
+      "parlor-game"
+    ],
+    [
+      "\\-\\s+PRONOIA:\\s+World\\s+is\\b",
+      "• PRONOIA: World is"
+    ],
+    [
+      "\\-\\s+The\\s+\"SPICE\"\\s+must\\s+FLOW\\b",
+      "• The \"SPICE\" must FLOW"
+    ],
+    [
+      "\\-\\s+LAW\\s+IS\\s+THE\\s+ULTIMATE\\b",
+      "• LAW IS THE ULTIMATE"
+    ],
+    [
+      "\\-\\s+Worms\\s+attack\\s+all\\s+rhythmic\\s+vibrations\\b",
+      "• Worms attack all rhythmic vibrations"
+    ],
+    [
+      "\\-\\s+When\\s+you\\s+observe\\b",
+      "• When you observe"
+    ],
+    [
+      "\\[diagram:\\s+Lens\\s+and\\s+functions\\]",
+      "[diagram: Lens and functions]\n\n• Lens\n• Endopsychic Functions\n• MEMORY"
+    ],
+    [
+      "\\-\\s+Temporary\\s+Magic\\s+Spell\\s+\\-\\s+Limited\\s+Identity\\s+\\-\\s+Insurance\\b",
+      "• Temporary Magic Spell\n• Limited Identity\n• Insurance"
+    ],
+    [
+      "\\-\\s+\"The\\s+truth\\s+is\\s+you're\\s+a\\s+god\\s+and\\s+you're\\s+confused\\.\"",
+      "• \"The truth is you're a god and you're confused.\""
+    ],
+    [
+      "\\bthese\\s+movements\\b",
+      "These movements"
+    ],
+    [
+      "\\bperson\\.\\s+you\\s+are\\b",
+      "person. You are"
+    ],
+    [
+      "∴\\s+Therefore\\s+you\\b",
+      "... Therefore you"
+    ],
+    [
+      "\\-\\s+Acts\\s+in\\s+reverse\\b",
+      "• Acts in reverse"
+    ],
+    [
+      "\\-\\s+Auto\\-Immune\\s+Disorders\\b",
+      "• Auto-Immune Disorders"
+    ],
+    [
+      "\\bthere\\s+is\\s+danger\\b",
+      "There is danger"
+    ],
+    [
+      "\\b3/12\\s+/22\\b",
+      "3/12/22"
+    ],
+    [
+      "\\bdevelopment\\-\\s+When\\s+babies\\b",
+      "development. When babies"
+    ],
+    [
+      "\\-\\s+For\\s+dreams\\s+are\\s+always\\b",
+      "• For dreams are always"
+    ],
+    [
+      "\\bselfregulating\\b",
+      "self-regulating"
+    ],
+    [
+      "•\\s+\"\\s+I\\s+mean\\s+that\\s+there\\s+is\\b",
+      "• \"I mean that there is"
+    ],
+    [
+      "\\binvestigation\\s+\\-\\s+Study\\s+and\\b",
+      "investigation. Study and"
+    ],
+    [
+      "\\-\\s+Through\\s+his\\s+language\\b",
+      "• Through his language"
+    ],
+    [
+      "\\bthe\\s+spirit\\s+underlying\\b",
+      "The spirit underlying"
+    ],
+    [
+      "\\-\\s+Before\\s+we\\s+construct\\b",
+      "• Before we construct"
+    ],
+    [
+      "\\bsight\\.\\s+therefore\\s+we\\s+never\\b",
+      "sight. Therefore we never"
+    ],
+    [
+      "\\-\\s+Sum\\s+total\\s+of\\s+your\\b",
+      "• Sum total of your"
+    ],
+    [
+      "\\bCause\\s+\\+\\s+Effect\\s+\\(Root\\)\\s+\\(Fruit\\)",
+      "Cause (Root) + Effect (Fruit)"
+    ],
+    [
+      "\"\\s+I\\s+will\\s+deal\\s+with\\b",
+      "\"I will deal with"
+    ],
+    [
+      "\\bdead—\\s+that\\s+is\\s+novel\\s+and\\b",
+      "dead — that is novel and"
+    ],
+    [
+      "\\bPeace\\s+:\\s+Freedom\\b",
+      "Peace: Freedom"
+    ],
+    [
+      "\\-\\s+As\\s+a\\s+young\\s+man\\s+marries\\b",
+      "• As a young man marries"
+    ],
+    [
+      "\\-\\s+Retaliation\\s+includes\\b",
+      "• Retaliation includes"
+    ],
+    [
+      "\\{\\s+A\\s+\\+\\s+D\\s+=\\s+A\\s+\\{\\s+A\\s+\\-\\s+D\\s+=\\s+A\\b",
+      "{ A + 0 = A { A - 0 = A"
+    ],
+    [
+      "\\-\\s+Blessed\\s+are\\s+those\\b",
+      "• Blessed are those"
+    ],
+    [
+      "\\-\\s+\\[sketch:\\s+Child\\s+of\\s+Mine\\]",
+      "• [sketch: Child of Mine]"
+    ],
+    [
+      "\\-\\s+Psychological\\s+Integrity\\b",
+      "• Psychological Integrity"
+    ],
+    [
+      "\"\\s+Yet\\s+you\\s+ask\\b",
+      "• \"Yet you ask"
+    ],
+    [
+      "\"I\\s+said\\s+to\\s+their\\b",
+      "I said to their"
+    ],
+    [
+      "\\byour\\s+God\\.",
+      "your God.\""
+    ],
+    [
+      "\\bpre\\-\\s+Christian\\s+motif\\b",
+      "pre-Christian motif"
+    ],
+    [
+      "\\b3\\s+/\\s+31\\s+/\\s+22\\b",
+      "3/31/22"
+    ],
+    [
+      "\\braison\\s+d'être:\\s+the\\b",
+      "Raison d'être: the"
+    ],
+    [
+      "\\-\\s+But\\s+I\\s+will\\s+judge\\b",
+      "• But I will judge"
+    ],
+    [
+      "\\-\\s+As\\s+for\\s+you\\b",
+      "• As for you"
+    ],
+    [
+      "\\-\\s+For\\s+this\\s+is\\s+what\\b",
+      "• For this is what"
+    ],
+    [
+      "\\-\\s+The\\s+Lord\\s+Will\\b",
+      "• The Lord Will"
+    ],
+    [
+      "\\-\\s+Israel\\s+=\\s+Variable\\b",
+      "• Israel = Variable"
+    ],
+    [
+      "\\-\\s+It\\s+is\\s+a\\s+great\\s+mistake\\b",
+      "• It is a great mistake"
+    ],
+    [
+      "\\bthe\\s+former\\s+shows\\b",
+      "The former shows"
+    ],
+    [
+      "\\bthe\\s+delusional\\b",
+      "The delusional"
+    ],
+    [
+      "\\bvanishedbecause\\b",
+      "vanished - because"
+    ],
+    [
+      "\\breally\\s+after\\s+:\\s+the\\s+unconscious\\b",
+      "really after: the unconscious"
+    ],
+    [
+      "\\bgod\\s+of\\s+me\\s+:\\s+that\\b",
+      "god of me: that"
+    ],
+    [
+      "\\bwhat\\s+I\\s+thought\\s+:",
+      "what I thought:"
+    ],
+    [
+      "\"\\s+I\\s+am\\s+surely\\s+not\\s+a\\s+god\\b",
+      "\"I am surely not a god"
+    ],
+    [
+      "\\bfulfilled\\s+that\\s+need\\s+;\\s+you\\b",
+      "fulfilled that need; you"
+    ],
+    [
+      "\\-\\s+\"Are\\s+all\\s+forms\\s+of\\b",
+      "• \"Are all forms of"
+    ],
+    [
+      "\"Seek\\s+me\\s+and\\s+live\";",
+      "Seek me and live;"
+    ],
+    [
+      "\\-\\.\\.\\s+his\\s+name\\.\\.\\.\\s+There\\s+are\\b",
+      "...his name...There are"
+    ],
+    [
+      "\\bIniquity\\s+:\\s+Immoral\\b",
+      "Iniquity: Immoral"
+    ],
+    [
+      "\\-\\s+If\\s+you\\s+will\\s+walk\\b",
+      "• If you will walk"
+    ],
+    [
+      "\\-\\s+Not\\s+by\\s+might\\b",
+      "• Not by might"
+    ],
+    [
+      "\\-\\s+These\\s+are\\s+the\\b",
+      "• These are the"
+    ],
+    [
+      "\\byou\\s+are\\s+to\\s+do\\s+:\\s+Speak\\b",
+      "you are to do: Speak"
+    ],
+    [
+      "\\bthe\\s+Lord,\\s+who\\b",
+      "The Lord, who"
+    ],
+    [
+      "\\bis\\s+ablethough\\b",
+      "is able - though"
+    ],
+    [
+      "\\-\\s+Even\\s+though\\s+our\\b",
+      "• Even though our"
+    ],
+    [
+      "\\-\\s+Subset\\s+A\\b",
+      "• Subset A"
+    ],
+    [
+      "\\-\\s+These\\s+phenomena\\b",
+      "• These phenomena"
+    ],
+    [
+      "\\-\\s+UNION\\b",
+      "• UNION"
+    ],
+    [
+      "\\-\\s+If\\s+\"uncontrolled,\"",
+      "• If \"uncontrolled,\""
+    ],
+    [
+      "\\-\\s+The\\s+\"Invisibles\"\\s+further\\b",
+      "• The \"Invisibles\" further"
+    ],
+    [
+      "\\-\\s+It\\s+is\\s+a\\s+psychological\\b",
+      "• It is a psychological"
+    ],
+    [
+      "\\bthemfor\\s+intellectuals\\b",
+      "them - for intellectuals"
+    ],
+    [
+      "\\bselfassurance\\b",
+      "self-assurance"
+    ],
+    [
+      "\\-\\s+\\-\\s+factor\\s+exists\\b",
+      "...factor exists"
+    ],
+    [
+      "\\bSchrenck\\s+\\-\\s+Notzing\\b",
+      "Schrenck-Notzing"
+    ],
+    [
+      "\"subconscious\"\\s+ego\\s+came\\s+out\\s+just\\s+when\\s+the\\s+movement\\s+in\\s+Germany\\s+had\\s+reached\\s+its\\s+climax\\.\\s+All\\b",
+      "\"subconscious\" ego came out just when the movement in Germany had reached its climax.\n\n1853-1915\n\nAll"
+    ],
+    [
+      "\\b1853\\-1915\\b",
+      "Margin Note: Years 1853-1915"
+    ],
+    [
+      "\\-\\.\\.\\s+the\\s+minds\\b",
+      "... the minds"
+    ],
+    [
+      "\\-\\s+Abreaction:\\s+A\\s+psychoanalytical\\b",
+      "• Abreaction: A psychoanalytical"
+    ],
+    [
+      "\\-\\s+The\\s+Question\\s+of\\s+Medical\\s+Intervention\\b",
+      "• The Question of Medical Intervention"
+    ],
+    [
+      "\\.\\.\\.factor\\s+exists\\b",
+      "... factor exists"
+    ],
+    [
+      "\\.\\.\\.and\\s+impels\\s+him\\b",
+      "... and impels him"
+    ],
+    [
+      "\\bthe\\s+question\\s+of\\s+relationship\\b",
+      "The question of relationship"
+    ],
+    [
+      "\\bthe\\s+practice\\b",
+      "The practice"
+    ],
+    [
+      "\\bselfimportance\\b",
+      "self-importance"
+    ],
+    [
+      "\\badulthood\\s+\\-\\s+And\\s+not\\b",
+      "adulthood. And not"
+    ],
+    [
+      "\\bvertical\\s+reference\\b",
+      "Vertical reference"
+    ],
+    [
+      "\\-\\s+Do\\s+not\\s+fear,",
+      "• Do not fear,"
+    ],
+    [
+      "\\-\\s+This\\s+is\\s+what\\s+the\\b",
+      "• This is what the"
+    ],
+    [
+      "\\-\\s+The\\s+sun\\s+will\\s+no\\s+more\\b",
+      "• The sun will no more"
+    ],
+    [
+      "\\bwellthought\\b",
+      "well-thought"
+    ],
+    [
+      "\\bdo\\s+a\\s+job\\s+\\.\\.\\.\\s+the\\b",
+      "do a job... the"
+    ],
+    [
+      "\\bI\\-\\s+AM\\s+of\\s+man\\b",
+      "I-AM of man"
+    ],
+    [
+      "\\-\\s+the\\s+Unobstructed\\b",
+      "- The Unobstructed"
+    ],
+    [
+      "\\bParallelism\\s+:\\s+Interpret\\s+psychological\\b",
+      "Parallelism: Interpret psychological"
+    ],
+    [
+      "\\-\\s+THE\\s+OBSTRUCTED\\s+UNIVERSE\\b",
+      "• THE OBSTRUCTED UNIVERSE"
+    ],
+    [
+      "\\-\\s+That\\s+which\\s+is\\s+true\\b",
+      "• That which is true"
+    ],
+    [
+      "\\-\\s+How\\s+can\\s+you\\s+say\\b",
+      "• How can you say"
+    ],
+    [
+      "\\-\\s+Curse\\s+:\\s+Punishment\\b",
+      "• Curse: Punishment"
+    ],
+    [
+      "\\-\\s+Indignation\\s+:\\s+Anger\\b",
+      "• Indignation: Anger"
+    ],
+    [
+      "\\bthe\\s+Power\\s+of\\s+Ra\\b",
+      "The Power of Ra"
+    ],
+    [
+      "\\bfuture\\.\\s+then\\s+you\\b",
+      "future. Then you"
+    ],
+    [
+      "\\-\\s+Requires\\s+a\\s+HIGH\\s+ENOUGH\\b",
+      "• Requires a HIGH ENOUGH"
+    ],
+    [
+      "\\-\\s+EXISTENCE\\s+=\\s+CREATION\\b",
+      "• EXISTENCE = CREATION"
+    ],
+    [
+      "\\bAcme\\s+:\\s+the\\s+point\\b",
+      "Acme: The point"
+    ],
+    [
+      "\\-\\s+Orthic\\s+Motion\\b",
+      "• Orthic Motion"
+    ],
+    [
+      "\\-\\s+EARTH:\\s+OBSTRUCTED\\b",
+      "• EARTH: OBSTRUCTED"
+    ],
+    [
+      "\\-\\s+WATER:\\s+UNOBSTRUCTED\\b",
+      "• WATER: UNOBSTRUCTED"
+    ],
+    [
+      "\\-\\s+WATER\\s+OF\\s+LIFE\\b",
+      "• WATER OF LIFE"
+    ],
+    [
+      "\\bconsciousnessquality\\b",
+      "consciousness-quality"
+    ],
+    [
+      "\\bthe\\s+intensity\\s+of\\s+their\\s+color\\b",
+      "The intensity of their color"
+    ],
+    [
+      "\\-\\s+SCRIPTURE\\s+is\\s+a\\s+Moral\\b",
+      "• SCRIPTURE is a Moral"
+    ],
+    [
+      "\\-\\s+YOUR\\s+HIGHER\\s+SELF\\b",
+      "• YOUR HIGHER SELF"
+    ],
+    [
+      "\\-\\s+The\\s+people\\s+were\\s+amazed\\b",
+      "• The people were amazed"
+    ],
+    [
+      "\\-\\s+The\\s+Sabbath\\s+was\\s+made\\b",
+      "• The Sabbath was made"
+    ],
+    [
+      "\\-\\s+This\\s+is\\s+what\\s+the\\s+kingdom\\b",
+      "• This is what the kingdom"
+    ],
+    [
+      "\\-\\s+Senses\\s+are\\s+used\\b",
+      "• Senses are used"
+    ],
+    [
+      "\\bPsychosynthesis\\s+:\\s+Every\\b",
+      "Psychosynthesis: Every"
+    ],
+    [
+      "\\bLoophole\\s+:\\s+An\\s+ambiguity\\b",
+      "Loophole: An ambiguity"
+    ],
+    [
+      "\\-\\s+No\\s+man's\\s+land\\b",
+      "• No man's land"
+    ],
+    [
+      "\\bextended\\s+to\\s+:\\s+As\\s+a\\s+man\\b",
+      "extended to: As a man"
+    ],
+    [
+      "\\.\\.\\.\\s+the\\s+simplicities\\s+of\\s+truth\\b",
+      "... The simplicities of truth"
+    ],
+    [
+      "\\bholierthan\\-thou\\s+stuff\\b",
+      "holier-than-thou stuff"
+    ],
+    [
+      "\"\\s+NOTHING\\s+THAT\\s+HAPPENS\\b",
+      "• NOTHING THAT HAPPENS"
+    ],
+    [
+      "\\-\\s+Equity\\s+:\\s+Fair\\s+and\\s+impartial\\.",
+      "• Equity: Fair and impartial."
+    ],
+    [
+      "\\-\\s+Lack\\s+of\\s+discrimination\\b",
+      "• Lack of discrimination"
+    ],
+    [
+      "\\-\\s+At\\s+this\\s+the\\s+Jews\\b",
+      "• At this the Jews"
+    ],
+    [
+      "\\-\\s+It\\s+is\\s+the\\s+Spirit\\b",
+      "• It is the Spirit"
+    ],
+    [
+      "\\bemployercondoned\\b",
+      "employer-condoned"
+    ],
+    [
+      "\\bopinionswhether\\b",
+      "opinions - whether"
+    ],
+    [
+      "\\bselfcriticism\\b",
+      "self-criticism"
+    ],
+    [
+      "\\.\\s+have\\s+a\\s+name\\b",
+      "... have a name"
+    ],
+    [
+      "\\bthis\\s+powerful\\s+development\\b",
+      "This powerful development"
+    ],
+    [
+      "\\bthe\\s+Lord\\s+your\\s+God\\b",
+      "The Lord your God"
+    ],
+    [
+      "\\bthere\\s+you\\s+saw\\s+how\\b",
+      "There you saw how"
+    ],
+    [
+      "\\bThomas\\s+Aquinas\\s+:\\s+6\\s+sins\\b",
+      "Thomas Aquinas: 6 sins"
+    ],
+    [
+      "\\bEndure\\s+:\\s+Hard\\s+\\(en\\)",
+      "Endure: Hard (en)"
+    ],
+    [
+      "\\bwarning\\-\\s+He\\s+says\\b",
+      "warning. He says"
+    ],
+    [
+      "\\-\\s+A\\s+hostile\\s+work\\b",
+      "• A hostile work"
+    ],
+    [
+      "\\-\\s+Psychopathy\\s+in\\s+the\\s+workplace\\b",
+      "• Psychopathy in the workplace"
+    ],
+    [
+      "\\-\\s+While\\s+Rome\\s+Burns\\b",
+      "• While Rome Burns"
+    ],
+    [
+      "\\bEmperor\\s+Nero\\s+:\\s+One\\b",
+      "Emperor Nero: One"
+    ],
+    [
+      "\\-\\s+Entitlement:\\s+In\\s+psychology\\b",
+      "• Entitlement: In psychology"
+    ],
+    [
+      "\\-\\s+Whatever\\s+you\\s+know\\b",
+      "• Whatever you know"
+    ],
+    [
+      "\\bIt's\\s+keynote\\s+was\\s+invariably\\b",
+      "Its keynote was invariably"
+    ],
+    [
+      "\\beternalfeminine\\b",
+      "eternal-feminine"
+    ],
+    [
+      "\\-\\s+the\\s+progressive\\s+revolutionary\\b",
+      "• The progressive revolutionary"
+    ],
+    [
+      "\\-\\s+Reconcile\\s+conflicting\\b",
+      "• Reconcile conflicting"
+    ],
+    [
+      "\\bselfsufficient\\b",
+      "self-sufficient"
+    ],
+    [
+      "\\bHeaven\\s+and\\s+earth\"\\s+:\\s+bounds\\b",
+      "Heaven and earth\": bounds"
+    ],
+    [
+      "\\binwardlooking\\b",
+      "inward-looking"
+    ],
+    [
+      "\\bachieve\\s+it\\.\\s+the\\s+Eternal\\b",
+      "achieve it. The Eternal"
+    ],
+    [
+      "\\-\\s+That\\s+intuitive\\s+certainty\\b",
+      "• That intuitive certainty"
+    ],
+    [
+      "\\-\\s+A\\s+NEW\\s+CREATION\\s+HAS\\b",
+      "• A NEW CREATION HAS"
+    ],
+    [
+      "\\-\\s+By\\s+their\\s+fruits\\b",
+      "• By their fruits"
+    ],
+    [
+      "\\-\\s+Decisions\\s+need\\s+to\\s+be\\s+based\\b",
+      "• Decisions need to be based"
+    ],
+    [
+      "\\bthen\\s+life,\\s+your\\s+true\\b",
+      "Then life, your true"
+    ],
+    [
+      "\\-\\s+Doublespeak:\\s+The\\s+ability\\s+to\\s+lie\\b",
+      "• Doublespeak: The ability to lie"
+    ],
+    [
+      "\\-\\s+It\\s+is\\s+not\\s+the\\s+words\\b",
+      "• It is not the words"
+    ],
+    [
+      "\\-\\s+Be\\s+still\\s+and\\s+KNOW\\b",
+      "• Be still and KNOW"
+    ],
+    [
+      "\\-\\s+Awakened\\s+Consciousness:",
+      "• Awakened Consciousness:"
+    ],
+    [
+      "\\-\\s+Ye\\s+shall\\s+not\\s+need\\b",
+      "• Ye shall not need"
+    ],
+    [
+      "\\bmanmade\\b",
+      "man-made"
+    ],
+    [
+      "\\-\\s+Stop\\s+trying\\s+to\\s+change\\b",
+      "• Stop trying to change"
+    ],
+    [
+      "\\-\\.\\.\\s+the\\s+world\\s+alone\\b",
+      "... the world alone"
+    ],
+    [
+      "\\bChristmas\\s+:\\s+Nadir\\b",
+      "Christmas: Nadir"
+    ],
+    [
+      "\\-\\s+\"\\s+You\\s+are\\s+free\\b",
+      "• \"You are free"
+    ],
+    [
+      "'\\s+You\\s+mus\\b",
+      "'You mus"
+    ],
+    [
+      "\\bsay,\\s+'\\s+You\\s+must\\b",
+      "say, 'You must"
+    ],
+    [
+      "\"\\s+Did\\s+God\\b",
+      "\"Did God"
+    ],
+    [
+      "\"\\s+We\\s+may\\s+eat\\b",
+      "\"We may eat"
+    ],
+    [
+      "\\bdid\\s+say\\s+,\\s+'\\s+You\\s+must\\b",
+      "did say, 'You must"
+    ],
+    [
+      "\\bgarden\\s+,\\s+and\\b",
+      "garden, and"
+    ],
+    [
+      "\"\\s+You\\s+will\\s+not\\s+certainly\\b",
+      "\"You will not certainly"
+    ],
+    [
+      "\\byou\\s+will\\s+die\\.\\s+'\\s+\"",
+      "you will die.'\""
+    ],
+    [
+      "\\bevil\\.\\s+\"",
+      "evil.\""
+    ],
+    [
+      "\\bflaming\\s+sword\\)\\s+;\\s+to\\s+guard\\b",
+      "flaming sword); to guard"
+    ],
+    [
+      "\\-\\s+obfuscates\\b",
+      "- Obfuscates"
+    ],
+    [
+      "\\-\\s+Astray\\s+:\\s+Away\\b",
+      "• Astray: Away"
+    ],
+    [
+      "\\-\\-\\-\\s+falling\\s+prey\\s+to\\s+nihilistic\\b",
+      "... falling prey to nihilistic"
+    ],
+    [
+      "\\bcertainty\\s+:\\s+the\\s+group\\b",
+      "certainty: the group"
+    ],
+    [
+      "\\bindividual\\.\\s+the\\s+individual\\b",
+      "individual. The individual"
+    ],
+    [
+      "\\bis\\s+not\\s+individual\\s+:\\s+the\\b",
+      "is not individual: the"
+    ],
+    [
+      "\\.\\.\\s+masculine\\s+is\\s+the\\b",
+      "... masculine is the"
+    ],
+    [
+      "\\bdramatically\\s+;\\s+symbolically\\b",
+      "dramatically; symbolically"
+    ],
+    [
+      "\\-\\s+On\\s+these\\s+two\\b",
+      "• On these two"
+    ],
+    [
+      "\\-\\-\\-\\s+potential,\"\\s+it\\s+\"goes\\b",
+      "… potential,\" it \"goes"
+    ],
+    [
+      "\\.\\.\\.\\s+the\\s+revealed\\s+tracts\\b",
+      "... The revealed tracts"
+    ],
+    [
+      "\\bsocalled\\b",
+      "so-called"
+    ],
+    [
+      "\\-\\s+Spell:\\s+An\\s+ability\\b",
+      "• Spell: An ability"
+    ],
+    [
+      "\\bexpectancy\\s+\\-\\s+This\\s+stillness\\b",
+      "expectancy. This stillness"
+    ],
+    [
+      "'\\s+Do\\s+not\\s+be\\s+afraid\\b",
+      "• Do not be afraid"
+    ],
+    [
+      "\\-\\s+\\-\\s+outer\\s+world\\s+of\\s+form\\.",
+      "... outer world of form."
+    ],
+    [
+      "•\\s+Shun\\s+:\\s+Persistently\\s+avoid\\b",
+      "• Shun: Persistently avoid"
+    ],
+    [
+      "\\bDid\\s+you\\s+ask\\s+me\\s+to\\s+name\\b",
+      "• Did you ask me to name"
+    ],
+    [
+      "\\-\\s+But,\\s+you\\s+see,",
+      "• But, you see,"
+    ],
+    [
+      "\\-\\s+You\\s+want\\s+to\\s+be\\s+yourself\\b",
+      "• You want to be yourself"
+    ],
+    [
+      "\\-\\s+I\\s+live\\s+in\\s+the\\s+future\\.",
+      "• I live in the future."
+    ],
+    [
+      "\\-\\s+\"\\s+No\\s+man\\s+can\\s+walk\\b",
+      "• \"No man can walk"
+    ],
+    [
+      "\\bour\\s+energy\\-",
+      "our energy."
+    ],
+    [
+      "•\\s+Woman\\s+:\\s+womb\\s+in\\s+man\\b",
+      "• Woman: womb in man"
+    ],
+    [
+      "\\bWife\\s+:\\s+Marriage\\s+of\\s+earth\\b",
+      "Wife: Marriage of earth"
+    ],
+    [
+      "\\bHeaven\\s+\\.\\.\\.\\s+To\\s+such\\s+a\\s+man\\b",
+      "Heaven... To such a man"
+    ],
+    [
+      "\\ballthe\\s+eternal\\b",
+      "all - the eternal"
+    ],
+    [
+      "\\bMan:\\s+the\\s+Word\\b",
+      "Man: The Word"
+    ],
+    [
+      "\\bCause\\s+Célèbre\\s+:\\s+An\\s+issue\\b",
+      "Cause Célèbre: An issue"
+    ],
+    [
+      "\\bSlavery\\s+:\\s+\\(\\s+Voluntary\\s+\\)\\s+Entered\\b",
+      "Slavery: (Voluntary) Entered"
+    ],
+    [
+      "\\bposthypnotic\\b",
+      "post-hypnotic"
+    ],
+    [
+      "\\-\\s+Since\\s+God,\\s+One,\\s+is\\s+individual\\b",
+      "• Since God, One, is individual"
+    ],
+    [
+      "\\bChrist\\s+:\\s+Greek\\s+word\\s+for\\s+oil\\.",
+      "Christ: Greek word for oil."
+    ],
+    [
+      "\\bVirtually\\s+all\\s+the\\s+great\\s+societal\\s+evils\\s+:\\s+Slavery\\b",
+      "Virtually all the great societal evils:\nSlavery"
+    ],
+    [
+      "\\bMicro\\-\\s+Persona\\s+:\\s+Be\\s+good\\b",
+      "Micro- Persona: Be good"
+    ],
+    [
+      "\\bMacro\\s+•\\s+Societal\\s+:\\s+Speak\\b",
+      "Macro • Societal: Speak"
+    ],
+    [
+      "\\-\\s+Black\\s+slavery\\s+was\\s+made\\s+possible\\b",
+      "• Black slavery was made possible"
+    ],
+    [
+      "\\-\\s+Holocaust:\\s+Jews\\b",
+      "• Holocaust: Jews"
+    ],
+    [
+      "\\-\\s+Communist\\s+Totalitarianism:",
+      "• Communist Totalitarianism:"
+    ],
+    [
+      "\\-\\s+There's\\s+only\\s+so\\s+much\\b",
+      "• There's only so much"
+    ],
+    [
+      "\"we\\s+shall\\s+be\\s+changed\\b",
+      "\"We shall be changed"
+    ],
+    [
+      "\\bDevil\\s+:\\s+Lived\\b",
+      "Devil: Lived"
+    ],
+    [
+      "\\bcheat\\s+the\\s+cosmic\\s+law\\s+\\.\\.\\.",
+      "cheat the cosmic law..."
+    ],
+    [
+      "\\.\\.\\s+forgiven\\s+here\\s+and\\s+now\\b",
+      "... forgiven here and now"
+    ],
+    [
+      "\\bwellbeing\\b",
+      "well-being"
+    ],
+    [
+      "\\bphysiology\\s+\\.\\.\\.\\s+sand\\b",
+      "physiology... sand"
+    ],
+    [
+      "•\\s+4th\\s+Dimension\\s+:\\s+Time\\s+•\\s+5th\\s+Dimension\\s+:\\s+Consciousness\\s+•\\s+6th\\s+Dimension\\s+:\\s+Identity\\b",
+      "• 4th Dimension: Time\n\n• 5th Dimension: Consciousness\n\n• 6th Dimension: Identity"
+    ],
+    [
+      "\\.\\.\\.\\s+\\-\\s+things\\s+allied\\b",
+      "... - Things allied"
+    ],
+    [
+      "'\\s+The\\s+path\\s+of\\s+the\\b",
+      "• The path of the"
+    ],
+    [
+      "\\bAstride:\\s+with\\s+a\\s+leg\\b",
+      "Astride: With a leg"
+    ],
+    [
+      "\\b5\\s+/\\s+17\\s+/\\s+22\\b",
+      "5/17/22"
+    ],
+    [
+      "\\b1\\-3\\s+%\\s+of\\s+the\\s+adult\\s+population\\s+\\.\\.\\.\\s+Only\\b",
+      "1-3 % of the adult population... Only"
+    ],
+    [
+      "\\bwhich\\s+affect\\s+The\\s+emotional\\s+life\\b",
+      "which affect the emotional life"
+    ],
+    [
+      "\\bvirtue\\.\\s+the\\s+work\\s+of\\s+redemption\\b",
+      "virtue. The work of redemption"
+    ],
+    [
+      "\\.\\.\\.\\s+the\\s+first,\\s+the\\s+personal\\b",
+      "... The first, the personal"
+    ],
+    [
+      "\"\\s+At\\s+immeasurable\\s+distance\\b",
+      "\"At immeasurable distance"
+    ],
+    [
+      "\\bThrough\\s+experimental\\s+researches\\b",
+      "• Through experimental researches"
+    ],
+    [
+      "\"Increasing\\s+experience\\s+showed\\b",
+      "• Increasing experience showed"
+    ],
+    [
+      "\\bone\\-onone\\s+personal\\b",
+      "one-on-one personal"
+    ],
+    [
+      "\\(\"complex\\-indicators\"\\)\\.\\s+these\\s+experiments\\b",
+      "(\"complex-indicators\"). These experiments"
+    ],
+    [
+      "\\bsplintercomplexes\\b",
+      "splinter-complexes"
+    ],
+    [
+      "\\bJanet\\s+and\\s+Flournoy\\s+\\.\\.\\.\\s+Independent\\b",
+      "Janet and Flournoy... Independent"
+    ],
+    [
+      "•\\s+•\\s+Through\\s+experimental\\b",
+      "• Through experimental"
+    ],
+    [
+      "\\bwellcharacterized\\b",
+      "well-characterized"
+    ],
+    [
+      "\\bprofessional\\s+standing\\s+\\.\\.\\.\\s+This\\b",
+      "professional standing... This"
+    ],
+    [
+      "\\.\\.\\.\\s+the\\s+craze\\s+for\\s+mass\\b",
+      "... The craze for mass"
+    ],
+    [
+      "\\bMisology:\\s+the\\s+hatred\\b",
+      "Misology: The hatred"
+    ],
+    [
+      "\\bTertium\\s+Comparationis:\\s+the\\s+third\\b",
+      "Tertium Comparationis: The third"
+    ],
+    [
+      "\\bindividual\\s+and\\s+creative\\s+\\.\\.\\.\\s+the\\b",
+      "individual and creative... the"
+    ],
+    [
+      "\\bI\\s+will\\s+be\\s+his\\s+father\\s+,\\s+and\\b",
+      "I will be his father, and"
+    ],
+    [
+      "\\bkingdom\\s+forever\\s+;\\s+his\\s+throne\\b",
+      "kingdom forever; his throne"
+    ],
+    [
+      "\\bBright\\s+\\(2017,\\s+Urban\\s+Fantasy\\s+Action\\s+Film\\)",
+      "• Bright (2017, Urban Fantasy Action Film)"
+    ],
+    [
+      "\\bBut\\s+you\\-\\s+who\\s+are\\s+you\\b",
+      "But you - who are you"
+    ],
+    [
+      "•\\s+•\\s+Bright\\s+\\(2017,\\s+Urban\\s+Fantasy\\s+Action\\s+Film\\)",
+      "• Bright (2017, Urban Fantasy Action Film)"
+    ],
+    [
+      "\\bis\\s+The\\s+practice\\b",
+      "is the practice"
+    ],
+    [
+      "\\bfeelings\\s+offended\\s+;\\s+outraged\\.",
+      "feelings offended; outraged."
+    ],
+    [
+      "\\bwill\\s+to\\s+perform\\s+an\\s+action\\s+;\\s+volition\\.",
+      "will to perform an action; volition."
+    ],
+    [
+      "\"\\s+To\\s+try\"",
+      "\"To try\""
+    ],
+    [
+      "\\ballembracing\\b",
+      "all-embracing"
+    ],
+    [
+      "\\bselfinflicted\\b",
+      "self-inflicted"
+    ],
+    [
+      "\\bselfreflection\\b",
+      "self-reflection"
+    ],
+    [
+      "\\bHence\\s+the\\s+need\\s+for\\s+psychology\\s+!",
+      "Hence the need for psychology!"
+    ],
+    [
+      "\\bShekina:\\s+the\\s+glory\\s+of\\s+the\\b",
+      "Shekina: The glory of the"
+    ],
+    [
+      "\\-\\s+Forgotten\\s+Books\\s+of\\s+Eden\\b",
+      "- Forgotten Books of Eden (2 Adam and Eve 22:8)"
+    ],
+    [
+      "\\bMEANING\\s+WHOLENESS\\s+PURPOSE\\s+\\[diagram:\\s+seeking\\s+meaning\\s+vs\\s+hell\\]",
+      "MEANING / WHOLENESS / PURPOSE → what people are seeking, NOT THIS [arrow pointing up to \"falsifying your speech or word, perception and action\"]"
+    ],
+    [
+      "\\-\\s+At\\s+an\\s+individual\\s+level\\s+it\\s+is\\s+knowingly\\s+falsifying\\s+your\\s+speech\\s+or\\s+word,\\s+perception\\s+and\\s+action\\.\\s+THIS\\s+\\-\\s+Pathway\\s+to\\s+Hell\\b",
+      "- At an individual level it is knowingly falsifying your speech or word, perception and action.\n- Pathway to Hell"
+    ],
+    [
+      "\\bTwelver\\s+Shi'ism:\\s+the\\s+term\\s+\"Twelver\"",
+      "Twelver Shi'ism: The term \"Twelver\""
+    ],
+    [
+      "\\-\\s+2\\s+Enoch\\s+43:2\\b(?!\\s*[-–—])",
+      "- 2 Enoch 43:2-3"
+    ],
+    [
+      "\\bContempt:\\s+the\\s+feeling\\b",
+      "Contempt: The feeling"
+    ],
+    [
+      "\\bAll\\s+that\\s+is\\s+well\\s+said\\-\\s+but\\b",
+      "All that is well said - but"
+    ],
+    [
+      "\\bwordfetishism\\b",
+      "word-fetishism"
+    ],
+    [
+      "\\bThe\\s+saying\\s+of\\s+The\\s+same\\b",
+      "The saying of the same"
+    ],
+    [
+      "'Volipresence':\\s+God\\s+is\\s+present\\b",
+      "Volipresence: God is present"
+    ],
+    [
+      "\\.\\s+\\.\\s+\\.\\s+which,\\s+with\\s+Schiller,",
+      "… which, with Schiller,"
+    ],
+    [
+      "\\band\\s+everything\\s+Epimethean\\s+in\\s+in\\s+man,",
+      "and everything Epimethean in man,"
+    ],
+    [
+      "\\bsuprasensible\\b",
+      "supra-sensible"
+    ],
+    [
+      "\\bConcretism:\\s+the\\s+theory\\b",
+      "Concretism: The theory"
+    ],
+    [
+      "\\band\\s+The\\s+emotional\\s+self\\-restraint\\b",
+      "and the emotional self-restraint"
+    ],
+    [
+      "\\band\\s+fellowship\\s+\\-\\s+For\\s+if\\b",
+      "and fellowship. For if"
+    ],
+    [
+      "\\bto\\s+live\\s+a\\s+good\\s+end\\b",
+      "to live a good and"
+    ],
+    [
+      "\\bSenate:\\s+\"Assembly\\s+of\\s+old\\s+men\\.\\s+Elders\\.\"",
+      "Senate: \"Assembly of old men. Elders.\""
+    ],
+    [
+      "\\bevilminded\\b",
+      "evil-minded"
+    ],
+    [
+      "\\bplane\"\\s+\\.\\.\\.\\s+At\\s+bottom,\\s+this\\s+kind\\b",
+      "plane\"... At bottom, this kind"
+    ],
+    [
+      "\\{\\s+God\\s+speaks\\s+in\\s+the\\s+third\\s+person\\s+\\}\\s+through\\s+individuals\\.",
+      "{ God speaks in the third person through individuals. }"
+    ],
+    [
+      "\\bPrimal\\s+Unity\\-\"",
+      "Primal Unity.\""
+    ],
+    [
+      "\\bwellpleased\\b",
+      "well-pleased"
+    ],
+    [
+      "\\bhalfsleep\\b",
+      "half-sleep"
+    ],
+    [
+      "\\begopersonality\\b",
+      "ego-personality"
+    ],
+    [
+      "\\bcrosscousin\\b",
+      "cross-cousin"
+    ],
+    [
+      "\\bThat\\s+is\\s+what\\s+the\\s+post\\-\\s+Christian\\s+spirit\\s+looks\\s+like\\.",
+      "That is what the post-Christian spirit looks like."
+    ],
+    [
+      "\\bParadise\\s+in\\s+whiteness\\s+\\.\\.\\.\\s+the\\s+mysterious\\b",
+      "Paradise in whiteness... the mysterious"
+    ],
+    [
+      "\\bdawnstate\\b",
+      "dawn-state"
+    ],
+    [
+      "\\bselfknowledge\\b",
+      "self-knowledge"
+    ],
+    [
+      "\\bMaria\\s+the\\s+Prophetess\\s+says:\\s+\"the\\s+Philosophers\\b",
+      "Maria the Prophetess says: \"The Philosophers"
+    ],
+    [
+      "\"this\\s+is\\s+the\\s+vessel\\b",
+      "\"This is the vessel"
+    ],
+    [
+      "\\bVALUE:\\s+the\\s+regard\\b",
+      "VALUE: The regard"
+    ],
+    [
+      "\"Prejudice\":\\s+Preconceived\\b",
+      "• Prejudice: Preconceived"
+    ]
+  ]
+}

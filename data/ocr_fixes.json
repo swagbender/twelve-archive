@@ -1081,10 +1081,6 @@
       "SELF-EXPRESSION"
     ],
     [
-      "\\bthe\\s+emotional\\b",
-      "The emotional"
-    ],
-    [
       "\"this\\s+quality\\b",
       "\"This quality"
     ],
@@ -1163,10 +1159,6 @@
     [
       "\\bBeing\\s+\\-\\-\\-\\s+Vicious\\b",
       "Being...Vicious"
-    ],
-    [
-      "\\bthe\\s+same\\s+thing\\b",
-      "The same thing"
     ],
     [
       "\\-\\s+This\\s+tendency\\s+to\\s+autonomy\\b",
@@ -1339,10 +1331,6 @@
     [
       "\"I\\s+said\\s+to\\s+their\\b",
       "I said to their"
-    ],
-    [
-      "\\byour\\s+God\\.",
-      "your God.\""
     ],
     [
       "\\bpre\\-\\s+Christian\\s+motif\\b",
@@ -1527,10 +1515,6 @@
     [
       "\\bthe\\s+question\\s+of\\s+relationship\\b",
       "The question of relationship"
-    ],
-    [
-      "\\bthe\\s+practice\\b",
-      "The practice"
     ],
     [
       "\\bselfimportance\\b",

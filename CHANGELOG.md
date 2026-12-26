@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-25
+- **[UI]** `4:43 PM` Updated UI & reader components: sw.js
 - **[UI]** `4:31 PM` Updated UI & reader components: sw.js
 - **[UI]** `3:46 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `3:42 PM` Fixed OCR: "Prejudice": Preconceived → • Prejudice: Preconceived _(p.1986)_
