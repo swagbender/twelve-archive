@@ -2355,6 +2355,10 @@
     [
       "•\\s+\"\\.\\.\\.the\\s+land\\s+of\\s+life\\b",
       "•... The land of life"
+    ],
+    [
+      "\\bculturecreating\\b",
+      "culture-creating"
     ]
   ]
 }

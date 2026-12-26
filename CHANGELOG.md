@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-26
+- **[UI]** `12:20 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `12:16 PM` Fixed OCR: culturecreating → culture-creating _(p.2050)_
 - **[UI]** `11:51 AM` Updated UI & reader components: sw.js
 - **[UI]** `11:44 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:32 AM` Fixed OCR: • "...the land of life → •... The land of life _(p.2047)_
