@@ -1041,10 +1041,6 @@
       "made. There are"
     ],
     [
-      "\\breligious\\s+truths\\b",
-      "Religious truths"
-    ],
-    [
       "\\bMiracle\\s+:\\s+A\\s+surprising\\b",
       "Miracle: A surprising"
     ],
@@ -1079,10 +1075,6 @@
     [
       "\"this\\s+quality\\b",
       "\"This quality"
-    ],
-    [
-      "\\bthis\\s+was\\b",
-      "This was"
     ],
     [
       "\\bdoublebodied\\b",
@@ -1203,10 +1195,6 @@
     [
       "\\-\\s+\"The\\s+truth\\s+is\\s+you're\\s+a\\s+god\\s+and\\s+you're\\s+confused\\.\"",
       "• \"The truth is you're a god and you're confused.\""
-    ],
-    [
-      "\\bthese\\s+movements\\b",
-      "These movements"
     ],
     [
       "\\bperson\\.\\s+you\\s+are\\b",
