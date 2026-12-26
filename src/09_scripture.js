@@ -193,7 +193,7 @@
     ["Nag Hammadi Library", /\bNag\s+Hammadi\b/i],
     ["Apocrypha", /\bApocrypha\b/i],
     ["Avesta / Khordah-Avesta", /\b(?:Khordah[-\s])?Avesta\b/i],
-    ["Enuma Elish", /\bEn[uû]ma\s+Eli[sš]\b|\b(?:Marduk|Tiamat)\b/i],
+    ["Enuma Elish", /\bEn[uû]ma\s+Eli(?:sh|[sš])\b|\b(?:Marduk|Tiamat)\b/i],
     ["Egyptian Book of the Dead (Papyrus of Ani)", /\b(?:Egyptian\s+)?Book\s+of\s+(?:the\s+Dead|Going\s+Forth\s+by\s+Day)\b|\bPapyrus\s+of\s+Ani\b|\bOsiris\s+Ani\b/i],
     ["Book of Gates", /\b(?:Egyptian\s+)?Book\s+of\s+(?:the\s+)?Gates\b/i],
     ["Tabula Smaragdina", /\bTabula\s+Smaragdina\b|\bEmerald\s+Tablet\b/i],
