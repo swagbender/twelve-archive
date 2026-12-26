@@ -1057,10 +1057,6 @@
       "quick-knowing"
     ],
     [
-      "\\bthe\\s+answer\\b",
-      "The answer"
-    ],
-    [
       "\\bDefinition\\s+:\\s+An\\b",
       "Definition: An"
     ],
@@ -1095,10 +1091,6 @@
     [
       "\\bfierybodied\\b",
       "fiery-bodied"
-    ],
-    [
-      "\\bthe\\s+symbols\\s+it\\s+produces\\b",
-      "The symbols it produces"
     ],
     [
       "\\-\\s+All\\s+passion\\s+is\\s+a\\s+challenge\\b",
@@ -1163,10 +1155,6 @@
     [
       "\\-\\s+This\\s+tendency\\s+to\\s+autonomy\\b",
       "• This tendency to autonomy"
-    ],
-    [
-      "\\bthe\\s+Self,\\s+as\\s+a\\b",
-      "The Self, as a"
     ],
     [
       "\\bNigeria\\s+:\\s+31%\\s+\\-\\s+Southern\\s+China\\s+:\\s+22%\\s+\\-\\s+Cameroon,\\s+Congo\\s+\\&\\s+Western\\s+Bantu\\s+Peoples\\s+:\\s+13%\\s+\\-\\s+England\\s+\\&\\s+Northwestern\\s+Europe\\s+:\\s+6%\\s+\\-\\s+Mali\\s+:\\s+6%\\s+\\-\\s+Germanic\\s+Europe\\s+:\\s+5%\\s+\\-\\s+Ireland\\s+:\\s+4%",
@@ -1269,10 +1257,6 @@
       "• Through his language"
     ],
     [
-      "\\bthe\\s+spirit\\s+underlying\\b",
-      "The spirit underlying"
-    ],
-    [
       "\\-\\s+Before\\s+we\\s+construct\\b",
       "• Before we construct"
     ],
@@ -1369,14 +1353,6 @@
       "• It is a great mistake"
     ],
     [
-      "\\bthe\\s+former\\s+shows\\b",
-      "The former shows"
-    ],
-    [
-      "\\bthe\\s+delusional\\b",
-      "The delusional"
-    ],
-    [
       "\\bvanishedbecause\\b",
       "vanished - because"
     ],
@@ -1431,10 +1407,6 @@
     [
       "\\byou\\s+are\\s+to\\s+do\\s+:\\s+Speak\\b",
       "you are to do: Speak"
-    ],
-    [
-      "\\bthe\\s+Lord,\\s+who\\b",
-      "The Lord, who"
     ],
     [
       "\\bis\\s+ablethough\\b",
@@ -1513,10 +1485,6 @@
       "... and impels him"
     ],
     [
-      "\\bthe\\s+question\\s+of\\s+relationship\\b",
-      "The question of relationship"
-    ],
-    [
       "\\bselfimportance\\b",
       "self-importance"
     ],
@@ -1581,10 +1549,6 @@
       "• Indignation: Anger"
     ],
     [
-      "\\bthe\\s+Power\\s+of\\s+Ra\\b",
-      "The Power of Ra"
-    ],
-    [
       "\\bfuture\\.\\s+then\\s+you\\b",
       "future. Then you"
     ],
@@ -1619,10 +1583,6 @@
     [
       "\\bconsciousnessquality\\b",
       "consciousness-quality"
-    ],
-    [
-      "\\bthe\\s+intensity\\s+of\\s+their\\s+color\\b",
-      "The intensity of their color"
     ],
     [
       "\\-\\s+SCRIPTURE\\s+is\\s+a\\s+Moral\\b",
@@ -1711,10 +1671,6 @@
     [
       "\\bthis\\s+powerful\\s+development\\b",
       "This powerful development"
-    ],
-    [
-      "\\bthe\\s+Lord\\s+your\\s+God\\b",
-      "The Lord your God"
     ],
     [
       "\\bthere\\s+you\\s+saw\\s+how\\b",
