@@ -1,3 +1,20 @@
+if (typeof window.formatAccessibleDates !== "function") {
+  const _MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  window.formatAccessibleDates = function (html) {
+    return String(html).replace(/^([ \t]*)(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})([ \t]*)$/gm, (full, pre, mm, dd, yy, post) => {
+      const m = parseInt(mm, 10), d = parseInt(dd, 10);
+      if (m < 1 || m > 12 || d < 1 || d > 31) return full;
+      let y = parseInt(yy, 10);
+      if (yy.length === 2) y = y >= 50 ? 1900 + y : 2000 + y;
+      const dt = new Date(y, m - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return full;
+      const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const label = `${_MONTHS[m - 1]} ${d}, ${y}`;
+      return `${pre}<time datetime="${iso}">${label}</time>${post}`;
+    });
+  };
+}
+
 (function initCodexWorkstation() {
   if (typeof PAGES === "undefined" || !PAGES.length) return;
   const PREFIX = document.body.dataset.baseUrl || "";
@@ -314,7 +331,8 @@
     const pageHeader = `— Vol ${p.v} p. ${p.l}${volTotStr3} (Global #${p.g.toLocaleString()}) —\n\n`;
     const pageFooter = `\n\n— Page ${p.g.toLocaleString()} of ${p.t.toLocaleString()} —`;
     const displayTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p.x) : p.x;
-    peekPre.innerHTML = esc(pageHeader) + (re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt)) + esc(pageFooter);
+    const _renderedBody = re ? esc(displayTxt).replace(re, '<mark>$1</mark>') : esc(displayTxt);
+    peekPre.innerHTML = esc(pageHeader) + window.formatAccessibleDates(_renderedBody) + esc(pageFooter);
     peekPos.textContent = `${p.g.toLocaleString()} / ${p.t.toLocaleString()}`;
     if (prevBtn) prevBtn.disabled = !PAGE_BY_G.has(p.g - 1);
     if (nextBtn) nextBtn.disabled = !PAGE_BY_G.has(p.g + 1);

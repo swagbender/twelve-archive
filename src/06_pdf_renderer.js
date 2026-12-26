@@ -258,7 +258,8 @@
     const bodyTxt = window.formatOcrForDisplay ? window.formatOcrForDisplay(p2.x) : p2.x;
     if (term.length >= 2) {
       const safeRe = typeof escRe === "function" ? escRe(term) : term.replace(/[.*+?^${}()|[\]\\\\]/g, "\\\\$&");
-      peekPre2El.innerHTML = escHtml(header) + escHtml(bodyTxt).replace(new RegExp("(" + safeRe + ")", "gi"), "<mark>$1</mark>") + escHtml(footer);
+      const _renderedBody2 = escHtml(bodyTxt).replace(new RegExp("(" + safeRe + ")", "gi"), "<mark>$1</mark>");
+      peekPre2El.innerHTML = escHtml(header) + (typeof window.formatAccessibleDates === "function" ? window.formatAccessibleDates(_renderedBody2) : _renderedBody2) + escHtml(footer);
     } else {
       peekPre2El.textContent = header + bodyTxt + footer;
     }
