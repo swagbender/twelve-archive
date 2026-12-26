@@ -2351,6 +2351,10 @@
     [
       "\\bsenseworld\\b",
       "sense-world"
+    ],
+    [
+      "•\\s+\"\\.\\.\\.the\\s+land\\s+of\\s+life\\b",
+      "•... The land of life"
     ]
   ]
 }

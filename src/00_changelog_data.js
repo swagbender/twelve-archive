@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261226113614-auto4bf19b",
+    "date": "2026-12-26",
+    "time": "11:36 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261226113241-0",
+    "date": "2026-12-26",
+    "time": "11:32 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: • \"...the land of life → •... The land of life",
+    "pages": [
+      {
+        "label": "p.2047",
+        "g": 2047
+      }
+    ]
+  },
+  {
     "id": "20261226112542-auto4bf19b",
     "date": "2026-12-26",
     "time": "11:28 AM",
