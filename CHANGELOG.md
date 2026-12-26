@@ -2,6 +2,11 @@
 
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
+## 2026-12-26
+- **[UI]** `10:23 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `10:19 AM` Fixed OCR: thirtyfive → thirty-five _(p.2033)_
+- **[OCR Fix]** `10:19 AM` Fixed OCR: twentyfive → twenty-five _(p.2033)_
+
 ## 2026-12-25
 - **[UI]** `6:04 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `6:01 PM` Fixed OCR: • A² + b² = c² → • a² + b² = c² _(p.2006)_

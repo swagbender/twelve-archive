@@ -2335,6 +2335,14 @@
     [
       "•\\s+A²\\s+\\+\\s+b²\\s+=\\s+c²\\b",
       "• a² + b² = c²"
+    ],
+    [
+      "\\btwentyfive\\b",
+      "twenty-five"
+    ],
+    [
+      "\\bthirtyfive\\b",
+      "thirty-five"
     ]
   ]
 }
