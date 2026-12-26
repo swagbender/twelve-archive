@@ -1,6 +1,92 @@
 {
   "entries": [
     {
+      "id": "20261225164833-auto4bf19b",
+      "date": "2026-12-25",
+      "time": "4:51 PM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: sw.js",
+      "pages": []
+    },
+    {
+      "id": "20261225164705-0",
+      "date": "2026-12-25",
+      "time": "4:47 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: countertendencies → counter-tendencies",
+      "pages": [
+        {
+          "label": "p.1989",
+          "g": 1989
+        }
+      ]
+    },
+    {
+      "id": "20261225164705-1",
+      "date": "2026-12-25",
+      "time": "4:47 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: the affects which are → The affects which are",
+      "pages": [
+        {
+          "label": "p.1998",
+          "g": 1998
+        }
+      ]
+    },
+    {
+      "id": "20261225164705-2",
+      "date": "2026-12-25",
+      "time": "4:47 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: selfpreservation → self-preservation",
+      "pages": [
+        {
+          "label": "p.1998",
+          "g": 1998
+        }
+      ]
+    },
+    {
+      "id": "20261225164705-3",
+      "date": "2026-12-25",
+      "time": "4:47 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: of The delusional → of the delusional",
+      "pages": [
+        {
+          "label": "p.1998",
+          "g": 1998
+        }
+      ]
+    },
+    {
+      "id": "20261225164705-4",
+      "date": "2026-12-25",
+      "time": "4:47 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: what The emotional excitation → what the emotional excitation",
+      "pages": [
+        {
+          "label": "p.1998",
+          "g": 1998
+        }
+      ]
+    },
+    {
+      "id": "20261225164705-5",
+      "date": "2026-12-25",
+      "time": "4:47 PM",
+      "category": "OCR Fix",
+      "summary": "Fixed OCR: The emotional isolation → the emotional isolation",
+      "pages": [
+        {
+          "label": "p.1998",
+          "g": 1998
+        }
+      ]
+    },
+    {
       "id": "20261225163718-auto4bf19b",
       "date": "2026-12-25",
       "time": "4:43 PM",

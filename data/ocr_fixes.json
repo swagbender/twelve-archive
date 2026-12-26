@@ -2355,6 +2355,30 @@
     [
       "\"Prejudice\":\\s+Preconceived\\b",
       "• Prejudice: Preconceived"
+    ],
+    [
+      "\\bcountertendencies\\b",
+      "counter-tendencies"
+    ],
+    [
+      "\\bthe\\s+affects\\s+which\\s+are\\b",
+      "The affects which are"
+    ],
+    [
+      "\\bselfpreservation\\b",
+      "self-preservation"
+    ],
+    [
+      "\\bof\\s+The\\s+delusional\\b",
+      "of the delusional"
+    ],
+    [
+      "\\bwhat\\s+The\\s+emotional\\s+excitation\\b",
+      "what the emotional excitation"
+    ],
+    [
+      "\\bThe\\s+emotional\\s+isolation\\b",
+      "the emotional isolation"
     ]
   ]
 }

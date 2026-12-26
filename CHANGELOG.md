@@ -3,6 +3,13 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-25
+- **[UI]** `4:51 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `4:47 PM` Fixed OCR: The emotional isolation → the emotional isolation _(p.1998)_
+- **[OCR Fix]** `4:47 PM` Fixed OCR: what The emotional excitation → what the emotional excitation _(p.1998)_
+- **[OCR Fix]** `4:47 PM` Fixed OCR: of The delusional → of the delusional _(p.1998)_
+- **[OCR Fix]** `4:47 PM` Fixed OCR: selfpreservation → self-preservation _(p.1998)_
+- **[OCR Fix]** `4:47 PM` Fixed OCR: the affects which are → The affects which are _(p.1998)_
+- **[OCR Fix]** `4:47 PM` Fixed OCR: countertendencies → counter-tendencies _(p.1989)_
 - **[UI]** `4:43 PM` Updated UI & reader components: sw.js
 - **[UI]** `4:31 PM` Updated UI & reader components: sw.js
 - **[UI]** `3:46 PM` Updated UI & reader components: sw.js
