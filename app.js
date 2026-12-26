@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261225175231-auto4bf19b",
     "date": "2026-12-25",
-    "time": "5:52 PM",
+    "time": "5:58 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -10418,7 +10418,7 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
 if (typeof window.formatAccessibleDates !== "function") {
   const _MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   window.formatAccessibleDates = function (html) {
-    return String(html).replace(/^([ \t]*)(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})([ \t]*)$/gm, (full, pre, mm, dd, yy, post) => {
+    return String(html).replace(/(^|[\s(])(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})(?=$|[\s,.;:!?)\]])/gm, (full, pre, mm, dd, yy) => {
       const m = parseInt(mm, 10), d = parseInt(dd, 10);
       if (m < 1 || m > 12 || d < 1 || d > 31) return full;
       let y = parseInt(yy, 10);
@@ -10427,7 +10427,7 @@ if (typeof window.formatAccessibleDates !== "function") {
       if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return full;
       const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       const label = `${_MONTHS[m - 1]} ${d}, ${y}`;
-      return `${pre}<time datetime="${iso}">${label}</time>${post}`;
+      return `${pre}<time datetime="${iso}">${label}</time>`;
     });
   };
 }

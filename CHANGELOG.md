@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-25
-- **[UI]** `5:52 PM` Updated UI & reader components: sw.js
+- **[UI]** `5:58 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:48 PM` Fixed OCR: egocomplex → ego-complex _(p.2003)_
 - **[UI]** `5:44 PM` Updated UI & reader components: drawer and fixes, pdf renderer, sw.js
 - **[UI]** `5:30 PM` Updated UI & reader components: ocr_index.py, sw.js
