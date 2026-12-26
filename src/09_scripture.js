@@ -193,7 +193,14 @@
     ["Nag Hammadi Library", /\bNag\s+Hammadi\b/i],
     ["Apocrypha", /\bApocrypha\b/i],
     ["Avesta / Khordah-Avesta", /\b(?:Khordah[-\s])?Avesta\b/i],
-    ["Enuma Elish", /\bEn[uû]ma\s+Eli(?:sh|[sš])\b|\b(?:Marduk|Tiamat)\b/i],
+    ["Enuma Elish", /\bEn[uû]ma\s+Eli(?:sh|[sš])\b(?:\s*,?\s*Tablet\s+(VII|VI|IV|V|III|II|I|[1-7])(?:\s*,?\s*Line\s+(\d{1,3}))?)?|\b(?:Marduk|Tiamat)\b/i, (m) => {
+      const rMap = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7 };
+      if (m[1]) {
+        const tab = rMap[m[1].toUpperCase()] || m[1];
+        return m[2] ? `Enuma Elish ${tab}:${m[2]}` : `Enuma Elish ${tab}:1`;
+      }
+      return "Enuma Elish";
+    }],
     ["Egyptian Book of the Dead (Papyrus of Ani)", /\b(?:Egyptian\s+)?Book\s+of\s+(?:the\s+Dead|Going\s+Forth\s+by\s+Day)\b|\bPapyrus\s+of\s+Ani\b|\bOsiris\s+Ani\b/i],
     ["Book of Gates", /\b(?:Egyptian\s+)?Book\s+of\s+(?:the\s+)?Gates\b/i],
     ["Tabula Smaragdina", /\bTabula\s+Smaragdina\b|\bEmerald\s+Tablet\b/i],
@@ -498,12 +505,13 @@
     if (label.startsWith("3 Enoch")) return ANCIENT_WORK_META["3 Enoch"];
     if (label.startsWith("Book of Jubilees")) return ANCIENT_WORK_META["Book of Jubilees"];
     if (label.startsWith("Bhagavad Gita")) return ANCIENT_WORK_META["Bhagavad Gita"];
+    if (label.startsWith("Enuma Elish")) return ANCIENT_WORK_META["Enuma Elish"];
     return null;
   }
 
   function loadLocalAncient() {
     if (!localAncientPromise) {
-      localAncientPromise = fetch("./ref/ancient_texts.json?v=43465fa7").then(r => r.ok ? r.json() : null).catch(() => null);
+      localAncientPromise = fetch("./ref/ancient_texts.json?v=88bd6d63").then(r => r.ok ? r.json() : null).catch(() => null);
     }
     return localAncientPromise;
   }
