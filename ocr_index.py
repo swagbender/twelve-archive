@@ -246,7 +246,7 @@ def reclean_all(conn, rules):
     conn.execute("DELETE FROM pages_fts")
     for gp, raw, boxes_raw in rows:
         if str(gp) in vlm_overrides and str(vlm_overrides[str(gp)]).strip():
-            cleaned = clean_text(normalize_vlm_symbols(str(vlm_overrides[str(gp)]).strip()), rules)
+            cleaned = normalize_vlm_symbols(str(vlm_overrides[str(gp)]).strip())
         else:
             cleaned = clean_text(raw, rules)
         new_boxes_str = boxes_raw
