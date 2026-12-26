@@ -2347,6 +2347,10 @@
     [
       "\\bsenselife\\b",
       "sense-life"
+    ],
+    [
+      "\\bsenseworld\\b",
+      "sense-world"
     ]
   ]
 }
