@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-25
+- **[UI]** `6:04 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `6:01 PM` Fixed OCR: • A² + b² = c² → • a² + b² = c² _(p.2006)_
 - **[UI]** `5:58 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:48 PM` Fixed OCR: egocomplex → ego-complex _(p.2003)_
 - **[UI]** `5:44 PM` Updated UI & reader components: drawer and fixes, pdf renderer, sw.js
