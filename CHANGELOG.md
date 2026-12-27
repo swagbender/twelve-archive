@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-27
+- **[UI]** `2:21 PM` Updated UI & reader components: ocr_index.py, sw.js
 - **[UI]** `2:17 PM` Updated UI & reader components: notes zen and toolbars, ocr_index.py, sw.js
 - **[UI]** `11:45 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:41 AM` Fixed OCR: newwon → new-won _(p.2136)_

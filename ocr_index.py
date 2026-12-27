@@ -1681,9 +1681,10 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   .peek-more-menu.open {{
     display: flex;
   }}
-  @media (max-width: 768px) {{
-    .peek-more-menu {{
-      max-height: 44dvh;
+  @media (max-width: 768px) and (min-height: 521px) {{
+    #peek-more-menu.peek-more-menu {{
+      max-height: 44dvh !important;
+      bottom: auto !important;
     }}
   }}
   #ocr-fix-panel {{
