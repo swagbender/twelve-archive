@@ -2383,6 +2383,14 @@
     [
       "\\.\\.\\.\\s+the\\s+ascent\\s+through\\b",
       "... The ascent through"
+    ],
+    [
+      "\\bin\\s+the\\s+\"Cantilena\\-\"",
+      "in the \"Cantilena.\""
+    ],
+    [
+      "\\bnewwon\\b",
+      "new-won"
     ]
   ]
 }

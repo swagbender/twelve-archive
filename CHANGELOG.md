@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-27
+- **[UI]** `11:45 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `11:41 AM` Fixed OCR: newwon → new-won _(p.2136)_
+- **[OCR Fix]** `11:41 AM` Fixed OCR: in the "Cantilena-" → in the "Cantilena." _(p.2132)_
 - **[OCR Fix]** `9:17 AM` Fixed OCR: ... the ascent through → ... The ascent through _(p.2115)_
 - **[UI]** `9:10 AM` Updated UI & reader components: navigation and insights, cloud sync, sw.js
 
