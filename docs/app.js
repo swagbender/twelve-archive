@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261227090902-auto10dcb1",
+    "date": "2026-12-27",
+    "time": "9:10 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: navigation and insights, cloud sync, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261226215142-auto4bf19b",
     "date": "2026-12-26",
     "time": "9:53 PM",
@@ -13191,7 +13199,6 @@ document.addEventListener("keydown", (e) => {
           "Authorization": "Bearer " + token,
         },
         body: JSON.stringify(st),
-        keepalive: true,
       }).catch(() => {});
     }, 2500);
   }
@@ -20514,7 +20521,6 @@ scReaderBackdrop.addEventListener("click", (e) => {
               "Authorization": "Bearer " + token,
             },
             body: JSON.stringify(checkedIn),
-            keepalive: true,
           });
           if (putRes.ok) saveSnapshotCache(checkedIn);
         } catch (_e) {}
@@ -20590,7 +20596,6 @@ scReaderBackdrop.addEventListener("click", (e) => {
           "Authorization": "Bearer " + token,
         },
         body: JSON.stringify(payload),
-        keepalive: true,
       });
       if (!res.ok) {
         lastStatus = `Push failed (${res.status})`;

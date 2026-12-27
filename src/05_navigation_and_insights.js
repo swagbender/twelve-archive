@@ -544,7 +544,6 @@
           "Authorization": "Bearer " + token,
         },
         body: JSON.stringify(st),
-        keepalive: true,
       }).catch(() => {});
     }, 2500);
   }

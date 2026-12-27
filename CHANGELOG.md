@@ -2,6 +2,9 @@
 
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
+## 2026-12-27
+- **[UI]** `9:10 AM` Updated UI & reader components: navigation and insights, cloud sync, sw.js
+
 ## 2026-12-26
 - **[UI]** `9:53 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:50 PM` Fixed OCR: halfconscious → half-conscious _(p.2107)_

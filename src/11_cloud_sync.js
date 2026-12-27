@@ -328,7 +328,6 @@
               "Authorization": "Bearer " + token,
             },
             body: JSON.stringify(checkedIn),
-            keepalive: true,
           });
           if (putRes.ok) saveSnapshotCache(checkedIn);
         } catch (_e) {}
@@ -404,7 +403,6 @@
           "Authorization": "Bearer " + token,
         },
         body: JSON.stringify(payload),
-        keepalive: true,
       });
       if (!res.ok) {
         lastStatus = `Push failed (${res.status})`;

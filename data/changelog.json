@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": "20261227090902-auto10dcb1",
+      "date": "2026-12-27",
+      "time": "9:10 AM",
+      "category": "UI",
+      "summary": "Updated UI & reader components: navigation and insights, cloud sync, sw.js",
+      "pages": []
+    },
+    {
       "id": "20261226215142-auto4bf19b",
       "date": "2026-12-26",
       "time": "9:53 PM",
