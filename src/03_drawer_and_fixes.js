@@ -1576,6 +1576,8 @@ if (typeof window.formatAccessibleDates !== "function") {
     st.id = "twelve-anchor-style";
     st.textContent = `
       #twelve-anchor-pill {
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
         position: fixed; bottom: 64px; left: 18px; z-index: 10020;
         display: none; align-items: center; gap: 6px;
         background: rgba(18, 22, 30, 0.92); color: #e7c96b;

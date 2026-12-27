@@ -2264,3 +2264,41 @@
     }
   });
 })();
+
+
+/* === VOLUME PROGRESS HAIRLINE === */
+(function () {
+  function initVolProgress() {
+    const drawer = document.getElementById("peek-drawer");
+    const titleEl = document.getElementById("peek-title");
+    if (!drawer || !titleEl || document.getElementById("peek-vol-progress")) return;
+
+    const track = document.createElement("div");
+    track.id = "peek-vol-progress";
+    const bar = document.createElement("div");
+    bar.id = "peek-vol-progress-bar";
+    track.appendChild(bar);
+    drawer.appendChild(track);
+
+    function sync() {
+      const txt = titleEl.textContent || "";
+      const m = txt.match(/\(p\.\s*([\d,]+)\s+of\s+([\d,]+)\)/i)
+             || txt.match(/Page\s+([\d,]+)\s+of\s+([\d,]+)/i);
+      if (!m) return;
+      const cur = parseInt(m[1].replace(/,/g, ""), 10);
+      const tot = parseInt(m[2].replace(/,/g, ""), 10);
+      if (!cur || !tot) return;
+      const pct = Math.max(0, Math.min(100, (cur / tot) * 100));
+      bar.style.width = pct.toFixed(2) + "%";
+    }
+
+    new MutationObserver(sync).observe(titleEl, { childList: true, characterData: true, subtree: true });
+    sync();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initVolProgress);
+  } else {
+    initVolProgress();
+  }
+})();

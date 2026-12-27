@@ -1672,7 +1672,9 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     min-width: 190px;
     padding: 6px;
     border-radius: 10px;
-    background: rgba(18, 22, 29, 0.98);
+    background: rgba(18, 22, 29, 0.84);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     border: 1px solid rgba(212, 175, 55, 0.35);
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     flex-direction: column;
@@ -1680,6 +1682,38 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   }}
   .peek-more-menu.open {{
     display: flex;
+  }}
+  /* --- Volume Progress Hairline --- */
+  #peek-vol-progress {{
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+    z-index: 2147483644;
+  }}
+  #peek-vol-progress-bar {{
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, rgba(212, 175, 55, 0.55), #f5d77f);
+    transition: width 180ms ease-out;
+  }}
+  /* --- Reduced Motion Polish --- */
+  @media (prefers-reduced-motion: reduce) {{
+    #peek-vol-progress-bar {{
+      transition: none !important;
+    }}
+    #pdf-canvas-row {{
+      perspective: none !important;
+    }}
+    .peek-drawer,
+    .peek-more-menu,
+    #twelve-anchor-pill {{
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }}
   }}
   @media (max-width: 768px) and (min-height: 521px) {{
     #peek-more-menu.peek-more-menu {{

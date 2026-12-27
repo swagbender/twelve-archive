@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261227144231-auto8bbfc9",
+    "date": "2026-12-27",
+    "time": "2:43 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, notes zen and toolbars, ocr_index.py, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261227142038-autod08fad",
     "date": "2026-12-27",
     "time": "2:25 PM",
@@ -12364,6 +12372,8 @@ if (typeof window.formatAccessibleDates !== "function") {
     st.id = "twelve-anchor-style";
     st.textContent = `
       #twelve-anchor-pill {
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
         position: fixed; bottom: 64px; left: 18px; z-index: 10020;
         display: none; align-items: center; gap: 6px;
         background: rgba(18, 22, 30, 0.92); color: #e7c96b;
@@ -16863,6 +16873,44 @@ document.addEventListener("keydown", (e) => {
       applyScale(1, true);
     }
   });
+})();
+
+
+/* === VOLUME PROGRESS HAIRLINE === */
+(function () {
+  function initVolProgress() {
+    const drawer = document.getElementById("peek-drawer");
+    const titleEl = document.getElementById("peek-title");
+    if (!drawer || !titleEl || document.getElementById("peek-vol-progress")) return;
+
+    const track = document.createElement("div");
+    track.id = "peek-vol-progress";
+    const bar = document.createElement("div");
+    bar.id = "peek-vol-progress-bar";
+    track.appendChild(bar);
+    drawer.appendChild(track);
+
+    function sync() {
+      const txt = titleEl.textContent || "";
+      const m = txt.match(/\(p\.\s*([\d,]+)\s+of\s+([\d,]+)\)/i)
+             || txt.match(/Page\s+([\d,]+)\s+of\s+([\d,]+)/i);
+      if (!m) return;
+      const cur = parseInt(m[1].replace(/,/g, ""), 10);
+      const tot = parseInt(m[2].replace(/,/g, ""), 10);
+      if (!cur || !tot) return;
+      const pct = Math.max(0, Math.min(100, (cur / tot) * 100));
+      bar.style.width = pct.toFixed(2) + "%";
+    }
+
+    new MutationObserver(sync).observe(titleEl, { childList: true, characterData: true, subtree: true });
+    sync();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initVolProgress);
+  } else {
+    initVolProgress();
+  }
 })();
 
   // --- Continuous Scroll Mode ('c' / Mode: Flip <-> Mode: Scroll) ---
