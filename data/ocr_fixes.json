@@ -2363,6 +2363,10 @@
     [
       "\\bthings\\s+that\\s+hang\\s+in\\s+the\\s+air\\b",
       "Things that hang in the air"
+    ],
+    [
+      "\\.\\.\\.\\s+the\\s+original\\s+meaning\\b",
+      "... The original meaning"
     ]
   ]
 }
