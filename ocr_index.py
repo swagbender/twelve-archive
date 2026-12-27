@@ -1633,6 +1633,76 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     cursor: pointer;
     padding: 2px 4px;
   }}
+  #peek-more-menu #peek-comfort-wrap {{
+    order: 15;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 4px 8px 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }}
+  #peek-comfort-wrap .cf-row {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }}
+  #peek-comfort-wrap .cf-btn {{
+    flex: 1;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    border-radius: 6px;
+    color: #cbd5e1;
+    padding: 3px 6px;
+    font-size: 0.72rem;
+    cursor: pointer;
+    text-align: center;
+  }}
+  #peek-comfort-wrap .cf-btn:hover {{
+    background: rgba(212, 175, 55, 0.14);
+  }}
+  #peek-comfort-wrap .cf-btn.is-active {{
+    background: rgba(212, 175, 55, 0.22);
+    border-color: rgba(245, 215, 127, 0.65);
+    color: #f5d77f;
+  }}
+  /* --- Reading Surface Themes --- */
+  #peek-drawer[data-reader-theme="sepia"] {{
+    background: #1d1812;
+  }}
+  #peek-drawer[data-reader-theme="sepia"] .peek-body {{
+    background: #231c14;
+  }}
+  #peek-drawer[data-reader-theme="sepia"] .peek-body pre {{
+    color: #efe3cf;
+  }}
+  #peek-drawer[data-reader-theme="oled"] {{
+    background: #000000;
+  }}
+  #peek-drawer[data-reader-theme="oled"] .peek-body {{
+    background: #000000;
+  }}
+  #peek-drawer[data-reader-theme="oled"] .peek-body pre {{
+    color: #f2f4f8;
+  }}
+  /* --- Reading Font Toggle --- */
+  #peek-drawer[data-reader-font="serif"] .peek-body pre {{
+    font-family: Georgia, 'Times New Roman', serif;
+  }}
+  /* --- Reading Measure / Width --- */
+  #peek-drawer[data-reader-width="narrow"] .peek-body pre {{
+    max-width: 58ch;
+    margin-left: auto;
+    margin-right: auto;
+  }}
+  #peek-drawer[data-reader-width="standard"] .peek-body pre {{
+    max-width: 72ch;
+    margin-left: auto;
+    margin-right: auto;
+  }}
+  #peek-drawer[data-reader-width="wide"] .peek-body pre {{
+    max-width: none;
+  }}
   #peek-more-menu #peek-scripture-reader-btn {{ order: 20; }}
   #peek-more-menu #main-dict-btn {{ order: 21; }}
   #peek-more-menu #peek-concordance-btn {{ order: 22; }}

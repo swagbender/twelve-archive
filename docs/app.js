@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261227144231-auto8bbfc9",
     "date": "2026-12-27",
-    "time": "2:43 PM",
+    "time": "2:51 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: drawer and fixes, notes zen and toolbars, ocr_index.py, sw.js",
     "pages": []
@@ -16910,6 +16910,70 @@ document.addEventListener("keydown", (e) => {
     document.addEventListener("DOMContentLoaded", initVolProgress);
   } else {
     initVolProgress();
+  }
+})();
+
+
+/* === READING COMFORT CONTROLS === */
+(function () {
+  const K_THEME = "twelve_reader_theme_v1";
+  const K_FONT  = "twelve_reader_font_v1";
+  const K_WIDTH = "twelve_reader_width_v1";
+
+  function applyPref(key, attr, val, groupAttr) {
+    const drawer = document.getElementById("peek-drawer");
+    if (drawer) drawer.setAttribute(attr, val);
+    try { localStorage.setItem(key, val); } catch (_e) {}
+    document.querySelectorAll(`[data-${groupAttr}]`).forEach(btn => {
+      btn.classList.toggle("is-active", btn.getAttribute(`data-${groupAttr}`) === val);
+    });
+  }
+
+  function injectComfort() {
+    const menu = document.getElementById("peek-more-menu");
+    if (!menu || document.getElementById("peek-comfort-wrap")) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "peek-comfort-wrap";
+    wrap.innerHTML = `
+      <div class="cf-row" role="group" aria-label="Reading theme">
+        <button type="button" class="cf-btn" data-rt="slate">Slate</button>
+        <button type="button" class="cf-btn" data-rt="sepia">Sepia</button>
+        <button type="button" class="cf-btn" data-rt="oled">OLED</button>
+      </div>
+      <div class="cf-row" role="group" aria-label="Reading font">
+        <button type="button" class="cf-btn" data-rf="sans">Sans</button>
+        <button type="button" class="cf-btn" data-rf="serif">Serif</button>
+      </div>
+      <div class="cf-row" role="group" aria-label="Reading width">
+        <button type="button" class="cf-btn" data-rw="narrow">Narrow</button>
+        <button type="button" class="cf-btn" data-rw="standard">Std</button>
+        <button type="button" class="cf-btn" data-rw="wide">Wide</button>
+      </div>
+    `;
+    menu.appendChild(wrap);
+
+    wrap.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      e.stopPropagation();
+      if (btn.dataset.rt) applyPref(K_THEME, "data-reader-theme", btn.dataset.rt, "rt");
+      if (btn.dataset.rf) applyPref(K_FONT,  "data-reader-font",  btn.dataset.rf, "rf");
+      if (btn.dataset.rw) applyPref(K_WIDTH, "data-reader-width", btn.dataset.rw, "rw");
+    });
+
+    const t = localStorage.getItem(K_THEME) || "slate";
+    const f = localStorage.getItem(K_FONT)  || "sans";
+    const w = localStorage.getItem(K_WIDTH) || "wide";
+    applyPref(K_THEME, "data-reader-theme", t, "rt");
+    applyPref(K_FONT,  "data-reader-font",  f, "rf");
+    applyPref(K_WIDTH, "data-reader-width", w, "rw");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", injectComfort);
+  } else {
+    injectComfort();
   }
 })();
 
