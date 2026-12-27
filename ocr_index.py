@@ -1722,11 +1722,21 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     border-color: rgba(212, 175, 55, 0.42);
   }}
   /* Draggable split-view divider (desktop Flip + Split mode) */
-  .peek-drawer:not(.is-scroll-mode):not(.is-quick-peek) #peek-body.is-split:has(#peek-split-divider.is-active) {{
-    display: grid !important;
-    grid-template-columns: var(--codex-split-left, 50%) 10px minmax(0, 1fr) !important;
-    column-gap: 0 !important;
-    align-items: stretch;
+  @media (min-width: 781px) {{
+    .peek-drawer:not(.is-scroll-mode):not(.is-quick-peek) #peek-body.is-split:has(#peek-split-divider.is-active) {{
+      display: grid !important;
+      grid-template-columns: var(--codex-split-left, 50%) 10px minmax(0, 1fr) !important;
+      column-gap: 0 !important;
+      align-items: stretch;
+    }}
+    .peek-drawer:not(.is-scroll-mode):not(.is-quick-peek) #peek-body.is-split:has(#peek-split-divider.is-active) > #peek-pdf-pane {{
+      grid-column: 1;
+      min-width: 0;
+    }}
+    .peek-drawer:not(.is-scroll-mode):not(.is-quick-peek) #peek-body.is-split:has(#peek-split-divider.is-active) > #peek-ocr-spread {{
+      grid-column: 3;
+      min-width: 0;
+    }}
   }}
   #peek-body.is-split #peek-split-divider {{
     display: none;
@@ -1758,14 +1768,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     width: 2px;
     background: rgba(212, 175, 55, 0.7);
   }}
-  .peek-drawer:not(.is-scroll-mode):not(.is-quick-peek) #peek-body.is-split:has(#peek-split-divider.is-active) > #peek-pdf-pane {{
-    grid-column: 1;
-    min-width: 0;
-  }}
-  .peek-drawer:not(.is-scroll-mode):not(.is-quick-peek) #peek-body.is-split:has(#peek-split-divider.is-active) > #peek-ocr-spread {{
-    grid-column: 3;
-    min-width: 0;
-  }}
+
   body.codex-is-resizing {{
     cursor: col-resize !important;
     user-select: none !important;

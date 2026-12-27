@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261226170055-autoa1d012",
     "date": "2026-12-26",
-    "time": "5:07 PM",
+    "time": "5:12 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: pdf renderer, scroll stream, ocr_index.py, sw.js",
     "pages": []

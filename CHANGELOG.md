@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-26
-- **[UI]** `5:07 PM` Updated UI & reader components: pdf renderer, scroll stream, ocr_index.py, sw.js
+- **[UI]** `5:12 PM` Updated UI & reader components: pdf renderer, scroll stream, ocr_index.py, sw.js
 - **[UI]** `4:45 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `4:41 PM` Fixed OCR: things that hang in the air → Things that hang in the air _(p.2070)_
 - **[UI]** `12:20 PM` Updated UI & reader components: sw.js
