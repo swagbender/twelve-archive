@@ -1496,6 +1496,9 @@ if (typeof window.formatAccessibleDates !== "function") {
   }
 
   function setAnchor(g) {
+    if (g && window.Twelve && typeof window.Twelve.saveReaderPage === "function") {
+      window.Twelve.saveReaderPage(Number(g), 0, true);
+    }
     try {
       const val = (g && Number.isFinite(g) && g > 0) ? Number(g) : null;
       localStorage.setItem(ANCHOR_KEY, JSON.stringify({ g: val, ts: Date.now() }));

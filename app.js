@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261226175330-auto70cba4",
+    "date": "2026-12-26",
+    "time": "5:54 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, navigation and insights, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261226174050-autoa1d012",
     "date": "2026-12-26",
     "time": "5:46 PM",
@@ -12129,6 +12137,9 @@ if (typeof window.formatAccessibleDates !== "function") {
   }
 
   function setAnchor(g) {
+    if (g && window.Twelve && typeof window.Twelve.saveReaderPage === "function") {
+      window.Twelve.saveReaderPage(Number(g), 0, true);
+    }
     try {
       const val = (g && Number.isFinite(g) && g > 0) ? Number(g) : null;
       localStorage.setItem(ANCHOR_KEY, JSON.stringify({ g: val, ts: Date.now() }));
@@ -13280,6 +13291,7 @@ document.addEventListener("keydown", (e) => {
     window.Twelve.activePeekPage = activePeekPage;
     window.Twelve.applyUrlState = applyUrlState;
     window.Twelve.renderResumeBar = renderResumeBar;
+    window.Twelve.saveReaderPage = saveReaderPage;
     window.Twelve.updateInsights = updateInsights;
   }
 })();

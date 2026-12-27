@@ -720,6 +720,7 @@
     window.Twelve.activePeekPage = activePeekPage;
     window.Twelve.applyUrlState = applyUrlState;
     window.Twelve.renderResumeBar = renderResumeBar;
+    window.Twelve.saveReaderPage = saveReaderPage;
     window.Twelve.updateInsights = updateInsights;
   }
 })();
