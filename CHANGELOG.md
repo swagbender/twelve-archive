@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-26
+- **[OCR Fix]** `6:22 PM` Fixed OCR: civis Romanus sum → Civis Romanus Sum _(p.2085)_
 - **[UI]** `6:18 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `6:15 PM` Fixed OCR: ... the original meaning → ... The original meaning _(p.2083)_
 - **[UI]** `5:54 PM` Updated UI & reader components: drawer and fixes, navigation and insights, sw.js

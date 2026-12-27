@@ -2367,6 +2367,10 @@
     [
       "\\.\\.\\.\\s+the\\s+original\\s+meaning\\b",
       "... The original meaning"
+    ],
+    [
+      "\\bcivis\\s+Romanus\\s+sum\\b",
+      "Civis Romanus Sum"
     ]
   ]
 }
