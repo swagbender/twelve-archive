@@ -2366,3 +2366,81 @@
     injectComfort();
   }
 })();
+
+
+/* === AUTO-HIDE MOBILE CHROME === */
+(function () {
+  function initAutoHideChrome() {
+    const drawer = document.getElementById("peek-drawer");
+    if (!drawer) return;
+    const head = drawer.querySelector(".peek-head");
+    const body = drawer.querySelector(".peek-body");
+    if (!head || !body) return;
+
+    let lastY = 0;
+    let lastUserScrollAt = 0;
+    const THRESHOLD = 14;
+    const TOP_REVEAL = 48;
+    const USER_GESTURE_MS = 1200;
+    const markUserScroll = () => { lastUserScrollAt = Date.now(); };
+    body.addEventListener("touchmove", markUserScroll, { passive: true });
+    body.addEventListener("wheel", markUserScroll, { passive: true });
+
+    function measureHead() {
+      if (!drawer.classList.contains("is-chrome-hidden")) {
+        const h = head.offsetHeight;
+        if (h > 0) drawer.style.setProperty("--peek-head-h", h + "px");
+      }
+    }
+
+    function showChrome() {
+      if (drawer.classList.contains("is-chrome-hidden")) {
+        drawer.classList.remove("is-chrome-hidden");
+      }
+    }
+
+    function onScroll(e) {
+      if (window.innerWidth > 768 || !drawer.classList.contains("is-scroll-mode")) {
+        showChrome();
+        return;
+      }
+      const moreMenu = document.getElementById("peek-more-menu");
+      if (moreMenu && moreMenu.classList.contains("open")) {
+        showChrome();
+        return;
+      }
+      if (e.target !== body) return;
+      const y = body.scrollTop || 0;
+      const delta = y - lastY;
+
+      if (y < TOP_REVEAL) {
+        showChrome();
+      } else if (Date.now() - lastUserScrollAt > USER_GESTURE_MS) {
+        // Ignore programmatic scrollTop jumps (e.g. initial load / Go to page)
+        lastY = y;
+        return;
+      } else if (delta > THRESHOLD) {
+        measureHead();
+        drawer.classList.add("is-chrome-hidden");
+      } else if (delta < -THRESHOLD) {
+        showChrome();
+      }
+      lastY = y;
+    }
+
+    body.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 768) showChrome();
+      else measureHead();
+    });
+    new MutationObserver(() => {
+      if (!drawer.classList.contains("is-scroll-mode")) showChrome();
+    }).observe(drawer, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAutoHideChrome);
+  } else {
+    initAutoHideChrome();
+  }
+})();

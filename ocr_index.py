@@ -1771,7 +1771,18 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     transition: width 180ms ease-out;
   }}
   /* --- Reduced Motion Polish --- */
-  @media (prefers-reduced-motion: reduce) {{
+  /* --- Auto-Hide Mobile Chrome in Continuous Scroll --- */
+  @media (max-width: 768px) {{
+    #peek-drawer.is-scroll-mode .peek-head {{
+      transition: margin-top 220ms ease, opacity 180ms ease;
+    }}
+    #peek-drawer.is-scroll-mode.is-chrome-hidden .peek-head {{
+      margin-top: calc(-1 * var(--peek-head-h, 120px));
+      opacity: 0;
+      pointer-events: none;
+    }}
+  }}
+    @media (prefers-reduced-motion: reduce) {{
     #peek-vol-progress-bar {{
       transition: none !important;
     }}
