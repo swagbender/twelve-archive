@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-26
+- **[UI]** `4:45 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `4:41 PM` Fixed OCR: things that hang in the air → Things that hang in the air _(p.2070)_
 - **[UI]** `12:20 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `12:16 PM` Fixed OCR: culturecreating → culture-creating _(p.2050)_
 - **[UI]** `11:51 AM` Updated UI & reader components: sw.js
