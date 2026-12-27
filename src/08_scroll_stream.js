@@ -158,7 +158,7 @@
           <a class="btn-card-act" style="padding:2px 8px;font-size:0.72rem;text-decoration:none;" href="${splitHref}" title="${escHtml(window.formatSplitPartLabel ? window.formatSplitPartLabel(p).title : "")}" target="_blank">${escHtml(window.formatSplitPartLabel ? window.formatSplitPartLabel(p, { mode: "compact" }).label : `PDF p.${p.sp}`)}</a>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:${mode === "split" ? "1fr 1fr" : "1fr"};gap:14px;align-items:start;">
+      <div style="display:grid;grid-template-columns:${mode === "split" ? "var(--codex-split-left, 50%) minmax(0, 1fr)" : "1fr"};gap:14px;align-items:start;">
         ${showPdf ? `<div class="scroll-pdf-slot" style="min-height:280px;background:#0b0d13;border:1px solid rgba(255,255,255,0.07);border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:auto;padding:6px;"><span style="color:#a8a29e;font-size:0.76rem;">Loading scan p. ${p.g}...</span></div>` : ""}
         ${showOcr ? `<pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:'JetBrains Mono',monospace;font-size:0.84rem;line-height:1.65;color:#f3efe6;">${renderedOcrHtml}</pre>` : ""}
       </div>

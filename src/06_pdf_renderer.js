@@ -194,6 +194,107 @@
     return pdfLibPromise;
   }
 
+  const SPLIT_RATIO_KEY = "twelve_codex_split_ratio_v1";
+  const SPLIT_MIN_PCT = 25;
+  const SPLIT_MAX_PCT = 75;
+  const SPLIT_DEFAULT_PCT = 50;
+
+  function clampSplitPct(val) {
+    return Math.min(SPLIT_MAX_PCT, Math.max(SPLIT_MIN_PCT, val));
+  }
+
+  function applySplitPct(pct, save = false) {
+    if (!peekBodyEl) return;
+    const clamped = clampSplitPct(Math.round(pct * 10) / 10);
+    peekBodyEl.style.setProperty("--codex-split-left", `${clamped}%`);
+    const divider = document.getElementById("peek-split-divider");
+    if (divider) divider.setAttribute("aria-valuenow", String(Math.round(clamped)));
+    if (save) {
+      try { localStorage.setItem(SPLIT_RATIO_KEY, String(clamped)); } catch (_) {}
+    }
+  }
+
+  function ensureSplitDivider() {
+    if (!peekBodyEl || !pdfPaneEl || !ocrSpreadWrap) return null;
+    let divider = document.getElementById("peek-split-divider");
+    if (divider) return divider;
+
+    divider = document.createElement("div");
+    divider.id = "peek-split-divider";
+    divider.setAttribute("role", "separator");
+    divider.setAttribute("aria-orientation", "vertical");
+    divider.setAttribute("aria-label", "Resize split panes");
+    divider.setAttribute("aria-valuemin", String(SPLIT_MIN_PCT));
+    divider.setAttribute("aria-valuemax", String(SPLIT_MAX_PCT));
+    divider.tabIndex = 0;
+
+    peekBodyEl.insertBefore(divider, ocrSpreadWrap);
+
+    let saved = SPLIT_DEFAULT_PCT;
+    try {
+      const raw = parseFloat(localStorage.getItem(SPLIT_RATIO_KEY));
+      if (!Number.isNaN(raw)) saved = raw;
+    } catch (_) {}
+    applySplitPct(saved, false);
+
+    let dragging = false;
+    const pctFromX = (clientX) => {
+      const rect = peekBodyEl.getBoundingClientRect();
+      if (!rect.width) return SPLIT_DEFAULT_PCT;
+      return ((clientX - rect.left) / rect.width) * 100;
+    };
+
+    divider.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      dragging = true;
+      divider.classList.add("is-dragging");
+      document.body.classList.add("codex-is-resizing");
+      divider.setPointerCapture(e.pointerId);
+    });
+
+    divider.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      applySplitPct(pctFromX(e.clientX), false);
+    });
+
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      divider.classList.remove("is-dragging");
+      document.body.classList.remove("codex-is-resizing");
+      if (e && divider.hasPointerCapture?.(e.pointerId)) {
+        divider.releasePointerCapture(e.pointerId);
+      }
+      const cur = parseFloat(peekBodyEl.style.getPropertyValue("--codex-split-left"));
+      if (!Number.isNaN(cur)) applySplitPct(cur, true);
+      window.dispatchEvent(new Event("resize"));
+    };
+
+    divider.addEventListener("pointerup", endDrag);
+    divider.addEventListener("pointercancel", endDrag);
+
+    divider.addEventListener("dblclick", () => {
+      applySplitPct(SPLIT_DEFAULT_PCT, true);
+      window.dispatchEvent(new Event("resize"));
+    });
+
+    divider.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home") return;
+      e.preventDefault();
+      if (e.key === "Home") {
+        applySplitPct(SPLIT_DEFAULT_PCT, true);
+        window.dispatchEvent(new Event("resize"));
+        return;
+      }
+      const step = e.shiftKey ? 5 : 2;
+      const cur = parseFloat(peekBodyEl.style.getPropertyValue("--codex-split-left")) || SPLIT_DEFAULT_PCT;
+      applySplitPct(cur + (e.key === "ArrowRight" ? step : -step), true);
+      window.dispatchEvent(new Event("resize"));
+    });
+
+    return divider;
+  }
+
   function applyViewModeLayout() {
     if (!viewModeBtn || !peekBodyEl || !peekPreEl || !pdfPaneEl) return;
     const labels = { ocr: "View: OCR", pdf: "View: PDF Scan", split: "View: Split" };
@@ -219,6 +320,13 @@
       spreadBtn.classList.toggle("is-starred", isSpread);
     }
     peekBodyEl.classList.toggle("is-split", viewMode === "split");
+    const splitDivider = ensureSplitDivider();
+    if (splitDivider) {
+      const showDivider = viewMode === "split"
+        && !(drawer && drawer.classList.contains("is-quick-peek"))
+        && !(drawer && drawer.classList.contains("is-scroll-mode"));
+      splitDivider.classList.toggle("is-active", showDivider);
+    }
     if (pdfCanvasRow) pdfCanvasRow.classList.toggle("is-spread", effectiveSpread);
     if (ocrSpreadWrap) ocrSpreadWrap.classList.toggle("is-spread", effectiveSpread);
 

@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261226170055-autoa1d012",
+    "date": "2026-12-26",
+    "time": "5:02 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: pdf renderer, scroll stream, ocr_index.py, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261226164242-auto4bf19b",
     "date": "2026-12-26",
     "time": "4:45 PM",
@@ -13447,6 +13455,107 @@ document.addEventListener("keydown", (e) => {
     return pdfLibPromise;
   }
 
+  const SPLIT_RATIO_KEY = "twelve_codex_split_ratio_v1";
+  const SPLIT_MIN_PCT = 25;
+  const SPLIT_MAX_PCT = 75;
+  const SPLIT_DEFAULT_PCT = 50;
+
+  function clampSplitPct(val) {
+    return Math.min(SPLIT_MAX_PCT, Math.max(SPLIT_MIN_PCT, val));
+  }
+
+  function applySplitPct(pct, save = false) {
+    if (!peekBodyEl) return;
+    const clamped = clampSplitPct(Math.round(pct * 10) / 10);
+    peekBodyEl.style.setProperty("--codex-split-left", `${clamped}%`);
+    const divider = document.getElementById("peek-split-divider");
+    if (divider) divider.setAttribute("aria-valuenow", String(Math.round(clamped)));
+    if (save) {
+      try { localStorage.setItem(SPLIT_RATIO_KEY, String(clamped)); } catch (_) {}
+    }
+  }
+
+  function ensureSplitDivider() {
+    if (!peekBodyEl || !pdfPaneEl || !ocrSpreadWrap) return null;
+    let divider = document.getElementById("peek-split-divider");
+    if (divider) return divider;
+
+    divider = document.createElement("div");
+    divider.id = "peek-split-divider";
+    divider.setAttribute("role", "separator");
+    divider.setAttribute("aria-orientation", "vertical");
+    divider.setAttribute("aria-label", "Resize split panes");
+    divider.setAttribute("aria-valuemin", String(SPLIT_MIN_PCT));
+    divider.setAttribute("aria-valuemax", String(SPLIT_MAX_PCT));
+    divider.tabIndex = 0;
+
+    peekBodyEl.insertBefore(divider, ocrSpreadWrap);
+
+    let saved = SPLIT_DEFAULT_PCT;
+    try {
+      const raw = parseFloat(localStorage.getItem(SPLIT_RATIO_KEY));
+      if (!Number.isNaN(raw)) saved = raw;
+    } catch (_) {}
+    applySplitPct(saved, false);
+
+    let dragging = false;
+    const pctFromX = (clientX) => {
+      const rect = peekBodyEl.getBoundingClientRect();
+      if (!rect.width) return SPLIT_DEFAULT_PCT;
+      return ((clientX - rect.left) / rect.width) * 100;
+    };
+
+    divider.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      dragging = true;
+      divider.classList.add("is-dragging");
+      document.body.classList.add("codex-is-resizing");
+      divider.setPointerCapture(e.pointerId);
+    });
+
+    divider.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      applySplitPct(pctFromX(e.clientX), false);
+    });
+
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      divider.classList.remove("is-dragging");
+      document.body.classList.remove("codex-is-resizing");
+      if (e && divider.hasPointerCapture?.(e.pointerId)) {
+        divider.releasePointerCapture(e.pointerId);
+      }
+      const cur = parseFloat(peekBodyEl.style.getPropertyValue("--codex-split-left"));
+      if (!Number.isNaN(cur)) applySplitPct(cur, true);
+      window.dispatchEvent(new Event("resize"));
+    };
+
+    divider.addEventListener("pointerup", endDrag);
+    divider.addEventListener("pointercancel", endDrag);
+
+    divider.addEventListener("dblclick", () => {
+      applySplitPct(SPLIT_DEFAULT_PCT, true);
+      window.dispatchEvent(new Event("resize"));
+    });
+
+    divider.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home") return;
+      e.preventDefault();
+      if (e.key === "Home") {
+        applySplitPct(SPLIT_DEFAULT_PCT, true);
+        window.dispatchEvent(new Event("resize"));
+        return;
+      }
+      const step = e.shiftKey ? 5 : 2;
+      const cur = parseFloat(peekBodyEl.style.getPropertyValue("--codex-split-left")) || SPLIT_DEFAULT_PCT;
+      applySplitPct(cur + (e.key === "ArrowRight" ? step : -step), true);
+      window.dispatchEvent(new Event("resize"));
+    });
+
+    return divider;
+  }
+
   function applyViewModeLayout() {
     if (!viewModeBtn || !peekBodyEl || !peekPreEl || !pdfPaneEl) return;
     const labels = { ocr: "View: OCR", pdf: "View: PDF Scan", split: "View: Split" };
@@ -13472,6 +13581,13 @@ document.addEventListener("keydown", (e) => {
       spreadBtn.classList.toggle("is-starred", isSpread);
     }
     peekBodyEl.classList.toggle("is-split", viewMode === "split");
+    const splitDivider = ensureSplitDivider();
+    if (splitDivider) {
+      const showDivider = viewMode === "split"
+        && !(drawer && drawer.classList.contains("is-quick-peek"))
+        && !(drawer && drawer.classList.contains("is-scroll-mode"));
+      splitDivider.classList.toggle("is-active", showDivider);
+    }
     if (pdfCanvasRow) pdfCanvasRow.classList.toggle("is-spread", effectiveSpread);
     if (ocrSpreadWrap) ocrSpreadWrap.classList.toggle("is-spread", effectiveSpread);
 
@@ -16579,7 +16695,7 @@ document.addEventListener("keydown", (e) => {
           <a class="btn-card-act" style="padding:2px 8px;font-size:0.72rem;text-decoration:none;" href="${splitHref}" title="${escHtml(window.formatSplitPartLabel ? window.formatSplitPartLabel(p).title : "")}" target="_blank">${escHtml(window.formatSplitPartLabel ? window.formatSplitPartLabel(p, { mode: "compact" }).label : `PDF p.${p.sp}`)}</a>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:${mode === "split" ? "1fr 1fr" : "1fr"};gap:14px;align-items:start;">
+      <div style="display:grid;grid-template-columns:${mode === "split" ? "var(--codex-split-left, 50%) minmax(0, 1fr)" : "1fr"};gap:14px;align-items:start;">
         ${showPdf ? `<div class="scroll-pdf-slot" style="min-height:280px;background:#0b0d13;border:1px solid rgba(255,255,255,0.07);border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:auto;padding:6px;"><span style="color:#a8a29e;font-size:0.76rem;">Loading scan p. ${p.g}...</span></div>` : ""}
         ${showOcr ? `<pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:'JetBrains Mono',monospace;font-size:0.84rem;line-height:1.65;color:#f3efe6;">${renderedOcrHtml}</pre>` : ""}
       </div>

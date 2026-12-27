@@ -1721,6 +1721,65 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     background: rgba(212, 175, 55, 0.14);
     border-color: rgba(212, 175, 55, 0.42);
   }}
+  /* Draggable split-view divider (desktop Flip + Split mode) */
+  #peek-body.is-split:has(#peek-split-divider.is-active) {{
+    display: grid !important;
+    grid-template-columns: var(--codex-split-left, 50%) 10px minmax(0, 1fr) !important;
+    column-gap: 0 !important;
+    align-items: stretch;
+  }}
+  #peek-body.is-split #peek-split-divider {{
+    display: none;
+    grid-column: 2;
+    cursor: col-resize;
+    position: relative;
+    touch-action: none;
+    background: transparent;
+    outline: none;
+    z-index: 4;
+  }}
+  #peek-body.is-split #peek-split-divider.is-active {{
+    display: block;
+  }}
+  #peek-body.is-split #peek-split-divider::after {{
+    content: "";
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.14);
+    transition: width 120ms ease, background 120ms ease;
+  }}
+  #peek-body.is-split #peek-split-divider:hover::after,
+  #peek-body.is-split #peek-split-divider:focus-visible::after,
+  #peek-body.is-split #peek-split-divider.is-dragging::after {{
+    width: 2px;
+    background: rgba(212, 175, 55, 0.7);
+  }}
+  #peek-body.is-split:has(#peek-split-divider.is-active) > #peek-pdf-pane {{
+    grid-column: 1;
+    min-width: 0;
+  }}
+  #peek-body.is-split:has(#peek-split-divider.is-active) > #peek-ocr-spread {{
+    grid-column: 3;
+    min-width: 0;
+  }}
+  body.codex-is-resizing {{
+    cursor: col-resize !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+  }}
+  .peek-drawer.is-quick-peek #peek-split-divider,
+  .peek-drawer.is-scroll-mode #peek-split-divider {{
+    display: none !important;
+  }}
+  @media (max-width: 780px) {{
+    #peek-split-divider {{
+      display: none !important;
+    }}
+  }}
   .peek-drawer.is-zen .peek-body {{
     padding-top: 22px;
     padding-bottom: 28px;
