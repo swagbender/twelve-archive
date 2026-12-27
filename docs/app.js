@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261227145605-auto5237a6",
+    "date": "2026-12-27",
+    "time": "2:57 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scroll stream, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261227144231-auto8bbfc9",
     "date": "2026-12-27",
     "time": "2:51 PM",
@@ -17138,7 +17146,7 @@ document.addEventListener("keydown", (e) => {
       </div>
       <div style="display:grid;grid-template-columns:${mode === "split" ? "var(--codex-split-left, 50%) minmax(0, 1fr)" : "1fr"};gap:14px;align-items:start;">
         ${showPdf ? `<div class="scroll-pdf-slot" style="min-height:280px;background:#0b0d13;border:1px solid rgba(255,255,255,0.07);border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:auto;padding:6px;"><span style="color:#a8a29e;font-size:0.76rem;">Loading scan p. ${p.g}...</span></div>` : ""}
-        ${showOcr ? `<pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:'JetBrains Mono',monospace;font-size:0.84rem;line-height:1.65;color:#f3efe6;">${renderedOcrHtml}</pre>` : ""}
+        ${showOcr ? `<pre class="scroll-ocr-pre" style="margin:0;white-space:pre-wrap;word-break:break-word;line-height:1.65;">${renderedOcrHtml}</pre>` : ""}
       </div>
     `;
 
