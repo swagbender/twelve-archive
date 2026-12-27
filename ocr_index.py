@@ -992,7 +992,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     padding: 1.25rem;
   }}
   .peek-body pre {{
-    font-size: 0.96rem;
+    font-size: calc(0.96rem * var(--reader-text-scale, 1));
     line-height: 1.68;
     color: #e6ebf5;
   }}
@@ -1604,6 +1604,35 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   #peek-more-menu #peek-scroll-btn {{ order: 11; }}
   #peek-more-menu #peek-reflow-btn {{ order: 12; }}
   #peek-more-menu #peek-zen-btn {{ order: 13; }}
+  #peek-more-menu #peek-text-size-row {{
+    order: 14;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 8px;
+  }}
+  #peek-text-size-row .ts-btn {{
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 6px;
+    color: #e6ebf5;
+    padding: 2px 9px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }}
+  #peek-text-size-row .ts-btn:hover {{
+    background: rgba(212, 175, 55, 0.16);
+  }}
+  #peek-text-size-row .ts-val {{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    color: #f5d77f;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px 4px;
+  }}
   #peek-more-menu #peek-scripture-reader-btn {{ order: 20; }}
   #peek-more-menu #main-dict-btn {{ order: 21; }}
   #peek-more-menu #peek-concordance-btn {{ order: 22; }}

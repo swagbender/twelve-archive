@@ -2183,3 +2183,84 @@
 
 
 })();
+
+
+/* === READER TEXT SIZE (A-/A+) === */
+(function () {
+  const TS_KEY = "twelve_reader_text_scale_v1";
+  const MIN = 0.8, MAX = 1.8, STEP = 0.1;
+
+  function loadScale() {
+    const raw = parseFloat(localStorage.getItem(TS_KEY));
+    if (!Number.isFinite(raw)) return 1;
+    return Math.min(MAX, Math.max(MIN, Math.round(raw * 10) / 10));
+  }
+
+  function showToast(msg) {
+    if (typeof window.showTwelveHudToast === "function") {
+      window.showTwelveHudToast(msg);
+    }
+  }
+
+  function applyScale(scale, notify) {
+    const s = Math.min(MAX, Math.max(MIN, Math.round(scale * 10) / 10));
+    document.documentElement.style.setProperty("--reader-text-scale", String(s));
+    try { localStorage.setItem(TS_KEY, String(s)); } catch (_e) {}
+    const valEl = document.getElementById("peek-text-size-val");
+    if (valEl) valEl.textContent = Math.round(s * 100) + "%";
+    if (notify) showToast("Text " + Math.round(s * 100) + "%");
+    return s;
+  }
+
+  function injectRow() {
+    const menu = document.getElementById("peek-more-menu");
+    if (!menu || document.getElementById("peek-text-size-row")) return;
+    const row = document.createElement("div");
+    row.id = "peek-text-size-row";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "Reader text size");
+    row.innerHTML = `
+      <button type="button" class="ts-btn" id="peek-text-dec" title="Smaller text (Alt+-)">A&minus;</button>
+      <button type="button" class="ts-val" id="peek-text-size-val" title="Reset text size (Alt+0)">100%</button>
+      <button type="button" class="ts-btn" id="peek-text-inc" title="Larger text (Alt+=)">A+</button>
+    `;
+    menu.appendChild(row);
+    document.getElementById("peek-text-dec").addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyScale(loadScale() - STEP, true);
+    });
+    document.getElementById("peek-text-inc").addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyScale(loadScale() + STEP, true);
+    });
+    document.getElementById("peek-text-size-val").addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyScale(1, true);
+    });
+    applyScale(loadScale(), false);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", injectRow);
+  } else {
+    injectRow();
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (!e.altKey || e.metaKey || e.ctrlKey) return;
+    const tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+    const drawer = document.getElementById("peek-drawer");
+    if (!drawer || !drawer.classList.contains("open")) return;
+    if (e.code === "Minus") {
+      e.preventDefault();
+      applyScale(loadScale() - STEP, true);
+    } else if (e.code === "Equal") {
+      e.preventDefault();
+      applyScale(loadScale() + STEP, true);
+    } else if (e.code === "Digit0") {
+      e.preventDefault();
+      applyScale(1, true);
+    }
+  });
+})();
