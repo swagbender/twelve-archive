@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-27
+- **[OCR Fix]** `9:17 AM` Fixed OCR: ... the ascent through → ... The ascent through _(p.2115)_
 - **[UI]** `9:10 AM` Updated UI & reader components: navigation and insights, cloud sync, sw.js
 
 ## 2026-12-26

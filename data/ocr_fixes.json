@@ -2379,6 +2379,10 @@
     [
       "\\bhalfconscious\\b",
       "half-conscious"
+    ],
+    [
+      "\\.\\.\\.\\s+the\\s+ascent\\s+through\\b",
+      "... The ascent through"
     ]
   ]
 }

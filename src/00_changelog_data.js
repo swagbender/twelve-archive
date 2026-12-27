@@ -1,6 +1,19 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261227091446-0",
+    "date": "2026-12-27",
+    "time": "9:17 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: ... the ascent through → ... The ascent through",
+    "pages": [
+      {
+        "label": "p.2115",
+        "g": 2115
+      }
+    ]
+  },
+  {
     "id": "20261227090902-auto10dcb1",
     "date": "2026-12-27",
     "time": "9:10 AM",
