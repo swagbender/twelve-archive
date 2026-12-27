@@ -2371,6 +2371,10 @@
     [
       "\\bcivis\\s+Romanus\\s+sum\\b",
       "Civis Romanus Sum"
+    ],
+    [
+      "\\.\\.\\.\\s+the\\s+inner\\s+voice\\s+is\\s+the\\b",
+      "... The inner voice is the"
     ]
   ]
 }
