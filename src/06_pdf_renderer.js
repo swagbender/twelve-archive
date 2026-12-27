@@ -559,12 +559,14 @@
     const tag = (e.target && e.target.tagName) || "";
     if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (e.target && e.target.isContentEditable)) return;
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-    if (!drawer || !drawer.classList.contains("open")) return;
+    const d = document.getElementById("peek-drawer");
+    if (!d || !d.classList.contains("open")) return;
     if (e.key && e.key.toLowerCase() === "m") {
       e.preventDefault();
+      e.stopPropagation();
       window.__twelveCycleViewMode();
     }
-  });
+  }, true);
   window.__twelveGetViewMode = function() { return typeof viewMode === "string" ? viewMode : "ocr"; };
   window.__twelveSetViewMode = function(nextMode) {
     if (!["ocr", "pdf", "split"].includes(nextMode)) return;
