@@ -1305,7 +1305,7 @@
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">&lt; / &gt;</span><span>Previous / next active Author, Figure, or Theme page</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">z</span><span>Toggle Zen reading mode (hide toolbars)</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">v</span><span>Peek metadata &amp; scripture verses in Zen Mode</span></div>
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">m</span><span>Toggle Full Page width/height</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">m</span><span>Cycle view mode (OCR / PDF / Split)</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">s</span><span>Toggle 1-Page / 2-Page Spread</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">c</span><span>Switch Page Flip vs. Continuous Scroll</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">r</span><span>Reflow ragged OCR line breaks</span></div>
