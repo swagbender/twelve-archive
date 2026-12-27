@@ -2375,6 +2375,10 @@
     [
       "\\.\\.\\.\\s+the\\s+inner\\s+voice\\s+is\\s+the\\b",
       "... The inner voice is the"
+    ],
+    [
+      "\\bhalfconscious\\b",
+      "half-conscious"
     ]
   ]
 }

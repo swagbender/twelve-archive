@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-26
+- **[UI]** `9:53 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:50 PM` Fixed OCR: halfconscious → half-conscious _(p.2107)_
 - **[UI]** `8:51 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `8:47 PM` Fixed OCR: ... the inner voice is the → ... The inner voice is the _(p.2088)_
 - **[OCR Fix]** `6:22 PM` Fixed OCR: civis Romanus sum → Civis Romanus Sum _(p.2085)_
