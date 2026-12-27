@@ -1851,7 +1851,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     pointer-events: none;
     opacity: 0;
     transition: opacity 160ms ease, transform 160ms ease;
-    z-index: 9999;
+    z-index: 20000;
   }}
   #twelve-hud-toast.is-visible {{
     opacity: 1;
