@@ -440,6 +440,9 @@
       e.preventDefault();
       e.stopPropagation();
       window.toggleTwelveScrollMode();
+      if (typeof window.__twelveShowHud === "function") {
+        window.__twelveShowHud(isScrollMode ? "Continuous Scroll" : "Page Flip");
+      }
     } else if ((k === "v" || k === "s" || k === "h") && isScrollMode) {
       refreshScrollIfActive();
     }

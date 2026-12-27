@@ -1783,6 +1783,80 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       display: none !important;
     }}
   }}
+  /* Divider grip handle & ratio badge (desktop Split mode only) */
+  @media (min-width: 781px) {{
+    #peek-body.is-split #peek-split-divider::before {{
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 4px;
+      height: 28px;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      transition: background 120ms ease, height 120ms ease;
+    }}
+    #peek-body.is-split #peek-split-divider:hover::before,
+    #peek-body.is-split #peek-split-divider:focus-visible::before,
+    #peek-body.is-split #peek-split-divider.is-dragging::before {{
+      height: 40px;
+      background: rgba(212, 175, 55, 0.9);
+    }}
+    #peek-split-ratio-tip {{
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) translateY(-30px);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      pointer-events: none;
+      color: #f4d97a;
+      background: rgba(15, 18, 25, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      opacity: 0;
+      transition: opacity 120ms ease;
+      z-index: 6;
+    }}
+    #peek-body.is-split #peek-split-divider.is-dragging #peek-split-ratio-tip,
+    #peek-body.is-split #peek-split-divider:focus-visible #peek-split-ratio-tip {{
+      opacity: 1;
+    }}
+  }}
+  @media (max-width: 780px) {{
+    #peek-split-ratio-tip {{
+      display: none !important;
+    }}
+  }}
+
+  /* Tiny HUD toast for keyboard mode switches & divider snaps */
+  #twelve-hud-toast {{
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 6px);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #f4d97a;
+    background: rgba(15, 18, 25, 0.92);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 160ms ease, transform 160ms ease;
+    z-index: 9999;
+  }}
+  #twelve-hud-toast.is-visible {{
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }}
   .peek-drawer.is-zen .peek-body {{
     padding-top: 22px;
     padding-bottom: 28px;

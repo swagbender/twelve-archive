@@ -203,12 +203,43 @@
     return Math.min(SPLIT_MAX_PCT, Math.max(SPLIT_MIN_PCT, val));
   }
 
+  let _hudTimer = null;
+  window.__twelveShowHud = function(msg) {
+    if (!msg) return;
+    let el = document.getElementById("twelve-hud-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "twelve-hud-toast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add("is-visible");
+    if (_hudTimer) clearTimeout(_hudTimer);
+    _hudTimer = setTimeout(() => el.classList.remove("is-visible"), 1050);
+  };
+
+  function calcSmartFitPct() {
+    if (!peekBodyEl) return 40;
+    const rect = peekBodyEl.getBoundingClientRect();
+    const canvas = document.getElementById("peek-pdf-canvas");
+    if (!rect.width || !rect.height || !canvas || !canvas.width || !canvas.height) return 40;
+    const idealLeftPx = rect.height * (canvas.width / canvas.height) + 16;
+    return clampSplitPct(Math.round((idealLeftPx / rect.width) * 100));
+  }
+
   function applySplitPct(pct, save = false) {
     if (!peekBodyEl) return;
     const clamped = clampSplitPct(Math.round(pct * 10) / 10);
     peekBodyEl.style.setProperty("--codex-split-left", `${clamped}%`);
     const divider = document.getElementById("peek-split-divider");
-    if (divider) divider.setAttribute("aria-valuenow", String(Math.round(clamped)));
+    if (divider) {
+      const l = Math.round(clamped);
+      divider.setAttribute("aria-valuenow", String(l));
+      const tip = document.getElementById("peek-split-ratio-tip");
+      if (tip) tip.textContent = `${l}% / ${100 - l}%`;
+    }
     if (save) {
       try { localStorage.setItem(SPLIT_RATIO_KEY, String(clamped)); } catch (_) {}
     }
@@ -228,6 +259,10 @@
     divider.setAttribute("aria-valuemax", String(SPLIT_MAX_PCT));
     divider.tabIndex = 0;
 
+    const ratioTip = document.createElement("span");
+    ratioTip.id = "peek-split-ratio-tip";
+    ratioTip.setAttribute("aria-hidden", "true");
+    divider.appendChild(ratioTip);
     peekBodyEl.insertBefore(divider, ocrSpreadWrap);
 
     let saved = SPLIT_DEFAULT_PCT;
@@ -274,8 +309,13 @@
     divider.addEventListener("pointercancel", endDrag);
 
     divider.addEventListener("dblclick", () => {
-      applySplitPct(SPLIT_DEFAULT_PCT, true);
+      const cur = parseFloat(peekBodyEl.style.getPropertyValue("--codex-split-left")) || SPLIT_DEFAULT_PCT;
+      const fitPct = calcSmartFitPct();
+      const nearDefault = Math.abs(cur - SPLIT_DEFAULT_PCT) < 3;
+      const target = nearDefault ? fitPct : SPLIT_DEFAULT_PCT;
+      applySplitPct(target, true);
       window.dispatchEvent(new Event("resize"));
+      window.__twelveShowHud(nearDefault ? `Fit Scan · ${target}%` : "Split 50 / 50");
     });
 
     divider.addEventListener("keydown", (e) => {
@@ -284,6 +324,7 @@
       if (e.key === "Home") {
         applySplitPct(SPLIT_DEFAULT_PCT, true);
         window.dispatchEvent(new Event("resize"));
+        window.__twelveShowHud("Split 50 / 50");
         return;
       }
       const step = e.shiftKey ? 5 : 2;
@@ -553,6 +594,8 @@
     if (typeof window.__twelveRefreshScrollView === "function") {
       window.__twelveRefreshScrollView();
     }
+    const hudNames = { ocr: "OCR", pdf: "PDF Scan", split: "Split View" };
+    window.__twelveShowHud(hudNames[next] || next);
     return next;
   };
   document.addEventListener("keydown", (e) => {

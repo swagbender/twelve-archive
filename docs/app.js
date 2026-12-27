@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261226174050-autoa1d012",
+    "date": "2026-12-26",
+    "time": "5:42 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: pdf renderer, scroll stream, ocr_index.py, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261226172837-auto4bf19b",
     "date": "2026-12-26",
     "time": "5:28 PM",
@@ -13480,12 +13488,43 @@ document.addEventListener("keydown", (e) => {
     return Math.min(SPLIT_MAX_PCT, Math.max(SPLIT_MIN_PCT, val));
   }
 
+  let _hudTimer = null;
+  window.__twelveShowHud = function(msg) {
+    if (!msg) return;
+    let el = document.getElementById("twelve-hud-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "twelve-hud-toast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add("is-visible");
+    if (_hudTimer) clearTimeout(_hudTimer);
+    _hudTimer = setTimeout(() => el.classList.remove("is-visible"), 1050);
+  };
+
+  function calcSmartFitPct() {
+    if (!peekBodyEl) return 40;
+    const rect = peekBodyEl.getBoundingClientRect();
+    const canvas = document.getElementById("peek-pdf-canvas");
+    if (!rect.width || !rect.height || !canvas || !canvas.width || !canvas.height) return 40;
+    const idealLeftPx = rect.height * (canvas.width / canvas.height) + 16;
+    return clampSplitPct(Math.round((idealLeftPx / rect.width) * 100));
+  }
+
   function applySplitPct(pct, save = false) {
     if (!peekBodyEl) return;
     const clamped = clampSplitPct(Math.round(pct * 10) / 10);
     peekBodyEl.style.setProperty("--codex-split-left", `${clamped}%`);
     const divider = document.getElementById("peek-split-divider");
-    if (divider) divider.setAttribute("aria-valuenow", String(Math.round(clamped)));
+    if (divider) {
+      const l = Math.round(clamped);
+      divider.setAttribute("aria-valuenow", String(l));
+      const tip = document.getElementById("peek-split-ratio-tip");
+      if (tip) tip.textContent = `${l}% / ${100 - l}%`;
+    }
     if (save) {
       try { localStorage.setItem(SPLIT_RATIO_KEY, String(clamped)); } catch (_) {}
     }
@@ -13505,6 +13544,10 @@ document.addEventListener("keydown", (e) => {
     divider.setAttribute("aria-valuemax", String(SPLIT_MAX_PCT));
     divider.tabIndex = 0;
 
+    const ratioTip = document.createElement("span");
+    ratioTip.id = "peek-split-ratio-tip";
+    ratioTip.setAttribute("aria-hidden", "true");
+    divider.appendChild(ratioTip);
     peekBodyEl.insertBefore(divider, ocrSpreadWrap);
 
     let saved = SPLIT_DEFAULT_PCT;
@@ -13551,8 +13594,13 @@ document.addEventListener("keydown", (e) => {
     divider.addEventListener("pointercancel", endDrag);
 
     divider.addEventListener("dblclick", () => {
-      applySplitPct(SPLIT_DEFAULT_PCT, true);
+      const cur = parseFloat(peekBodyEl.style.getPropertyValue("--codex-split-left")) || SPLIT_DEFAULT_PCT;
+      const fitPct = calcSmartFitPct();
+      const nearDefault = Math.abs(cur - SPLIT_DEFAULT_PCT) < 3;
+      const target = nearDefault ? fitPct : SPLIT_DEFAULT_PCT;
+      applySplitPct(target, true);
       window.dispatchEvent(new Event("resize"));
+      window.__twelveShowHud(nearDefault ? `Fit Scan · ${target}%` : "Split 50 / 50");
     });
 
     divider.addEventListener("keydown", (e) => {
@@ -13561,6 +13609,7 @@ document.addEventListener("keydown", (e) => {
       if (e.key === "Home") {
         applySplitPct(SPLIT_DEFAULT_PCT, true);
         window.dispatchEvent(new Event("resize"));
+        window.__twelveShowHud("Split 50 / 50");
         return;
       }
       const step = e.shiftKey ? 5 : 2;
@@ -13830,6 +13879,8 @@ document.addEventListener("keydown", (e) => {
     if (typeof window.__twelveRefreshScrollView === "function") {
       window.__twelveRefreshScrollView();
     }
+    const hudNames = { ocr: "OCR", pdf: "PDF Scan", split: "Split View" };
+    window.__twelveShowHud(hudNames[next] || next);
     return next;
   };
   document.addEventListener("keydown", (e) => {
@@ -17016,6 +17067,9 @@ document.addEventListener("keydown", (e) => {
       e.preventDefault();
       e.stopPropagation();
       window.toggleTwelveScrollMode();
+      if (typeof window.__twelveShowHud === "function") {
+        window.__twelveShowHud(isScrollMode ? "Continuous Scroll" : "Page Flip");
+      }
     } else if ((k === "v" || k === "s" || k === "h") && isScrollMode) {
       refreshScrollIfActive();
     }
