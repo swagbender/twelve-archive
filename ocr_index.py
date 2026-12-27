@@ -1722,7 +1722,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     border-color: rgba(212, 175, 55, 0.42);
   }}
   /* Draggable split-view divider (desktop Flip + Split mode) */
-  #peek-body.is-split:has(#peek-split-divider.is-active) {{
+  .peek-drawer:not(.is-scroll-mode):not(.is-quick-peek) #peek-body.is-split:has(#peek-split-divider.is-active) {{
     display: grid !important;
     grid-template-columns: var(--codex-split-left, 50%) 10px minmax(0, 1fr) !important;
     column-gap: 0 !important;
@@ -1758,11 +1758,11 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     width: 2px;
     background: rgba(212, 175, 55, 0.7);
   }}
-  #peek-body.is-split:has(#peek-split-divider.is-active) > #peek-pdf-pane {{
+  .peek-drawer:not(.is-scroll-mode):not(.is-quick-peek) #peek-body.is-split:has(#peek-split-divider.is-active) > #peek-pdf-pane {{
     grid-column: 1;
     min-width: 0;
   }}
-  #peek-body.is-split:has(#peek-split-divider.is-active) > #peek-ocr-spread {{
+  .peek-drawer:not(.is-scroll-mode):not(.is-quick-peek) #peek-body.is-split:has(#peek-split-divider.is-active) > #peek-ocr-spread {{
     grid-column: 3;
     min-width: 0;
   }}
