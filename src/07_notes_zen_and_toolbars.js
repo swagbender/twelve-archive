@@ -2340,6 +2340,9 @@
         <button type="button" class="cf-btn" data-rw="standard">Std</button>
         <button type="button" class="cf-btn" data-rw="wide">Wide</button>
       </div>
+      <div class="cf-row">
+        <button type="button" class="cf-btn" id="peek-comfort-reset-btn" style="opacity:0.85;">Reset to defaults</button>
+      </div>
     `;
     menu.appendChild(wrap);
 
@@ -2347,9 +2350,41 @@
       const btn = e.target.closest("button");
       if (!btn) return;
       e.stopPropagation();
-      if (btn.dataset.rt) applyPref(K_THEME, "data-reader-theme", btn.dataset.rt, "rt");
-      if (btn.dataset.rf) applyPref(K_FONT,  "data-reader-font",  btn.dataset.rf, "rf");
-      if (btn.dataset.rw) applyPref(K_WIDTH, "data-reader-width", btn.dataset.rw, "rw");
+      const showComfortToast = (msg) => {
+        let el = document.getElementById("twelve-hud-toast");
+        if (!el) {
+          el = document.createElement("div");
+          el.id = "twelve-hud-toast";
+          el.setAttribute("role", "status");
+          el.setAttribute("aria-live", "polite");
+          document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.classList.remove("is-visible");
+        void el.offsetWidth;
+        el.classList.add("is-visible");
+        clearTimeout(el._comfortTimer);
+        el._comfortTimer = setTimeout(() => el.classList.remove("is-visible"), 1400);
+      };
+
+      if (btn.dataset.rt) {
+        applyPref(K_THEME, "data-reader-theme", btn.dataset.rt, "rt");
+        showComfortToast("Theme: " + btn.textContent.trim());
+      }
+      if (btn.dataset.rf) {
+        applyPref(K_FONT,  "data-reader-font",  btn.dataset.rf, "rf");
+        showComfortToast("Font: " + btn.textContent.trim());
+      }
+      if (btn.dataset.rw) {
+        applyPref(K_WIDTH, "data-reader-width", btn.dataset.rw, "rw");
+        showComfortToast("Width: " + btn.textContent.trim());
+      }
+      if (btn.id === "peek-comfort-reset-btn") {
+        applyPref(K_THEME, "data-reader-theme", "slate", "rt");
+        applyPref(K_FONT,  "data-reader-font",  "sans",  "rf");
+        applyPref(K_WIDTH, "data-reader-width", "wide",  "rw");
+        showComfortToast("Comfort settings reset");
+      }
     });
 
     const t = localStorage.getItem(K_THEME) || "slate";

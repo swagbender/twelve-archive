@@ -2022,6 +2022,34 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     opacity: 1;
     transform: translate(-50%, 0);
   }}
+
+  /* --- Upgraded HUD Toast Spring & Blur Transition --- */
+  #twelve-hud-toast {{
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(245, 215, 127, 0.16);
+    transform: translate(-50%, 10px) scale(0.94);
+    filter: blur(4px);
+    opacity: 0;
+    transition:
+      opacity 180ms ease,
+      transform 260ms cubic-bezier(0.22, 1.28, 0.36, 1),
+      filter 200ms ease;
+  }}
+  #twelve-hud-toast.is-visible {{
+    transform: translate(-50%, 0) scale(1);
+    filter: blur(0);
+    opacity: 1;
+  }}
+  @media (prefers-reduced-motion: reduce) {{
+    #twelve-hud-toast,
+    #twelve-hud-toast.is-visible {{
+      filter: none !important;
+      transform: translate(-50%, 0) scale(1) !important;
+      transition: opacity 120ms ease !important;
+    }}
+  }}
+
   .peek-drawer.is-zen .peek-body {{
     padding-top: 22px;
     padding-bottom: 28px;

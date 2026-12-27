@@ -1642,6 +1642,34 @@
     opacity: 1;
     transform: translate(-50%, 0);
   }
+
+  /* --- Upgraded HUD Toast Spring & Blur Transition --- */
+  #twelve-hud-toast {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(245, 215, 127, 0.16);
+    transform: translate(-50%, 10px) scale(0.94);
+    filter: blur(4px);
+    opacity: 0;
+    transition:
+      opacity 180ms ease,
+      transform 260ms cubic-bezier(0.22, 1.28, 0.36, 1),
+      filter 200ms ease;
+  }
+  #twelve-hud-toast.is-visible {
+    transform: translate(-50%, 0) scale(1);
+    filter: blur(0);
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #twelve-hud-toast,
+    #twelve-hud-toast.is-visible {
+      filter: none !important;
+      transform: translate(-50%, 0) scale(1) !important;
+      transition: opacity 120ms ease !important;
+    }
+  }
+
   .peek-drawer.is-zen .peek-body {
     padding-top: 22px;
     padding-bottom: 28px;
@@ -2382,7 +2410,7 @@
     <span class="pill" title="Twelve is one continuous manuscript; the division into volumes and split parts exists solely to keep PDF file sizes manageable.">Volumes I &ndash; III</span>
     <span class="pill">9,611 Indexed Pages</span>
     <span class="pill">2021 &ndash; 2026</span>
-    <span id="site-version-pill" class="pill" title="Build v2.1278 &bull; Commit 92cedc0+ &bull; Bundle 23c942dd &bull; 2026-12-27">v2.1278 &middot; 92cedc0+</span>
+    <span id="site-version-pill" class="pill" title="Build v2.1279 &bull; Commit 06e9f1f+ &bull; Bundle abf7f08c &bull; 2026-12-27">v2.1279 &middot; 06e9f1f+</span>
     <button type="button" id="about-colophon-btn" class="pill" onclick="var m=document.getElementById('twelve-about-modal');if(m){m.style.display='flex';m.setAttribute('aria-hidden','false');}" title="About & Colophon" style="cursor:pointer;background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.38);color:#f3d98b;font:inherit;">About</button>
     <button type="button" id="scribe-status-pill" class="pill scribe-only" onclick="if(window.toggleTwelveScribeMode)window.toggleTwelveScribeMode(false);" title="Scribe Mode is active (Shift+S to toggle, click to return to Reader View)" style="cursor:pointer;background:rgba(212,175,55,0.22);border-color:rgba(212,175,55,0.75);color:#f3d98b;font:inherit;font-weight:600;">Scribe Mode</button>
   </div>
@@ -2681,7 +2709,7 @@
 </aside>
 <script src="https://cdn.twelvearchive.org/assets/pages_data.423ce138.js" defer onerror="this.onerror=null;this.src='pages_data.js?v=423ce138'"></script>
 <script src="authors_data.js"></script>
-<script src="https://cdn.twelvearchive.org/assets/app.23c942dd.js" defer onerror="this.onerror=null;this.src='app.js?v=23c942dd'"></script>
+<script src="https://cdn.twelvearchive.org/assets/app.abf7f08c.js" defer onerror="this.onerror=null;this.src='app.js?v=abf7f08c'"></script>
 
 <div id="twelve-about-modal" aria-hidden="true" onclick="if(event.target===this){this.style.display='none';this.setAttribute('aria-hidden','true');}" onkeydown="if(event.key==='Escape'){this.style.display='none';this.setAttribute('aria-hidden','true');}" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(4,5,8,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem;overflow-y:auto;">
   <div role="dialog" aria-modal="true" aria-labelledby="twelve-about-title" style="max-width:540px;width:100%;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#12151e;border:1px solid rgba(212,175,55,0.32);border-radius:14px;padding:1.35rem 1.4rem;box-shadow:0 24px 64px rgba(0,0,0,0.65);color:#eceef4;font-family:'Inter',-apple-system,sans-serif;line-height:1.6;">
@@ -2696,7 +2724,7 @@
       <em>Twelve</em> is an ongoing handwritten codex and searchable digital archive begun in 2021, spanning <strong>Volumes I &ndash; III</strong> and continuing.
     </p>
     <div id="twelve-about-version" style="margin:0 0 0.85rem;padding:0.45rem 0.7rem;border-radius:8px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.22);font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#e7cf86;">
-      Build v2.1278 &bull; Commit 92cedc0+ &bull; Bundle 23c942dd &bull; 2026-12-27
+      Build v2.1279 &bull; Commit 06e9f1f+ &bull; Bundle abf7f08c &bull; 2026-12-27
     </div>
     <p style="margin:0 0 0.75rem;font-size:0.86rem;color:#a8b0c4;">
       Each entry pairs the original handwritten manuscript scan alongside an aligned OCR transcription, enabling full-text search, direct page permalinks (<code>?p=</code>), split-screen reading, and integrated scripture and dictionary lookup.
