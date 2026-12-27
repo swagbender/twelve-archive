@@ -1685,6 +1685,21 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     #peek-more-menu.peek-more-menu {{
       max-height: 44dvh !important;
       bottom: auto !important;
+      padding-bottom: 24px !important;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 28px), transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 28px), transparent 100%);
+    }}
+    #peek-more-menu #peek-text-size-row {{
+      padding: 2px 6px;
+      gap: 4px;
+    }}
+    #peek-more-menu #peek-text-size-row .ts-btn {{
+      padding: 2px 8px;
+      font-size: 0.72rem;
+    }}
+    #peek-more-menu #peek-text-size-row .ts-val {{
+      font-size: 0.7rem;
+      padding: 1px 2px;
     }}
   }}
   #ocr-fix-panel {{

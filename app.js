@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261227142038-autod08fad",
     "date": "2026-12-27",
-    "time": "2:21 PM",
+    "time": "2:25 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: ocr_index.py, sw.js",
     "pages": []
