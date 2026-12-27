@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261226172837-auto4bf19b",
+    "date": "2026-12-26",
+    "time": "5:28 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
     "id": "20261226171727-autoa150da",
     "date": "2026-12-26",
     "time": "5:24 PM",
@@ -13841,7 +13849,8 @@ document.addEventListener("keydown", (e) => {
     if (!["ocr", "pdf", "split"].includes(nextMode)) return;
     viewMode = nextMode;
     try { localStorage.setItem(VIEW_MODE_KEY, viewMode); } catch (_e) {}
-    if (typeof syncViewModeUi === "function") syncViewModeUi();
+    if (typeof applyViewModeLayout === "function") applyViewModeLayout();
+    else if (typeof syncViewModeUi === "function") syncViewModeUi();
     if (viewMode !== "ocr" && typeof renderActivePdf === "function") renderActivePdf();
     if (typeof window.__twelveRefreshScrollView === "function") window.__twelveRefreshScrollView();
   };

@@ -572,7 +572,8 @@
     if (!["ocr", "pdf", "split"].includes(nextMode)) return;
     viewMode = nextMode;
     try { localStorage.setItem(VIEW_MODE_KEY, viewMode); } catch (_e) {}
-    if (typeof syncViewModeUi === "function") syncViewModeUi();
+    if (typeof applyViewModeLayout === "function") applyViewModeLayout();
+    else if (typeof syncViewModeUi === "function") syncViewModeUi();
     if (viewMode !== "ocr" && typeof renderActivePdf === "function") renderActivePdf();
     if (typeof window.__twelveRefreshScrollView === "function") window.__twelveRefreshScrollView();
   };
