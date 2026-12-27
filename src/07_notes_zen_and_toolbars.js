@@ -2378,8 +2378,10 @@
     if (!head || !body) return;
 
     let lastY = 0;
+    let anchorY = 0;
     let lastUserScrollAt = 0;
-    const THRESHOLD = 14;
+    const HIDE_THRESHOLD = 18;
+    const SHOW_THRESHOLD = 6;
     const TOP_REVEAL = 48;
     const USER_GESTURE_MS = 1200;
     const markUserScroll = () => { lastUserScrollAt = Date.now(); };
@@ -2411,19 +2413,34 @@
       }
       if (e.target !== body) return;
       const y = body.scrollTop || 0;
-      const delta = y - lastY;
+      const step = y - lastY;
 
       if (y < TOP_REVEAL) {
         showChrome();
-      } else if (Date.now() - lastUserScrollAt > USER_GESTURE_MS) {
-        // Ignore programmatic scrollTop jumps (e.g. initial load / Go to page)
+        anchorY = y;
         lastY = y;
         return;
-      } else if (delta > THRESHOLD) {
+      }
+      if (Date.now() - lastUserScrollAt > USER_GESTURE_MS) {
+        // Ignore programmatic scrollTop jumps (e.g. initial load / Go to page)
+        anchorY = y;
+        lastY = y;
+        return;
+      }
+
+      // Reset accumulation anchor on direction change
+      if ((step > 0 && lastY < anchorY) || (step < 0 && lastY > anchorY)) {
+        anchorY = lastY;
+      }
+      const totalDelta = y - anchorY;
+
+      if (totalDelta > HIDE_THRESHOLD) {
         measureHead();
         drawer.classList.add("is-chrome-hidden");
-      } else if (delta < -THRESHOLD) {
+        anchorY = y;
+      } else if (totalDelta < -SHOW_THRESHOLD) {
         showChrome();
+        anchorY = y;
       }
       lastY = y;
     }
