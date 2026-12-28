@@ -1,6 +1,14 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261228103905-auto5237a6",
+    "date": "2026-12-28",
+    "time": "10:40 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scroll stream, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261228102040-auto4bf19b",
     "date": "2026-12-28",
     "time": "10:23 AM",

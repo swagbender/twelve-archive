@@ -160,7 +160,7 @@
       </div>
       <div style="display:grid;grid-template-columns:${mode === "split" ? "var(--codex-split-left, 50%) minmax(0, 1fr)" : "1fr"};gap:14px;align-items:start;">
         ${showPdf ? `<div class="scroll-pdf-slot" style="min-height:280px;background:#0b0d13;border:1px solid rgba(255,255,255,0.07);border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:auto;padding:6px;"><span style="color:#a8a29e;font-size:0.76rem;">Loading scan p. ${p.g}...</span></div>` : ""}
-        ${showOcr ? `<pre class="scroll-ocr-pre" style="margin:0;white-space:pre-wrap;word-break:break-word;line-height:1.65;">${renderedOcrHtml}</pre>` : ""}
+        ${showOcr ? `<pre class="scroll-ocr-pre" style="margin:0;white-space:pre-wrap;word-break:break-word;line-height:1.65;">${typeof window.formatAccessibleDates === "function" ? window.formatAccessibleDates(renderedOcrHtml) : renderedOcrHtml}</pre>` : ""}
       </div>
     `;
 
