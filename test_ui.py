@@ -1025,9 +1025,21 @@ def test_ancient_texts_and_escape_stack():
         # 8. Final Escape closes the reader drawer
         page.keyboard.press("Escape")
         page.wait_for_timeout(200)
-        assert not page.locator("#peek-drawer.open").is_visible(), (
-            "Final Escape did not close #peek-drawer"
-        )
+        if page.locator("#peek-drawer.open").is_visible():
+            diag = page.evaluate("""() => ({
+                activeTag: document.activeElement?.tagName,
+                activeId: document.activeElement?.id,
+                activeCls: document.activeElement?.className,
+                drawerCls: document.getElementById('peek-drawer')?.className,
+                resOpen: document.getElementById('resonance-panel')?.classList.contains('open'),
+                fixOpen: document.getElementById('ocr-fix-panel')?.classList.contains('open'),
+                notesOpen: document.getElementById('page-notes-panel')?.classList.contains('open'),
+                bmOpen: Boolean(document.getElementById('bookmarks-drawer')?.open),
+                scCardDisp: document.getElementById('peek-scripture-card')?.style.display,
+                synopticOpen: typeof window.__twelveIsSynopticOpen === 'function' && window.__twelveIsSynopticOpen(),
+                zenMode: typeof isZenMode !== 'undefined' ? isZenMode : 'n/a',
+            })""")
+            raise AssertionError(f"Final Escape did not close #peek-drawer | {diag}")
 
         page.close()
         print("test_ancient_texts_and_escape_stack passed.")

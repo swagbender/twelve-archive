@@ -683,15 +683,23 @@ PY_VERIFY
     "$ROOT/ocr_index.py" --ui-only --base-url "$TWELVE_R2_BASE_URL" --out "$ROOT/docs/index.html"
     grep -Fq "$TWELVE_R2_BASE_URL" "$ROOT/docs/index.html" || { echo "ERROR: docs/index.html missing TWELVE_R2_BASE_URL" >&2; exit 1; }
     if [ -n "${TWELVE_R2_BUCKET:-}" ] && command -v rclone >/dev/null 2>&1; then
+      if [ -z "${RCLONE_CONFIG_R2_ACCESS_KEY_ID:-}" ]; then
+        export RCLONE_CONFIG_R2_TYPE="s3"
+        export RCLONE_CONFIG_R2_PROVIDER="Cloudflare"
+        export RCLONE_CONFIG_R2_ACCESS_KEY_ID="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-access-key-id" -w)"
+        export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-secret-access-key" -w)"
+        export RCLONE_CONFIG_R2_ENDPOINT="$(security find-generic-password -a "$USER" -s "twelve-archive-r2-endpoint" -w)"
+        export RCLONE_CONFIG_R2_NO_CHECK_BUCKET="true"
+      fi
       PD_HASH=$(shasum -a 256 "$ROOT/docs/pages_data.js" | cut -c1-8)
       APP_HASH=$(shasum -a 256 "$ROOT/docs/app.js" | cut -c1-8)
       R2_BASE="${TWELVE_R2_BASE_URL%/}"
       _R2_T0=$SECONDS
       if ! rclone lsf "$TWELVE_R2_BUCKET/assets/pages_data.${PD_HASH}.js" --s3-no-check-bucket --contimeout 15s --timeout 30s --low-level-retries 2 --retries 2 2>/dev/null | grep -Fq "pages_data.${PD_HASH}.js"; then
-        rclone copyto "$ROOT/docs/pages_data.js" "$TWELVE_R2_BUCKET/assets/pages_data.${PD_HASH}.js"           --s3-no-check-bucket --contimeout 15s --timeout 30s --low-level-retries 2 --retries 2 --header-upload "Cache-Control: public, max-age=31536000, immutable"           --header-upload "Content-Type: application/javascript; charset=utf-8" >/dev/null
+        rclone copyto "$ROOT/docs/pages_data.js" "$TWELVE_R2_BUCKET/assets/pages_data.${PD_HASH}.js"           --s3-no-check-bucket --contimeout 15s --timeout 30s --low-level-retries 2 --retries 2 --header-upload "Cache-Control: public, max-age=31536000, immutable"           --header-upload "Content-Type: application/javascript; charset=utf-8"
       fi
       if ! rclone lsf "$TWELVE_R2_BUCKET/assets/app.${APP_HASH}.js" --s3-no-check-bucket --contimeout 15s --timeout 30s --low-level-retries 2 --retries 2 2>/dev/null | grep -Fq "app.${APP_HASH}.js"; then
-        rclone copyto "$ROOT/docs/app.js" "$TWELVE_R2_BUCKET/assets/app.${APP_HASH}.js"           --s3-no-check-bucket --contimeout 15s --timeout 30s --low-level-retries 2 --retries 2 --header-upload "Cache-Control: public, max-age=31536000, immutable"           --header-upload "Content-Type: application/javascript; charset=utf-8" >/dev/null
+        rclone copyto "$ROOT/docs/app.js" "$TWELVE_R2_BUCKET/assets/app.${APP_HASH}.js"           --s3-no-check-bucket --contimeout 15s --timeout 30s --low-level-retries 2 --retries 2 --header-upload "Cache-Control: public, max-age=31536000, immutable"           --header-upload "Content-Type: application/javascript; charset=utf-8"
       fi
       echo "[timing] R2 check/upload: $((SECONDS - _R2_T0))s"
       python3 - "$ROOT/docs/index.html" "$R2_BASE" "$PD_HASH" "$APP_HASH" <<'PYEOF'
