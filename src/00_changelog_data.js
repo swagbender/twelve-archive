@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261227174726-auto4bf19b",
+    "date": "2026-12-27",
+    "time": "5:49 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261227174719-0",
+    "date": "2026-12-27",
+    "time": "5:47 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: selfreliance → self-reliance",
+    "pages": [
+      {
+        "label": "p.2168",
+        "g": 2168
+      }
+    ]
+  },
+  {
     "id": "20261227172730-auto36027b",
     "date": "2026-12-27",
     "time": "5:28 PM",
