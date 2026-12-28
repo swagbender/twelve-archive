@@ -2,6 +2,9 @@
 
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
+## 2026-12-28
+- **[UI]** `9:45 AM` Updated UI & reader components: pdf renderer, sw.js
+
 ## 2026-12-27
 - **[UI]** `5:49 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `5:47 PM` Fixed OCR: selfreliance → self-reliance _(p.2168)_
