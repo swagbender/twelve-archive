@@ -375,23 +375,30 @@ if (typeof window.formatAccessibleDates !== "function") {
       return;
     }
     if (!drawer || !backdrop) return;
-    backdrop.classList.remove("open");
-    drawer.classList.remove("open");
-    drawer.classList.remove("is-fullpage");
-    drawer.classList.remove("is-zen");
-    drawer.classList.remove("is-quick-peek");
-    drawer.classList.remove("is-reader-mode");
-    if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
-      window.__twelveSyncFloatingToolbarVisibility();
-    }
-    if (document.body) document.body.classList.remove("has-quick-peek");
-    drawer.setAttribute("aria-hidden", "true");
-    drawer.setAttribute("inert", "");
     currentPeekG = null;
     if (window.Twelve) window.Twelve.activePeekPage = null;
     window.__twelveDrawerMode = "peek";
-    if (typeof window.__twelveOnDrawerModeChange === "function") {
-      window.__twelveOnDrawerModeChange();
+    const applyClose = () => {
+      backdrop.classList.remove("open");
+      drawer.classList.remove("open");
+      drawer.classList.remove("is-fullpage");
+      drawer.classList.remove("is-zen");
+      drawer.classList.remove("is-quick-peek");
+      drawer.classList.remove("is-reader-mode");
+      if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
+        window.__twelveSyncFloatingToolbarVisibility();
+      }
+      if (document.body) document.body.classList.remove("has-quick-peek");
+      drawer.setAttribute("aria-hidden", "true");
+      drawer.setAttribute("inert", "");
+      if (typeof window.__twelveOnDrawerModeChange === "function") {
+        window.__twelveOnDrawerModeChange();
+      }
+    };
+    if (typeof window.__twelveRunViewTransition === "function") {
+      window.__twelveRunViewTransition(applyClose);
+    } else {
+      applyClose();
     }
   }
 

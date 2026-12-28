@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261228132608-auto4bf19b",
     "date": "2026-12-28",
-    "time": "1:27 PM",
+    "time": "1:31 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: sw.js",
     "pages": []
@@ -11319,23 +11319,30 @@ if (typeof window.formatAccessibleDates !== "function") {
       return;
     }
     if (!drawer || !backdrop) return;
-    backdrop.classList.remove("open");
-    drawer.classList.remove("open");
-    drawer.classList.remove("is-fullpage");
-    drawer.classList.remove("is-zen");
-    drawer.classList.remove("is-quick-peek");
-    drawer.classList.remove("is-reader-mode");
-    if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
-      window.__twelveSyncFloatingToolbarVisibility();
-    }
-    if (document.body) document.body.classList.remove("has-quick-peek");
-    drawer.setAttribute("aria-hidden", "true");
-    drawer.setAttribute("inert", "");
     currentPeekG = null;
     if (window.Twelve) window.Twelve.activePeekPage = null;
     window.__twelveDrawerMode = "peek";
-    if (typeof window.__twelveOnDrawerModeChange === "function") {
-      window.__twelveOnDrawerModeChange();
+    const applyClose = () => {
+      backdrop.classList.remove("open");
+      drawer.classList.remove("open");
+      drawer.classList.remove("is-fullpage");
+      drawer.classList.remove("is-zen");
+      drawer.classList.remove("is-quick-peek");
+      drawer.classList.remove("is-reader-mode");
+      if (typeof window.__twelveSyncFloatingToolbarVisibility === "function") {
+        window.__twelveSyncFloatingToolbarVisibility();
+      }
+      if (document.body) document.body.classList.remove("has-quick-peek");
+      drawer.setAttribute("aria-hidden", "true");
+      drawer.setAttribute("inert", "");
+      if (typeof window.__twelveOnDrawerModeChange === "function") {
+        window.__twelveOnDrawerModeChange();
+      }
+    };
+    if (typeof window.__twelveRunViewTransition === "function") {
+      window.__twelveRunViewTransition(applyClose);
+    } else {
+      applyClose();
     }
   }
 
@@ -14207,9 +14214,16 @@ document.addEventListener("keydown", (e) => {
     const order = ["ocr", "pdf", "split"];
     const cur = window.__twelveGetViewMode();
     const next = order[(order.indexOf(cur) + 1) % order.length];
-    window.__twelveSetViewMode(next);
-    if (typeof window.__twelveRefreshScrollView === "function") {
-      window.__twelveRefreshScrollView();
+    const applyMode = () => {
+      window.__twelveSetViewMode(next);
+      if (typeof window.__twelveRefreshScrollView === "function") {
+        window.__twelveRefreshScrollView();
+      }
+    };
+    if (typeof window.__twelveRunViewTransition === "function") {
+      window.__twelveRunViewTransition(applyMode);
+    } else {
+      applyMode();
     }
     const hudNames = { ocr: "OCR", pdf: "PDF Scan", split: "Split View" };
     window.__twelveShowHud(hudNames[next] || next);

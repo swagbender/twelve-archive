@@ -590,9 +590,16 @@
     const order = ["ocr", "pdf", "split"];
     const cur = window.__twelveGetViewMode();
     const next = order[(order.indexOf(cur) + 1) % order.length];
-    window.__twelveSetViewMode(next);
-    if (typeof window.__twelveRefreshScrollView === "function") {
-      window.__twelveRefreshScrollView();
+    const applyMode = () => {
+      window.__twelveSetViewMode(next);
+      if (typeof window.__twelveRefreshScrollView === "function") {
+        window.__twelveRefreshScrollView();
+      }
+    };
+    if (typeof window.__twelveRunViewTransition === "function") {
+      window.__twelveRunViewTransition(applyMode);
+    } else {
+      applyMode();
     }
     const hudNames = { ocr: "OCR", pdf: "PDF Scan", split: "Split View" };
     window.__twelveShowHud(hudNames[next] || next);
