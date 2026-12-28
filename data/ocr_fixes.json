@@ -2395,6 +2395,10 @@
     [
       "\\bselfreliance\\b",
       "self-reliance"
+    ],
+    [
+      "\\bherdanimal\\b",
+      "herd-animal"
     ]
   ]
 }
