@@ -1782,6 +1782,18 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
       pointer-events: none;
     }}
   }}
+  /* --- Native View Transitions (mode & layout swaps) --- */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {{
+    animation-duration: 160ms;
+    animation-timing-function: ease-out;
+  }}
+  @media (prefers-reduced-motion: reduce) {{
+    ::view-transition-old(root),
+    ::view-transition-new(root) {{
+      animation-duration: 0.01ms !important;
+    }}
+  }}
     @media (prefers-reduced-motion: reduce) {{
     #peek-vol-progress-bar {{
       transition: none !important;

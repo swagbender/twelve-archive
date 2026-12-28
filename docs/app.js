@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261228131600-auto61ae5e",
+    "date": "2026-12-28",
+    "time": "1:18 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: drawer and fixes, scroll stream, ocr_index.py, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261228130515-auto4bf19b",
     "date": "2026-12-28",
     "time": "1:07 PM",
@@ -10925,6 +10933,17 @@ if (clrBtn) clrBtn.addEventListener("click", () => {
     renderSerendipity("auto");
   }
 })();
+
+if (typeof window.__twelveRunViewTransition !== "function") {
+  window.__twelveRunViewTransition = function (fn) {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeof document.startViewTransition === "function" && !reduce) {
+      document.startViewTransition(fn);
+    } else {
+      fn();
+    }
+  };
+}
 
 if (typeof window.formatAccessibleDates !== "function") {
   const _MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];

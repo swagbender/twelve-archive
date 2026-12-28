@@ -1,3 +1,14 @@
+if (typeof window.__twelveRunViewTransition !== "function") {
+  window.__twelveRunViewTransition = function (fn) {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (typeof document.startViewTransition === "function" && !reduce) {
+      document.startViewTransition(fn);
+    } else {
+      fn();
+    }
+  };
+}
+
 if (typeof window.formatAccessibleDates !== "function") {
   const _MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   window.formatAccessibleDates = function (html) {
