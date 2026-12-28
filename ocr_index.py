@@ -1503,7 +1503,7 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   }}
   /* --- Logical Tools Menu Ordering --- */
   .peek-more-menu.open {{
-    display: flex !important;
+    display: flex;
     flex-direction: column;
   }}
   #peek-more-menu #peek-spread-btn {{ order: 10; }}
@@ -1750,17 +1750,19 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     flex-direction: column;
     gap: 4px;
     opacity: 0;
-    transform: translateY(-6px) scale(0.97);
+    transform: translateY(-10px) scale(0.96);
     transform-origin: top right;
-    transition: opacity 0.16s ease, transform 0.16s ease, display 0.16s allow-discrete;
+    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), display 0.22s allow-discrete;
   }}
   .peek-more-menu.open {{
     display: flex;
     opacity: 1;
     transform: translateY(0) scale(1);
-    @starting-style {{
+  }}
+  @starting-style {{
+    .peek-more-menu.open {{
       opacity: 0;
-      transform: translateY(-6px) scale(0.97);
+      transform: translateY(-10px) scale(0.96);
     }}
   }}
   @media (prefers-reduced-motion: reduce) {{
