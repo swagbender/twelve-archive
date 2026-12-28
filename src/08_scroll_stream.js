@@ -316,16 +316,23 @@
     console.info("[Twelve Scroll] toggled ->", isScrollMode);
     try { localStorage.setItem(SCROLL_KEY, isScrollMode ? "1" : "0"); } catch (_e) {}
     updateScrollBtnUi();
-    applyScrollVisibility();
-    if (isScrollMode) {
-      const u = new URL(window.location.href);
-      const activeG = Number(u.searchParams.get("p") || currentScrollG || 1);
-      renderStreamWindow(activeG, true);
-    } else if (typeof window.openPeekDrawer === "function") {
-      const u = new URL(window.location.href);
-      const activeG = Number(u.searchParams.get("p") || currentScrollG || 1);
-      window.__twelveSuppressPush = true;
-      try { window.openPeekDrawer(activeG); } finally { window.__twelveSuppressPush = false; }
+    const swap = () => {
+      applyScrollVisibility();
+      if (isScrollMode) {
+        const u = new URL(window.location.href);
+        const activeG = Number(u.searchParams.get("p") || currentScrollG || 1);
+        renderStreamWindow(activeG, true);
+      } else if (typeof window.openPeekDrawer === "function") {
+        const u = new URL(window.location.href);
+        const activeG = Number(u.searchParams.get("p") || currentScrollG || 1);
+        window.__twelveSuppressPush = true;
+        try { window.openPeekDrawer(activeG); } finally { window.__twelveSuppressPush = false; }
+      }
+    };
+    if (typeof window.__twelveRunViewTransition === "function") {
+      window.__twelveRunViewTransition(swap);
+    } else {
+      swap();
     }
   };
 

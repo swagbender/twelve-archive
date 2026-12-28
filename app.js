@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261228132608-auto4bf19b",
+    "date": "2026-12-28",
+    "time": "1:26 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
     "id": "20261228131600-auto61ae5e",
     "date": "2026-12-28",
     "time": "1:18 PM",
@@ -10938,7 +10946,12 @@ if (typeof window.__twelveRunViewTransition !== "function") {
   window.__twelveRunViewTransition = function (fn) {
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (typeof document.startViewTransition === "function" && !reduce) {
-      document.startViewTransition(fn);
+      const vt = document.startViewTransition(fn);
+      if (vt) {
+        vt.ready && vt.ready.catch(() => {});
+        vt.finished && vt.finished.catch(() => {});
+        vt.updateCallbackDone && vt.updateCallbackDone.catch(() => {});
+      }
     } else {
       fn();
     }
@@ -17577,16 +17590,23 @@ document.addEventListener("keydown", (e) => {
     console.info("[Twelve Scroll] toggled ->", isScrollMode);
     try { localStorage.setItem(SCROLL_KEY, isScrollMode ? "1" : "0"); } catch (_e) {}
     updateScrollBtnUi();
-    applyScrollVisibility();
-    if (isScrollMode) {
-      const u = new URL(window.location.href);
-      const activeG = Number(u.searchParams.get("p") || currentScrollG || 1);
-      renderStreamWindow(activeG, true);
-    } else if (typeof window.openPeekDrawer === "function") {
-      const u = new URL(window.location.href);
-      const activeG = Number(u.searchParams.get("p") || currentScrollG || 1);
-      window.__twelveSuppressPush = true;
-      try { window.openPeekDrawer(activeG); } finally { window.__twelveSuppressPush = false; }
+    const swap = () => {
+      applyScrollVisibility();
+      if (isScrollMode) {
+        const u = new URL(window.location.href);
+        const activeG = Number(u.searchParams.get("p") || currentScrollG || 1);
+        renderStreamWindow(activeG, true);
+      } else if (typeof window.openPeekDrawer === "function") {
+        const u = new URL(window.location.href);
+        const activeG = Number(u.searchParams.get("p") || currentScrollG || 1);
+        window.__twelveSuppressPush = true;
+        try { window.openPeekDrawer(activeG); } finally { window.__twelveSuppressPush = false; }
+      }
+    };
+    if (typeof window.__twelveRunViewTransition === "function") {
+      window.__twelveRunViewTransition(swap);
+    } else {
+      swap();
     }
   };
 

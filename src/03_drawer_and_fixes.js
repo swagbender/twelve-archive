@@ -2,7 +2,12 @@ if (typeof window.__twelveRunViewTransition !== "function") {
   window.__twelveRunViewTransition = function (fn) {
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (typeof document.startViewTransition === "function" && !reduce) {
-      document.startViewTransition(fn);
+      const vt = document.startViewTransition(fn);
+      if (vt) {
+        vt.ready && vt.ready.catch(() => {});
+        vt.finished && vt.finished.catch(() => {});
+        vt.updateCallbackDone && vt.updateCallbackDone.catch(() => {});
+      }
     } else {
       fn();
     }
