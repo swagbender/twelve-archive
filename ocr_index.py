@@ -1749,20 +1749,20 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     flex-direction: column;
     gap: 4px;
-    opacity: 0;
-    transform: translateY(-10px) scale(0.96);
     transform-origin: top right;
-    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), display 0.22s allow-discrete;
   }}
   .peek-more-menu.open {{
     display: flex;
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    animation: peekMenuIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
   }}
-  @starting-style {{
-    .peek-more-menu.open {{
+  @keyframes peekMenuIn {{
+    from {{
       opacity: 0;
       transform: translateY(-10px) scale(0.96);
+    }}
+    to {{
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }}
   }}
   @media (prefers-reduced-motion: reduce) {{
