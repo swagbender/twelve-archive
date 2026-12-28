@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-28
+- **[UI]** `11:02 AM` Updated UI & reader components: ocr_index.py, sw.js
 - **[UI]** `10:40 AM` Updated UI & reader components: scroll stream, sw.js
 - **[UI]** `10:23 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `10:19 AM` Fixed OCR: herdanimal → herd-animal _(p.2205)_
