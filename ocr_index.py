@@ -1749,9 +1749,24 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     flex-direction: column;
     gap: 4px;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+    transform-origin: top right;
+    transition: opacity 0.16s ease, transform 0.16s ease, display 0.16s allow-discrete;
   }}
   .peek-more-menu.open {{
     display: flex;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    @starting-style {{
+      opacity: 0;
+      transform: translateY(-6px) scale(0.97);
+    }}
+  }}
+  @media (prefers-reduced-motion: reduce) {{
+    .peek-more-menu {{
+      transition: none;
+    }}
   }}
   /* --- Volume Progress Hairline --- */
   #peek-vol-progress {{
