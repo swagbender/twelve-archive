@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-27
+- **[UI]** `5:28 PM` Updated UI & reader components: notes zen and toolbars, sw.js
 - **[UI]** `3:44 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `3:42 PM` Fixed OCR: socalled → so-called _(p.2155)_
 - **[UI]** `3:16 PM` Updated UI & reader components: notes zen and toolbars, sw.js

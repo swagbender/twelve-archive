@@ -1311,6 +1311,8 @@
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">r</span><span>Reflow ragged OCR line breaks</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">w</span><span>Fit PDF scan width to pane</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">+ / -</span><span>Zoom PDF scan in / out (adjust %)</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">Alt+= / Alt+-</span><span>Increase / decrease OCR text size (Alt+0 resets)</span></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">; / &apos;</span><span>Set or clear anchor / jump back to anchored page</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">i</span><span>Toggle page Info / metadata bar</span></div>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">p</span><span>Cycle scan filter (Normal / Dark / Crisp)</span></div>
         <div class="scribe-only" style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="shortcut-kbd">f</span><span>Fix highlighted OCR text</span></div>
