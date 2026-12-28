@@ -2399,6 +2399,10 @@
     [
       "\\bherdanimal\\b",
       "herd-animal"
+    ],
+    [
+      "\\bselfassertion\\b",
+      "self-assertion"
     ]
   ]
 }

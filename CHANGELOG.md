@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-28
+- **[UI]** `1:07 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `1:05 PM` Fixed OCR: selfassertion → self-assertion _(p.2234)_
 - **[UI]** `11:02 AM` Updated UI & reader components: ocr_index.py, sw.js
 - **[UI]** `10:40 AM` Updated UI & reader components: scroll stream, sw.js
 - **[UI]** `10:23 AM` Updated UI & reader components: sw.js
