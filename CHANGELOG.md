@@ -2,6 +2,10 @@
 
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
+## 2026-12-29
+- **[UI]** `10:37 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `10:35 AM` Fixed VLM on Page 2281: selfpreservation → self-preservation _(Page 2281)_
+
 ## 2026-12-28
 - **[UI]** `2:17 PM` Updated UI & reader components: update_archive.sh, sw.js
 - **[UI]** `1:51 PM` Updated UI & reader components: ocr_index.py, sw.js
