@@ -1707,27 +1707,6 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   #peek-drawer[data-reader-width="wide"] .peek-body pre {{
     max-width: none;
   }}
-  #peek-pdf-canvas,
-  #peek-pdf-canvas-2 {{
-    border-radius: 3px;
-    border: 1px solid rgba(212, 175, 55, 0.28);
-    box-shadow:
-      0 10px 28px rgba(0, 0, 0, 0.55),
-      0 0 0 1px rgba(255, 255, 255, 0.04) inset;
-  }}
-  #pdf-canvas-row {{
-    padding: 10px;
-    background: radial-gradient(circle at center, rgba(212, 175, 55, 0.05), transparent 72%);
-  }}
-  @media (max-width: 820px) {{
-    #pdf-canvas-row {{
-      padding: 4px 2px;
-    }}
-    #peek-pdf-canvas,
-    #peek-pdf-canvas-2 {{
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
-    }}
-  }}
   #peek-more-menu #peek-scripture-reader-btn {{ order: 20; }}
   #peek-more-menu #main-dict-btn {{ order: 21; }}
   #peek-more-menu #peek-concordance-btn {{ order: 22; }}
@@ -2314,8 +2293,26 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     max-width: none;
     height: auto;
     border-radius: 4px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+    border: 2px solid rgba(212, 175, 55, 0.55);
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.6),
+      0 0 14px rgba(212, 175, 55, 0.16);
     background: #fff;
+  }}
+  #pdf-canvas-row {{
+    padding: 10px;
+    background: radial-gradient(circle at center, rgba(212, 175, 55, 0.08), transparent 72%);
+  }}
+  @media (max-width: 820px) {{
+    #pdf-canvas-row {{
+      padding: 4px 2px;
+    }}
+    #peek-pdf-canvas, #peek-pdf-canvas-2 {{
+      border-width: 1.5px;
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.52),
+        0 0 10px rgba(212, 175, 55, 0.14);
+    }}
   }}
   .pdf-canvas-row.is-spread #peek-pdf-canvas,
   .pdf-canvas-row.is-spread #peek-pdf-canvas-2 {{
