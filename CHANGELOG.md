@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-29
+- **[UI]** `11:32 AM` Updated UI & reader components: drawer and fixes, sw.js
 - **[UI]** `11:17 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:15 AM` Fixed VLM on Page 4161: . . . little in this manner → ... little in this manner _(Page 4161)_
 - **[UI]** `11:04 AM` Updated UI & reader components: drawer and fixes, sw.js

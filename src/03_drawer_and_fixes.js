@@ -1,12 +1,19 @@
 if (typeof window.__twelveRunViewTransition !== "function") {
+  let _activeVt = null;
   window.__twelveRunViewTransition = function (fn) {
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (typeof document.startViewTransition === "function" && !reduce) {
+      if (_activeVt && typeof _activeVt.skipTransition === "function") {
+        try { _activeVt.skipTransition(); } catch (_e) {}
+      }
       const vt = document.startViewTransition(fn);
+      _activeVt = vt || null;
       if (vt) {
         vt.ready && vt.ready.catch(() => {});
-        vt.finished && vt.finished.catch(() => {});
         vt.updateCallbackDone && vt.updateCallbackDone.catch(() => {});
+        vt.finished && vt.finished.catch(() => {}).finally(() => {
+          if (_activeVt === vt) _activeVt = null;
+        });
       }
     } else {
       fn();
