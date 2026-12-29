@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-29
+- **[UI]** `3:01 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `2:59 PM` Fixed VLM on Page 2345: egoconsciousness → ego-consciousness _(Page 2345)_
 - **[UI]** `2:51 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:49 PM` Fixed VLM on Page 2340: preanimistic → pre-animistic _(Page 2340)_
 - **[OCR Fix]** `12:01 PM` Fixed VLM on Page 2293: • NIMH: National Institute of Mental Health. → - NIMH: National Institute of Mental Health. _(Page 2293)_
