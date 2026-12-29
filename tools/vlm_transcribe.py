@@ -12,6 +12,7 @@ PROMPT = (
     "Transcribe this handwritten journal page verbatim. "
     "Preserve original line breaks, punctuation, bullet points, and exact book or scripture citations "
     "(e.g. 'Quran 21:10', 'John 3:16'). "
+    "Keep standalone quote attributions starting with a hyphen or dash (e.g., - Jung) as - Name, not as a bullet point (•). "
     "If the page contains a hand-drawn figure, diagram, chart, or sketch, insert a brief bracketed placeholder "
     "on its own line where it appears (such as [diagram] or [sketch], or [diagram: brief 2-4 word label] if clearly titled), "
     "without attempting ASCII art. Use plain Unicode symbols (such as →, ←, ↔, •) rather than LaTeX math markup like $\rightarrow$. "
@@ -172,6 +173,7 @@ def main():
             retry_prompt = (
                 "Transcribe this handwritten journal page verbatim, prefixing each line with its line number "
                 "(e.g. 'L01: ', 'L02: '). Preserve original line breaks, punctuation, bullet points, and citations. "
+                "Keep standalone quote attributions starting with a hyphen or dash (e.g., - Jung) as - Name, not as a bullet point (•). "
                 "Use plain Unicode symbols (such as →, ←, ↔, •) rather than LaTeX math markup. Return only the numbered lines."
             )
             vlm_text = call_gemini_vlm(png, api_key, model=args.model, prompt_override=retry_prompt)

@@ -1097,7 +1097,7 @@ if (typeof window.formatAccessibleDates !== "function") {
   });
   document.addEventListener("keydown", (e) => {
     if (!drawer || !drawer.classList.contains("open")) return;
-    const fixOpen = fixPanel && fixPanel.style.display !== "none" && getComputedStyle(fixPanel).display !== "none";
+    const fixOpen = fixPanel && fixPanel.classList.contains("open");
     if (e.key === "Escape" && fixOpen) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -1105,7 +1105,7 @@ if (typeof window.formatAccessibleDates !== "function") {
         document.activeElement.blur();
       }
       if (fixToggleBtn) fixToggleBtn.click();
-      else fixPanel.style.display = "none";
+      else fixPanel.classList.remove("open");
       return;
     }
     const tag = document.activeElement?.tagName;
