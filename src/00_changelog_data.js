@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261229145127-auto4bf19b",
+    "date": "2026-12-29",
+    "time": "2:51 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261229144951-634078",
+    "date": "2026-12-29",
+    "time": "2:49 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 2340: preanimistic → pre-animistic",
+    "pages": [
+      {
+        "label": "Page 2340",
+        "g": 2340
+      }
+    ]
+  },
+  {
     "id": "20261229115953-649985",
     "date": "2026-12-29",
     "time": "12:01 PM",
