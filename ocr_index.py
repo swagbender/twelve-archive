@@ -2292,16 +2292,23 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   #peek-pdf-canvas, #peek-pdf-canvas-2 {{
     max-width: none;
     height: auto;
-    border-radius: 4px;
-    border: 2px solid rgba(212, 175, 55, 0.55);
+    border-radius: 3px;
+    border: 4px solid #2b2620;
+    outline: 1px solid rgba(212, 175, 55, 0.55);
     box-shadow:
-      0 10px 28px rgba(0, 0, 0, 0.6),
-      0 0 14px rgba(212, 175, 55, 0.16);
+      3px 3px 0 #e6e0d4,
+      6px 6px 0 rgba(212, 175, 55, 0.25),
+      0 14px 32px rgba(0, 0, 0, 0.65);
     background: #fff;
   }}
   #pdf-canvas-row {{
-    padding: 10px;
-    background: radial-gradient(circle at center, rgba(212, 175, 55, 0.08), transparent 72%);
+    padding: 18px 16px;
+    border-radius: 6px;
+    border: 1px solid rgba(212, 175, 55, 0.16);
+    background:
+      radial-gradient(circle at 50% 35%, rgba(212, 175, 55, 0.09), transparent 70%),
+      #1a1d24;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
   }}
   @media (max-width: 820px) {{
     #pdf-canvas-row {{
