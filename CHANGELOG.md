@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-29
+- **[UI]** `3:35 PM` Updated UI & reader components: page meta, ocr_index.py, sw.js
 - **[UI]** `3:07 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:59 PM` Fixed VLM on Page 2345: egoconsciousness → ego-consciousness _(Page 2345)_
 - **[UI]** `2:51 PM` Updated UI & reader components: sw.js
