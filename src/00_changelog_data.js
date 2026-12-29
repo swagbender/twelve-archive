@@ -1,6 +1,19 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261229115953-649985",
+    "date": "2026-12-29",
+    "time": "12:01 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 2293: • NIMH: National Institute of Mental Health. → - NIMH: National Institute of Mental Health.",
+    "pages": [
+      {
+        "label": "Page 2293",
+        "g": 2293
+      }
+    ]
+  },
+  {
     "id": "20261229115605-auto4bf19b",
     "date": "2026-12-29",
     "time": "11:58 AM",

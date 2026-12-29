@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-29
+- **[OCR Fix]** `12:01 PM` Fixed VLM on Page 2293: • NIMH: National Institute of Mental Health. → - NIMH: National Institute of Mental Health. _(Page 2293)_
 - **[UI]** `11:58 AM` Updated UI & reader components: sw.js
 - **[UI]** `11:43 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:43 AM` Fixed VLM on Page 2292: • Pilgrim's Progress → - Pilgrim's Progress _(Page 2292)_
