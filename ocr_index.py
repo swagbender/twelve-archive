@@ -2292,23 +2292,23 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   #peek-pdf-canvas, #peek-pdf-canvas-2 {{
     max-width: none;
     height: auto;
-    border-radius: 3px;
-    border: 4px solid #2b2620;
-    outline: 1px solid rgba(212, 175, 55, 0.55);
+    border-radius: 2px;
+    border: 1px solid rgba(235, 224, 200, 0.28);
     box-shadow:
-      3px 3px 0 #e6e0d4,
-      6px 6px 0 rgba(212, 175, 55, 0.25),
-      0 14px 32px rgba(0, 0, 0, 0.65);
-    background: #fff;
+      0 2px 4px rgba(0, 0, 0, 0.45),
+      0 12px 28px rgba(0, 0, 0, 0.55),
+      0 24px 48px rgba(0, 0, 0, 0.35),
+      0 0 0 1px rgba(0, 0, 0, 0.15) inset;
+    background: #faf8f4;
   }}
   #pdf-canvas-row {{
-    padding: 18px 16px;
-    border-radius: 6px;
-    border: 1px solid rgba(212, 175, 55, 0.16);
+    padding: 18px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 240, 214, 0.06);
     background:
-      radial-gradient(circle at 50% 35%, rgba(212, 175, 55, 0.09), transparent 70%),
-      #1a1d24;
-    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
+      radial-gradient(ellipse at 50% 25%, rgba(255, 228, 181, 0.09), transparent 68%),
+      linear-gradient(180deg, #25201c 0%, #1c1815 100%);
+    box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.5);
   }}
   @media (max-width: 820px) {{
     #pdf-canvas-row {{

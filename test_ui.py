@@ -58,9 +58,16 @@ def ensure_server():
 
 
 def open_tools(page, touch=False):
-    if not page.locator("#peek-more-menu.open").is_visible():
+    btn = page.locator("#peek-dict-btn")
+    if not btn.is_visible():
         (page.tap if touch else page.click)("#peek-more-btn", timeout=3000)
         page.wait_for_selector("#peek-more-menu.open", timeout=3000)
+    try:
+        btn.wait_for(state="visible", timeout=1500)
+    except Exception:
+        (page.tap if touch else page.click)("#peek-more-btn", timeout=3000)
+        page.wait_for_selector("#peek-more-menu.open", timeout=3000)
+        btn.wait_for(state="visible", timeout=2000)
 
 
 def close_modal(page, modal_sel):
