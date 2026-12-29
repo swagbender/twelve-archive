@@ -1700,6 +1700,10 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     margin-left: auto;
     margin-right: auto;
   }}
+  #peek-drawer[data-reader-width="standard"] .peek-body.is-split pre {{
+    margin-left: 0;
+    margin-right: 0;
+  }}
   #peek-drawer[data-reader-width="wide"] .peek-body pre {{
     max-width: none;
   }}
