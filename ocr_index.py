@@ -2319,13 +2319,21 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
   }}
   @media (max-width: 820px) {{
     #pdf-canvas-row {{
-      padding: 4px 2px;
+      padding: 6px 10px 14px 4px;
     }}
     #peek-pdf-canvas, #peek-pdf-canvas-2 {{
-      border-width: 1.5px;
+      border-left: 1.5px solid rgba(42, 34, 26, 0.9);
       box-shadow:
-        0 6px 18px rgba(0, 0, 0, 0.52),
-        0 0 10px rgba(212, 175, 55, 0.14);
+        1px 1px 0 #e6dfd1,
+        2px 2px 0 #b8ae99,
+        3px 3px 0 #dfd6c5,
+        4px 4px 0 #a69b86,
+        5px 5px 0 #d6ccba,
+        6px 6px 0 #998e79,
+        7px 7px 0 #cfc4b0,
+        8px 8px 0 #6f6655,
+        -2px 1px 8px rgba(0, 0, 0, 0.45),
+        4px 12px 22px rgba(0, 0, 0, 0.65);
     }}
   }}
   .pdf-canvas-row.is-spread #peek-pdf-canvas,
