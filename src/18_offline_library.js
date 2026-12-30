@@ -6,6 +6,7 @@
   const STYLE_ID = "twelve-offline-style";
 
   let activeAbort = null;
+  let activeScope = null;
   let currentParts = [];
   let currentManifest = null;
   let activePartIds = new Set();
@@ -228,6 +229,10 @@
         padding: 12px 16px 16px;
       }
       #${MODAL_ID} .ol-vol {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
         font-size: 12px;
         font-weight: 600;
         text-transform: uppercase;
@@ -236,6 +241,13 @@
         margin: 14px 0 8px;
       }
       #${MODAL_ID} .ol-vol:first-child { margin-top: 2px; }
+      #${MODAL_ID} .ol-vol .ol-btn {
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 500;
+        padding: 4px 9px;
+        font-size: 11px;
+      }
       #${MODAL_ID} .ol-row {
         display: grid;
         grid-template-columns: 1fr auto;
@@ -314,6 +326,7 @@
       if (activeAbort) {
         activeAbort.abort();
         activeAbort = null;
+        activeScope = null;
       }
       await removeAll();
       partProgress = {};
@@ -389,7 +402,32 @@
     for (const [vol, parts] of groups.entries()) {
       const h = document.createElement("div");
       h.className = "ol-vol";
-      h.textContent = vol === "Other" ? "Archive Parts" : `Volume ${vol}`;
+
+      const label = document.createElement("span");
+      label.textContent = vol === "Other" ? "Archive Parts" : `Volume ${vol}`;
+      h.appendChild(label);
+
+      const rem = parts.filter((pt) => pt.status !== "saved");
+      const remBytes = rem.reduce((acc, pt) => acc + (pt.bytes || 0), 0);
+      const volBtn = document.createElement("button");
+      volBtn.type = "button";
+      volBtn.className = "ol-btn";
+
+      if (activeAbort && activeScope === vol) {
+        volBtn.textContent = `Cancel Vol ${vol}`;
+        volBtn.classList.add("ol-btn-danger");
+      } else if (activeAbort) {
+        volBtn.textContent = rem.length ? `Vol ${vol} (${rem.length})` : `Vol ${vol} Saved`;
+        volBtn.disabled = true;
+      } else if (rem.length === 0) {
+        volBtn.textContent = `Vol ${vol} Saved`;
+        volBtn.disabled = true;
+      } else {
+        volBtn.textContent = `Download Vol ${vol} (${rem.length} · ${formatBytes(remBytes)})`;
+      }
+
+      volBtn.addEventListener("click", () => handleDownloadBatch(parts, vol));
+      h.appendChild(volBtn);
       list.appendChild(h);
 
       for (const part of parts) {
@@ -462,25 +500,37 @@
     }
   }
 
-  async function handleDownloadAll() {
+  async function downloadVolume(vol, opts = {}) {
+    const manifest = currentManifest || (await fetchManifest());
+    const states = await getPartStates(manifest);
+    const volParts = states.filter((pt) => (pt.volume || "Other") === String(vol));
+    return downloadAll(volParts, opts);
+  }
+
+  async function handleDownloadBatch(targetParts, scopeLabel) {
     if (activeAbort) {
       activeAbort.abort();
       activeAbort = null;
+      activeScope = null;
       renderActions();
+      renderList();
       return;
     }
 
     const statusEl = document.getElementById("ol-overall-status");
     const controller = new AbortController();
     activeAbort = controller;
+    activeScope = scopeLabel;
     if (statusEl) statusEl.dataset.busy = "1";
     renderActions();
+    renderList();
 
     try {
-      await downloadAll(currentParts, {
+      const prefix = scopeLabel === "all" ? "" : `Vol ${scopeLabel}: `;
+      await downloadAll(targetParts, {
         signal: controller.signal,
         onOverallProgress: (done, total) => {
-          if (statusEl) statusEl.textContent = `${done}/${total} downloaded`;
+          if (statusEl) statusEl.textContent = `${prefix}${done}/${total} downloaded`;
         },
         onPartProgress: (part, ratio) => {
           activePartIds.add(part.id);
@@ -494,11 +544,16 @@
       }
     } finally {
       activeAbort = null;
+      activeScope = null;
       activePartIds.clear();
       partProgress = {};
       if (statusEl) delete statusEl.dataset.busy;
       await refreshModal();
     }
+  }
+
+  function handleDownloadAll() {
+    return handleDownloadBatch(currentParts, "all");
   }
 
   async function refreshModal() {
@@ -523,12 +578,35 @@
     if (el) el.classList.remove("open");
   }
 
+  function mountMenuButton() {
+    if (document.getElementById("peek-offline-btn")) return;
+    const dictBtn = document.getElementById("peek-dict-btn");
+    if (!dictBtn || !dictBtn.parentElement) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "peek-offline-btn";
+    btn.className = "btn-card-act";
+    btn.title = "Manage offline PDF downloads";
+    btn.textContent = "Offline Library";
+    btn.addEventListener("click", () => {
+      openModal();
+    });
+    dictBtn.parentElement.appendChild(btn);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountMenuButton, { once: true });
+  } else {
+    mountMenuButton();
+  }
+
   window.TwelveOffline = {
     fetchManifest,
     getPartStates,
     getStorageStatus,
     downloadPart,
     downloadAll,
+    downloadVolume,
     removePart,
     removeAll,
     openModal,
