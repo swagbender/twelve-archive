@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-30
+- **[UI]** `11:42 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `11:39 AM` Fixed OCR: egoconsciousness → ego-consciousness _(p.2369)_
+- **[OCR Fix]** `11:39 AM` Fixed OCR: onesided → one-sided _(p.2367)_
 - **[UI]** `10:29 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `10:19 AM` Fixed OCR: the "man without a shadow" → The "man without a shadow" _(p.2362)_
 - **[OCR Fix]** `10:17 AM` Fixed OCR: Numinous; Having a strong → Numinous: Having a strong _(p.2361)_

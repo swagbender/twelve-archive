@@ -2411,6 +2411,14 @@
     [
       "\\bthe\\s+\"man\\s+without\\s+a\\s+shadow\"",
       "The \"man without a shadow\""
+    ],
+    [
+      "\\bonesided\\b",
+      "one-sided"
+    ],
+    [
+      "\\begoconsciousness\\b",
+      "ego-consciousness"
     ]
   ]
 }
