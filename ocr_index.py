@@ -2293,22 +2293,15 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     max-width: none;
     height: auto;
     border-radius: 2px;
-    border: 1px solid rgba(235, 224, 200, 0.28);
-    box-shadow:
-      0 2px 4px rgba(0, 0, 0, 0.45),
-      0 12px 28px rgba(0, 0, 0, 0.55),
-      0 24px 48px rgba(0, 0, 0, 0.35),
-      0 0 0 1px rgba(0, 0, 0, 0.15) inset;
-    background: #faf8f4;
+    border: 1px solid rgba(212, 175, 55, 0.65);
+    outline: 1px solid rgba(212, 175, 55, 0.35);
+    outline-offset: 4px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    background: #fff;
   }}
   #pdf-canvas-row {{
-    padding: 18px 8px;
-    border-radius: 4px;
-    border: 1px solid rgba(255, 240, 214, 0.06);
-    background:
-      radial-gradient(ellipse at 50% 25%, rgba(255, 228, 181, 0.09), transparent 68%),
-      linear-gradient(180deg, #25201c 0%, #1c1815 100%);
-    box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.5);
+    padding: 12px 6px;
+    background: transparent;
   }}
   @media (max-width: 820px) {{
     #pdf-canvas-row {{
