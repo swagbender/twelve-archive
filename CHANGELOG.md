@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-30
+- **[UI]** `2:16 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `2:12 PM` Fixed OCR: onesidedness → one-sidedness _(p.2382)_
 - **[UI]** `11:42 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:39 AM` Fixed OCR: egoconsciousness → ego-consciousness _(p.2369)_
 - **[OCR Fix]** `11:39 AM` Fixed OCR: onesided → one-sided _(p.2367)_

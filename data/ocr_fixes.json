@@ -2419,6 +2419,10 @@
     [
       "\\begoconsciousness\\b",
       "ego-consciousness"
+    ],
+    [
+      "\\bonesidedness\\b",
+      "one-sidedness"
     ]
   ]
 }
