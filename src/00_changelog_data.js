@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261230101459-auto4bf19b",
+    "date": "2026-12-30",
+    "time": "10:14 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261230101448-016130",
+    "date": "2026-12-30",
+    "time": "10:14 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 2360: 'Rapture': A feeling of intense → • Rapture: A feeling of intense",
+    "pages": [
+      {
+        "label": "Page 2360",
+        "g": 2360
+      }
+    ]
+  },
+  {
     "id": "20261230100012-auto4bf19b",
     "date": "2026-12-30",
     "time": "10:00 AM",

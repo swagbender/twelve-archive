@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-30
+- **[UI]** `10:14 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `10:14 AM` Fixed VLM on Page 2360: 'Rapture': A feeling of intense → • Rapture: A feeling of intense _(Page 2360)_
 - **[UI]** `10:00 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `9:58 AM` Fixed VLM on Page 2359: egoconsciousness → ego-consciousness _(Page 2359)_
 - **[OCR Fix]** `9:04 AM` Fixed VLM on Page 2353: o us "sub specie aeternitatis," Not → o us "sub specie aeternitatis." Not _(Page 2353)_
