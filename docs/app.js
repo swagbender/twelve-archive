@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261230155707-autofcfbec",
+    "date": "2026-12-30",
+    "time": "3:58 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: offline library, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261230154306-auto4bf19b",
     "date": "2026-12-30",
     "time": "3:49 PM",
@@ -25462,7 +25470,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
       #${PILL_ID} {
         position: fixed;
         left: 12px;
-        bottom: 12px;
+        bottom: 64px;
         z-index: 14000;
         display: inline-flex;
         align-items: center;
@@ -25490,6 +25498,11 @@ scReaderBackdrop.addEventListener("click", (e) => {
         color: #f2cc60;
       }
       #${PILL_ID}.is-offline .ol-dot { background: #d29922; }
+      #${PILL_ID}.is-online {
+        border-color: rgba(255, 255, 255, 0.14);
+        color: #9ca3af;
+      }
+      #${PILL_ID}.is-online .ol-dot { background: #6b7280; }
     `;
     document.head.appendChild(style);
   }
@@ -25806,7 +25819,51 @@ scReaderBackdrop.addEventListener("click", (e) => {
     mountMenuButton();
   }
 
-  function updateStatusPill() {
+  let _lastPillPage = null;
+  let _cachedPathsSet = null;
+  let _cachedPathsAt = 0;
+
+  async function getCachedPathSet(force = false) {
+    const now = Date.now();
+    if (!force && _cachedPathsSet && (now - _cachedPathsAt) < 10000) {
+      return _cachedPathsSet;
+    }
+    try {
+      const cache = await caches.open(PDF_CACHE);
+      const keys = await cache.keys();
+      const s = new Set();
+      for (const req of keys) {
+        try {
+          const u = new URL(req.url);
+          s.add(decodeURIComponent(u.pathname).toLowerCase());
+          const fname = decodeURIComponent(u.pathname.split("/").pop() || "").toLowerCase();
+          if (fname) s.add(fname);
+        } catch (_e) {}
+      }
+      _cachedPathsSet = s;
+      _cachedPathsAt = now;
+      return s;
+    } catch (_e) {
+      return new Set();
+    }
+  }
+
+  function getActivePageFileHint() {
+    const g = Number((window.Twelve && window.Twelve.activePeekPage) || 0);
+    if (!g || typeof PAGES === "undefined" || !Array.isArray(PAGES)) return "";
+    const obj = PAGES.find((x) => x && x.g === g);
+    if (!obj) return "";
+    const raw = obj.sp_file || obj.pdf || obj.file || obj.f || obj.src || "";
+    if (!raw) return "";
+    try {
+      const u = new URL(raw, window.location.href);
+      return decodeURIComponent(u.pathname.split("/").pop() || "").toLowerCase();
+    } catch (_e) {
+      return decodeURIComponent(String(raw).split("?")[0].split("/").pop() || "").toLowerCase();
+    }
+  }
+
+  async function updateStatusPill(forceCacheRefresh = false) {
     injectStyles();
     let pill = document.getElementById(PILL_ID);
     if (!pill && document.body) {
@@ -25823,15 +25880,41 @@ scReaderBackdrop.addEventListener("click", (e) => {
     const shortSync = formatSyncTime(lastSync, { short: true });
     const fullSync = formatSyncTime(lastSync);
 
-    pill.classList.toggle("is-offline", !online);
+    pill.classList.remove("is-offline", "is-online");
+
     if (!online) {
+      pill.classList.add("is-offline");
       pill.innerHTML = `<span class="ol-dot"></span><span>Offline · Synced ${escapeHtml(shortSync)}</span>`;
       pill.title = `Offline mode — last synced online: ${fullSync}. Click to open Offline Library.`;
-    } else {
+      return;
+    }
+
+    const fileHint = getActivePageFileHint();
+    let isCached = false;
+    if (fileHint) {
+      const cached = await getCachedPathSet(forceCacheRefresh);
+      isCached = cached.has(fileHint);
+    }
+
+    if (isCached) {
       pill.innerHTML = `<span class="ol-dot"></span><span>Local · ${escapeHtml(shortSync)}</span>`;
-      pill.title = `Online (saved PDFs served locally) — last synced: ${fullSync}. Click to open Offline Library.`;
+      pill.title = `This section is saved locally (served from cache) — last synced: ${fullSync}. Click to open Offline Library.`;
+    } else {
+      pill.classList.add("is-online");
+      pill.innerHTML = `<span class="ol-dot"></span><span>Online · ${escapeHtml(shortSync)}</span>`;
+      pill.title = fileHint
+        ? `This section is not downloaded yet (streaming from R2) — last synced: ${fullSync}. Click to open Offline Library.`
+        : `Online — last synced: ${fullSync}. Click to open Offline Library.`;
     }
   }
+
+  setInterval(() => {
+    const cur = (window.Twelve && window.Twelve.activePeekPage) || null;
+    if (cur !== _lastPillPage) {
+      _lastPillPage = cur;
+      updateStatusPill(false);
+    }
+  }, 600);
 
   window.addEventListener("online", updateStatusPill);
   window.addEventListener("offline", updateStatusPill);
