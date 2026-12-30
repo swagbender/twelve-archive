@@ -1,9 +1,9 @@
-const CACHE_NAME = "twelve-codex-0c308f49-52cd";
+const CACHE_NAME = "twelve-codex-ad185981-52cd";
 const DATA_CACHE = "twelve-codex-data-v1";
 const PDF_CACHE = "twelve-pdfs-v1";
 const ASSETS = [
   "./",
-  "./app.js?v=0c308f49",
+  "./app.js?v=ad185981",
   "./manifest.webmanifest",
   "./icon.svg",
   "./ref/scribe_emblem.jpg"
@@ -163,6 +163,8 @@ async function serveOfflinePdf(request, url) {
       "Content-Range": `bytes ${start}-${end}/${total}`,
       "Content-Length": String(slice.size),
       "Accept-Ranges": "bytes",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "Content-Range, Accept-Ranges, Content-Length",
     },
   });
 }
