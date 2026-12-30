@@ -18,7 +18,7 @@
     "src/15_themes.js": "309269734627e7a8",
     "src/16_page_meta_bar.js": "c7a74ec551322a5f",
     "src/17_saved_menu.js": "02d60aaa9bd4457b",
-    "src/18_offline_library.js": "76b4de4d87676ec9",
+    "src/18_offline_library.js": "a2531f713863f856",
     "src/19_etymology_tree.js": "f27ea4ab0a3db5bc",
     "src/20_diagram_atlas.js": "0bc7519240e1a8d7",
     "src/21_figures.js": "b09c714b58181511",
@@ -32,7 +32,7 @@
     "ocr_index.py": "d31e686ac887c6c8",
     "build_app.py": "d17751aed23f91b6",
     "update_archive.sh": "3a54796b064bf4ff",
-    "sw.js": "94acd6cac6fb3fd1",
+    "sw.js": "dada2b13dbce60b2",
     "manifest.webmanifest": "1224e4d77718c038"
   },
   "page_count": 9611

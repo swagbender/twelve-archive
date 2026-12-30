@@ -1,6 +1,8 @@
 (function () {
   const PDF_CACHE = "twelve-pdfs-v1";
   const STAMPS_KEY = "twelve_offline_stamps_v1";
+  const LAST_SYNC_KEY = "twelve_offline_last_sync_v1";
+  const PILL_ID = "twelve-offline-pill";
   const MANIFEST_URL = "./offline_manifest.json";
   const MODAL_ID = "twelve-offline-modal";
   const STYLE_ID = "twelve-offline-style";
@@ -46,10 +48,43 @@
     try { localStorage.setItem(STAMPS_KEY, JSON.stringify(map)); } catch (_e) {}
   }
 
+  function loadLastSync() {
+    try {
+      const v = Number(localStorage.getItem(LAST_SYNC_KEY) || "0");
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    } catch (_e) {
+      return 0;
+    }
+  }
+
+  function saveLastSync(ts) {
+    try { localStorage.setItem(LAST_SYNC_KEY, String(ts)); } catch (_e) {}
+    updateStatusPill();
+  }
+
+  function formatSyncTime(ts, { short = false } = {}) {
+    if (!ts) return "never";
+    const d = new Date(ts);
+    if (short) {
+      const sameDay = new Date().toDateString() === d.toDateString();
+      return sameDay
+        ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+        : d.toLocaleDateString([], { month: "short", day: "numeric" });
+    }
+    return d.toLocaleString([], {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  }
+
   async function fetchManifest() {
     const res = await fetch(`${MANIFEST_URL}?t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) throw new Error(`Manifest HTTP ${res.status}`);
-    return res.json();
+    const data = await res.json();
+    saveLastSync(Date.now());
+    return data;
   }
 
   async function getStorageStatus() {
@@ -285,6 +320,37 @@
         width: 0%;
         transition: width 0.12s linear;
       }
+      #${PILL_ID} {
+        position: fixed;
+        left: 12px;
+        bottom: 12px;
+        z-index: 14000;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(16, 19, 26, 0.86);
+        backdrop-filter: blur(6px);
+        color: #c9d1d9;
+        font: 500 11px/1.2 system-ui, -apple-system, sans-serif;
+        cursor: pointer;
+        opacity: 0.85;
+        transition: opacity 0.15s ease, border-color 0.15s ease;
+      }
+      #${PILL_ID}:hover { opacity: 1; border-color: rgba(255, 255, 255, 0.28); }
+      #${PILL_ID} .ol-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: #3fb950;
+      }
+      #${PILL_ID}.is-offline {
+        border-color: rgba(210, 153, 34, 0.45);
+        color: #f2cc60;
+      }
+      #${PILL_ID}.is-offline .ol-dot { background: #d29922; }
     `;
     document.head.appendChild(style);
   }
@@ -356,7 +422,8 @@
       .reduce((acc, p) => acc + (p.bytes || 0), 0);
     const savedCount = currentParts.filter((p) => p.status !== "not-saved").length;
     const persistText = storage.persisted ? "Persistent" : "Standard";
-    line.textContent = `${savedCount}/${currentParts.length} saved (${formatBytes(savedBytes)}) · Quota ${formatBytes(storage.usage)} / ${formatBytes(storage.quota)} (${persistText})`;
+    const syncText = formatSyncTime(loadLastSync());
+    line.textContent = `${savedCount}/${currentParts.length} saved (${formatBytes(savedBytes)}) · Quota ${formatBytes(storage.usage)} / ${formatBytes(storage.quota)} (${persistText}) · Last checked: ${syncText}`;
   }
 
   function renderActions() {
@@ -598,6 +665,41 @@
     document.addEventListener("DOMContentLoaded", mountMenuButton, { once: true });
   } else {
     mountMenuButton();
+  }
+
+  function updateStatusPill() {
+    injectStyles();
+    let pill = document.getElementById(PILL_ID);
+    if (!pill && document.body) {
+      pill = document.createElement("button");
+      pill.type = "button";
+      pill.id = PILL_ID;
+      pill.addEventListener("click", () => openModal());
+      document.body.appendChild(pill);
+    }
+    if (!pill) return;
+
+    const online = navigator.onLine !== false;
+    const lastSync = loadLastSync();
+    const shortSync = formatSyncTime(lastSync, { short: true });
+    const fullSync = formatSyncTime(lastSync);
+
+    pill.classList.toggle("is-offline", !online);
+    if (!online) {
+      pill.innerHTML = `<span class="ol-dot"></span><span>Offline · Synced ${escapeHtml(shortSync)}</span>`;
+      pill.title = `Offline mode — last synced online: ${fullSync}. Click to open Offline Library.`;
+    } else {
+      pill.innerHTML = `<span class="ol-dot"></span><span>Local · ${escapeHtml(shortSync)}</span>`;
+      pill.title = `Online (saved PDFs served locally) — last synced: ${fullSync}. Click to open Offline Library.`;
+    }
+  }
+
+  window.addEventListener("online", updateStatusPill);
+  window.addEventListener("offline", updateStatusPill);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", updateStatusPill, { once: true });
+  } else {
+    updateStatusPill();
   }
 
   window.TwelveOffline = {
