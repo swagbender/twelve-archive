@@ -85,6 +85,8 @@ _twelve_run() {
     fi
     return 1
   fi
+  _twelve_progress 100 "$label"
+  echo ""
 }
 
 
