@@ -2,6 +2,27 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261230100012-auto4bf19b",
+    "date": "2026-12-30",
+    "time": "10:00 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261230095847-492206",
+    "date": "2026-12-30",
+    "time": "9:58 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 2359: egoconsciousness → ego-consciousness",
+    "pages": [
+      {
+        "label": "Page 2359",
+        "g": 2359
+      }
+    ]
+  },
+  {
     "id": "20261230090355-113754",
     "date": "2026-12-30",
     "time": "9:04 AM",
