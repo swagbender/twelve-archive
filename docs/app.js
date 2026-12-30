@@ -2,6 +2,19 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261230090355-113754",
+    "date": "2026-12-30",
+    "time": "9:04 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 2353: o us \"sub specie aeternitatis,\" Not → o us \"sub specie aeternitatis.\" Not",
+    "pages": [
+      {
+        "label": "Page 2353",
+        "g": 2353
+      }
+    ]
+  },
+  {
     "id": "20261230085450-auto4bf19b",
     "date": "2026-12-30",
     "time": "8:56 AM",
