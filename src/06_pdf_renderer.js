@@ -1122,6 +1122,7 @@
   const SCAN_FILTER_KEY = "twelve_scan_filter_v1";
   const scanFilterBtn = document.getElementById("peek-scan-filter-btn");
   const SCAN_MODES = [
+    { id: "paper", label: "Scan: Paper", css: "brightness(0.93) sepia(0.11) contrast(0.97)" },
     { id: "normal", label: "Scan: Normal", css: "none" },
     { id: "dark", label: "Scan: Dark", css: "invert(0.92) hue-rotate(180deg) contrast(1.18) brightness(0.96)" },
     { id: "contrast", label: "Scan: Crisp", css: "contrast(1.32) brightness(0.98)" }

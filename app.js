@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261229163946-auto377418",
+    "date": "2026-12-29",
+    "time": "4:41 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: pdf renderer, ocr_index.py, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261229155526-auto3915de",
     "date": "2026-12-29",
     "time": "4:02 PM",
@@ -14935,6 +14943,7 @@ document.addEventListener("keydown", (e) => {
   const SCAN_FILTER_KEY = "twelve_scan_filter_v1";
   const scanFilterBtn = document.getElementById("peek-scan-filter-btn");
   const SCAN_MODES = [
+    { id: "paper", label: "Scan: Paper", css: "brightness(0.93) sepia(0.11) contrast(0.97)" },
     { id: "normal", label: "Scan: Normal", css: "none" },
     { id: "dark", label: "Scan: Dark", css: "invert(0.92) hue-rotate(180deg) contrast(1.18) brightness(0.96)" },
     { id: "contrast", label: "Scan: Crisp", css: "contrast(1.32) brightness(0.98)" }
