@@ -2,6 +2,32 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261230101700-1",
+    "date": "2026-12-30",
+    "time": "10:19 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: the \"man without a shadow\" → The \"man without a shadow\"",
+    "pages": [
+      {
+        "label": "p.2362",
+        "g": 2362
+      }
+    ]
+  },
+  {
+    "id": "20261230101700-0",
+    "date": "2026-12-30",
+    "time": "10:17 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: Numinous; Having a strong → Numinous: Having a strong",
+    "pages": [
+      {
+        "label": "p.2361",
+        "g": 2361
+      }
+    ]
+  },
+  {
     "id": "20261230101459-auto4bf19b",
     "date": "2026-12-30",
     "time": "10:14 AM",

@@ -2403,6 +2403,14 @@
     [
       "\\bselfassertion\\b",
       "self-assertion"
+    ],
+    [
+      "\\bNuminous;\\s+Having\\s+a\\s+strong\\b",
+      "Numinous: Having a strong"
+    ],
+    [
+      "\\bthe\\s+\"man\\s+without\\s+a\\s+shadow\"",
+      "The \"man without a shadow\""
     ]
   ]
 }
