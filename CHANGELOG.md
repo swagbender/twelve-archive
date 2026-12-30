@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-30
+- **[UI]** `3:17 PM` Updated UI & reader components: sw.js
 - **[UI]** `2:59 PM` Updated UI & reader components: offline library, update_archive.sh, sw.js
 - **[UI]** `2:16 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:12 PM` Fixed OCR: onesidedness → one-sidedness _(p.2382)_

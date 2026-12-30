@@ -1,9 +1,9 @@
-const CACHE_NAME = "twelve-codex-906caf01-52cd";
+const CACHE_NAME = "twelve-codex-63a8f405-52cd";
 const DATA_CACHE = "twelve-codex-data-v1";
 const PDF_CACHE = "twelve-pdfs-v1";
 const ASSETS = [
   "./",
-  "./app.js?v=906caf01",
+  "./app.js?v=63a8f405",
   "./manifest.webmanifest",
   "./icon.svg",
   "./ref/scribe_emblem.jpg"
@@ -128,7 +128,19 @@ self.addEventListener("fetch", (event) => {
 async function serveOfflinePdf(request, url) {
   const key = url.origin + url.pathname;
   const cache = await caches.open(PDF_CACHE);
-  const cached = await cache.match(key);
+  let cached = await cache.match(key);
+  if (!cached) {
+    const targetPath = decodeURIComponent(url.pathname);
+    for (const req of await cache.keys()) {
+      try {
+        const u = new URL(req.url);
+        if (u.origin === url.origin && decodeURIComponent(u.pathname) === targetPath) {
+          cached = await cache.match(req);
+          break;
+        }
+      } catch (_e) {}
+    }
+  }
   if (!cached) return fetch(request);
 
   const rangeHeader = request.headers.get("Range");
