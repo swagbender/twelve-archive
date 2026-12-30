@@ -1,8 +1,9 @@
-const CACHE_NAME = "twelve-codex-683e5053-52cd";
+const CACHE_NAME = "twelve-codex-906caf01-52cd";
 const DATA_CACHE = "twelve-codex-data-v1";
+const PDF_CACHE = "twelve-pdfs-v1";
 const ASSETS = [
   "./",
-  "./app.js?v=683e5053",
+  "./app.js?v=906caf01",
   "./manifest.webmanifest",
   "./icon.svg",
   "./ref/scribe_emblem.jpg"
@@ -19,7 +20,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => k !== CACHE_NAME && k !== DATA_CACHE).map((k) => caches.delete(k))
+        keys.filter((k) => k !== CACHE_NAME && k !== DATA_CACHE && k !== PDF_CACHE).map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
@@ -31,7 +32,14 @@ self.addEventListener("fetch", (event) => {
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
   if (self.location.hostname === "127.0.0.1" || self.location.hostname === "localhost") return;
   const isR2JsAsset = url.origin !== self.location.origin && /\/assets\/(pages_data|app)\.[a-f0-9]{8}\.js$/.test(url.pathname);
-  if (url.origin !== self.location.origin && !isR2JsAsset) return;
+  const isR2Pdf = url.origin === "https://cdn.twelvearchive.org" && url.pathname.endsWith(".pdf");
+  if (url.origin !== self.location.origin && !isR2JsAsset && !isR2Pdf) return;
+
+  // Serve explicitly downloaded offline PDFs (with 206 Range support for PDF.js)
+  if (isR2Pdf) {
+    event.respondWith(serveOfflinePdf(event.request, url));
+    return;
+  }
 
   // Persistent cache-first for content-hashed pages_data.js?v=<hash> (survives UI-only deploys)
   if ((url.pathname.endsWith("/pages_data.js") && url.searchParams.has("v")) || /\/assets\/pages_data\.[a-f0-9]{8}\.js$/.test(url.pathname)) {
@@ -116,3 +124,33 @@ self.addEventListener("fetch", (event) => {
       })
   );
 });
+
+async function serveOfflinePdf(request, url) {
+  const key = url.origin + url.pathname;
+  const cache = await caches.open(PDF_CACHE);
+  const cached = await cache.match(key);
+  if (!cached) return fetch(request);
+
+  const rangeHeader = request.headers.get("Range");
+  if (!rangeHeader) return cached;
+
+  const match = /bytes=(\d+)-(\d*)/.exec(rangeHeader);
+  if (!match) return cached;
+
+  const blob = await cached.blob();
+  const total = blob.size;
+  const start = Number(match[1]);
+  const end = match[2] ? Math.min(Number(match[2]), total - 1) : total - 1;
+  const slice = blob.slice(start, end + 1, "application/pdf");
+
+  return new Response(slice, {
+    status: 206,
+    statusText: "Partial Content",
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Range": `bytes ${start}-${end}/${total}`,
+      "Content-Length": String(slice.size),
+      "Accept-Ranges": "bytes",
+    },
+  });
+}

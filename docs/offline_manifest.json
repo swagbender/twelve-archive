@@ -1,0 +1,365 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "id": "Twelve - Book of Remembrance Volume I - Part 0001-0307 (2021-05-02 to 2021-08-25)",
+      "volume": "I",
+      "global_start": 1,
+      "global_end": 307,
+      "pages": 307,
+      "bytes": 22184329,
+      "stamp": "25cbb8355fbc84e0",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%201/Twelve%20-%20Book%20of%20Remembrance%20Volume%20I%20-%20Part%200001-0307%20%282021-05-02%20to%202021-08-25%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume I - Part 0308-0614 (2021-08-25 to 2021-09-15)",
+      "volume": "I",
+      "global_start": 308,
+      "global_end": 614,
+      "pages": 307,
+      "bytes": 34021430,
+      "stamp": "b7d88a245918711e",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%201/Twelve%20-%20Book%20of%20Remembrance%20Volume%20I%20-%20Part%200308-0614%20%282021-08-25%20to%202021-09-15%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume I - Part 0615-0921 (2021-09-15 to 2022-02-06)",
+      "volume": "I",
+      "global_start": 615,
+      "global_end": 921,
+      "pages": 307,
+      "bytes": 26069540,
+      "stamp": "9ed20636b03cf281",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%201/Twelve%20-%20Book%20of%20Remembrance%20Volume%20I%20-%20Part%200615-0921%20%282021-09-15%20to%202022-02-06%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume I - Part 0922-1228 (2022-02-06 to 2022-04-03)",
+      "volume": "I",
+      "global_start": 922,
+      "global_end": 1228,
+      "pages": 307,
+      "bytes": 27305324,
+      "stamp": "ecf021a1f68271ad",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%201/Twelve%20-%20Book%20of%20Remembrance%20Volume%20I%20-%20Part%200922-1228%20%282022-02-06%20to%202022-04-03%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume I - Part 1229-1535 (2022-04-03 to 2022-05-10)",
+      "volume": "I",
+      "global_start": 1229,
+      "global_end": 1535,
+      "pages": 307,
+      "bytes": 29127219,
+      "stamp": "14a9fb4764c2405d",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%201/Twelve%20-%20Book%20of%20Remembrance%20Volume%20I%20-%20Part%201229-1535%20%282022-04-03%20to%202022-05-10%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume I - Part 1536-1842 (2022-05-10 to 2022-08-12)",
+      "volume": "I",
+      "global_start": 1536,
+      "global_end": 1842,
+      "pages": 307,
+      "bytes": 30306293,
+      "stamp": "85a284f609c00a29",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%201/Twelve%20-%20Book%20of%20Remembrance%20Volume%20I%20-%20Part%201536-1842%20%282022-05-10%20to%202022-08-12%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume I - Part 1843-2149 (2022-08-12 to 2022-12-12)",
+      "volume": "I",
+      "global_start": 1843,
+      "global_end": 2149,
+      "pages": 307,
+      "bytes": 32455731,
+      "stamp": "46f4ca70cad48acd",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%201/Twelve%20-%20Book%20of%20Remembrance%20Volume%20I%20-%20Part%201843-2149%20%282022-08-12%20to%202022-12-12%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume I - Part 2150-2456 (2022-12-12 to 2023-02-06)",
+      "volume": "I",
+      "global_start": 2150,
+      "global_end": 2456,
+      "pages": 307,
+      "bytes": 33860251,
+      "stamp": "8fb2a27d3383beb0",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%201/Twelve%20-%20Book%20of%20Remembrance%20Volume%20I%20-%20Part%202150-2456%20%282022-12-12%20to%202023-02-06%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume I - Part 2457-2763 (2023-02-06 to 2023-03-15)",
+      "volume": "I",
+      "global_start": 2457,
+      "global_end": 2763,
+      "pages": 307,
+      "bytes": 33525144,
+      "stamp": "1571d11ad4d44c87",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%201/Twelve%20-%20Book%20of%20Remembrance%20Volume%20I%20-%20Part%202457-2763%20%282023-02-06%20to%202023-03-15%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume I - Part 2764-3070 (2023-03-16 to 2023-05-05)",
+      "volume": "I",
+      "global_start": 2764,
+      "global_end": 3070,
+      "pages": 307,
+      "bytes": 32909002,
+      "stamp": "3af17d820a8e1f7c",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%201/Twelve%20-%20Book%20of%20Remembrance%20Volume%20I%20-%20Part%202764-3070%20%282023-03-16%20to%202023-05-05%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume I - Part 3071-3377 (2023-05-05 to 2023-07-15)",
+      "volume": "I",
+      "global_start": 3071,
+      "global_end": 3377,
+      "pages": 307,
+      "bytes": 27791036,
+      "stamp": "2909367a6be929d9",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%201/Twelve%20-%20Book%20of%20Remembrance%20Volume%20I%20-%20Part%203071-3377%20%282023-05-05%20to%202023-07-15%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume I - Part 3378-3678 (2023-07-15 to 2023-08-08)",
+      "volume": "I",
+      "global_start": 3378,
+      "global_end": 3678,
+      "pages": 301,
+      "bytes": 29061179,
+      "stamp": "0600c8101b6d1879",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%201/Twelve%20-%20Book%20of%20Remembrance%20Volume%20I%20-%20Part%203378-3678%20%282023-07-15%20to%202023-08-08%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume II - Part 0001-0265 (2023-08-09 to 2023-08-25)",
+      "volume": "II",
+      "global_start": 3679,
+      "global_end": 3943,
+      "pages": 265,
+      "bytes": 30295569,
+      "stamp": "d1db96b222a922c9",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%202/Twelve%20-%20Book%20of%20Remembrance%20Volume%20II%20-%20Part%200001-0265%20%282023-08-09%20to%202023-08-25%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume II - Part 0266-0530 (2023-08-25 to 2023-09-10)",
+      "volume": "II",
+      "global_start": 3944,
+      "global_end": 4208,
+      "pages": 265,
+      "bytes": 32096749,
+      "stamp": "689d60c36d0ac06c",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%202/Twelve%20-%20Book%20of%20Remembrance%20Volume%20II%20-%20Part%200266-0530%20%282023-08-25%20to%202023-09-10%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume II - Part 0531-0795 (2023-09-10 to 2023-09-22)",
+      "volume": "II",
+      "global_start": 4209,
+      "global_end": 4473,
+      "pages": 265,
+      "bytes": 29239680,
+      "stamp": "dba9bab43247e357",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%202/Twelve%20-%20Book%20of%20Remembrance%20Volume%20II%20-%20Part%200531-0795%20%282023-09-10%20to%202023-09-22%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume II - Part 0796-1060 (2023-09-22 to 2023-10-05)",
+      "volume": "II",
+      "global_start": 4474,
+      "global_end": 4738,
+      "pages": 265,
+      "bytes": 27547700,
+      "stamp": "74466ae2437f06f2",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%202/Twelve%20-%20Book%20of%20Remembrance%20Volume%20II%20-%20Part%200796-1060%20%282023-09-22%20to%202023-10-05%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume II - Part 1061-1325 (2023-10-05 to 2023-10-20)",
+      "volume": "II",
+      "global_start": 4739,
+      "global_end": 5003,
+      "pages": 265,
+      "bytes": 27112443,
+      "stamp": "5f13abe22ba974da",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%202/Twelve%20-%20Book%20of%20Remembrance%20Volume%20II%20-%20Part%201061-1325%20%282023-10-05%20to%202023-10-20%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume II - Part 1326-1590 (2023-10-20 to 2023-11-15)",
+      "volume": "II",
+      "global_start": 5004,
+      "global_end": 5268,
+      "pages": 265,
+      "bytes": 26134848,
+      "stamp": "e359bf0efdb56cc4",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%202/Twelve%20-%20Book%20of%20Remembrance%20Volume%20II%20-%20Part%201326-1590%20%282023-10-20%20to%202023-11-15%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume II - Part 1591-1855 (2023-11-15 to 2023-12-02)",
+      "volume": "II",
+      "global_start": 5269,
+      "global_end": 5533,
+      "pages": 265,
+      "bytes": 26306852,
+      "stamp": "a4a777c0d076c994",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%202/Twelve%20-%20Book%20of%20Remembrance%20Volume%20II%20-%20Part%201591-1855%20%282023-11-15%20to%202023-12-02%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume II - Part 1856-2120 (2023-12-02 to 2023-12-15)",
+      "volume": "II",
+      "global_start": 5534,
+      "global_end": 5798,
+      "pages": 265,
+      "bytes": 26828552,
+      "stamp": "170fa12a8d28c9c2",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%202/Twelve%20-%20Book%20of%20Remembrance%20Volume%20II%20-%20Part%201856-2120%20%282023-12-02%20to%202023-12-15%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume II - Part 2121-2385 (2023-12-15 to 2023-12-29)",
+      "volume": "II",
+      "global_start": 5799,
+      "global_end": 6063,
+      "pages": 265,
+      "bytes": 27097081,
+      "stamp": "62cd54eaa9b5b89c",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%202/Twelve%20-%20Book%20of%20Remembrance%20Volume%20II%20-%20Part%202121-2385%20%282023-12-15%20to%202023-12-29%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume II - Part 2386-2650 (2023-12-29 to 2024-04-27)",
+      "volume": "II",
+      "global_start": 6064,
+      "global_end": 6328,
+      "pages": 265,
+      "bytes": 27593233,
+      "stamp": "7896de35cb7c46ba",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%202/Twelve%20-%20Book%20of%20Remembrance%20Volume%20II%20-%20Part%202386-2650%20%282023-12-29%20to%202024-04-27%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume II - Part 2651-2915 (2024-04-27 to 2024-05-15)",
+      "volume": "II",
+      "global_start": 6329,
+      "global_end": 6593,
+      "pages": 265,
+      "bytes": 28321929,
+      "stamp": "0fa3dd3ac59566d0",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%202/Twelve%20-%20Book%20of%20Remembrance%20Volume%20II%20-%20Part%202651-2915%20%282024-04-27%20to%202024-05-15%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume II - Part 2916-3169 (2024-05-15 to 2024-06-03)",
+      "volume": "II",
+      "global_start": 6594,
+      "global_end": 6847,
+      "pages": 254,
+      "bytes": 27491102,
+      "stamp": "baa66bcc0a9461ee",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%202/Twelve%20-%20Book%20of%20Remembrance%20Volume%20II%20-%20Part%202916-3169%20%282024-05-15%20to%202024-06-03%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume III - Part 0001-0231 (2024-06-03 to 2024-08-24)",
+      "volume": "III",
+      "global_start": 6848,
+      "global_end": 7078,
+      "pages": 231,
+      "bytes": 23424049,
+      "stamp": "5211d831072dd299",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%203/Twelve%20-%20Book%20of%20Remembrance%20Volume%20III%20-%20Part%200001-0231%20%282024-06-03%20to%202024-08-24%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume III - Part 0232-0462 (2024-08-24 to 2024-09-15)",
+      "volume": "III",
+      "global_start": 7079,
+      "global_end": 7309,
+      "pages": 231,
+      "bytes": 23552095,
+      "stamp": "4dc0cd3bd232f91d",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%203/Twelve%20-%20Book%20of%20Remembrance%20Volume%20III%20-%20Part%200232-0462%20%282024-08-24%20to%202024-09-15%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume III - Part 0463-0693 (2024-09-15 to 2024-11-23)",
+      "volume": "III",
+      "global_start": 7310,
+      "global_end": 7540,
+      "pages": 231,
+      "bytes": 25168118,
+      "stamp": "e9e750b83df671d1",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%203/Twelve%20-%20Book%20of%20Remembrance%20Volume%20III%20-%20Part%200463-0693%20%282024-09-15%20to%202024-11-23%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume III - Part 0694-0924 (2024-11-25 to 2024-12-20)",
+      "volume": "III",
+      "global_start": 7541,
+      "global_end": 7771,
+      "pages": 231,
+      "bytes": 27930624,
+      "stamp": "80edbc88665111cf",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%203/Twelve%20-%20Book%20of%20Remembrance%20Volume%20III%20-%20Part%200694-0924%20%282024-11-25%20to%202024-12-20%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume III - Part 0925-1155 (2024-12-20 to 2025-01-13)",
+      "volume": "III",
+      "global_start": 7772,
+      "global_end": 8002,
+      "pages": 231,
+      "bytes": 29770449,
+      "stamp": "7a18e9f1300b832a",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%203/Twelve%20-%20Book%20of%20Remembrance%20Volume%20III%20-%20Part%200925-1155%20%282024-12-20%20to%202025-01-13%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume III - Part 1156-1386 (2025-01-13 to 2025-02-12)",
+      "volume": "III",
+      "global_start": 8003,
+      "global_end": 8233,
+      "pages": 231,
+      "bytes": 30090270,
+      "stamp": "15855b91b67b32a0",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%203/Twelve%20-%20Book%20of%20Remembrance%20Volume%20III%20-%20Part%201156-1386%20%282025-01-13%20to%202025-02-12%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume III - Part 1387-1617 (2025-02-12 to 2025-03-28)",
+      "volume": "III",
+      "global_start": 8234,
+      "global_end": 8464,
+      "pages": 231,
+      "bytes": 29656912,
+      "stamp": "9745ae19c645f956",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%203/Twelve%20-%20Book%20of%20Remembrance%20Volume%20III%20-%20Part%201387-1617%20%282025-02-12%20to%202025-03-28%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume III - Part 1618-1848 (2025-03-28 to 2025-05-02)",
+      "volume": "III",
+      "global_start": 8465,
+      "global_end": 8695,
+      "pages": 231,
+      "bytes": 23162926,
+      "stamp": "616a651e0d77de91",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%203/Twelve%20-%20Book%20of%20Remembrance%20Volume%20III%20-%20Part%201618-1848%20%282025-03-28%20to%202025-05-02%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume III - Part 1849-2079 (2025-05-02 to 2025-08-10)",
+      "volume": "III",
+      "global_start": 8696,
+      "global_end": 8926,
+      "pages": 231,
+      "bytes": 23675719,
+      "stamp": "cc4e8300cc90c1a3",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%203/Twelve%20-%20Book%20of%20Remembrance%20Volume%20III%20-%20Part%201849-2079%20%282025-05-02%20to%202025-08-10%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume III - Part 2080-2310 (2025-08-10 to 2025-10-28)",
+      "volume": "III",
+      "global_start": 8927,
+      "global_end": 9157,
+      "pages": 231,
+      "bytes": 24151540,
+      "stamp": "f5469ce7de6804d0",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%203/Twelve%20-%20Book%20of%20Remembrance%20Volume%20III%20-%20Part%202080-2310%20%282025-08-10%20to%202025-10-28%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume III - Part 2311-2541 (2025-10-28 to 2026-06-05)",
+      "volume": "III",
+      "global_start": 9158,
+      "global_end": 9388,
+      "pages": 231,
+      "bytes": 22356690,
+      "stamp": "e4fadbd3533c0e77",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%203/Twelve%20-%20Book%20of%20Remembrance%20Volume%20III%20-%20Part%202311-2541%20%282025-10-28%20to%202026-06-05%29.pdf"
+    },
+    {
+      "id": "Twelve - Book of Remembrance Volume III - Part 2542-2764 (2026-06-06 to 2026-12-23)",
+      "volume": "III",
+      "global_start": 9389,
+      "global_end": 9611,
+      "pages": 223,
+      "bytes": 26125076,
+      "stamp": "07cbd4166f1cc722",
+      "url": "https://cdn.twelvearchive.org/web_ready/searchable_pdfs/Vol%203/Twelve%20-%20Book%20of%20Remembrance%20Volume%20III%20-%20Part%202542-2764%20%282026-06-06%20to%202026-12-23%29.pdf"
+    }
+  ]
+}

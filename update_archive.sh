@@ -625,7 +625,7 @@ TEST_ETA_PY
   [ -f "$ROOT/sw.js" ] && cp -f "$ROOT/sw.js" "$ROOT/docs/sw.js"
   [ -f "$ROOT/manifest.webmanifest" ] && cp -f "$ROOT/manifest.webmanifest" "$ROOT/docs/manifest.webmanifest"
   [ -f "$ROOT/icon.svg" ] && cp -f "$ROOT/icon.svg" "$ROOT/docs/icon.svg"
-  for req_file in docs/index.html docs/robots.txt docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js; do
+  for req_file in docs/index.html docs/robots.txt docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js docs/offline_manifest.json; do
     if [ ! -s "$ROOT/$req_file" ]; then
       echo "ERROR: Missing or empty required publish artifact: $req_file" >&2
       exit 1
@@ -734,7 +734,8 @@ PYEOF
   if [ -d "$ROOT/ref" ]; then
     mkdir -p "$ROOT/docs/ref" && rsync -a --exclude="dict.json" "$ROOT/ref/" "$ROOT/docs/ref/" && rm -f "$ROOT/docs/ref/dict.json"
   fi
-  git -C "$ROOT" add ocr_index.py update_archive.sh build_app.py tools/ data/ test_ui.py CHANGELOG.md INDEX.md manifest.json app.js pages_data.js sw.js src docs/index.html docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js ref docs/ref docs/data
+  [ -f "$ROOT/tools/build_offline_manifest.py" ] && python3 "$ROOT/tools/build_offline_manifest.py"
+  git -C "$ROOT" add ocr_index.py update_archive.sh build_app.py tools/ data/ test_ui.py CHANGELOG.md INDEX.md manifest.json app.js pages_data.js sw.js src docs/index.html docs/app.js docs/pages_data.js docs/manifest.webmanifest docs/icon.svg docs/sw.js docs/offline_manifest.json ref docs/ref docs/data
   if ! git -C "$ROOT" diff --cached --quiet; then
     git -C "$ROOT" commit -m "Update Twelve searchable archive index"
     _GIT_T0=$SECONDS
