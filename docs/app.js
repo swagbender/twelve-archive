@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261230152458-auto4bf19b",
+    "date": "2026-12-30",
+    "time": "3:24 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
     "id": "20261230151402-auto4bf19b",
     "date": "2026-12-30",
     "time": "3:17 PM",
@@ -25125,6 +25133,14 @@ scReaderBackdrop.addEventListener("click", (e) => {
   const PDF_CACHE = "twelve-pdfs-v1";
   const STAMPS_KEY = "twelve_offline_stamps_v1";
   const MANIFEST_URL = "./offline_manifest.json";
+  const MODAL_ID = "twelve-offline-modal";
+  const STYLE_ID = "twelve-offline-style";
+
+  let activeAbort = null;
+  let currentParts = [];
+  let currentManifest = null;
+  let activePartIds = new Set();
+  let partProgress = {};
 
   function canonicalUrl(rawUrl) {
     try {
@@ -25133,6 +25149,22 @@ scReaderBackdrop.addEventListener("click", (e) => {
     } catch (_e) {
       return rawUrl;
     }
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes || bytes <= 0) return "0 MB";
+    const gb = bytes / (1024 * 1024 * 1024);
+    if (gb >= 1) return `${gb.toFixed(2)} GB`;
+    const mb = bytes / (1024 * 1024);
+    return `${mb.toFixed(1)} MB`;
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function loadStamps() {
@@ -25215,6 +25247,26 @@ scReaderBackdrop.addEventListener("click", (e) => {
     saveStamps(stamps);
   }
 
+  async function downloadAll(parts, { onPartProgress, onOverallProgress, signal } = {}) {
+    const queue = parts.filter((p) => p.status !== "saved");
+    const total = queue.length;
+    let done = 0;
+
+    for (const part of queue) {
+      if (signal && signal.aborted) break;
+      if (onOverallProgress) onOverallProgress(done, total, part);
+      await downloadPart(part, {
+        signal,
+        onProgress: (ratio, rec, tot) => {
+          if (onPartProgress) onPartProgress(part, ratio, rec, tot);
+        },
+      });
+      done += 1;
+      if (onOverallProgress) onOverallProgress(done, total, part);
+    }
+    return { downloaded: done, total };
+  }
+
   async function removePart(part) {
     const key = canonicalUrl(part.url);
     const cache = await caches.open(PDF_CACHE);
@@ -25224,12 +25276,394 @@ scReaderBackdrop.addEventListener("click", (e) => {
     saveStamps(stamps);
   }
 
+  async function removeAll() {
+    await caches.delete(PDF_CACHE);
+    saveStamps({});
+  }
+
+  function injectStyles() {
+    if (document.getElementById(STYLE_ID)) return;
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = `
+      #${MODAL_ID} {
+        position: fixed;
+        inset: 0;
+        z-index: 15000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(5, 7, 12, 0.72);
+        backdrop-filter: blur(4px);
+        padding: 16px;
+      }
+      #${MODAL_ID}.open { display: flex; }
+      #${MODAL_ID} .ol-panel {
+        width: min(680px, 100%);
+        max-height: min(84vh, 760px);
+        display: flex;
+        flex-direction: column;
+        background: #10131a;
+        color: #e6e9ef;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 12px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      #${MODAL_ID} .ol-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      #${MODAL_ID} .ol-title { font-size: 16px; font-weight: 600; margin: 0; }
+      #${MODAL_ID} .ol-sub { font-size: 12px; color: #9aa3b2; margin-top: 2px; }
+      #${MODAL_ID} .ol-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 10px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.02);
+      }
+      #${MODAL_ID} .ol-btn {
+        background: rgba(255, 255, 255, 0.08);
+        color: #e6e9ef;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 7px;
+        padding: 6px 11px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      #${MODAL_ID} .ol-btn:hover { background: rgba(255, 255, 255, 0.14); }
+      #${MODAL_ID} .ol-btn-primary {
+        background: #2f6feb;
+        border-color: #388bfd;
+        color: #fff;
+      }
+      #${MODAL_ID} .ol-btn-primary:hover { background: #388bfd; }
+      #${MODAL_ID} .ol-btn-danger {
+        color: #ff9c9c;
+        border-color: rgba(255, 110, 110, 0.35);
+      }
+      #${MODAL_ID} .ol-status {
+        margin-left: auto;
+        font-size: 12px;
+        color: #9aa3b2;
+      }
+      #${MODAL_ID} .ol-body {
+        overflow-y: auto;
+        padding: 12px 16px 16px;
+      }
+      #${MODAL_ID} .ol-vol {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #9aa3b2;
+        margin: 14px 0 8px;
+      }
+      #${MODAL_ID} .ol-vol:first-child { margin-top: 2px; }
+      #${MODAL_ID} .ol-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px 12px;
+        align-items: center;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        background: rgba(255, 255, 255, 0.025);
+        margin-bottom: 6px;
+      }
+      #${MODAL_ID} .ol-row-title { font-size: 13px; color: #e6e9ef; }
+      #${MODAL_ID} .ol-row-meta { font-size: 11px; color: #9aa3b2; margin-top: 2px; }
+      #${MODAL_ID} .ol-badge {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 10px;
+        margin-left: 6px;
+        vertical-align: middle;
+      }
+      #${MODAL_ID} .ol-badge-saved { background: rgba(46, 160, 67, 0.2); color: #7ee787; }
+      #${MODAL_ID} .ol-badge-update { background: rgba(210, 153, 34, 0.22); color: #f2cc60; }
+      #${MODAL_ID} .ol-bar {
+        grid-column: 1 / -1;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+      }
+      #${MODAL_ID} .ol-bar > span {
+        display: block;
+        height: 100%;
+        background: #388bfd;
+        width: 0%;
+        transition: width 0.12s linear;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function ensureModal() {
+    injectStyles();
+    let el = document.getElementById(MODAL_ID);
+    if (el) return el;
+
+    el = document.createElement("div");
+    el.id = MODAL_ID;
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-label", "Offline Library");
+    el.innerHTML = `
+      <div class="ol-panel">
+        <div class="ol-header">
+          <div>
+            <h2 class="ol-title">Offline Library</h2>
+            <div class="ol-sub" id="ol-storage-line">Checking storage…</div>
+          </div>
+          <button type="button" class="ol-btn" id="ol-close-btn">Close</button>
+        </div>
+        <div class="ol-actions">
+          <button type="button" class="ol-btn ol-btn-primary" id="ol-download-all-btn">Download All</button>
+          <button type="button" class="ol-btn ol-btn-danger" id="ol-remove-all-btn">Remove All</button>
+          <span class="ol-status" id="ol-overall-status"></span>
+        </div>
+        <div class="ol-body" id="ol-list"></div>
+      </div>
+    `;
+
+    el.addEventListener("click", (e) => {
+      if (e.target === el) closeModal();
+    });
+    el.querySelector("#ol-close-btn").addEventListener("click", closeModal);
+    el.querySelector("#ol-download-all-btn").addEventListener("click", handleDownloadAll);
+    el.querySelector("#ol-remove-all-btn").addEventListener("click", async () => {
+      if (activeAbort) {
+        activeAbort.abort();
+        activeAbort = null;
+      }
+      await removeAll();
+      partProgress = {};
+      await refreshModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && el.classList.contains("open")) {
+        e.stopPropagation();
+        closeModal();
+      }
+    });
+
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function renderStorage(storage) {
+    const line = document.getElementById("ol-storage-line");
+    if (!line) return;
+    if (!storage) {
+      line.textContent = "Storage estimate unavailable in this browser";
+      return;
+    }
+    const savedBytes = currentParts
+      .filter((p) => p.status !== "not-saved")
+      .reduce((acc, p) => acc + (p.bytes || 0), 0);
+    const savedCount = currentParts.filter((p) => p.status !== "not-saved").length;
+    const persistText = storage.persisted ? "Persistent" : "Standard";
+    line.textContent = `${savedCount}/${currentParts.length} saved (${formatBytes(savedBytes)}) · Quota ${formatBytes(storage.usage)} / ${formatBytes(storage.quota)} (${persistText})`;
+  }
+
+  function renderActions() {
+    const allBtn = document.getElementById("ol-download-all-btn");
+    const statusEl = document.getElementById("ol-overall-status");
+    if (!allBtn || !statusEl) return;
+
+    if (activeAbort) {
+      allBtn.textContent = "Cancel Download";
+      allBtn.classList.remove("ol-btn-primary");
+      allBtn.classList.add("ol-btn-danger");
+      return;
+    }
+
+    allBtn.classList.add("ol-btn-primary");
+    allBtn.classList.remove("ol-btn-danger");
+
+    const remaining = currentParts.filter((p) => p.status !== "saved");
+    const remBytes = remaining.reduce((acc, p) => acc + (p.bytes || 0), 0);
+    if (remaining.length === 0) {
+      allBtn.textContent = "All Saved";
+      allBtn.disabled = true;
+      statusEl.textContent = "Ready offline";
+    } else {
+      allBtn.disabled = false;
+      allBtn.textContent = `Download All (${remaining.length} · ${formatBytes(remBytes)})`;
+      if (!statusEl.dataset.busy) statusEl.textContent = "";
+    }
+  }
+
+  function renderList() {
+    const list = document.getElementById("ol-list");
+    if (!list) return;
+
+    const groups = new Map();
+    for (const part of currentParts) {
+      const vol = part.volume || "Other";
+      if (!groups.has(vol)) groups.set(vol, []);
+      groups.get(vol).push(part);
+    }
+
+    list.innerHTML = "";
+    for (const [vol, parts] of groups.entries()) {
+      const h = document.createElement("div");
+      h.className = "ol-vol";
+      h.textContent = vol === "Other" ? "Archive Parts" : `Volume ${vol}`;
+      list.appendChild(h);
+
+      for (const part of parts) {
+        const row = document.createElement("div");
+        row.className = "ol-row";
+
+        const badge =
+          part.status === "saved"
+            ? `<span class="ol-badge ol-badge-saved">Saved</span>`
+            : part.status === "update-available"
+            ? `<span class="ol-badge ol-badge-update">Update available</span>`
+            : "";
+
+        const pages =
+          part.global_start && part.global_end
+            ? `pp. ${part.global_start}–${part.global_end}`
+            : `${part.pages || ""} pages`;
+
+        const isBusy = activePartIds.has(part.id);
+        const pct = Math.round((partProgress[part.id] || 0) * 100);
+        const btnLabel = isBusy
+          ? `${pct}%`
+          : part.status === "saved"
+          ? "Remove"
+          : part.status === "update-available"
+          ? "Update"
+          : "Save";
+
+        row.innerHTML = `
+          <div>
+            <div class="ol-row-title">${escapeHtml(part.id)}${badge}</div>
+            <div class="ol-row-meta">${escapeHtml(pages)} · ${formatBytes(part.bytes || 0)}</div>
+          </div>
+          <button type="button" class="ol-btn" ${isBusy ? "disabled" : ""}>${btnLabel}</button>
+          ${isBusy ? `<div class="ol-bar"><span style="width:${pct}%"></span></div>` : ""}
+        `;
+
+        const btn = row.querySelector("button");
+        btn.addEventListener("click", async () => {
+          if (part.status === "saved") {
+            await removePart(part);
+            await refreshModal();
+            return;
+          }
+          await downloadSingleInModal(part);
+        });
+
+        list.appendChild(row);
+      }
+    }
+  }
+
+  async function downloadSingleInModal(part) {
+    activePartIds.add(part.id);
+    partProgress[part.id] = 0;
+    renderList();
+    try {
+      await downloadPart(part, {
+        onProgress: (ratio) => {
+          partProgress[part.id] = ratio;
+          renderList();
+        },
+      });
+    } catch (_e) {
+      // swallow abort/network error cleanly and refresh UI state
+    } finally {
+      activePartIds.delete(part.id);
+      delete partProgress[part.id];
+      await refreshModal();
+    }
+  }
+
+  async function handleDownloadAll() {
+    if (activeAbort) {
+      activeAbort.abort();
+      activeAbort = null;
+      renderActions();
+      return;
+    }
+
+    const statusEl = document.getElementById("ol-overall-status");
+    const controller = new AbortController();
+    activeAbort = controller;
+    if (statusEl) statusEl.dataset.busy = "1";
+    renderActions();
+
+    try {
+      await downloadAll(currentParts, {
+        signal: controller.signal,
+        onOverallProgress: (done, total) => {
+          if (statusEl) statusEl.textContent = `${done}/${total} downloaded`;
+        },
+        onPartProgress: (part, ratio) => {
+          activePartIds.add(part.id);
+          partProgress[part.id] = ratio;
+          renderList();
+        },
+      });
+    } catch (_e) {
+      if (statusEl && controller.signal.aborted) {
+        statusEl.textContent = "Paused";
+      }
+    } finally {
+      activeAbort = null;
+      activePartIds.clear();
+      partProgress = {};
+      if (statusEl) delete statusEl.dataset.busy;
+      await refreshModal();
+    }
+  }
+
+  async function refreshModal() {
+    if (!currentManifest) {
+      currentManifest = await fetchManifest();
+    }
+    currentParts = await getPartStates(currentManifest);
+    const storage = await getStorageStatus();
+    renderStorage(storage);
+    renderActions();
+    renderList();
+  }
+
+  async function openModal() {
+    const el = ensureModal();
+    el.classList.add("open");
+    await refreshModal();
+  }
+
+  function closeModal() {
+    const el = document.getElementById(MODAL_ID);
+    if (el) el.classList.remove("open");
+  }
+
   window.TwelveOffline = {
     fetchManifest,
     getPartStates,
     getStorageStatus,
     downloadPart,
+    downloadAll,
     removePart,
+    removeAll,
+    openModal,
+    closeModal,
   };
 })();
 // Cross-Volume Etymology & Concept Lineage Graph (standalone module)
