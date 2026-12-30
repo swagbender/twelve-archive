@@ -1031,7 +1031,10 @@ def test_ancient_texts_and_escape_stack():
 
         # 8. Final Escape closes the reader drawer
         page.keyboard.press("Escape")
-        page.wait_for_timeout(200)
+        try:
+            page.locator("#peek-drawer.open").wait_for(state="hidden", timeout=1500)
+        except Exception:
+            pass
         if page.locator("#peek-drawer.open").is_visible():
             diag = page.evaluate("""() => ({
                 activeTag: document.activeElement?.tagName,

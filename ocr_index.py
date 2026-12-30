@@ -2293,18 +2293,28 @@ def export_search_html(conn, base_url="", out_path=None, write_data=True):
     max-width: none;
     height: auto;
     border-radius: 1px 2px 2px 1px;
-    border-left: 2px solid rgba(45, 36, 28, 0.9);
+    border-left: 2px solid rgba(42, 34, 26, 0.9);
     box-shadow:
-      1px 0 0 #d8ccb8,
-      2px 0 0 rgba(196, 162, 82, 0.55),
-      3px 1px 0 #c9bc9f,
-      4px 2px 0 rgba(196, 162, 82, 0.35),
-      -4px 0 10px rgba(0, 0, 0, 0.55),
-      0 14px 32px rgba(0, 0, 0, 0.65);
+      1px 1px 0 #e6dfd1,
+      2px 2px 0 #b8ae99,
+      3px 3px 0 #dfd6c5,
+      4px 4px 0 #a69b86,
+      5px 5px 0 #d6ccba,
+      6px 6px 0 #998e79,
+      7px 7px 0 #cfc4b0,
+      8px 8px 0 #8d826e,
+      9px 9px 0 #c4b8a3,
+      10px 10px 0 #807662,
+      11px 11px 0 #b9ad97,
+      12px 12px 0 #6f6655,
+      13px 13px 0 #ada08b,
+      14px 14px 0 #5b5345,
+      -4px 2px 12px rgba(0, 0, 0, 0.5),
+      8px 20px 36px rgba(0, 0, 0, 0.72);
     background: #f5f0e6;
   }}
   #pdf-canvas-row {{
-    padding: 12px 6px;
+    padding: 12px 14px 24px 6px;
     background: transparent;
   }}
   @media (max-width: 820px) {{
