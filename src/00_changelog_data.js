@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261231084354-auto4bf19b",
+    "date": "2026-12-31",
+    "time": "8:43 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261231084213-210672",
+    "date": "2026-12-31",
+    "time": "8:42 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 2400: egoconsciousness → ego-consciousness",
+    "pages": [
+      {
+        "label": "Page 2400",
+        "g": 2400
+      }
+    ]
+  },
+  {
     "id": "20261231073617-auto4bf19b",
     "date": "2026-12-31",
     "time": "7:36 AM",

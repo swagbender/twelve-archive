@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-31
+- **[UI]** `8:43 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `8:42 AM` Fixed VLM on Page 2400: egoconsciousness → ego-consciousness _(Page 2400)_
 - **[UI]** `7:36 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `7:36 AM` Fixed VLM on Page 2395: • Jung → - Jung _(Page 2395)_
 
