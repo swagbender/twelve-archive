@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261230155707-autofcfbec",
     "date": "2026-12-30",
-    "time": "3:58 PM",
+    "time": "4:05 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: offline library, sw.js",
     "pages": []
@@ -25468,30 +25468,30 @@ scReaderBackdrop.addEventListener("click", (e) => {
         transition: width 0.12s linear;
       }
       #${PILL_ID} {
-        position: fixed;
-        left: 12px;
-        bottom: 64px;
-        z-index: 14000;
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 4px 10px;
+        margin-left: 8px;
+        padding: 3px 9px;
         border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        background: rgba(16, 19, 26, 0.86);
-        backdrop-filter: blur(6px);
-        color: #c9d1d9;
+        border: 1px solid rgba(63, 185, 80, 0.35);
+        background: rgba(16, 19, 26, 0.72);
+        color: #7ee787;
         font: 500 11px/1.2 system-ui, -apple-system, sans-serif;
         cursor: pointer;
-        opacity: 0.85;
+        vertical-align: middle;
+        white-space: nowrap;
+        flex-shrink: 0;
+        opacity: 0.9;
         transition: opacity 0.15s ease, border-color 0.15s ease;
       }
-      #${PILL_ID}:hover { opacity: 1; border-color: rgba(255, 255, 255, 0.28); }
+      #${PILL_ID}:hover { opacity: 1; }
       #${PILL_ID} .ol-dot {
         width: 7px;
         height: 7px;
         border-radius: 999px;
         background: #3fb950;
+        flex-shrink: 0;
       }
       #${PILL_ID}.is-offline {
         border-color: rgba(210, 153, 34, 0.45);
@@ -25499,10 +25499,20 @@ scReaderBackdrop.addEventListener("click", (e) => {
       }
       #${PILL_ID}.is-offline .ol-dot { background: #d29922; }
       #${PILL_ID}.is-online {
-        border-color: rgba(255, 255, 255, 0.14);
-        color: #9ca3af;
+        border-color: rgba(88, 166, 255, 0.35);
+        color: #79c0ff;
       }
-      #${PILL_ID}.is-online .ol-dot { background: #6b7280; }
+      #${PILL_ID}.is-online .ol-dot { background: #58a6ff; }
+      @media (max-width: 640px) {
+        #${PILL_ID} {
+          margin-left: 6px;
+          padding: 0;
+          width: 24px;
+          height: 24px;
+          justify-content: center;
+        }
+        #${PILL_ID} .ol-label { display: none; }
+      }
     `;
     document.head.appendChild(style);
   }
@@ -25866,11 +25876,18 @@ scReaderBackdrop.addEventListener("click", (e) => {
   async function updateStatusPill(forceCacheRefresh = false) {
     injectStyles();
     let pill = document.getElementById(PILL_ID);
-    if (!pill && document.body) {
+    if (!pill) {
       pill = document.createElement("button");
       pill.type = "button";
       pill.id = PILL_ID;
       pill.addEventListener("click", () => openModal());
+    }
+    const prevBtn = document.getElementById("peek-prev-btn");
+    if (prevBtn && prevBtn.parentNode) {
+      if (pill.previousElementSibling !== prevBtn) {
+        prevBtn.insertAdjacentElement("afterend", pill);
+      }
+    } else if (!pill.parentNode && document.body) {
       document.body.appendChild(pill);
     }
     if (!pill) return;
@@ -25884,7 +25901,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
 
     if (!online) {
       pill.classList.add("is-offline");
-      pill.innerHTML = `<span class="ol-dot"></span><span>Offline · Synced ${escapeHtml(shortSync)}</span>`;
+      pill.innerHTML = `<span class="ol-dot"></span><span class="ol-label">Offline · Synced ${escapeHtml(shortSync)}</span>`;
       pill.title = `Offline mode — last synced online: ${fullSync}. Click to open Offline Library.`;
       return;
     }
@@ -25897,11 +25914,11 @@ scReaderBackdrop.addEventListener("click", (e) => {
     }
 
     if (isCached) {
-      pill.innerHTML = `<span class="ol-dot"></span><span>Local · ${escapeHtml(shortSync)}</span>`;
+      pill.innerHTML = `<span class="ol-dot"></span><span class="ol-label">Local · ${escapeHtml(shortSync)}</span>`;
       pill.title = `This section is saved locally (served from cache) — last synced: ${fullSync}. Click to open Offline Library.`;
     } else {
       pill.classList.add("is-online");
-      pill.innerHTML = `<span class="ol-dot"></span><span>Online · ${escapeHtml(shortSync)}</span>`;
+      pill.innerHTML = `<span class="ol-dot"></span><span class="ol-label">Online · ${escapeHtml(shortSync)}</span>`;
       pill.title = fileHint
         ? `This section is not downloaded yet (streaming from R2) — last synced: ${fullSync}. Click to open Offline Library.`
         : `Online — last synced: ${fullSync}. Click to open Offline Library.`;

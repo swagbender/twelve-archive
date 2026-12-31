@@ -3,7 +3,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261230155707-autofcfbec",
     "date": "2026-12-30",
-    "time": "3:58 PM",
+    "time": "4:05 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: offline library, sw.js",
     "pages": []
