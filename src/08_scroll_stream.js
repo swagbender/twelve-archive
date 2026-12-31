@@ -177,6 +177,13 @@
               }
               slot.innerHTML = "";
               slot.appendChild(canvas);
+              const statusEl = document.getElementById("peek-pdf-status");
+              if (statusEl && statusEl.textContent.trim() === "Loading PDF scan...") {
+                const partLabel = window.formatSplitPartLabel
+                  ? window.formatSplitPartLabel(p, { mode: "compact" }).label
+                  : `PDF p.${p.sp}`;
+                statusEl.textContent = `Vol ${p.v} p. ${p.l} (${partLabel})`;
+              }
             } else if (attempt < 1) {
               setTimeout(() => renderWithRetry(attempt + 1), 350);
             } else {

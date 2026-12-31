@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261231104155-auto5237a6",
+    "date": "2026-12-31",
+    "time": "10:43 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: scroll stream, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261231102748-auto41be6d",
     "date": "2026-12-31",
     "time": "10:35 AM",
@@ -18033,6 +18041,13 @@ document.addEventListener("keydown", (e) => {
               }
               slot.innerHTML = "";
               slot.appendChild(canvas);
+              const statusEl = document.getElementById("peek-pdf-status");
+              if (statusEl && statusEl.textContent.trim() === "Loading PDF scan...") {
+                const partLabel = window.formatSplitPartLabel
+                  ? window.formatSplitPartLabel(p, { mode: "compact" }).label
+                  : `PDF p.${p.sp}`;
+                statusEl.textContent = `Vol ${p.v} p. ${p.l} (${partLabel})`;
+              }
             } else if (attempt < 1) {
               setTimeout(() => renderWithRetry(attempt + 1), 350);
             } else {
