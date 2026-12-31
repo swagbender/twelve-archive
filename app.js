@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261230160946-autofcfbec",
     "date": "2026-12-30",
-    "time": "4:11 PM",
+    "time": "4:15 PM",
     "category": "UI",
     "summary": "Updated UI & reader components: offline library, sw.js",
     "pages": []
@@ -25305,6 +25305,12 @@ scReaderBackdrop.addEventListener("click", (e) => {
     const stamps = loadStamps();
     stamps[key] = part.stamp;
     saveStamps(stamps);
+    part.status = "saved";
+    if (typeof currentParts !== "undefined" && Array.isArray(currentParts)) {
+      const match = currentParts.find((x) => x && canonicalUrl(x.url) === key);
+      if (match) match.status = "saved";
+    }
+    refreshLiveSummary();
   }
 
   async function downloadAll(parts, { onPartProgress, onOverallProgress, signal } = {}) {
@@ -25327,6 +25333,14 @@ scReaderBackdrop.addEventListener("click", (e) => {
     return { downloaded: done, total };
   }
 
+  async function refreshLiveSummary() {
+    try {
+      const storage = await getStorageStatus();
+      if (typeof renderStorage === "function") renderStorage(storage);
+    } catch (_e) {}
+    if (typeof updateStatusPill === "function") updateStatusPill(true);
+  }
+
   async function removePart(part) {
     const key = canonicalUrl(part.url);
     const cache = await caches.open(PDF_CACHE);
@@ -25334,11 +25348,23 @@ scReaderBackdrop.addEventListener("click", (e) => {
     const stamps = loadStamps();
     delete stamps[key];
     saveStamps(stamps);
+    part.status = "missing";
+    if (typeof currentParts !== "undefined" && Array.isArray(currentParts)) {
+      const match = currentParts.find((x) => x && canonicalUrl(x.url) === key);
+      if (match) match.status = "missing";
+    }
+    refreshLiveSummary();
   }
 
   async function removeAll() {
     await caches.delete(PDF_CACHE);
     saveStamps({});
+    if (typeof currentParts !== "undefined" && Array.isArray(currentParts)) {
+      for (const x of currentParts) {
+        if (x) x.status = "missing";
+      }
+    }
+    refreshLiveSummary();
   }
 
   function injectStyles() {

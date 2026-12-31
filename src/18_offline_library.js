@@ -150,6 +150,12 @@
     const stamps = loadStamps();
     stamps[key] = part.stamp;
     saveStamps(stamps);
+    part.status = "saved";
+    if (typeof currentParts !== "undefined" && Array.isArray(currentParts)) {
+      const match = currentParts.find((x) => x && canonicalUrl(x.url) === key);
+      if (match) match.status = "saved";
+    }
+    refreshLiveSummary();
   }
 
   async function downloadAll(parts, { onPartProgress, onOverallProgress, signal } = {}) {
@@ -172,6 +178,14 @@
     return { downloaded: done, total };
   }
 
+  async function refreshLiveSummary() {
+    try {
+      const storage = await getStorageStatus();
+      if (typeof renderStorage === "function") renderStorage(storage);
+    } catch (_e) {}
+    if (typeof updateStatusPill === "function") updateStatusPill(true);
+  }
+
   async function removePart(part) {
     const key = canonicalUrl(part.url);
     const cache = await caches.open(PDF_CACHE);
@@ -179,11 +193,23 @@
     const stamps = loadStamps();
     delete stamps[key];
     saveStamps(stamps);
+    part.status = "missing";
+    if (typeof currentParts !== "undefined" && Array.isArray(currentParts)) {
+      const match = currentParts.find((x) => x && canonicalUrl(x.url) === key);
+      if (match) match.status = "missing";
+    }
+    refreshLiveSummary();
   }
 
   async function removeAll() {
     await caches.delete(PDF_CACHE);
     saveStamps({});
+    if (typeof currentParts !== "undefined" && Array.isArray(currentParts)) {
+      for (const x of currentParts) {
+        if (x) x.status = "missing";
+      }
+    }
+    refreshLiveSummary();
   }
 
   function injectStyles() {
