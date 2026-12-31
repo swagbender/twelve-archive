@@ -3,6 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-31
+- **[UI]** `10:29 AM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `10:16 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `10:12 AM` Fixed OCR: the action or process of thinking. → The action or process of thinking. _(p.2423)_
 - **[OCR Fix]** `9:05 AM` Fixed OCR: The rabbi says → The Rabbi says _(p.2411)_

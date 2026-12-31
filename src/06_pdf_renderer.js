@@ -828,7 +828,8 @@
     const effectiveSpread = isSpread && !(drawer && drawer.classList.contains("is-quick-peek"));
     const p2 = effectiveSpread ? PAGE_BY_G.get(Number(g) + 1) : null;
     const seq = ++renderSeq;
-    cancelStaleRenderTasks(`${p1.g}:`);
+    const isScrollModeActive = !(drawer && drawer.classList.contains("is-quick-peek")) && localStorage.getItem("twelve_peek_scroll_v1") === "1";
+    if (!isScrollModeActive) cancelStaleRenderTasks(`${p1.g}:`);
 
     if (renderedCanvasG !== p1.g) {
       if (pdfCanvasEl) {
@@ -1025,7 +1026,8 @@
         viewMode = vBtn.getAttribute("data-set-view-mode") || "ocr";
         try { localStorage.setItem(VIEW_MODE_KEY, viewMode); } catch (_e) {}
         applyViewModeLayout();
-        if (window.Twelve && window.Twelve.activePeekPage) renderPdfScanForPage(window.Twelve.activePeekPage);
+        const inScroll = !(drawer && drawer.classList.contains("is-quick-peek")) && localStorage.getItem("twelve_peek_scroll_v1") === "1";
+        if (!inScroll && window.Twelve && window.Twelve.activePeekPage) renderPdfScanForPage(window.Twelve.activePeekPage);
         if (typeof window.__twelveRefreshScrollView === "function") window.__twelveRefreshScrollView();
         closeViewMenu();
         return;
