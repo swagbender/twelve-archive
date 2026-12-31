@@ -809,6 +809,7 @@
 
   async function renderPdfScanForPage(g) {
     if (viewMode === "ocr" || !pdfCanvasEl || !pdfStatusEl || typeof PAGE_BY_G === "undefined") return;
+    if (!(drawer && drawer.classList.contains("is-quick-peek")) && localStorage.getItem("twelve_peek_scroll_v1") === "1") return;
     const nextG = Number(g);
     const p1 = PAGE_BY_G.get(nextG);
     if (!p1) return;

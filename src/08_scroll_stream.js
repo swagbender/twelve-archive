@@ -178,7 +178,7 @@
               slot.innerHTML = "";
               slot.appendChild(canvas);
               const statusEl = document.getElementById("peek-pdf-status");
-              if (statusEl && statusEl.textContent.trim() === "Loading PDF scan...") {
+              if (statusEl && /Loading PDF scan|PDF load stalled/i.test(statusEl.textContent || "")) {
                 const partLabel = window.formatSplitPartLabel
                   ? window.formatSplitPartLabel(p, { mode: "compact" }).label
                   : `PDF p.${p.sp}`;

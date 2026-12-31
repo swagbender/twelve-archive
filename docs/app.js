@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261231104155-auto5237a6",
     "date": "2026-12-31",
-    "time": "10:43 AM",
+    "time": "10:47 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: scroll stream, sw.js",
     "pages": []
@@ -15006,6 +15006,7 @@ document.addEventListener("keydown", (e) => {
 
   async function renderPdfScanForPage(g) {
     if (viewMode === "ocr" || !pdfCanvasEl || !pdfStatusEl || typeof PAGE_BY_G === "undefined") return;
+    if (!(drawer && drawer.classList.contains("is-quick-peek")) && localStorage.getItem("twelve_peek_scroll_v1") === "1") return;
     const nextG = Number(g);
     const p1 = PAGE_BY_G.get(nextG);
     if (!p1) return;
@@ -18042,7 +18043,7 @@ document.addEventListener("keydown", (e) => {
               slot.innerHTML = "";
               slot.appendChild(canvas);
               const statusEl = document.getElementById("peek-pdf-status");
-              if (statusEl && statusEl.textContent.trim() === "Loading PDF scan...") {
+              if (statusEl && /Loading PDF scan|PDF load stalled/i.test(statusEl.textContent || "")) {
                 const partLabel = window.formatSplitPartLabel
                   ? window.formatSplitPartLabel(p, { mode: "compact" }).label
                   : `PDF p.${p.sp}`;

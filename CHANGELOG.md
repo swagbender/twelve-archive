@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-31
-- **[UI]** `10:43 AM` Updated UI & reader components: scroll stream, sw.js
+- **[UI]** `10:47 AM` Updated UI & reader components: scroll stream, sw.js
 - **[UI]** `10:35 AM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `10:16 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `10:12 AM` Fixed OCR: the action or process of thinking. → The action or process of thinking. _(p.2423)_
