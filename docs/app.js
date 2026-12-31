@@ -2,6 +2,27 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261231090229-auto4bf19b",
+    "date": "2026-12-31",
+    "time": "9:02 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261231090052-881740",
+    "date": "2026-12-31",
+    "time": "9:00 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 2411: and rabbi are → and Rabbi are",
+    "pages": [
+      {
+        "label": "Page 2411",
+        "g": 2411
+      }
+    ]
+  },
+  {
     "id": "20261231084354-auto4bf19b",
     "date": "2026-12-31",
     "time": "8:50 AM",

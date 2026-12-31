@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-31
+- **[UI]** `9:02 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `9:00 AM` Fixed VLM on Page 2411: and rabbi are → and Rabbi are _(Page 2411)_
 - **[UI]** `8:50 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `8:42 AM` Fixed VLM on Page 2400: egoconsciousness → ego-consciousness _(Page 2400)_
 - **[UI]** `7:36 AM` Updated UI & reader components: sw.js
