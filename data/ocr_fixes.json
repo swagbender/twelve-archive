@@ -2439,6 +2439,14 @@
     [
       "\\bthe\\s+action\\s+or\\s+process\\s+of\\s+thinking\\.",
       "The action or process of thinking."
+    ],
+    [
+      "\\bfantasyimages\\b",
+      "fantasy-images"
+    ],
+    [
+      "\\btranstemporal\\b",
+      "trans-temporal"
     ]
   ]
 }

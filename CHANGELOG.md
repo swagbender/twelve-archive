@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-31
+- **[UI]** `11:54 AM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `11:51 AM` Fixed OCR: transtemporal → trans-temporal _(p.2446)_
+- **[OCR Fix]** `11:51 AM` Fixed OCR: fantasyimages → fantasy-images _(p.2436)_
 - **[UI]** `10:47 AM` Updated UI & reader components: scroll stream, sw.js
 - **[UI]** `10:35 AM` Updated UI & reader components: pdf renderer, sw.js
 - **[UI]** `10:16 AM` Updated UI & reader components: sw.js
