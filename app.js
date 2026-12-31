@@ -2,6 +2,14 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261230162019-autofcfbec",
+    "date": "2026-12-30",
+    "time": "4:21 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: offline library, sw.js",
+    "pages": []
+  },
+  {
     "id": "20261230160946-autofcfbec",
     "date": "2026-12-30",
     "time": "4:15 PM",
@@ -25259,7 +25267,15 @@ scReaderBackdrop.addEventListener("click", (e) => {
       const isCached = cachedKeys.has(key);
       const localStamp = localStamps[key];
       let status = "not-saved";
-      if (isCached) {
+      const updateCount = countAvailableUpdates();
+    if (updateCount > 0) {
+      pill.classList.add("is-update");
+      pill.innerHTML = `<span class="ol-dot"></span><span class="ol-label">Update (${updateCount}) · ${escapeHtml(shortSync)}</span>`;
+      pill.title = `${updateCount} saved section${updateCount === 1 ? "" : "s"} ${updateCount === 1 ? "has" : "have"} an update available — last checked: ${fullSync}. Click to open Offline Library.`;
+      return;
+    }
+
+    if (isCached) {
         status = localStamp && localStamp !== part.stamp ? "update-available" : "saved";
       }
       return { ...part, status };
@@ -25537,6 +25553,11 @@ scReaderBackdrop.addEventListener("click", (e) => {
         color: #79c0ff;
       }
       #${PILL_ID}.is-online .ol-dot { background: #58a6ff; }
+      #${PILL_ID}.is-update {
+        border-color: rgba(210, 153, 34, 0.5);
+        color: #f2cc60;
+      }
+      #${PILL_ID}.is-update .ol-dot { background: #d29922; }
       @media (max-width: 640px) {
         #${PILL_ID} {
           margin-left: 6px;
@@ -25907,6 +25928,18 @@ scReaderBackdrop.addEventListener("click", (e) => {
     }
   }
 
+  function countAvailableUpdates() {
+    if (!currentManifest || !Array.isArray(currentManifest.parts)) return 0;
+    const stamps = loadStamps();
+    let count = 0;
+    for (const part of currentManifest.parts) {
+      if (!part || !part.url || !part.stamp) continue;
+      const localStamp = stamps[canonicalUrl(part.url)];
+      if (localStamp && localStamp !== part.stamp) count += 1;
+    }
+    return count;
+  }
+
   async function updateStatusPill(forceCacheRefresh = false) {
     injectStyles();
     let pill = document.getElementById(PILL_ID);
@@ -25929,7 +25962,7 @@ scReaderBackdrop.addEventListener("click", (e) => {
     const shortSync = formatSyncTime(lastSync, { short: true });
     const fullSync = formatSyncTime(lastSync);
 
-    pill.classList.remove("is-offline", "is-online");
+    pill.classList.remove("is-offline", "is-online", "is-update");
 
     if (!online) {
       pill.classList.add("is-offline");
@@ -25968,12 +26001,41 @@ scReaderBackdrop.addEventListener("click", (e) => {
     }
   }, 600);
 
-  window.addEventListener("online", updateStatusPill);
-  window.addEventListener("offline", updateStatusPill);
+  const BG_CHECK_THROTTLE_MS = 30 * 60 * 1000;
+  let _bgCheckInFlight = false;
+
+  async function checkManifestInBackground(force = false) {
+    if (_bgCheckInFlight || navigator.onLine === false) return;
+    if (!force && /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)) return;
+    const last = loadLastSync();
+    if (!force && last && (Date.now() - last) < BG_CHECK_THROTTLE_MS) return;
+    _bgCheckInFlight = true;
+    try {
+      const m = await fetchManifest();
+      if (m) currentManifest = m;
+    } catch (_e) {
+      // Silent background check: ignore transient network failures
+    } finally {
+      _bgCheckInFlight = false;
+    }
+  }
+
+  window.addEventListener("online", () => {
+    updateStatusPill(false);
+    checkManifestInBackground(false);
+  });
+  window.addEventListener("offline", () => updateStatusPill(false));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkManifestInBackground(false);
+  });
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", updateStatusPill, { once: true });
+    document.addEventListener("DOMContentLoaded", () => {
+      updateStatusPill(false);
+      setTimeout(() => checkManifestInBackground(false), 2500);
+    }, { once: true });
   } else {
-    updateStatusPill();
+    updateStatusPill(false);
+    setTimeout(() => checkManifestInBackground(false), 2500);
   }
 
   window.TwelveOffline = {
