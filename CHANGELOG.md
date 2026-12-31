@@ -3,6 +3,8 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-31
+- **[UI]** `2:56 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `2:53 PM` Fixed OCR: Chuang- Tzu → Chuang-Tzu _(p.2478)_
 - **[UI]** `1:52 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `1:48 PM` Fixed OCR: f(x) = x x = ___ → f(x) = x
 x = <---> (line on graph) _(p.2475)_

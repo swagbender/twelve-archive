@@ -2467,6 +2467,10 @@
     [
       "\\bf\\(x\\)\\s+=\\s+x\\s+x\\s+=\\s+___\\b",
       "f(x) = x\nx = <---> (line on graph)"
+    ],
+    [
+      "\\bChuang\\-\\s+Tzu\\b",
+      "Chuang-Tzu"
     ]
   ]
 }
