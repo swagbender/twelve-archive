@@ -1,6 +1,53 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261231134940-auto4bf19b",
+    "date": "2026-12-31",
+    "time": "1:52 PM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261231134803-2",
+    "date": "2026-12-31",
+    "time": "1:48 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: f(x) = x x = ___ → f(x) = x\nx = <---> (line on graph)",
+    "pages": [
+      {
+        "label": "p.2475",
+        "g": 2475
+      }
+    ]
+  },
+  {
+    "id": "20261231134803-1",
+    "date": "2026-12-31",
+    "time": "1:48 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: - 2=2, 4=4, -2=-2, -4=-4, etc. → • 2=2, 4=4, -2=-2, -4=-4, etc.",
+    "pages": [
+      {
+        "label": "p.2475",
+        "g": 2475
+      }
+    ]
+  },
+  {
+    "id": "20261231134803-0",
+    "date": "2026-12-31",
+    "time": "1:48 PM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: that numbers have → That numbers have",
+    "pages": [
+      {
+        "label": "p.2473",
+        "g": 2473
+      }
+    ]
+  },
+  {
     "id": "20261231125207-auto4bf19b",
     "date": "2026-12-31",
     "time": "12:54 PM",

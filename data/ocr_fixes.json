@@ -2455,6 +2455,18 @@
     [
       "\\bthus\\s+it\\s+is\\b",
       "Thus it is"
+    ],
+    [
+      "\\bthat\\s+numbers\\s+have\\b",
+      "That numbers have"
+    ],
+    [
+      "\\-\\s+2=2,\\s+4=4,\\s+\\-2=\\-2,\\s+\\-4=\\-4,\\s+etc\\.",
+      "• 2=2, 4=4, -2=-2, -4=-4, etc."
+    ],
+    [
+      "\\bf\\(x\\)\\s+=\\s+x\\s+x\\s+=\\s+___\\b",
+      "f(x) = x\nx = <---> (line on graph)"
     ]
   ]
 }

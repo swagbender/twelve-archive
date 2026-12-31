@@ -3,6 +3,11 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-31
+- **[UI]** `1:52 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `1:48 PM` Fixed OCR: f(x) = x x = ___ → f(x) = x
+x = <---> (line on graph) _(p.2475)_
+- **[OCR Fix]** `1:48 PM` Fixed OCR: - 2=2, 4=4, -2=-2, -4=-4, etc. → • 2=2, 4=4, -2=-2, -4=-4, etc. _(p.2475)_
+- **[OCR Fix]** `1:48 PM` Fixed OCR: that numbers have → That numbers have _(p.2473)_
 - **[UI]** `12:54 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `12:50 PM` Fixed OCR: thus it is → Thus it is _(p.2468)_
 - **[OCR Fix]** `12:50 PM` Fixed OCR: whoever would → Whoever would _(p.2467)_
