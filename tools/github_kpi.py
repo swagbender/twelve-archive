@@ -33,6 +33,48 @@ def fetch_json_with_headers(url: str, token: str):
         return json.loads(resp.read().decode("utf-8")), dict(resp.headers)
 
 
+import calendar
+
+
+def fetch_private_repos(token: str):
+    try:
+        repos, _ = fetch_json_with_headers(
+            "https://api.github.com/user/repos?visibility=private&affiliation=owner&per_page=100",
+            token,
+        )
+        return {r["name"] for r in repos}
+    except Exception:
+        return None
+
+
+def fetch_actions_usage(token: str, username: str = "swagbender"):
+    now = datetime.datetime.now(datetime.timezone.utc)
+    url = f"https://api.github.com/users/{username}/settings/billing/usage?year={now.year}&month={now.month}"
+    try:
+        data, _ = fetch_json_with_headers(url, token)
+    except Exception:
+        return None
+    items = [i for i in data.get("usageItems", []) if i.get("product") == "actions"]
+    private_repos = fetch_private_repos(token)
+    if private_repos is not None:
+        storage_items = [i for i in items if i.get("repositoryName") in private_repos]
+    else:
+        storage_items = [i for i in items if i.get("repositoryName") != "twelve-archive"]
+    hours_in_month = calendar.monthrange(now.year, now.month)[1] * 24
+    gb_hrs = sum(float(i.get("quantity", 0)) for i in storage_items if str(i.get("unitType", "")).lower() == "gigabytehours")
+    mins = sum(float(i.get("quantity", 0)) for i in items if str(i.get("unitType", "")).lower() == "minutes")
+    gross = sum(float(i.get("grossAmount", 0)) for i in items)
+    net = sum(float(i.get("netAmount", 0)) for i in items)
+    return {
+        "storageGbMo": round(gb_hrs / hours_in_month, 3),
+        "storageGbHours": round(gb_hrs, 2),
+        "storageLimitGb": 0.5,
+        "computeMinutes": round(mins, 1),
+        "grossAmount": round(gross, 2),
+        "netAmount": round(net, 2),
+    }
+
+
 def main():
     def gh_cli_token():
         try:
@@ -87,6 +129,8 @@ def main():
         except ValueError:
             pass
 
+    actions = fetch_actions_usage(token)
+
     if "--json" in sys.argv:
         print(
             json.dumps(
@@ -94,6 +138,7 @@ def main():
                     "resources": resources,
                     "tokenExpiration": exp or "unknown",
                     "daysUntilExpiration": days_left,
+                    "actions": actions,
                 }
             )
         )
@@ -103,6 +148,17 @@ def main():
         r = resources[name]
         print("%-8s: %4d/%4d used (%4d left) | resets %s" % (name, r["used"], r["limit"], r["remaining"], r["resetLocal"]))
     print("Token exp: " + (exp or "unknown"))
+    if actions is not None:
+        print(
+            "storage : %4.2f/%4.2f GB  (%.1f GB-hrs accrued)"
+            % (actions["storageGbMo"], actions["storageLimitGb"], actions["storageGbHours"])
+        )
+        print(
+            "actions : %4.0f min | $%.2f gross / $%.2f net"
+            % (actions["computeMinutes"], actions["grossAmount"], actions["netAmount"])
+        )
+    else:
+        print("actions : unavailable (check gh auth scope 'user')")
 
 
 if __name__ == "__main__":

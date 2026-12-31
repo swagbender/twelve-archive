@@ -2435,6 +2435,10 @@
     [
       "\\bThe\\s+rabbi\\s+says\\b",
       "The Rabbi says"
+    ],
+    [
+      "\\bthe\\s+action\\s+or\\s+process\\s+of\\s+thinking\\.",
+      "The action or process of thinking."
     ]
   ]
 }

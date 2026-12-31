@@ -2,6 +2,27 @@ window.AUTHORS_DATA = {"totalPagesScanned":9611,"authors":[{"name":"Carl Jung","
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261231101349-auto4bf19b",
+    "date": "2026-12-31",
+    "time": "10:16 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261231101212-0",
+    "date": "2026-12-31",
+    "time": "10:12 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed OCR: the action or process of thinking. → The action or process of thinking.",
+    "pages": [
+      {
+        "label": "p.2423",
+        "g": 2423
+      }
+    ]
+  },
+  {
     "id": "20261231090323-2",
     "date": "2026-12-31",
     "time": "9:05 AM",
