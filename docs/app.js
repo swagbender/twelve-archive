@@ -4,7 +4,7 @@ window.TWELVE_CHANGELOG = [
   {
     "id": "20261231102748-auto41be6d",
     "date": "2026-12-31",
-    "time": "10:29 AM",
+    "time": "10:35 AM",
     "category": "UI",
     "summary": "Updated UI & reader components: pdf renderer, sw.js",
     "pages": []
@@ -18024,20 +18024,31 @@ document.addEventListener("keydown", (e) => {
       const slot = card.querySelector(".scroll-pdf-slot");
       const canvas = document.createElement("canvas");
       if (typeof window.__twelveRenderPdfScanToCanvas === "function") {
-        window.__twelveRenderPdfScanToCanvas(p, canvas).then((ok) => {
-          if (!slot) return;
-          if (ok) {
-            if (window.__twelveCurrentScanFilterCss) {
-              canvas.style.filter = window.__twelveCurrentScanFilterCss;
+        const renderWithRetry = (attempt) => {
+          window.__twelveRenderPdfScanToCanvas(p, canvas).then((ok) => {
+            if (!slot) return;
+            if (ok) {
+              if (window.__twelveCurrentScanFilterCss) {
+                canvas.style.filter = window.__twelveCurrentScanFilterCss;
+              }
+              slot.innerHTML = "";
+              slot.appendChild(canvas);
+            } else if (attempt < 1) {
+              setTimeout(() => renderWithRetry(attempt + 1), 350);
+            } else {
+              slot.innerHTML = `<span style="color:#a8a29e;font-size:0.76rem;">Scan unavailable (open PDF link above)</span>`;
             }
-            slot.innerHTML = "";
-            slot.appendChild(canvas);
-          } else {
-            slot.innerHTML = `<span style="color:#a8a29e;font-size:0.76rem;">Scan unavailable (open PDF link above)</span>`;
-          }
-        }).catch(() => {
-          if (slot) slot.innerHTML = `<span style="color:#a8a29e;font-size:0.76rem;">Scan unavailable (open PDF link above)</span>`;
-        });
+          }).catch((err) => {
+            console.warn("[scroll-pdf]", p.g, "attempt", attempt, err);
+            if (!slot) return;
+            if (attempt < 1) {
+              setTimeout(() => renderWithRetry(attempt + 1), 350);
+            } else {
+              slot.innerHTML = `<span style="color:#a8a29e;font-size:0.76rem;">Scan unavailable (open PDF link above)</span>`;
+            }
+          });
+        };
+        renderWithRetry(0);
       }
     }
     return card;
