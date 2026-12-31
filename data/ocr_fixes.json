@@ -2423,6 +2423,18 @@
     [
       "\\bonesidedness\\b",
       "one-sidedness"
+    ],
+    [
+      "•\\s+Short\\s+Circuit\\b",
+      "- Short Circuit"
+    ],
+    [
+      "\\bThe\\s+priest\\s+says\\b",
+      "The Priest says"
+    ],
+    [
+      "\\bThe\\s+rabbi\\s+says\\b",
+      "The Rabbi says"
     ]
   ]
 }
