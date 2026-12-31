@@ -2447,6 +2447,14 @@
     [
       "\\btranstemporal\\b",
       "trans-temporal"
+    ],
+    [
+      "\\bwhoever\\s+would\\b",
+      "Whoever would"
+    ],
+    [
+      "\\bthus\\s+it\\s+is\\b",
+      "Thus it is"
     ]
   ]
 }

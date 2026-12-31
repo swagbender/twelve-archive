@@ -3,6 +3,9 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2026-12-31
+- **[UI]** `12:54 PM` Updated UI & reader components: sw.js
+- **[OCR Fix]** `12:50 PM` Fixed OCR: thus it is → Thus it is _(p.2468)_
+- **[OCR Fix]** `12:50 PM` Fixed OCR: whoever would → Whoever would _(p.2467)_
 - **[UI]** `11:54 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:51 AM` Fixed OCR: transtemporal → trans-temporal _(p.2446)_
 - **[OCR Fix]** `11:51 AM` Fixed OCR: fantasyimages → fantasy-images _(p.2436)_
