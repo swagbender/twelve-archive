@@ -340,6 +340,28 @@
       }
       #${MODAL_ID} .ol-badge-saved { background: rgba(46, 160, 67, 0.2); color: #7ee787; }
       #${MODAL_ID} .ol-badge-update { background: rgba(210, 153, 34, 0.22); color: #f2cc60; }
+      #${MODAL_ID} .ol-legend {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        padding: 6px 16px 8px;
+        font-size: 11px;
+        color: rgba(201, 209, 217, 0.72);
+        border-bottom: 1px solid rgba(48, 54, 61, 0.65);
+      }
+      #${MODAL_ID} .ol-legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+      }
+      #${MODAL_ID} .ol-legend-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
       #${MODAL_ID} .ol-bar {
         grid-column: 1 / -1;
         height: 4px;
@@ -432,6 +454,11 @@
           <button type="button" class="ol-btn ol-btn-primary" id="ol-download-all-btn">Download All</button>
           <button type="button" class="ol-btn ol-btn-danger" id="ol-remove-all-btn">Remove All</button>
           <span class="ol-status" id="ol-overall-status"></span>
+        </div>
+        <div class="ol-legend" aria-label="Status color key">
+          <span class="ol-legend-item"><span class="ol-legend-dot" style="background:#3fb950"></span>Saved locally</span>
+          <span class="ol-legend-item"><span class="ol-legend-dot" style="background:#58a6ff"></span>Online only</span>
+          <span class="ol-legend-item"><span class="ol-legend-dot" style="background:#d29922"></span>Update available / Offline</span>
         </div>
         <div class="ol-body" id="ol-list"></div>
       </div>
