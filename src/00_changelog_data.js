@@ -1,6 +1,27 @@
 // Auto-generated from data/changelog.json by tools/build_changelog.py
 window.TWELVE_CHANGELOG = [
   {
+    "id": "20261231073617-auto4bf19b",
+    "date": "2026-12-31",
+    "time": "7:36 AM",
+    "category": "UI",
+    "summary": "Updated UI & reader components: sw.js",
+    "pages": []
+  },
+  {
+    "id": "20261231073609-554777",
+    "date": "2026-12-31",
+    "time": "7:36 AM",
+    "category": "OCR Fix",
+    "summary": "Fixed VLM on Page 2395: • Jung → - Jung",
+    "pages": [
+      {
+        "label": "Page 2395",
+        "g": 2395
+      }
+    ]
+  },
+  {
     "id": "20261230165826-autofcfbec",
     "date": "2026-12-30",
     "time": "5:01 PM",
