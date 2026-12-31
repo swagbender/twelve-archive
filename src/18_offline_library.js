@@ -735,13 +735,11 @@
       pill.id = PILL_ID;
       pill.addEventListener("click", () => openModal());
     }
-    const prevBtn = document.getElementById("peek-prev-btn");
-    if (prevBtn && prevBtn.parentNode) {
-      if (pill.previousElementSibling !== prevBtn) {
-        prevBtn.insertAdjacentElement("afterend", pill);
+    const syncBtn = document.getElementById("reader-cloud-sync-btn");
+    if (syncBtn && syncBtn.parentNode) {
+      if (pill.previousElementSibling !== syncBtn) {
+        syncBtn.insertAdjacentElement("afterend", pill);
       }
-    } else if (!pill.parentNode && document.body) {
-      document.body.appendChild(pill);
     }
     if (!pill) return;
 
@@ -780,7 +778,10 @@
 
   setInterval(() => {
     const cur = (window.Twelve && window.Twelve.activePeekPage) || null;
-    if (cur !== _lastPillPage) {
+    const syncBtn = document.getElementById("reader-cloud-sync-btn");
+    const pill = document.getElementById(PILL_ID);
+    const needsDock = syncBtn && (!pill || pill.previousElementSibling !== syncBtn);
+    if (cur !== _lastPillPage || needsDock) {
       _lastPillPage = cur;
       updateStatusPill(false);
     }
