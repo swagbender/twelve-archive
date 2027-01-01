@@ -2471,6 +2471,14 @@
     [
       "\\bChuang\\-\\s+Tzu\\b",
       "Chuang-Tzu"
+    ],
+    [
+      "\\bthat\\s+there\\s+is\\s+light\\b",
+      "That there is light"
+    ],
+    [
+      "\\bthat\\s+there\\s+is\\s+so\\s+great\\b",
+      "That there is so great"
     ]
   ]
 }
