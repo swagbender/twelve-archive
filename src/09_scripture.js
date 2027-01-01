@@ -1902,10 +1902,10 @@
       filterInput.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") e.stopPropagation();
       });
-      filterInput.addEventListener("input", () => {
+      filterInput.addEventListener("input", async () => {
         const pos = filterInput.selectionStart ?? filterInput.value.length;
         scrState.codexQuery = filterInput.value;
-        renderScrView();
+        await renderScrView();
         const nextInp = document.getElementById("scr-codex-filter-input");
         if (nextInp) {
           nextInp.focus();
@@ -1916,9 +1916,9 @@
 
     const filterClearBtn = document.getElementById("scr-codex-filter-clear");
     if (filterClearBtn) {
-      filterClearBtn.addEventListener("click", () => {
+      filterClearBtn.addEventListener("click", async () => {
         scrState.codexQuery = "";
-        renderScrView();
+        await renderScrView();
         const nextInp = document.getElementById("scr-codex-filter-input");
         if (nextInp) nextInp.focus();
       });

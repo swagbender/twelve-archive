@@ -3,7 +3,7 @@
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
 ## 2027-01-01
-- **[UI]** `11:54 AM` Updated UI & reader components: scripture, sw.js
+- **[UI]** `11:58 AM` Updated UI & reader components: scripture, sw.js
 - **[UI]** `11:35 AM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `11:33 AM` Fixed OCR: that there is so great → That there is so great _(p.2514)_
 - **[OCR Fix]** `11:33 AM` Fixed OCR: that there is light → That there is light _(p.2512)_
