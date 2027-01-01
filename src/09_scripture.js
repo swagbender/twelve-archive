@@ -1811,7 +1811,10 @@
           ${fBtn("v2", "Vol II")}
           ${fBtn("v3", "Vol III")}
         </div>
-        <input type="text" id="scr-codex-filter-input" value="${esc(scrState.codexQuery)}" placeholder="Filter citations (e.g. John, Psalms, Quran 2)..." style="width:230px;max-width:52vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:6px;color:#f3efe6;padding:3px 8px;font-size:0.75rem;" />
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap;">
+          <input type="text" id="scr-codex-filter-input" value="${esc(scrState.codexQuery)}" placeholder="Filter citations (e.g. John, Psalms, Quran 2)..." style="width:230px;max-width:52vw;background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:6px;color:#f3efe6;padding:3px 8px;font-size:0.75rem;" />
+          <button type="button" id="scr-codex-filter-clear" ${scrState.codexQuery ? "" : "hidden"} style="background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:6px;color:#f3efe6;padding:3px 8px;font-size:0.75rem;cursor:pointer;">Clear</button>
+        </div>
       </div>
       <div style="font-size:0.75rem;color:#a8a29e;margin-bottom:8px;">
         Showing <strong style="color:#f5d77f;">${filtered.length}</strong> unique scripture passage${filtered.length === 1 ? "" : "s"} (${totalMentions} manuscript page citation${totalMentions === 1 ? "" : "s"}).
@@ -1896,14 +1899,28 @@
 
     const filterInput = document.getElementById("scr-codex-filter-input");
     if (filterInput) {
+      filterInput.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") e.stopPropagation();
+      });
       filterInput.addEventListener("input", () => {
+        const pos = filterInput.selectionStart ?? filterInput.value.length;
         scrState.codexQuery = filterInput.value;
         renderScrView();
         const nextInp = document.getElementById("scr-codex-filter-input");
         if (nextInp) {
           nextInp.focus();
-          nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length);
+          nextInp.setSelectionRange(pos, pos);
         }
+      });
+    }
+
+    const filterClearBtn = document.getElementById("scr-codex-filter-clear");
+    if (filterClearBtn) {
+      filterClearBtn.addEventListener("click", () => {
+        scrState.codexQuery = "";
+        renderScrView();
+        const nextInp = document.getElementById("scr-codex-filter-input");
+        if (nextInp) nextInp.focus();
       });
     }
 
