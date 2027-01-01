@@ -2,6 +2,9 @@
 
 Recent site, index, and page-level OCR updates (auto-generated from `data/changelog.json`).
 
+## 2027-01-01
+- **[UI]** `11:19 AM` Updated UI & reader components: scripture, sw.js
+
 ## 2026-12-31
 - **[UI]** `2:56 PM` Updated UI & reader components: sw.js
 - **[OCR Fix]** `2:53 PM` Fixed OCR: Chuang- Tzu → Chuang-Tzu _(p.2478)_

@@ -100,7 +100,7 @@
     return plain.length >= 3 && !AMBIGUOUS_CHAPTER_ONLY.has(plain);
   });
   const BIBLE_CHAPTER_REGEX = new RegExp(
-    "(?:^|[^A-Za-z0-9_])(" + CHAPTER_ONLY_ALIASES.join("|") + ")(?:\\.|\\b)\\s*(\\d{1,3})(?!\\s*[:;.]\\s*\\d)\\b",
+    "(?:^|[^A-Za-z0-9_])(" + CHAPTER_ONLY_ALIASES.join("|") + ")(?:\\.|\\b)\\s*\\(?\\s*(\\d{1,3})(?!\\s*[:;.]\\s*\\d)(?:[ \\t]*[-–—][ \\t]*(\\d{1,3}))?\\b",
     "gi"
   );
 
@@ -399,20 +399,25 @@
       const aliasKey = m[1].toLowerCase().replace(/\s+/g, " ");
       const book = ALIAS_TO_BOOK.get(aliasKey);
       const chapter = Number(m[2]);
+      const rawEnd = m[3] ? Number(m[3]) : chapter;
+      const endChapter = rawEnd >= chapter && rawEnd <= 150 ? rawEnd : chapter;
       if (book && chapter >= 1 && chapter <= 150) {
         const prefixSlice = text.slice(Math.max(0, m.index - 4), m.index);
         if (/^(?:1|2|3|I|II|III)\s+$/i.test(prefixSlice) && !/^(?:1|2|3|I)\s/i.test(book)) {
           continue;
         }
         const alreadyHasVerse = Array.from(found.keys()).some(k => k.startsWith(`bible:${book}:${chapter}:`));
-        const key = `bible:${book}:${chapter}:1`;
+        const key = endChapter > chapter
+          ? `bible:${book}:${chapter}-${endChapter}:1`
+          : `bible:${book}:${chapter}:1`;
         if (!alreadyHasVerse && !found.has(key)) {
           found.set(key, {
             kind: "bible",
             key,
-            label: `${book} ${chapter}`,
+            label: endChapter > chapter ? `${book} ${chapter}–${endChapter}` : `${book} ${chapter}`,
             book,
             chapter,
+            endChapter,
             startVerse: 1,
             endVerse: 1,
             chapterOnly: true,
